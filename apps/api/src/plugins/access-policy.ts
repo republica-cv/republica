@@ -1,4 +1,6 @@
-import type { FastifyInstance } from 'fastify';
+import { authorize, type Permission, type Principal } from '@republica/auth';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { AuthService } from '../auth/service.ts';
 import { ApiHttpError } from '../lib/errors.ts';
 
 /**
@@ -6,15 +8,26 @@ import { ApiHttpError } from '../lib/errors.ts';
  * Uma rota sem política impede o arranque da API (regra: nunca criar endpoints sem autorização).
  *
  * - `'public'`: leitura pública, sem sessão.
- * - `{ permission }`: exige sessão e permissão RBAC. Até à entrega 1.5 (autenticação),
- *   é sempre recusado com 401 — negar por defeito.
+ * - `'authenticated'`: qualquer sessão válida.
+ * - `{ permission }`: sessão válida + permissão RBAC (com MFA para papéis administrativos).
+ *   Verificações por recurso (ex.: âmbito territorial) fazem-se na rota com `authorize()`.
  */
-export type AccessPolicy = 'public' | { permission: string };
+export type AccessPolicy = 'public' | 'authenticated' | { permission: Permission };
 
 declare module 'fastify' {
   interface FastifyContextConfig {
     access?: AccessPolicy;
   }
+  interface FastifyRequest {
+    /** Preenchido em rotas não públicas, depois da autenticação. */
+    principal: Principal | null;
+  }
+}
+
+/** O principal de uma rota não pública (sempre definido depois do preHandler). */
+export function requirePrincipal(request: FastifyRequest): Principal {
+  if (!request.principal) throw new ApiHttpError('UNAUTHORIZED');
+  return request.principal;
 }
 
 /** Rotas internas de plugins que não passam por esta política. */
@@ -22,7 +35,9 @@ const EXEMPT_PREFIXES = ['/api/v1/docs']; // documentação OpenAPI (só fora de
 const isCorsPreflight = (method: string | string[], url: string) =>
   url === '*' && (method === 'OPTIONS' || (Array.isArray(method) && method.includes('OPTIONS')));
 
-export function registerAccessPolicy(app: FastifyInstance) {
+export function registerAccessPolicy(app: FastifyInstance, auth: AuthService) {
+  app.decorateRequest('principal', null);
+
   app.addHook('onRoute', (route) => {
     if (isCorsPreflight(route.method, route.url)) return;
     if (EXEMPT_PREFIXES.some((prefix) => route.url.startsWith(prefix))) return;
@@ -36,7 +51,16 @@ export function registerAccessPolicy(app: FastifyInstance) {
   app.addHook('preHandler', async (request) => {
     const access = request.routeOptions.config.access;
     if (access === undefined || access === 'public') return;
-    // Autenticação e RBAC chegam na entrega 1.5. Até lá, rotas protegidas são recusadas.
-    throw new ApiHttpError('UNAUTHORIZED');
+
+    const deviceHeader = request.headers['x-device-id'];
+    const principal = await auth.authenticate(request.headers.authorization, {
+      userAgent: request.headers['user-agent'],
+      deviceId: typeof deviceHeader === 'string' ? deviceHeader : undefined,
+    });
+    request.principal = principal;
+
+    if (access === 'authenticated') return;
+    const result = authorize(principal, access.permission);
+    if (!result.allowed) throw new ApiHttpError(result.reason);
   });
 }

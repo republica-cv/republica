@@ -1,6 +1,8 @@
+import type { Principal } from '@republica/auth';
 import { apiErrorSchema } from '@republica/validation';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
+import type { AuthService } from './auth/service.ts';
 import { loadConfig } from './config/env.ts';
 import { afterCursor, decodeCursor, encodeCursor, paginate } from './lib/cursor.ts';
 import { ApiHttpError } from './lib/errors.ts';
@@ -22,6 +24,7 @@ describe('configuração', () => {
   it('separa as origens CORS', () => {
     const config = loadConfig({
       DATABASE_URL: 'postgresql://u:p@h:5432/d',
+      SUPABASE_URL: 'https://x.supabase.co',
       CORS_ORIGINS: 'https://republica.cv, https://admin.republica.cv',
     });
     expect(config.corsOrigins).toEqual(['https://republica.cv', 'https://admin.republica.cv']);
@@ -126,24 +129,99 @@ describe('formato de erro', () => {
 });
 
 describe('política de acesso', () => {
-  it('impede o arranque se uma rota não declarar config.access', async () => {
+  /** Autenticação falsa: o token é a chave de um principal pré-definido. */
+  const PRINCIPALS: Record<string, Principal> = {
+    user: { userId: 'u-user', sessionId: 's1', aal: 'aal1', roles: [{ role: 'USER' }] },
+    editor: {
+      userId: 'u-editor',
+      sessionId: 's2',
+      aal: 'aal1',
+      roles: [{ role: 'EDITOR' }, { role: 'USER' }],
+    },
+    'editor-mfa': {
+      userId: 'u-editor',
+      sessionId: 's3',
+      aal: 'aal2',
+      roles: [{ role: 'EDITOR' }, { role: 'USER' }],
+    },
+  };
+  let authCalls = 0;
+  const fakeAuth: AuthService = {
+    async authenticate(authorization) {
+      authCalls++;
+      const principal = PRINCIPALS[authorization?.replace('Bearer ', '') ?? ''];
+      if (!principal) throw new ApiHttpError('UNAUTHORIZED');
+      return principal;
+    },
+  };
+
+  async function policyApp() {
     const app = Fastify({ logger: false });
-    registerAccessPolicy(app);
+    registerErrorHandling(app);
+    registerAccessPolicy(app, fakeAuth);
+    app.get('/publica', { config: { access: 'public' } }, async () => 'ok');
+    app.get(
+      '/sessao',
+      { config: { access: 'authenticated' } },
+      async (req) => req.principal?.userId,
+    );
+    app.get(
+      '/publicar',
+      { config: { access: { permission: 'proposal:publish' } } },
+      async () => 'publicado',
+    );
+    return app;
+  }
+  const as = (token: string) => ({ authorization: `Bearer ${token}` });
+
+  it('impede o arranque se uma rota não declarar config.access', () => {
+    const app = Fastify({ logger: false });
+    registerAccessPolicy(app, fakeAuth);
     expect(() => app.get('/sem-politica', async () => 'x')).toThrow(/sem política de acesso/);
   });
 
-  it('nega por defeito rotas que exigem permissão (antes da autenticação existir)', async () => {
-    const app = Fastify({ logger: false });
-    registerErrorHandling(app);
-    registerAccessPolicy(app);
-    app.get(
-      '/privada',
-      { config: { access: { permission: 'proposal:publish' } } },
-      async () => 'x',
-    );
-    const res = await app.inject('/privada');
-    expect(res.statusCode).toBe(401);
-    expect(res.json().error.code).toBe('UNAUTHORIZED');
+  it('rotas públicas não tentam autenticar', async () => {
+    const app = await policyApp();
+    authCalls = 0;
+    const res = await app.inject({ url: '/publica', headers: as('token-invalido') });
+    expect(res.statusCode).toBe(200);
+    expect(authCalls).toBe(0);
+  });
+
+  it('sem sessão: 401', async () => {
+    const app = await policyApp();
+    for (const url of ['/sessao', '/publicar']) {
+      const res = await app.inject(url);
+      expect(res.statusCode).toBe(401);
+      expect(res.json().error.code).toBe('UNAUTHORIZED');
+    }
+  });
+
+  it('"authenticated": qualquer sessão válida, com o principal disponível na rota', async () => {
+    const app = await policyApp();
+    const res = await app.inject({ url: '/sessao', headers: as('user') });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toBe('u-user');
+  });
+
+  it('sem a permissão: 403 FORBIDDEN', async () => {
+    const app = await policyApp();
+    const res = await app.inject({ url: '/publicar', headers: as('user') });
+    expect(res.statusCode).toBe(403);
+    expect(res.json().error.code).toBe('FORBIDDEN');
+  });
+
+  it('permissão administrativa sem segundo fator: 403 MFA_REQUIRED', async () => {
+    const app = await policyApp();
+    const res = await app.inject({ url: '/publicar', headers: as('editor') });
+    expect(res.statusCode).toBe(403);
+    expect(res.json().error.code).toBe('MFA_REQUIRED');
+  });
+
+  it('permissão administrativa com segundo fator (aal2): permitido', async () => {
+    const app = await policyApp();
+    const res = await app.inject({ url: '/publicar', headers: as('editor-mfa') });
+    expect(res.statusCode).toBe(200);
   });
 });
 

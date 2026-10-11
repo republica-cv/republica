@@ -74,6 +74,7 @@ jobs:
         run: |
           docker run -d --name api -p 4000:4000 \
             -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
+            -e SUPABASE_URL=https://ci.supabase.co \
             republica-api:ci
           for i in $(seq 1 30); do curl -sf localhost:4000/health && break; sleep 1; done
           curl -sf localhost:4000/health

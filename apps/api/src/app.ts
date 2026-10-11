@@ -12,21 +12,38 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import { createAuthService, type AuthService } from './auth/service.ts';
+import { createSupabaseSessionStore, type AuthSessionStore } from './auth/sessions.ts';
+import { createTokenVerifier } from './auth/token.ts';
 import type { AppConfig } from './config/env.ts';
 import { ApiHttpError } from './lib/errors.ts';
 import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
 import { healthRoutes } from './routes/health.ts';
 import { contentRoutes } from './routes/v1/content.ts';
+import { meRoutes } from './routes/v1/me.ts';
 
 export interface AppDependencies {
   config: AppConfig;
   db: Database;
   /** Verificação de prontidão da BD (substituível nos testes). */
   checkDatabase?: () => Promise<void>;
+  /** Sessões do fornecedor de autenticação (por defeito: Supabase, auth.sessions). */
+  sessions?: AuthSessionStore;
+  /** Autenticação (por defeito: tokens do Supabase Auth verificados por JWKS). */
+  auth?: AuthService;
 }
 
-export async function buildApp({ config, db, checkDatabase }: AppDependencies) {
+export async function buildApp({ config, db, checkDatabase, ...deps }: AppDependencies) {
+  const sessions = deps.sessions ?? createSupabaseSessionStore(db);
+  const auth =
+    deps.auth ??
+    createAuthService({
+      db,
+      sessions,
+      verifyToken: createTokenVerifier({ issuer: config.auth.issuer }),
+    });
+
   const app = Fastify({
     logger: {
       level: config.logLevel,
@@ -44,7 +61,7 @@ export async function buildApp({ config, db, checkDatabase }: AppDependencies) {
   app.setSerializerCompiler(serializerCompiler);
 
   registerErrorHandling(app);
-  registerAccessPolicy(app);
+  registerAccessPolicy(app, auth);
 
   app.addHook('onSend', async (request, reply) => {
     reply.header('x-request-id', request.id);
@@ -61,6 +78,7 @@ export async function buildApp({ config, db, checkDatabase }: AppDependencies) {
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Authorization',
+      'X-Device-Id',
       'Content-Type',
       'Accept-Language',
       'Idempotency-Key',
@@ -100,6 +118,7 @@ export async function buildApp({ config, db, checkDatabase }: AppDependencies) {
       }),
   });
   await app.register(contentRoutes, { prefix: '/api/v1', db });
+  await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
 
   return app;
 }

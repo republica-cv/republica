@@ -17,7 +17,7 @@ import {
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 const authorSelect = { select: { profile: { select: { displayName: true } } } } as const;
-const authorName = (author: { profile: { displayName: string } | null }) =>
+const authorName = (author: { profile: { displayName: string | null } | null }) =>
   author.profile?.displayName ?? null;
 
 /** Filtro comum de conteúdo visível ao público. */

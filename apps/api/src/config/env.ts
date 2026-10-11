@@ -10,6 +10,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   /** Transaction pooler do Supabase (porta 6543). */
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** URL do projeto Supabase; o emissor dos tokens é <SUPABASE_URL>/auth/v1. */
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** Origens web autorizadas (CORS), separadas por vírgulas. Apps nativas não enviam Origin. */
   CORS_ORIGINS: z
@@ -28,6 +30,7 @@ export interface AppConfig {
   host: string;
   port: number;
   databaseUrl: string;
+  auth: { issuer: string };
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   corsOrigins: string[];
   rateLimit: { max: number; timeWindow: string };
@@ -47,6 +50,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     host: e.HOST,
     port: e.PORT,
     databaseUrl: e.DATABASE_URL,
+    auth: { issuer: `${e.SUPABASE_URL.replace(/\/$/, '')}/auth/v1` },
     logLevel: e.LOG_LEVEL,
     corsOrigins: e.CORS_ORIGINS.split(',')
       .map((o) => o.trim())
