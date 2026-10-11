@@ -72,25 +72,19 @@ Os textos e números das maquetas (Portugal 2050, Lisboa, PIB €252 B, 8.4K cid
 
 Três mãos (Terra, Água, Ar) à volta de uma tocha (Fogo, Dourado): **unidade na diversidade**.
 
-| Variante                   | Uso                                                            |
-| -------------------------- | -------------------------------------------------------------- |
-| Cores completas            | uso principal, fundos claros e escuros                         |
-| Monocromático              | impressão a uma cor, marcas d'água                             |
-| Invertido (branco)         | sobre navy ou sobre fotografia                                 |
-| **Simplificado** (a criar) | favicon, ícones das apps, tamanhos < 48 px; sem as ondas finas |
+**Vetorização fiel do PNG oficial (2026-10-11)**, em [`brand/svg/`](brand/svg/). É uma camada por cor, com os hex **oficiais** da paleta, e inclui as três mãos, os dedos, a tocha, as duas chamas e as ondas de ar. Fidelidade medida contra o original: **96,7 % da silhueta e 98,9 % dos pixels**. Por camada: Terra 98 %, Dourado 97 %, Água 96 %, Fogo 96 %, Ar 96 %.
 
-**Versão simplificada provisória (2026-10-11):** em [`brand/svg/`](brand/svg/), a usar até existir o vetor oficial. As três mãos foram simplificadas em três crescentes (Terra, Água, Ar) à volta da tocha.
+| Ficheiro                       | Uso                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `republica-symbol.svg`         | Símbolo a cores: uso principal, em fundos claros e escuros, e favicon (legível até 32 px)          |
+| `republica-symbol-mono.svg`    | Uma cor (`currentColor`). A separação entre as chamas usa `--republica-mark-cutout` (cor do fundo) |
+| `republica-symbol-inverse.svg` | Branco, para usar sobre navy ou fotografia                                                         |
+| `republica-app-icon.svg`       | Ícone 1024×1024 para iOS, Android, desktop e PWA. É quadrado; cada plataforma aplica a sua máscara |
 
-| Ficheiro                     | Uso                                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------------- |
-| `republica-mark.svg`         | símbolo a cores, favicon                                                                      |
-| `republica-mark-mono.svg`    | uma cor (`currentColor`; recorte da chama via `--republica-mark-cutout`)                      |
-| `republica-mark-inverse.svg` | branco sobre navy ou fotografia                                                               |
-| `republica-app-icon.svg`     | ícone 1024×1024 para iOS, Android, desktop e PWA (quadrado; cada plataforma aplica a máscara) |
-
-O nome "REPÚBLICA" e a tagline são compostos em texto ao lado do símbolo até haver o logótipo completo vetorizado.
-
-**Pendente:** substituir pelo vetor oficial do logótipo completo (símbolo + nome).
+- **Cores:** a chama interior do PNG é ligeiramente mais alaranjada (≈ `#F69E24`) do que o Dourado oficial `#F3B43F`. Usa-se o oficial, para coincidir com os tokens.
+- **Reprodução:** `scripts/brand/` contém os scripts (`vectorize.py` → `variants.py` → `measure.py`, com potrace 1.16). Se o designer entregar um PNG de maior resolução, basta voltar a correr os três.
+- **Nome e tagline:** "REPÚBLICA" e a tagline são compostos em texto ao lado do símbolo.
+- **Pendente:** o vetor oficial do designer (símbolo + nome), quando existir, substitui estes ficheiros.
 
 ## Cor
 
