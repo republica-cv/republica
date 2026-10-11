@@ -1,6 +1,6 @@
 # ADR-006 — Mobile: Expo com UI própria e lógica partilhada
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema

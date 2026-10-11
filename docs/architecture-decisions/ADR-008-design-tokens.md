@@ -1,6 +1,6 @@
 # ADR-008 — Design tokens com fonte única em JSON
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema
@@ -15,7 +15,9 @@ Web (CSS e Tailwind), desktop (CSS) e mobile (objetos JS do React Native) têm d
 
 ## Decisão
 
-Opção 3. `packages/design-system/tokens/*.json` (primitivos → semânticos → por tema). O Style Dictionary gera `tokens.css`, `tailwind-preset.ts` e `tokens.ts` (para RN). Os ficheiros gerados não são editados à mão.
+Opção 3. Os **valores** (cores, fontes, espaços, sombras) são extraídos do painel de UI de referência do fundador, ajustados à paleta da especificação e validados para contraste WCAG AA.
+
+`packages/design-system/tokens/*.json` (primitivos → semânticos → por tema). O Style Dictionary gera `tokens.css`, `tailwind-preset.ts` e `tokens.ts` (para RN). Os ficheiros gerados não são editados à mão.
 
 ## Consequências
 

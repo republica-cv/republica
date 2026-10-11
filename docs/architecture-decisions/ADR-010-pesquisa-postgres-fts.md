@@ -1,6 +1,6 @@
 # ADR-010 — Pesquisa: Postgres full-text primeiro, Meilisearch depois
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema

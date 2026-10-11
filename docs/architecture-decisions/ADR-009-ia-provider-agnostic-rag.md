@@ -1,6 +1,6 @@
 # ADR-009 — IA provider-agnostic com RAG em pgvector
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema

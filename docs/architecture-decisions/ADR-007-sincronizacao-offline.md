@@ -1,6 +1,6 @@
 # ADR-007 — Sincronização: servidor autoritativo + fila offline idempotente
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema

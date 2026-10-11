@@ -1,6 +1,6 @@
 # ADR-005 — Desktop: Tauri 2 com SPA Vite + React
 
-- **Estado:** Proposto
+- **Estado:** Aceite (2026-10-11)
 - **Data:** 2026-10-11
 
 ## Problema
