@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+docs/specification.md
+docs/brand/
+coverage/
+dist/
+.next/
+.turbo/
