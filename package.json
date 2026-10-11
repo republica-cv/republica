@@ -14,7 +14,12 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "db:generate": "pnpm --filter @republica/database db:generate",
+    "db:migrate": "pnpm --filter @republica/database db:migrate",
+    "db:deploy": "pnpm --filter @republica/database db:deploy",
+    "db:seed": "pnpm --filter @republica/database db:seed",
+    "db:studio": "pnpm --filter @republica/database db:studio"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

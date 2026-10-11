@@ -8,21 +8,21 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 
 ## Controlos transversais
 
-| Área         | Controlo                                                                                                               |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Transporte   | HTTPS obrigatório, HSTS com preload, TLS 1.2+                                                                          |
-| Headers web  | CSP restritiva com nonces, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'` |
-| Autenticação | Supabase Auth (bcrypt), MFA TOTP (obrigatório para papéis administrativos), verificação de email                       |
-| Sessões      | JWT de curta duração + refresh token rotativo; revogação por dispositivo; alerta de login num novo dispositivo         |
-| Autorização  | RBAC verificado na API em todas as rotas; testes automáticos de permissões                                             |
-| Validação    | Zod em todas as entradas; Prisma com consultas parametrizadas (sem SQL injection)                                      |
-| XSS          | React escapa por defeito; conteúdo rico do CMS sanitizado no servidor; sem `dangerouslySetInnerHTML` sem sanitização   |
-| CSRF         | Cookies `SameSite=Lax`, `httpOnly` e `Secure` + verificação de `Origin` nas mutações da web                            |
-| Abuso        | Rate limiting, CAPTCHA que respeite a privacidade (ex.: Turnstile) no registo e em denúncias                           |
-| Secrets      | Só em variáveis de ambiente e secrets do CI. A `service_role` do Supabase **nunca** sai do servidor                    |
-| Auditoria    | `audit_logs` só acrescenta (append-only), para ações administrativas, de moderação, finanças e permissões              |
-| Dependências | Dependabot, `pnpm audit`, CodeQL no CI                                                                                 |
-| Backups      | Supabase diário + `pg_dump` externo semanal; teste de restauro trimestral                                              |
+| Área         | Controlo                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transporte   | HTTPS obrigatório, HSTS com preload, TLS 1.2+; ligação à base de dados com TLS verificado contra a CA do Supabase (nunca `rejectUnauthorized: false`) |
+| Headers web  | CSP restritiva com nonces, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`                                |
+| Autenticação | Supabase Auth (bcrypt), MFA TOTP (obrigatório para papéis administrativos), verificação de email                                                      |
+| Sessões      | JWT de curta duração + refresh token rotativo; revogação por dispositivo; alerta de login num novo dispositivo                                        |
+| Autorização  | RBAC verificado na API em todas as rotas; testes automáticos de permissões                                                                            |
+| Validação    | Zod em todas as entradas; Prisma com consultas parametrizadas (sem SQL injection)                                                                     |
+| XSS          | React escapa por defeito; conteúdo rico do CMS sanitizado no servidor; sem `dangerouslySetInnerHTML` sem sanitização                                  |
+| CSRF         | Cookies `SameSite=Lax`, `httpOnly` e `Secure` + verificação de `Origin` nas mutações da web                                                           |
+| Abuso        | Rate limiting, CAPTCHA que respeite a privacidade (ex.: Turnstile) no registo e em denúncias                                                          |
+| Secrets      | Só em variáveis de ambiente e secrets do CI. A `service_role` do Supabase **nunca** sai do servidor                                                   |
+| Auditoria    | `audit_logs` só acrescenta (append-only), para ações administrativas, de moderação, finanças e permissões                                             |
+| Dependências | Dependabot, `pnpm audit`, CodeQL no CI                                                                                                                |
+| Backups      | Supabase diário + `pg_dump` externo semanal; teste de restauro trimestral                                                                             |
 
 ## Supabase: cuidados específicos
 

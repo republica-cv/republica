@@ -7,3 +7,5 @@ dist/
 .turbo/
 packages/design-system/generated/
 packages/design-system/src/generated/
+packages/database/src/generated/
+packages/database/prisma/migrations/

@@ -1,6 +1,6 @@
 # Setup do ambiente de desenvolvimento
 
-> Estado: estrutura do monorepo criada (entrega 1.1). Os comandos `db:*` e as apps ainda não existem; esta página é atualizada a cada entrega.
+> Estado: monorepo (1.1), design system (1.2) e base de dados (1.3) prontos. As apps ainda não existem; esta página é atualizada a cada entrega.
 
 ## Requisitos
 

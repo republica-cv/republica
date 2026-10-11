@@ -1,0 +1,448 @@
+/**
+ * Seed de desenvolvimento (especificação §49).
+ *
+ * - Dados de referência REAIS: papéis RBAC, ilhas e concelhos de Cabo Verde, feature flags.
+ * - Dados DEMO: utilizadores, dispositivos, propostas, notícias, documentos, guardados, sync.
+ *   Todos com `is_demo = true` e títulos começados por "[DEMO]". Nenhum representa uma
+ *   posição oficial do movimento (CLAUDE.md: não inventar conteúdo político).
+ *
+ * Idempotente: pode correr várias vezes. Executar com `pnpm db:seed`.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROLES, ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
+import { createPrismaClient } from '../src/client.ts';
+import type { DocumentCategory, Platform, ProposalStatus } from '../src/generated/prisma/enums.ts';
+
+const rootEnv = join(import.meta.dirname, '..', '..', '..', '.env.local');
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+
+const connectionString = process.env.DIRECT_URL;
+if (!connectionString) throw new Error('DIRECT_URL não definido (ver docs/supabase-setup.md).');
+
+const db = createPrismaClient(connectionString);
+
+const DEMO_NOTE =
+  'Texto de demonstração para testar a interface. Não representa nenhuma posição oficial do movimento.';
+
+// ───────────────────────── Referência: papéis ─────────────────────────
+
+const ROLE_DESCRIPTIONS: Record<Role, string> = {
+  SUPER_ADMIN: 'Administração total da plataforma',
+  ADMIN: 'Administração da plataforma',
+  EDITOR: 'Criação e publicação de conteúdos',
+  MODERATOR: 'Moderação da Ágora e de comentários',
+  ANALYST: 'Acesso a métricas e relatórios agregados',
+  FINANCE: 'Gestão da transparência financeira',
+  REGIONAL_ADMIN: 'Administração de uma ilha',
+  LOCAL_COORDINATOR: 'Coordenação de um concelho ou núcleo local',
+  VOLUNTEER: 'Voluntário',
+  MEMBER: 'Membro do movimento',
+  USER: 'Utilizador registado',
+  ELECTION_COMMISSION: 'Comissão eleitoral (votação vinculativa)',
+  ELECTION_TRUSTEE: 'Guardião de chave eleitoral',
+  IDENTITY_REVIEWER: 'Revisão de verificações de identidade',
+};
+
+// ─────────────── Referência: ilhas e concelhos de Cabo Verde ───────────────
+// 9 ilhas habitadas e 22 concelhos. Freguesias: a carregar de fonte oficial (INE-CV).
+
+const ISLANDS: { slug: string; name: string; municipalities: string[] }[] = [
+  {
+    slug: 'santo-antao',
+    name: 'Santo Antão',
+    municipalities: ['Ribeira Grande', 'Paul', 'Porto Novo'],
+  },
+  { slug: 'sao-vicente', name: 'São Vicente', municipalities: ['São Vicente'] },
+  {
+    slug: 'sao-nicolau',
+    name: 'São Nicolau',
+    municipalities: ['Ribeira Brava', 'Tarrafal de São Nicolau'],
+  },
+  { slug: 'sal', name: 'Sal', municipalities: ['Sal'] },
+  { slug: 'boa-vista', name: 'Boa Vista', municipalities: ['Boa Vista'] },
+  { slug: 'maio', name: 'Maio', municipalities: ['Maio'] },
+  {
+    slug: 'santiago',
+    name: 'Santiago',
+    municipalities: [
+      'Praia',
+      'Ribeira Grande de Santiago',
+      'São Domingos',
+      'Santa Catarina',
+      'São Salvador do Mundo',
+      'Santa Cruz',
+      'São Lourenço dos Órgãos',
+      'São Miguel',
+      'Tarrafal',
+    ],
+  },
+  {
+    slug: 'fogo',
+    name: 'Fogo',
+    municipalities: ['São Filipe', 'Santa Catarina do Fogo', 'Mosteiros'],
+  },
+  { slug: 'brava', name: 'Brava', municipalities: ['Brava'] },
+];
+
+const slugify = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+// ─────────────────────────── Feature flags ───────────────────────────
+
+const FEATURE_FLAGS = [
+  { key: 'pwa.install-prompt', description: 'Convite para instalar a PWA', enabled: true },
+  { key: 'agora', description: 'Ágora (Fase 2)', enabled: false },
+  { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
+  { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
+];
+
+// ─────────────────────────── DEMO ───────────────────────────
+
+const demoId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+const DEMO_USERS: { id: string; name: string; role: Role; island: string; municipality: string }[] =
+  [
+    {
+      id: demoId(1),
+      name: '[DEMO] Ana Administradora',
+      role: 'SUPER_ADMIN',
+      island: 'santiago',
+      municipality: 'praia',
+    },
+    {
+      id: demoId(2),
+      name: '[DEMO] Bruno Editor',
+      role: 'EDITOR',
+      island: 'sao-vicente',
+      municipality: 'sao-vicente',
+    },
+    {
+      id: demoId(3),
+      name: '[DEMO] Carla Moderadora',
+      role: 'MODERATOR',
+      island: 'sal',
+      municipality: 'sal',
+    },
+    {
+      id: demoId(4),
+      name: '[DEMO] Daniel Membro',
+      role: 'MEMBER',
+      island: 'fogo',
+      municipality: 'sao-filipe',
+    },
+    {
+      id: demoId(5),
+      name: '[DEMO] Eva Utilizadora',
+      role: 'USER',
+      island: 'santo-antao',
+      municipality: 'porto-novo',
+    },
+  ];
+
+const DEVICE_PLATFORMS: { platform: Platform; name: string }[] = [
+  { platform: 'web', name: '[DEMO] Navegador' },
+  { platform: 'android', name: '[DEMO] Telemóvel Android' },
+  { platform: 'windows', name: '[DEMO] Computador Windows' },
+];
+
+const PROPOSAL_SECTORS = [
+  'economia',
+  'educacao',
+  'saude',
+  'energia',
+  'ambiente',
+  'agricultura',
+  'turismo',
+  'justica',
+  'juventude',
+  'tecnologia',
+] as const;
+
+const PROPOSAL_STATUSES: ProposalStatus[] = [
+  'public',
+  'in_consultation',
+  'approved',
+  'implementation',
+  'in_review',
+  'public',
+  'completed',
+  'draft',
+  'in_consultation',
+  'archived',
+];
+
+const DOCUMENT_CATEGORIES: DocumentCategory[] = [
+  'manifesto',
+  'statutes',
+  'program',
+  'proposal',
+  'report',
+  'study',
+  'legislation',
+  'speech',
+  'electoral',
+  'transparency',
+];
+
+const POST_CATEGORIES = ['economia', 'educacao', 'ambiente', 'territorio', 'diaspora'] as const;
+
+async function seedReference() {
+  for (const key of ROLES) {
+    await db.role.upsert({
+      where: { key },
+      create: {
+        key,
+        description: ROLE_DESCRIPTIONS[key],
+        requiresMfa: ROLES_REQUIRING_MFA.includes(key),
+      },
+      update: {
+        description: ROLE_DESCRIPTIONS[key],
+        requiresMfa: ROLES_REQUIRING_MFA.includes(key),
+      },
+    });
+  }
+
+  for (const [index, island] of ISLANDS.entries()) {
+    const region = await db.region.upsert({
+      where: { slug: island.slug },
+      create: { slug: island.slug, name: island.name, sortOrder: index },
+      update: { name: island.name, sortOrder: index },
+    });
+    for (const name of island.municipalities) {
+      const slug = slugify(name);
+      await db.municipality.upsert({
+        where: { slug },
+        create: { slug, name, regionId: region.id },
+        update: { name, regionId: region.id },
+      });
+    }
+  }
+
+  for (const flag of FEATURE_FLAGS) {
+    await db.featureFlag.upsert({
+      where: { key: flag.key },
+      create: flag,
+      update: { description: flag.description },
+    });
+  }
+}
+
+async function seedDemo() {
+  const demoUserIds = DEMO_USERS.map((u) => u.id);
+
+  // Limpar DEMO anterior (as versões caem em cascata). audit_logs não é tocado: é só de acrescento.
+  await db.syncOperation.deleteMany({ where: { userId: { in: demoUserIds } } });
+  await db.savedItem.deleteMany({ where: { userId: { in: demoUserIds } } });
+  await db.readingProgress.deleteMany({ where: { userId: { in: demoUserIds } } });
+  await db.proposal.deleteMany({ where: { isDemo: true } });
+  await db.post.deleteMany({ where: { isDemo: true } });
+  await db.document.deleteMany({ where: { isDemo: true } });
+  await db.device.deleteMany({ where: { isDemo: true } });
+  await db.userRole.deleteMany({ where: { userId: { in: demoUserIds } } });
+
+  const municipalities = new Map(
+    (await db.municipality.findMany({ select: { id: true, slug: true } })).map((m) => [
+      m.slug,
+      m.id,
+    ]),
+  );
+  const regions = new Map(
+    (await db.region.findMany({ select: { id: true, slug: true } })).map((r) => [r.slug, r.id]),
+  );
+
+  for (const user of DEMO_USERS) {
+    await db.user.upsert({
+      where: { id: user.id },
+      create: { id: user.id, isDemo: true },
+      update: { isDemo: true, status: 'active', deletedAt: null },
+    });
+    const municipalityId = municipalities.get(user.municipality) ?? null;
+    await db.profile.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id, displayName: user.name, municipalityId },
+      update: { displayName: user.name, municipalityId },
+    });
+    await db.userPreferences.upsert({
+      where: { userId: user.id },
+      create: { userId: user.id },
+      update: {},
+    });
+    await db.userRole.create({ data: { userId: user.id, roleKey: user.role } });
+    if (user.role !== 'USER')
+      await db.userRole.create({ data: { userId: user.id, roleKey: 'USER' } });
+    for (const device of DEVICE_PLATFORMS) {
+      await db.device.create({ data: { userId: user.id, ...device, isDemo: true } });
+    }
+  }
+
+  // Coordenadora local DEMO, com âmbito limitado à ilha de Santiago.
+  await db.userRole.create({
+    data: {
+      userId: demoId(4),
+      roleKey: 'LOCAL_COORDINATOR',
+      scopeRegionId: regions.get('santiago') ?? null,
+      grantedById: demoId(1),
+    },
+  });
+
+  const editor = demoId(2);
+  const allMunicipalityIds = [...municipalities.values()];
+  const now = Date.now();
+  const daysAgo = (d: number) => new Date(now - d * 86_400_000);
+
+  const proposalIds: string[] = [];
+  for (const [i, sector] of PROPOSAL_SECTORS.entries()) {
+    const n = String(i + 1).padStart(2, '0');
+    const status = PROPOSAL_STATUSES[i] ?? 'draft';
+    const proposal = await db.proposal.create({
+      data: {
+        slug: `demo-proposta-${n}`,
+        title: `[DEMO] Proposta de exemplo ${n} — ${sector}`,
+        summary: DEMO_NOTE,
+        problem: DEMO_NOTE,
+        diagnosis: DEMO_NOTE,
+        objective: DEMO_NOTE,
+        solution: DEMO_NOTE,
+        beneficiaries: DEMO_NOTE,
+        estimatedCost: String((i + 1) * 25_000_000),
+        fundingSource: '[DEMO] Fonte de financiamento de exemplo',
+        timelineMonths: 12 + i * 3,
+        indicators: [{ name: '[DEMO] Indicador de exemplo', target: 100, unit: '%' }],
+        sources: [{ title: '[DEMO] Fonte de exemplo', url: 'https://republica.cv/demo' }],
+        sector,
+        priority: (['low', 'medium', 'high'] as const)[i % 3] ?? 'medium',
+        status,
+        municipalityId:
+          i % 4 === 0 ? null : (allMunicipalityIds[i % allMunicipalityIds.length] ?? null),
+        authorId: editor,
+        isDemo: true,
+        publishedAt: status === 'draft' || status === 'in_review' ? null : daysAgo(30 - i * 2),
+      },
+    });
+    await db.proposalVersion.create({
+      data: {
+        proposalId: proposal.id,
+        version: 1,
+        snapshot: { title: proposal.title, summary: proposal.summary, status: proposal.status },
+        changeNote: '[DEMO] Versão inicial',
+        editorId: editor,
+      },
+    });
+    proposalIds.push(proposal.id);
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const n = String(i + 1).padStart(2, '0');
+    await db.post.create({
+      data: {
+        type: i < 7 ? 'news' : 'article',
+        slug: `demo-noticia-${n}`,
+        title: `[DEMO] Notícia de exemplo ${n}`,
+        excerpt: DEMO_NOTE,
+        body: `${DEMO_NOTE}\n\nParágrafo adicional de demonstração.`,
+        category: POST_CATEGORIES[i % POST_CATEGORIES.length] ?? 'economia',
+        status: i === 9 ? 'draft' : 'published',
+        authorId: editor,
+        isDemo: true,
+        publishedAt: i === 9 ? null : daysAgo(i),
+      },
+    });
+  }
+
+  const documentIds: string[] = [];
+  for (const [i, category] of DOCUMENT_CATEGORIES.entries()) {
+    const n = String(i + 1).padStart(2, '0');
+    const document = await db.document.create({
+      data: {
+        slug: `demo-documento-${n}`,
+        title: `[DEMO] Documento de exemplo ${n} — ${category}`,
+        description: DEMO_NOTE,
+        category,
+        tags: ['demo', category],
+        status: 'published',
+        authorId: editor,
+        isDemo: true,
+        publishedAt: daysAgo(40 - i),
+      },
+    });
+    await db.documentVersion.create({
+      data: {
+        documentId: document.id,
+        version: 1,
+        changeNote: '[DEMO] Versão inicial (sem ficheiro)',
+        editorId: editor,
+      },
+    });
+    documentIds.push(document.id);
+  }
+
+  // Guardados, progresso de leitura e operações de sincronização do membro DEMO.
+  const member = demoId(4);
+  const memberDevices = await db.device.findMany({
+    where: { userId: member },
+    orderBy: { platform: 'asc' },
+  });
+  const [firstProposal, secondProposal] = proposalIds;
+  const [firstDocument] = documentIds;
+  if (firstProposal && secondProposal && firstDocument) {
+    await db.savedItem.createMany({
+      data: [
+        { userId: member, targetType: 'proposal', targetId: firstProposal, offline: true },
+        { userId: member, targetType: 'proposal', targetId: secondProposal },
+        { userId: member, targetType: 'document', targetId: firstDocument, offline: true },
+      ],
+    });
+    await db.readingProgress.create({
+      data: { userId: member, targetType: 'document', targetId: firstDocument, progress: '0.4' },
+    });
+    await db.syncOperation.createMany({
+      data: [
+        {
+          userId: member,
+          deviceId: memberDevices[0]?.id ?? null,
+          idempotencyKey: 'demo-op-001',
+          type: 'saved_item.add',
+          status: 'applied',
+          result: { targetId: firstProposal },
+        },
+        {
+          userId: member,
+          deviceId: memberDevices[1]?.id ?? null,
+          idempotencyKey: 'demo-op-002',
+          type: 'preferences.update',
+          status: 'conflict',
+          result: { field: 'theme', resolution: 'latest-wins' },
+        },
+      ],
+    });
+  }
+}
+
+async function main() {
+  await seedReference();
+  await seedDemo();
+  const counts = {
+    papéis: await db.role.count(),
+    ilhas: await db.region.count(),
+    concelhos: await db.municipality.count(),
+    utilizadoresDemo: await db.user.count({ where: { isDemo: true } }),
+    dispositivosDemo: await db.device.count({ where: { isDemo: true } }),
+    propostasDemo: await db.proposal.count({ where: { isDemo: true } }),
+    notíciasDemo: await db.post.count({ where: { isDemo: true } }),
+    documentosDemo: await db.document.count({ where: { isDemo: true } }),
+    featureFlags: await db.featureFlag.count(),
+  };
+  console.warn('Seed concluído:', counts);
+}
+
+try {
+  await main();
+} finally {
+  await db.$disconnect();
+}

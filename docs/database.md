@@ -2,6 +2,23 @@
 
 PostgreSQL gerido pelo Supabase, acedido pelo `apps/api` através do Prisma. O schema vive em `packages/database/prisma/schema.prisma`.
 
+## Como usar (implementado na entrega 1.3)
+
+| Comando (na raiz)  | O que faz                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `pnpm db:migrate`  | Cria e aplica uma nova migração em desenvolvimento a partir de `schema.prisma`  |
+| `pnpm db:deploy`   | Aplica as migrações pendentes (CI, staging, produção)                           |
+| `pnpm db:seed`     | Dados de referência (papéis, ilhas, concelhos, flags) + dados DEMO. Idempotente |
+| `pnpm db:generate` | Gera o cliente Prisma (corre automaticamente no `pnpm install`)                 |
+| `pnpm db:studio`   | Explorador visual da base de dados                                              |
+
+- **Versões:** Prisma **7.10** estável (a tag `latest` do CLI apontava para uma 8.0 RC).
+- **Ligação:** `createPrismaClient(DATABASE_URL)` de `@republica/database`. Usa o adapter `pg` com **TLS verificado** contra a CA pública do Supabase, guardada em `packages/database/certs/` com impressão digital fixada num teste. Nunca se desliga a verificação TLS em ambientes remotos.
+- **Migrações:** o SQL gerado pelo Prisma pode ser completado à mão (RLS, triggers). A migração `init` ativa o RLS em todas as tabelas, retira acesso a `anon` e `authenticated`, e torna `audit_logs` só de acrescento.
+- **Testes de integração** (`src/database.integration.test.ts`) verificam TLS, RLS, privilégios, `audit_logs` e território. Correm dentro de transações anuladas e são ignorados quando não há `DIRECT_URL`.
+- **Utilizadores DEMO:** IDs fixos `00000000-0000-4000-8000-00000000000N`. Na entrega 1.5 são criados os utilizadores correspondentes no Supabase Auth, com os mesmos IDs.
+- **Território:** as 9 ilhas habitadas e os 22 concelhos são dados reais de referência. As freguesias ficam por carregar a partir de fonte oficial (INE-CV).
+
 ## Regras
 
 - **Migrações Prisma são a única forma de mudar o schema.** Nada de alterações no painel do Supabase.

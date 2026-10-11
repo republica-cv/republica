@@ -1,0 +1,632 @@
+// REPÚBLICA — schema da Fase 1 (docs/database.md).
+// Regras: UUID, snake_case na BD, created_at/updated_at em todas as tabelas,
+// só migrações Prisma alteram o schema (ADR-002). Nunca guardar opinião política individual.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum UserStatus {
+  active
+  suspended
+  deleted
+
+  @@map("user_status")
+}
+
+enum Platform {
+  web
+  pwa
+  ios
+  android
+  windows
+  macos
+  linux
+
+  @@map("platform")
+}
+
+enum ThemePreference {
+  system
+  light
+  dark
+
+  @@map("theme_preference")
+}
+
+enum Visibility {
+  public
+  members
+  restricted
+  private
+
+  @@map("visibility")
+}
+
+enum ContentStatus {
+  draft
+  in_review
+  published
+  archived
+
+  @@map("content_status")
+}
+
+enum ProposalStatus {
+  draft
+  in_review
+  public
+  in_consultation
+  approved
+  implementation
+  completed
+  archived
+
+  @@map("proposal_status")
+}
+
+enum ProposalPriority {
+  low
+  medium
+  high
+
+  @@map("proposal_priority")
+}
+
+enum PostType {
+  news
+  article
+
+  @@map("post_type")
+}
+
+enum DocumentCategory {
+  manifesto
+  statutes
+  program
+  proposal
+  report
+  study
+  legislation
+  speech
+  electoral
+  transparency
+
+  @@map("document_category")
+}
+
+enum RegionType {
+  island
+
+  @@map("region_type")
+}
+
+enum SavedTargetType {
+  proposal
+  post
+  document
+
+  @@map("saved_target_type")
+}
+
+enum ConsentType {
+  terms
+  privacy
+  membership
+  analytics
+  ai_history_sync
+  identity_verification
+
+  @@map("consent_type")
+}
+
+enum SyncOperationStatus {
+  applied
+  rejected
+  conflict
+
+  @@map("sync_operation_status")
+}
+
+// ───────────────────── Identidade e acesso ─────────────────────
+
+/// O id é o mesmo do Supabase Auth (auth.users). Credenciais e email vivem no Supabase Auth.
+model User {
+  id        String     @id @db.Uuid
+  status    UserStatus @default(active)
+  isDemo    Boolean    @default(false) @map("is_demo")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  profile         Profile?
+  preferences     UserPreferences?
+  roles           UserRole[]        @relation("UserRoles")
+  grantedRoles    UserRole[]        @relation("UserRoleGrants")
+  devices         Device[]
+  sessions        Session[]
+  consents        Consent[]
+  savedItems      SavedItem[]
+  readingProgress ReadingProgress[]
+  syncOperations  SyncOperation[]
+  proposals       Proposal[]
+  proposalEdits   ProposalVersion[]
+  posts           Post[]
+  documents       Document[]
+  documentEdits   DocumentVersion[]
+  auditLogs       AuditLog[]
+
+  @@map("users")
+}
+
+model Profile {
+  userId         String     @id @map("user_id") @db.Uuid
+  displayName    String     @map("display_name") @db.VarChar(120)
+  avatarKey      String?    @map("avatar_key")
+  bio            String?    @db.VarChar(500)
+  /// Localização aproximada (só concelho), nunca morada (especificação §15, §22).
+  municipalityId String?    @map("municipality_id") @db.Uuid
+  visibility     Visibility @default(members)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  municipality Municipality? @relation(fields: [municipalityId], references: [id], onDelete: SetNull)
+
+  @@index([municipalityId])
+  @@map("profiles")
+}
+
+model Role {
+  /// Chave estável, igual a ROLES em @republica/validation.
+  key         String   @id @db.VarChar(40)
+  description String
+  requiresMfa Boolean  @default(false) @map("requires_mfa")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  /// Ex.: "proposal:publish". Definidas em @republica/auth (entrega 1.5).
+  key         String   @id @db.VarChar(80)
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleKey       String   @map("role_key") @db.VarChar(40)
+  permissionKey String   @map("permission_key") @db.VarChar(80)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  role       Role       @relation(fields: [roleKey], references: [key], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleKey, permissionKey])
+  @@index([permissionKey])
+  @@map("role_permissions")
+}
+
+/// Papel atribuído, opcionalmente limitado a uma ilha ou concelho (REGIONAL_ADMIN, LOCAL_COORDINATOR).
+model UserRole {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  roleKey             String    @map("role_key") @db.VarChar(40)
+  scopeRegionId       String?   @map("scope_region_id") @db.Uuid
+  scopeMunicipalityId String?   @map("scope_municipality_id") @db.Uuid
+  grantedById         String?   @map("granted_by_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  revokedAt           DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user              User          @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  role              Role          @relation(fields: [roleKey], references: [key], onDelete: Restrict)
+  grantedBy         User?         @relation("UserRoleGrants", fields: [grantedById], references: [id], onDelete: SetNull)
+  scopeRegion       Region?       @relation(fields: [scopeRegionId], references: [id], onDelete: Cascade)
+  scopeMunicipality Municipality? @relation(fields: [scopeMunicipalityId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([roleKey])
+  @@map("user_roles")
+}
+
+model Device {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  platform   Platform
+  name       String    @db.VarChar(120)
+  pushToken  String?   @map("push_token")
+  appVersion String?   @map("app_version") @db.VarChar(40)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  isDemo     Boolean   @default(false) @map("is_demo")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions       Session[]
+  syncOperations SyncOperation[]
+
+  @@index([userId])
+  @@map("devices")
+}
+
+/// Espelho das sessões do Supabase Auth, para listar e revogar por dispositivo.
+model Session {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  deviceId      String?   @map("device_id") @db.Uuid
+  authSessionId String?   @unique @map("auth_session_id") @db.Uuid
+  userAgent     String?   @map("user_agent") @db.VarChar(400)
+  /// Hash do IP (nunca o IP em claro).
+  ipHash        String?   @map("ip_hash") @db.VarChar(128)
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([deviceId])
+  @@map("sessions")
+}
+
+model UserPreferences {
+  userId         String          @id @map("user_id") @db.Uuid
+  locale         String          @default("pt-PT") @db.VarChar(10)
+  theme          ThemePreference @default(system)
+  reducedMotion  Boolean         @default(false) @map("reduced_motion")
+  fontScale      Decimal         @default(1.0) @map("font_scale") @db.Decimal(3, 2)
+  /// Categorias que o utilizador aceita sincronizar (docs/synchronization.md).
+  sync           Json            @default("{}")
+  /// Timestamp por campo para resolução de conflitos "vence o mais recente".
+  fieldUpdatedAt Json            @default("{}") @map("field_updated_at")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Consent {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  type        ConsentType
+  textVersion String      @map("text_version") @db.VarChar(40)
+  grantedAt   DateTime    @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedAt   DateTime?   @map("revoked_at") @db.Timestamptz(3)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("consents")
+}
+
+// ───────────────────────── Território ─────────────────────────
+
+/// Nacional → Ilha → Concelho → Freguesia → Núcleo local (architecture.md §7).
+model Region {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String     @unique @db.VarChar(80)
+  name      String     @db.VarChar(120)
+  type      RegionType @default(island)
+  sortOrder Int        @default(0) @map("sort_order")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  municipalities Municipality[]
+  userRoles      UserRole[]
+
+  @@map("regions")
+}
+
+model Municipality {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  regionId  String   @map("region_id") @db.Uuid
+  slug      String   @unique @db.VarChar(80)
+  name      String   @db.VarChar(120)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  region        Region         @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  parishes      Parish[]
+  localChapters LocalChapter[]
+  profiles      Profile[]
+  proposals     Proposal[]
+  userRoles     UserRole[]
+
+  @@index([regionId])
+  @@map("municipalities")
+}
+
+model Parish {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  municipalityId String   @map("municipality_id") @db.Uuid
+  slug           String   @unique @db.VarChar(80)
+  name           String   @db.VarChar(120)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  municipality  Municipality   @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+  localChapters LocalChapter[]
+
+  @@index([municipalityId])
+  @@map("parishes")
+}
+
+model LocalChapter {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  municipalityId String   @map("municipality_id") @db.Uuid
+  parishId       String?  @map("parish_id") @db.Uuid
+  slug           String   @unique @db.VarChar(80)
+  name           String   @db.VarChar(120)
+  description    String?
+  isDemo         Boolean  @default(false) @map("is_demo")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  municipality Municipality @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+  parish       Parish?      @relation(fields: [parishId], references: [id], onDelete: SetNull)
+
+  @@index([municipalityId])
+  @@map("local_chapters")
+}
+
+// ───────────────────────── Conteúdo ─────────────────────────
+
+/// Campos da especificação §12. Valores monetários em escudos (CVE) por defeito.
+model Proposal {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String           @db.VarChar(120)
+  locale             String           @default("pt-PT") @db.VarChar(10)
+  /// Agrupa as traduções da mesma proposta.
+  translationGroupId String           @default(dbgenerated("gen_random_uuid()")) @map("translation_group_id") @db.Uuid
+  title              String           @db.VarChar(200)
+  summary            String           @db.VarChar(600)
+  problem            String
+  diagnosis          String
+  objective          String
+  solution           String
+  beneficiaries      String
+  estimatedCost      Decimal?         @map("estimated_cost") @db.Decimal(16, 2)
+  currency           String           @default("CVE") @db.Char(3)
+  fundingSource      String?          @map("funding_source")
+  /// Prazo de execução em meses.
+  timelineMonths     Int?             @map("timeline_months")
+  /// Indicadores de sucesso: [{ name, target, unit }]
+  indicators         Json             @default("[]")
+  /// Fontes: [{ title, url, publishedAt }] — princípio editorial §55.
+  sources            Json             @default("[]")
+  sector             String           @db.VarChar(60)
+  priority           ProposalPriority @default(medium)
+  status             ProposalStatus   @default(draft)
+  visibility         Visibility       @default(public)
+  municipalityId     String?          @map("municipality_id") @db.Uuid
+  authorId           String           @map("author_id") @db.Uuid
+  version            Int              @default(1)
+  isDemo             Boolean          @default(false) @map("is_demo")
+  publishedAt        DateTime?        @map("published_at") @db.Timestamptz(3)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(3)
+
+  author       User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  municipality Municipality?     @relation(fields: [municipalityId], references: [id], onDelete: SetNull)
+  versions     ProposalVersion[]
+
+  @@unique([slug, locale])
+  @@unique([translationGroupId, locale])
+  @@index([status, publishedAt])
+  @@index([municipalityId, status])
+  @@index([sector, status])
+  @@index([authorId])
+  @@map("proposals")
+}
+
+/// Fotografia imutável de cada versão (histórico de versões, §12).
+model ProposalVersion {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  proposalId String   @map("proposal_id") @db.Uuid
+  version    Int
+  snapshot   Json
+  changeNote String?  @map("change_note") @db.VarChar(500)
+  editorId   String   @map("editor_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  proposal Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  editor   User     @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
+  @@unique([proposalId, version])
+  @@map("proposal_versions")
+}
+
+model Post {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type               PostType      @default(news)
+  slug               String        @db.VarChar(120)
+  locale             String        @default("pt-PT") @db.VarChar(10)
+  translationGroupId String        @default(dbgenerated("gen_random_uuid()")) @map("translation_group_id") @db.Uuid
+  title              String        @db.VarChar(200)
+  excerpt            String        @db.VarChar(400)
+  /// Markdown; sanitizado no servidor antes de renderizar (security.md).
+  body               String
+  category           String        @db.VarChar(60)
+  coverImageKey      String?       @map("cover_image_key")
+  coverImageAlt      String?       @map("cover_image_alt") @db.VarChar(300)
+  status             ContentStatus @default(draft)
+  visibility         Visibility    @default(public)
+  authorId           String        @map("author_id") @db.Uuid
+  version            Int           @default(1)
+  isDemo             Boolean       @default(false) @map("is_demo")
+  publishedAt        DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([slug, locale])
+  @@unique([translationGroupId, locale])
+  @@index([type, status, publishedAt])
+  @@index([category, status])
+  @@map("posts")
+}
+
+model Document {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug               String           @db.VarChar(120)
+  locale             String           @default("pt-PT") @db.VarChar(10)
+  translationGroupId String           @default(dbgenerated("gen_random_uuid()")) @map("translation_group_id") @db.Uuid
+  title              String           @db.VarChar(200)
+  description        String           @db.VarChar(1000)
+  category           DocumentCategory
+  tags               String[]         @default([])
+  status             ContentStatus    @default(draft)
+  visibility         Visibility       @default(public)
+  authorId           String           @map("author_id") @db.Uuid
+  /// Versão em vigor; o ficheiro de cada versão está em document_versions.
+  currentVersion     Int              @default(1) @map("current_version")
+  isDemo             Boolean          @default(false) @map("is_demo")
+  publishedAt        DateTime?        @map("published_at") @db.Timestamptz(3)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(3)
+
+  author   User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  versions DocumentVersion[]
+
+  @@unique([slug, locale])
+  @@unique([translationGroupId, locale])
+  @@index([category, status, publishedAt])
+  @@index([tags], type: Gin)
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId String   @map("document_id") @db.Uuid
+  version    Int
+  /// Chave do ficheiro no Storage (protocolo S3).
+  fileKey    String?  @map("file_key")
+  mimeType   String?  @map("mime_type") @db.VarChar(120)
+  sizeBytes  BigInt?  @map("size_bytes")
+  checksum   String?  @db.VarChar(128)
+  changeNote String?  @map("change_note") @db.VarChar(500)
+  editorId   String   @map("editor_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  editor   User     @relation(fields: [editorId], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, version])
+  @@map("document_versions")
+}
+
+// ───────────────────────── Sistema ─────────────────────────
+
+model SavedItem {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String          @map("user_id") @db.Uuid
+  targetType SavedTargetType @map("target_type")
+  targetId   String          @map("target_id") @db.Uuid
+  /// Guardar também para leitura offline.
+  offline    Boolean         @default(false)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
+  @@map("saved_items")
+}
+
+model ReadingProgress {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String          @map("user_id") @db.Uuid
+  targetType SavedTargetType @map("target_type")
+  targetId   String          @map("target_id") @db.Uuid
+  /// 0 a 1. Em conflito, vence o maior (docs/synchronization.md).
+  progress   Decimal         @default(0) @db.Decimal(5, 4)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@map("reading_progress")
+}
+
+/// Registo das operações da fila offline já aplicadas (idempotência, ADR-007).
+model SyncOperation {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String              @map("user_id") @db.Uuid
+  deviceId       String?             @map("device_id") @db.Uuid
+  idempotencyKey String              @map("idempotency_key") @db.VarChar(80)
+  type           String              @db.VarChar(80)
+  schemaVersion  Int                 @default(1) @map("schema_version")
+  status         SyncOperationStatus
+  result         Json?
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, idempotencyKey])
+  @@index([createdAt])
+  @@map("sync_operations")
+}
+
+/// Só acrescenta: um trigger impede UPDATE e DELETE (security.md).
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(60)
+  entityId   String?  @map("entity_id") @db.VarChar(80)
+  before     Json?
+  after      Json?
+  requestId  String?  @map("request_id") @db.VarChar(80)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model FeatureFlag {
+  key         String   @id @db.VarChar(80)
+  description String
+  enabled     Boolean  @default(false)
+  /// Regras de ativação (plataforma, papel, percentagem…), avaliadas em @republica/feature-flags.
+  rules       Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("feature_flags")
+}
