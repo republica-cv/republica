@@ -96,7 +96,8 @@ Início · Ideias · Propostas · Ágora · Participar · Território · Dados �
 
 | Plataforma | Navegação |
 |---|---|
-| Web | Navbar superior, breadcrumbs, pesquisa global, footer |
+| Web ≥ 1024 px | Sidebar navy persistente + barra superior (pesquisa, notificações, avatar), breadcrumbs, footer ([ADR-011](architecture-decisions/ADR-011-identidade-visual-navegacao.md)) |
+| Web < 1024 px | Barra superior compacta + barra inferior + drawer |
 | Mobile | 5 tabs (Início, Propostas, Ágora, Pesquisa, Perfil) + menu "Mais" |
 | Desktop | Sidebar persistente, command palette (Ctrl/Cmd+K), atalhos |
 
@@ -121,7 +122,7 @@ Início · Ideias · Propostas · Ágora · Participar · Território · Dados �
 | Questão | Impacto |
 |---|---|
 | Domínio oficial | Deep links, emails, URLs da API |
-| Painel de UI de referência (a analisar) | Design system (ADR-008), web, admin, desktop |
-| Identidade visual (logótipo) | Design system |
+| Logótipo em SVG + versão simplificada para ícones | Favicon, ícones das apps, splash |
+| Imagens finais (paisagens de Cabo Verde, pessoas) | Hero, cartões |
 | Variante e ortografia do Kriolu | Localização |
 | Conteúdo oficial (manifesto, programa) | Homepage, Movimento, IA |

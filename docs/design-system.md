@@ -1,96 +1,171 @@
 # Design System
 
-Decisão: [ADR-008](architecture-decisions/ADR-008-design-tokens.md). Implementação em `packages/design-system`.
+Decisões: [ADR-008](architecture-decisions/ADR-008-design-tokens.md) (tokens) e [ADR-011](architecture-decisions/ADR-011-identidade-visual-navegacao.md) (identidade visual e navegação). Implementação em `packages/design-system`.
+
+## Referências oficiais
+
+| Ficheiro | Conteúdo |
+|---|---|
+| [brand/republica-ui.png](brand/republica-ui.png) | **Maqueta oficial da interface** (homepage, sidebar, componentes) |
+| [brand/republica-logo.png](brand/republica-logo.png) | Símbolo oficial |
+| [brand/republica-logo-variantes.png](brand/republica-logo-variantes.png) | Logótipo horizontal, vertical, monocromático e invertido |
+| [brand/republica-design-system-v1.png](brand/republica-design-system-v1.png) | Folha "Design System v1.0": paleta, tipografia, tokens, componentes, movimento |
+
+Os textos e números das maquetas (Portugal 2050, Lisboa, PIB €252 B, 8.4K cidadãos…) são **ilustrativos**. Não se copiam para a app: o contexto é Cabo Verde e os números têm de ser reais ou marcados `[DEMO]`.
 
 ## Direção visual
 
-**Liberdade + Inteligência + Futuro + Humanidade + República.** Premium, editorial, arquitetónico, calmo. Sem excesso de vermelho, bandeiras, neon ou estética cyberpunk.
+**Liberdade + Inteligência + Futuro + Humanidade + República.** Premium, editorial, luminoso, humano. Fotografia de paisagem e de pessoas, cartões com cantos suaves, painéis em vidro discretos sobre imagens.
 
-O logótipo e a identidade oficial ainda não foram entregues. Até lá usa-se o logotipo tipográfico "REPÚBLICA".
+## Símbolo
 
-## Tokens
+Três mãos (Terra, Água, Ar) à volta de uma tocha (Fogo, Dourado): **unidade na diversidade**.
 
-Fonte única: ficheiros JSON em `packages/design-system/tokens/`. Um build gera três saídas:
-
-| Saída | Consumidores |
+| Variante | Uso |
 |---|---|
-| CSS custom properties (`--color-bg-primary`, …) | web, admin, desktop |
-| Preset Tailwind | web, admin, desktop |
-| Objeto TypeScript (tema) | mobile (React Native) |
+| Cores completas | uso principal, fundos claros e escuros |
+| Monocromático | impressão a uma cor, marcas d'água |
+| Invertido (branco) | sobre navy ou sobre fotografia |
+| **Simplificado** (a criar) | favicon, ícones das apps, tamanhos < 48 px; sem as ondas finas |
 
-### Cor
+**Pendente:** os logótipos só existem em PNG. É preciso um **SVG** vetorial (ideal: o ficheiro original do designer; alternativa: vetorização provisória).
 
-Paleta base:
+## Cor
 
-| Nome | Uso |
-|---|---|
-| Deep Navy | fundo principal (escuro) |
-| Midnight | superfícies (escuro) |
-| Graphite | texto secundário, bordas |
-| White | fundo principal (claro), texto (escuro) |
-| Silver | superfícies (claro), divisores |
-| Metallic Gold | acento principal, CTAs |
-| Electric Blue | acento secundário, links, foco |
-| Cyan discreto | dados, gráficos |
-| Green orgânico | sucesso, sustentabilidade |
+### Paleta elemental (oficial)
 
-Tokens semânticos (os componentes usam **só** estes, nunca a paleta diretamente):
+| Token primitivo | Hex | Origem |
+|---|---|---|
+| `terra` | `#8B4E35` | mão castanha |
+| `agua` | `#1261A0` | mão azul |
+| `ar` | `#68C5E8` | mão azul-clara |
+| `fogo` | `#E6532D` | tocha |
+| `dourado` | `#F3B43F` | chama |
+| `grafite` | `#20252B` | texto |
+| `branco` | `#FFFFFB` | fundo claro |
+| `navy` | ≈ `#0B1B33` (valor exato a afinar na 1.2) | sidebar e fundo escuro da maqueta |
 
-```text
---color-bg-primary   --color-bg-secondary   --color-surface
---color-text-primary --color-text-secondary
---color-accent       --color-accent-secondary
---color-border
---color-success      --color-warning        --color-danger
-```
+### Contraste medido (WCAG)
 
-Os valores hexadecimais finais são definidos e validados na entrega 1.2. Cada par texto/fundo tem de cumprir o contraste WCAG AA: **4.5:1 para texto normal** e **3:1 para texto grande e elementos de UI**. Há temas claro e escuro, mais a opção "sistema".
+| Cor | sobre branco | sobre grafite | sobre navy | Regra |
+|---|---|---|---|---|
+| Terra | 6.5 ✅ | 2.4 | 2.7 | texto/ícone só em fundo claro |
+| Água | 6.5 ✅ | 2.4 | 2.7 | links e ações em fundo claro; em fundo escuro usar Ar |
+| Ar | 1.9 ❌ | 7.9 ✅ | 8.8 ✅ | **nunca** texto sobre branco; ótimo em escuro |
+| Fogo | 3.7 ⚠️ | 4.1 ⚠️ | 4.6 ✅ | só texto grande ou acentos; nunca em grandes áreas |
+| Dourado | 1.8 ❌ | 8.4 ✅ | 9.4 ✅ | fundo de botões **com texto escuro**; nunca texto sobre branco |
 
-### Tipografia
+### Tokens semânticos
+
+Os componentes usam **só** estes, nunca os primitivos diretamente.
+
+| Token | Claro | Escuro |
+|---|---|---|
+| `--color-bg-primary` | branco | navy |
+| `--color-bg-secondary` | branco azulado (a afinar) | navy mais claro |
+| `--color-surface` | branco + sombra | grafite/navy elevado |
+| `--color-text-primary` | grafite | branco |
+| `--color-text-secondary` | grafite 70% | branco 70% |
+| `--color-accent` (CTA principal) | **dourado**, texto grafite | **dourado**, texto grafite |
+| `--color-accent-secondary` (links, foco, ações) | água | ar |
+| `--color-border` | prata | branco 12% |
+| `--color-success` | verde orgânico (a definir) | idem, versão clara |
+| `--color-warning` | dourado escuro (a definir) | dourado |
+| `--color-danger` | vermelho distinto do Fogo (a definir) | idem, versão clara |
+| `--color-sidebar-bg` | **navy em ambos os temas** | navy |
+
+Categorias (etiquetas e gráficos), por ordem: água, terra, ar, verde, dourado, fogo. Cada etiqueta leva sempre texto e não depende só da cor.
+
+### Tema
+
+**Segue o sistema** por defeito (claro ou escuro). O utilizador pode escolher Claro, Escuro ou Sistema no Perfil; a preferência sincroniza entre dispositivos.
+
+## Tipografia
 
 | Token | Fonte | Uso |
 |---|---|---|
-| `--font-heading` | Space Grotesk | títulos, hero |
-| `--font-body` | Inter | texto, UI |
-| `--font-editorial` | Cormorant Garamond | citações, manifesto |
+| `--font-editorial` | **Cormorant Garamond** (alternativa: Playfair Display) | hero, citações, títulos editoriais grandes |
+| `--font-heading` | **Sora** (alternativa: Space Grotesk) | títulos de secção, cartões, UI de destaque |
+| `--font-body` | **Inter** | texto, formulários, tabelas |
+| `--font-wordmark` | só no logótipo (imagem/SVG) | "REPÚBLICA" em maiúsculas espaçadas |
 
-As fontes são servidas localmente (self-hosted): `next/font` na web e `expo-font` no mobile. Escala tipográfica fluida com `clamp()` na web; no mobile respeita o tamanho de fonte do sistema.
+Hierarquia da folha oficial:
 
-### Espaço, raio, sombra, movimento
+| Nível | Tamanho | Peso |
+|---|---|---|
+| H1 | 48px | Bold |
+| H2 | 36px | Bold |
+| H3 | 28px | SemiBold |
+| H4 | 22px | SemiBold |
+| H5 | 18px | Medium |
+| H6 | 16px | Medium |
+
+Escala fluida na web (`clamp()`); no mobile respeita o tamanho de fonte do sistema. Fontes self-hosted (`next/font`, `expo-font`).
+
+## Espaço, raio, sombra, movimento (folha oficial)
 
 ```text
---space-1 4px  --space-2 8px  --space-3 12px --space-4 16px
+--space-1 4px  --space-2 8px  --space-3 12px  --space-4 16px
 --space-6 24px --space-8 32px --space-12 48px --space-16 64px
 
---radius-sm 6px  --radius-md 10px  --radius-lg 16px  --radius-xl 24px
+--radius-sm 4px  --radius-md 8px  --radius-lg 16px  --radius-xl 24px
 
---shadow-sm / --shadow-md / --shadow-lg   (subtis; no escuro, usar realce de borda)
+--shadow-sm / --shadow-md / --shadow-lg   (suaves e azuladas no claro; no escuro, realce de borda)
 
---motion-fast 120ms   --motion-normal 200ms   --motion-slow 400ms
+--motion-fast 200ms   --motion-normal 300ms   --motion-slow 400ms
 easing padrão: cubic-bezier(0.2, 0, 0, 1)
 ```
 
-Com `prefers-reduced-motion` (ou a definição equivalente do sistema), as animações passam a fade simples ou desaparecem.
+**Movimento da marca:** rotação suave do símbolo e "subida da chama" (splash e loading); fluxo contínuo. Com `prefers-reduced-motion`, tudo passa a estático ou fade.
 
-### Breakpoints
+## Iconografia
 
-`mobile < 640` · `tablet 640–1023` · `desktop 1024–1439` · `large 1440–1919` · `ultrawide ≥ 1920`
+Traço aberto, formas circulares, setas de evolução, símbolos cívicos abstratos → **Lucide** (stroke 1.5–2). Os ícones de princípios usam um círculo com fundo suave e o ícone na cor da categoria.
 
-## Componentes
+## Botões
 
-Lista completa na secção 51 da [especificação](specification.md#51-componentes-ui).
+| Variante | Visual |
+|---|---|
+| Primário | fundo dourado, texto grafite, `radius-xl` (pílula), seta → opcional |
+| Secundário | contorno (branco sobre imagem/escuro, grafite sobre claro), pílula |
+| Link | texto água (claro) / ar (escuro) + seta → |
+| Destrutivo | vermelho `danger`; só em ações irreversíveis, sempre com confirmação |
 
-| Package | Base | Plataformas |
-|---|---|---|
-| `packages/ui` | shadcn/ui + Radix (acessibilidade) | web, admin, desktop |
-| `packages/mobile-ui` | React Native | mobile |
-| `packages/desktop-ui` | `ui` | desktop: Sidebar, CommandPalette, atalhos |
+## Breakpoints
 
-Cada componente tem:
+`mobile < 640` · `tablet 640–1023` · `desktop 1024–1439` · `large 1440–1919` · `ultrawide ≥ 1920`. **Mobile first.**
 
-- **Estados:** default, hover, focus-visible, pressed, disabled, loading, erro.
-- **Acessibilidade:** papel ARIA, navegação por teclado, área de toque ≥ 44×44.
-- **Textos:** só chaves i18n, nunca texto fixo.
-- **Documentação:** página de catálogo de componentes (ferramenta a definir na Fase 1).
+## Layout e navegação
+
+| Largura | Navegação |
+|---|---|
+| ≥ 1024 (web e desktop) | **Sidebar navy persistente** (logótipo, secções, cartão "Torne-se membro", utilizador) + barra superior (pesquisa, notificações, avatar) |
+| < 1024 (web) | Barra superior compacta + **barra inferior** (Início, Propostas, Ágora, Pesquisa, Perfil) + menu completo em drawer |
+| Mobile nativo | Tabs inferiores (igual ao web estreito) |
+
+## Componentes identificados na maqueta
+
+Além da lista da secção 51 da [especificação](specification.md#51-componentes-ui):
+
+| Componente | Descrição |
+|---|---|
+| `HeroBanner` | imagem de fundo + título editorial + 2 CTAs + cartão de citação em vidro |
+| `PrincipleStrip` | fila de princípios com ícone circular |
+| `FeaturedProposalCard` | cartão grande com imagem, etiqueta "Destaque", CTA |
+| `ImpactStats` | "O que já alcançámos" (só números reais ou DEMO) |
+| `NewsListItem` | miniatura + categoria + data + título |
+| `AgendaItem` | bloco de data (dia/mês) + título + local/hora |
+| `ProposalListItem` | ícone de categoria, título, etiqueta, resumo, custo, prazo, `StatusBadge` |
+| `StatusBadge` | estado da proposta com ícone + texto + cor |
+| `DebateListItem` | avatar, nome, pergunta, contadores |
+| `IndicatorCard` / `IndicatorBar` | valor, variação, fonte; barra de progresso |
+| `ProgressRing` | indicador circular de meta |
+| `VisionCard` | "Cabo Verde 2050" com imagem e CTA |
+| `AppPromo` | download da app (App Store / Google Play) |
+| `MemberCTA` | cartão na sidebar com barra de progresso |
 
 Os componentes de estado (`EmptyState`, `LoadingState`, `ErrorState`, `OfflineState`, `SyncStatus`) são obrigatórios em todos os ecrãs de dados.
+
+## Imagens
+
+As fotografias da maqueta não estão disponíveis como ficheiros. Na Fase 1 usam-se imagens provisórias marcadas como tal (com licença livre ou geradas e identificadas). As imagens finais (paisagens de Cabo Verde, pessoas reais com consentimento) são escolhidas pela equipa.

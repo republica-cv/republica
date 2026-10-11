@@ -14,6 +14,7 @@ Cada decisão arquitetónica importante fica registada aqui. Um ADR **aceite** p
 | [ADR-008](ADR-008-design-tokens.md) | Design tokens com fonte única em JSON | Aceite |
 | [ADR-009](ADR-009-ia-provider-agnostic-rag.md) | IA provider-agnostic com RAG em pgvector | Aceite |
 | [ADR-010](ADR-010-pesquisa-postgres-fts.md) | Pesquisa: Postgres full-text primeiro, Meilisearch depois | Aceite |
+| [ADR-011](ADR-011-identidade-visual-navegacao.md) | Identidade visual oficial e sidebar na web | Aceite |
 
 **Estados:** Proposto → Aceite → (Substituído por ADR-XXX | Obsoleto).
 
