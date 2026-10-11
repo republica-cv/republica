@@ -11,13 +11,15 @@ Web (CSS e Tailwind), desktop (CSS) e mobile (objetos JS do React Native) têm d
 
 1. **Definir em CSS e copiar à mão para RN:** diverge com o tempo.
 2. **Definir em TypeScript e gerar CSS:** funciona, mas não segue nenhum formato standard.
-3. **JSON no formato W3C Design Tokens + Style Dictionary:** standard, gera CSS vars, preset Tailwind e TS.
+3. **JSON no formato W3C Design Tokens + gerador:** standard, gera CSS vars, tema Tailwind e TS.
 
 ## Decisão
 
 Opção 3. Os **valores** (cores, fontes, espaços, sombras) são extraídos do painel de UI de referência do fundador, ajustados à paleta da especificação e validados para contraste WCAG AA.
 
-`packages/design-system/tokens/*.json` (primitivos → semânticos → por tema). O Style Dictionary gera `tokens.css`, `tailwind-preset.ts` e `tokens.ts` (para RN). Os ficheiros gerados não são editados à mão.
+`packages/design-system/tokens/*.json` (primitivos → semânticos → por tema). Um **gerador próprio** (`scripts/build-tokens.ts`, sem dependências, executado diretamente pelo Node) gera `generated/tokens.css`, `generated/theme.css` (tema Tailwind v4), `src/generated/tokens.ts` (para RN) e `generated/preview.html`. Os ficheiros gerados não são editados à mão; um teste falha se estiverem desatualizados.
+
+**Nota de implementação (entrega 1.2):** o Style Dictionary foi substituído por um gerador próprio porque as saídas necessárias (temas por `data-theme` + `prefers-color-scheme`, aliases Tailwind v4 sem referências circulares, pré-visualização com tabela de contraste) exigiriam formatos personalizados de qualquer forma. O formato dos tokens continua W3C, por isso voltar ao Style Dictionary não obriga a mexer nos tokens.
 
 ## Consequências
 
@@ -31,7 +33,7 @@ Todas.
 
 ## Estratégia de migração
 
-O formato W3C é independente de ferramentas; o Style Dictionary pode ser trocado sem mexer nos tokens.
+O formato W3C é independente de ferramentas; o gerador pode ser trocado (ex.: por Style Dictionary) sem mexer nos tokens.
 
 ## Impacto
 

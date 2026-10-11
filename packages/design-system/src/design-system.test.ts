@@ -1,0 +1,93 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CONTRAST_PAIRS, contrastRatio, tokens } from './index';
+
+const root = join(import.meta.dirname, '..');
+
+describe('contrastRatio', () => {
+  it('calcula os extremos conhecidos', () => {
+    expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5);
+  });
+
+  it('é simétrico', () => {
+    expect(contrastRatio('#1261A0', '#FFFFFB')).toBeCloseTo(contrastRatio('#FFFFFB', '#1261A0'));
+  });
+
+  it('rejeita cores inválidas', () => {
+    expect(() => contrastRatio('red', '#FFFFFF')).toThrow();
+  });
+});
+
+describe.each(['light', 'dark'] as const)('contraste WCAG AA — tema %s', (themeName) => {
+  const theme: Record<string, string> = tokens.color[themeName];
+
+  it.each(CONTRAST_PAIRS.map((p) => [`${p.foreground} / ${p.background}`, p] as const))(
+    '%s',
+    (_label, { foreground, background, minimum }) => {
+      const fg = theme[foreground];
+      const bg = theme[background];
+      expect(fg, `token inexistente: ${foreground}`).toBeDefined();
+      expect(bg, `token inexistente: ${background}`).toBeDefined();
+      expect(contrastRatio(fg ?? '', bg ?? '')).toBeGreaterThanOrEqual(minimum);
+    },
+  );
+});
+
+describe('paleta oficial', () => {
+  it('mantém os valores da folha Design System v1.0', () => {
+    expect(tokens.color.palette).toMatchObject({
+      terra: '#8B4E35',
+      agua: '#1261A0',
+      ar: '#68C5E8',
+      fogo: '#E6532D',
+      dourado: '#F3B43F',
+      grafite: '#20252B',
+      branco: '#FFFFFB',
+    });
+  });
+
+  it('usa o dourado como CTA principal em ambos os temas (ADR-011)', () => {
+    expect(tokens.color.light.accent).toBe('#F3B43F');
+    expect(tokens.color.dark.accent).toBe('#F3B43F');
+  });
+});
+
+describe('ficheiros gerados', () => {
+  it('estão atualizados em relação a tokens/*.json', () => {
+    const files = ['generated/tokens.css', 'generated/theme.css', 'src/generated/tokens.ts'];
+    const before = files.map((f) => readFileSync(join(root, f), 'utf8'));
+    execFileSync(process.execPath, [join(root, 'scripts', 'build-tokens.ts')], { stdio: 'pipe' });
+    const after = files.map((f) => readFileSync(join(root, f), 'utf8'));
+    expect(after, 'corre `pnpm --filter @republica/design-system build:tokens`').toEqual(before);
+  });
+
+  it('expõe todos os tokens semânticos da especificação como variáveis CSS', () => {
+    const css = readFileSync(join(root, 'generated', 'tokens.css'), 'utf8');
+    for (const name of [
+      '--color-bg-primary',
+      '--color-bg-secondary',
+      '--color-surface',
+      '--color-text-primary',
+      '--color-text-secondary',
+      '--color-accent',
+      '--color-accent-secondary',
+      '--color-border',
+      '--color-success',
+      '--color-warning',
+      '--color-danger',
+      '--font-heading',
+      '--font-body',
+      '--font-editorial',
+      '--radius-sm',
+      '--radius-xl',
+      '--shadow-md',
+      '--motion-fast',
+      '--motion-slow',
+    ]) {
+      expect(css).toContain(`${name}:`);
+    }
+  });
+});

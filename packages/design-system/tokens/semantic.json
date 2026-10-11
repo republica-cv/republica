@@ -1,0 +1,153 @@
+{
+  "$description": "Tokens semânticos por tema. Os componentes usam só estes (docs/design-system.md).",
+  "light": {
+    "$type": "color",
+    "bg-primary": {
+      "$value": "{color.branco}"
+    },
+    "bg-secondary": {
+      "$value": "{color.prata-100}"
+    },
+    "surface": {
+      "$value": "{color.white}"
+    },
+    "text-primary": {
+      "$value": "{color.grafite}"
+    },
+    "text-secondary": {
+      "$value": "{color.slate-600}"
+    },
+    "text-on-accent": {
+      "$value": "{color.grafite}"
+    },
+    "accent": {
+      "$value": "{color.dourado}"
+    },
+    "accent-hover": {
+      "$value": "{color.dourado-hover}"
+    },
+    "accent-secondary": {
+      "$value": "{color.agua}"
+    },
+    "border": {
+      "$value": "{color.prata-200}"
+    },
+    "focus": {
+      "$value": "{color.agua}"
+    },
+    "success": {
+      "$value": "{color.verde-700}"
+    },
+    "warning": {
+      "$value": "{color.ambar-700}"
+    },
+    "danger": {
+      "$value": "{color.vermelho-700}"
+    },
+    "sidebar-bg": {
+      "$value": "{color.navy-900}"
+    },
+    "sidebar-text": {
+      "$value": "{color.branco}"
+    },
+    "sidebar-text-muted": {
+      "$value": "{color.slate-300}"
+    },
+    "sidebar-active": {
+      "$value": "{color.agua}"
+    },
+    "category-1": {
+      "$value": "{color.agua}"
+    },
+    "category-2": {
+      "$value": "{color.terra}"
+    },
+    "category-3": {
+      "$value": "{color.verde-700}"
+    },
+    "category-4": {
+      "$value": "{color.fogo}"
+    },
+    "category-5": {
+      "$value": "{color.ar-750}"
+    },
+    "category-6": {
+      "$value": "{color.dourado-750}"
+    }
+  },
+  "dark": {
+    "$type": "color",
+    "bg-primary": {
+      "$value": "{color.navy-900}"
+    },
+    "bg-secondary": {
+      "$value": "{color.navy-800}"
+    },
+    "surface": {
+      "$value": "{color.navy-700}"
+    },
+    "text-primary": {
+      "$value": "{color.branco}"
+    },
+    "text-secondary": {
+      "$value": "{color.slate-300}"
+    },
+    "text-on-accent": {
+      "$value": "{color.grafite}"
+    },
+    "accent": {
+      "$value": "{color.dourado}"
+    },
+    "accent-hover": {
+      "$value": "{color.dourado-hover-dark}"
+    },
+    "accent-secondary": {
+      "$value": "{color.ar}"
+    },
+    "border": {
+      "$value": "{color.navy-600}"
+    },
+    "focus": {
+      "$value": "{color.ar}"
+    },
+    "success": {
+      "$value": "{color.verde-300}"
+    },
+    "warning": {
+      "$value": "{color.dourado}"
+    },
+    "danger": {
+      "$value": "{color.vermelho-300}"
+    },
+    "sidebar-bg": {
+      "$value": "{color.navy-900}"
+    },
+    "sidebar-text": {
+      "$value": "{color.branco}"
+    },
+    "sidebar-text-muted": {
+      "$value": "{color.slate-300}"
+    },
+    "sidebar-active": {
+      "$value": "{color.agua}"
+    },
+    "category-1": {
+      "$value": "{color.ar}"
+    },
+    "category-2": {
+      "$value": "{color.terra-300}"
+    },
+    "category-3": {
+      "$value": "{color.verde-300}"
+    },
+    "category-4": {
+      "$value": "{color.dourado}"
+    },
+    "category-5": {
+      "$value": "{color.fogo}"
+    },
+    "category-6": {
+      "$value": "{color.agua-300}"
+    }
+  }
+}

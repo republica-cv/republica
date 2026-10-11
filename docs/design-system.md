@@ -2,6 +2,57 @@
 
 Decisões: [ADR-008](architecture-decisions/ADR-008-design-tokens.md) (tokens) e [ADR-011](architecture-decisions/ADR-011-identidade-visual-navegacao.md) (identidade visual e navegação). Implementação em `packages/design-system`.
 
+## Como usar (implementado na entrega 1.2)
+
+| Onde                                  | Como                                                                                                                |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Fonte dos tokens                      | `packages/design-system/tokens/primitives.json` e `semantic.json` (formato W3C). **Só se editam estes.**            |
+| Regenerar                             | `pnpm --filter @republica/design-system build:tokens`                                                               |
+| Pré-visualização                      | Abrir `packages/design-system/generated/preview.html` no navegador: paleta, tipografia, temas e tabela de contraste |
+| App web, admin, desktop (Tailwind v4) | `@import 'tailwindcss';` + `@import '@republica/design-system/theme.css';`                                          |
+| CSS sem Tailwind                      | `@import '@republica/design-system/tokens.css';`                                                                    |
+| Mobile (React Native) e JS            | `import { tokens } from '@republica/design-system'` → `tokens.color.light.accent`, `tokens.space[4]`…               |
+| Componentes React DOM                 | `import { Button, Card, StatusBadge } from '@republica/ui'`                                                         |
+| Mudar tema                            | Atributo `data-theme="light" \| "dark"` no `<html>`; sem atributo, segue o sistema                                  |
+
+### Classes Tailwind de cor
+
+Os nomes Tailwind são aliases dos tokens semânticos. São diferentes dos nomes das variáveis CSS para evitar referências circulares.
+
+| Classe (ex.: `bg-…`, `text-…`)                                   | Token                                      |
+| ---------------------------------------------------------------- | ------------------------------------------ |
+| `canvas`, `canvas-subtle`, `card`                                | `bg-primary`, `bg-secondary`, `surface`    |
+| `fg`, `fg-muted`                                                 | `text-primary`, `text-secondary`           |
+| `brand`, `brand-hover`, `on-brand`                               | `accent`, `accent-hover`, `text-on-accent` |
+| `link`, `line`, `focus-ring`                                     | `accent-secondary`, `border`, `focus`      |
+| `positive`, `caution`, `negative`                                | `success`, `warning`, `danger`             |
+| `sidebar`, `sidebar-fg`, `sidebar-fg-muted`, `sidebar-active-bg` | `sidebar-*`                                |
+| `cat-1` … `cat-6`                                                | `category-1` … `category-6`                |
+
+Tipografia: `text-h1` … `text-h6`, `text-body-lg`, `text-body`, `text-body-sm`, `text-caption` (tamanho, altura de linha e peso). Fontes: `font-heading`, `font-body`, `font-editorial`. Espaçamento: a escala por defeito do Tailwind (`p-1` = 4px … `p-16` = 64px) coincide com os tokens.
+
+### Garantias automáticas (testes)
+
+- **Contraste WCAG AA** de todos os pares texto/fundo, links, estados, foco, sidebar e categorias, **nos dois temas**.
+- Os ficheiros gerados estão sincronizados com os JSON.
+- Todas as classes de tema usadas pelos componentes existem no Tailwind (apanha gralhas e tokens removidos).
+- Componentes sem violações axe-core; área de toque ≥ 44px; ativação por teclado.
+
+### Categorias (gráficos e etiquetas)
+
+| Categoria | Claro                    | Escuro                |
+| --------- | ------------------------ | --------------------- |
+| 1         | Água `#1261A0`           | Ar `#68C5E8`          |
+| 2         | Terra `#8B4E35`          | Terra clara `#C98B6C` |
+| 3         | Verde `#2E7D4F`          | Verde claro `#5FD38D` |
+| 4         | Fogo `#E6532D`           | Dourado `#F3B43F`     |
+| 5         | Ar escuro `#1B7FA8`      | Fogo `#E6532D`        |
+| 6         | Dourado escuro `#A87410` | Água clara `#6FA8DC`  |
+
+O Ar e o Dourado originais não atingem 3:1 sobre branco, e a Terra e a Água não o atingem sobre navy; daí as variantes.
+
+Componentes React Native (`packages/mobile-ui`) são criados na entrega 1.9, com os mesmos tokens.
+
 ## Referências oficiais
 
 | Ficheiro                                                                     | Conteúdo                                                                       |

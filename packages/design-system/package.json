@@ -1,0 +1,21 @@
+{
+  "name": "@republica/design-system",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens da REPÚBLICA: fonte única para web, desktop e mobile (ADR-008).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.css": "./generated/theme.css"
+  },
+  "scripts": {
+    "build:tokens": "node scripts/build-tokens.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

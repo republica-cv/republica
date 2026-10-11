@@ -5,3 +5,5 @@ coverage/
 dist/
 .next/
 .turbo/
+packages/design-system/generated/
+packages/design-system/src/generated/
