@@ -34,6 +34,7 @@ Domínio oficial: **`republica.cv`**. O registo e a gestão do DNS cabem ao movi
 | `api.republica.cv` | Railway | API `/api/v1`, `/health`, `/ready` |
 | `auth.republica.cv` | Supabase (custom domain, add-on pago) | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth |
 | `media.republica.cv` | Storage / CDN | Ficheiros públicos (documentos, imagens) |
+| `vote.republica.cv` | Belenios (Railway ou VPS) | Votação vinculativa (Fase 2B) |
 | `updates.republica.cv` | GitHub Releases ou estático | Manifesto de atualizações do desktop |
 | `staging.republica.cv`, `api.staging.republica.cv` | Vercel / Railway | Ambiente de staging |
 

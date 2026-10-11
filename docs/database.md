@@ -42,14 +42,30 @@ O Supabase guarda as credenciais no schema `auth` (`auth.users`). A nossa tabela
 | Tabela | Notas |
 |---|---|
 | `comments` | polimórfica (alvo: tipo + id), hierarquia por `parent_id` |
-| `votes` | única por utilizador e alvo |
-| `polls`, `poll_options`, `poll_votes` | — |
-| `consultations`, `consultation_responses` | — |
+| `endorsements` | apoios (nível 1), únicos por utilizador e alvo. Substitui `votes` da especificação, para não confundir com votação ([voting.md](voting.md)) |
+| `polls`, `poll_options`, `poll_participations`, `poll_answers` | sondagens; participação e resposta **sem ligação** entre si |
+| `consultations`, `consultation_questions`, `consultation_participations`, `consultation_answers` | consultas; idem |
 | `events`, `event_registrations` | capacidade, estado da inscrição |
 | `memberships` | estado, data de adesão, consentimento |
 | `volunteers`, `volunteer_skills`, `volunteer_opportunities` | localização só ao nível do município |
 | `groups`, `group_members` | Ágora |
 | `reputation_events` | reputação não financeira, apenas informativa |
+
+### Votação
+
+Níveis e regras em [voting.md](voting.md). Os **boletins vinculativos não existem nesta base de dados**: vivem cifrados no Belenios.
+
+| Tabela | Notas |
+|---|---|
+| `identity_verifications` | estado, fornecedor, referência, nível, `verified_at`, `expires_at`, `document_hash` (HMAC, para duplicados). **Sem imagens nem dados do documento** |
+| `elections` | título, tipo de boletim, âmbito, regras de elegibilidade, calendário, estado, `belenios_election_id` |
+| `election_options` | candidatos ou opções (cópia para mostrar; a fonte de verdade é o Belenios) |
+| `election_roles` | comissão e guardiões por eleição |
+| `electoral_rolls` | caderno congelado: eleição, membro, hash de congelamento; imutável depois de "Caderno congelado" |
+| `election_participations` | votou / não votou (se os estatutos o permitirem), sem sentido de voto |
+| `election_results` | resultados publicados, número de votantes, link para a prova verificável |
+
+Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam em `audit_logs`. Um trigger impede alterações ao caderno depois de congelado.
 
 ### Território
 `regions`, `municipalities`, `parishes`, `local_chapters`, `diaspora_communities`.

@@ -24,6 +24,9 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
 | Rascunhos (propostas, posts) | Versão otimista (`If-Match`). Em conflito, o utilizador escolhe entre as duas versões |
 | Estado de onboarding | Vence o passo mais avançado |
 | Conversas IA | Só acrescentam (fase 4), se o utilizador ativar a sincronização |
+| Respostas a sondagens e consultas | Só acrescentam; rejeitadas se a sondagem ou consulta já fechou (o utilizador é avisado) |
+
+**Exceção:** votos vinculativos (nível 4) **nunca** entram na fila offline. Exigem ligação e confirmação imediata do servidor de voto ([voting.md](voting.md)).
 
 ## Fluxo de escrita
 

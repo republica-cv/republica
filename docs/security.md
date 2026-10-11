@@ -43,6 +43,8 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 | Sincronização | Replay, operações forjadas | Chave de idempotência + autenticação + autorização por operação |
 | Armazenamento offline | Dispositivo perdido ou partilhado | Guardar só conteúdo público e preferências; limpar no logout e na revogação remota |
 | Atualizações | Supply chain | Builds reprodutíveis no CI, assinatura de código, EAS Update com assinatura de código |
+| Votação vinculativa | Quebra de sigilo, voto duplo, manipulação do caderno ou do apuramento, coação | Belenios (cifra no cliente, chave repartida, urna verificável); caderno congelado e auditado; separação de funções; revotação; pentest antes do primeiro uso ([voting.md](voting.md)) |
+| Verificação de identidade | Fuga de documentos e biometria, contas duplicadas | Não guardamos imagens; HMAC do nº de documento; DPA com o fornecedor; DPIA antes de ativar ([ADR-013](architecture-decisions/ADR-013-verificacao-identidade-kyc.md)) |
 | IA | Prompt injection através de documentos, fuga de dados | Fontes só de documentos aprovados; o modelo não tem ferramentas com efeitos; sem dados pessoais no contexto |
 
 ## Moderação e decisões sensíveis

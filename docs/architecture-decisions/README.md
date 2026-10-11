@@ -15,6 +15,8 @@ Cada decisão arquitetónica importante fica registada aqui. Um ADR **aceite** p
 | [ADR-009](ADR-009-ia-provider-agnostic-rag.md) | IA provider-agnostic com RAG em pgvector | Aceite |
 | [ADR-010](ADR-010-pesquisa-postgres-fts.md) | Pesquisa: Postgres full-text primeiro, Meilisearch depois | Aceite |
 | [ADR-011](ADR-011-identidade-visual-navegacao.md) | Identidade visual oficial e sidebar na web | Aceite |
+| [ADR-012](ADR-012-niveis-de-voto-belenios.md) | Quatro níveis de voto; Belenios para votação vinculativa | Aceite |
+| [ADR-013](ADR-013-verificacao-identidade-kyc.md) | Verificação de identidade por documento + selfie | Aceite |
 
 **Estados:** Proposto → Aceite → (Substituído por ADR-XXX | Obsoleto).
 

@@ -25,6 +25,25 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 
 Ágora (debates, grupos), comentários, consultas, polls, eventos e agenda, voluntariado com matching, fluxo de membros, notificações (email, push, internas), deep links completos, partilha nativa, moderação híbrida, `apps/civic`.
 
+Inclui os níveis 1 a 3 de voto: apoios, sondagens e consultas ([voting.md](voting.md)).
+
+## Fase 2B — Votação vinculativa
+
+Nível 4 de voto com Belenios e verificação de identidade (ADR-012, ADR-013). Ordem:
+
+1. parecer jurídico;
+2. spike Belenios;
+3. verificação de identidade;
+4. eleições e caderno eleitoral;
+5. comissão, guardiões e chaves;
+6. cabine de voto no `apps/civic`;
+7. resultados verificáveis;
+8. testes de carga e pentest externo;
+9. eleição piloto não vinculativa;
+10. primeira votação vinculativa.
+
+Plano detalhado em [voting.md](voting.md#plano-de-execução).
+
 ## Fase 3 — Transparência e dados
 
 Finanças (receitas, despesas, doações, fornecedores), Observatório (datasets e indicadores com fonte), dashboards, exportação (CSV, PDF), offline para relatórios guardados, Território e Diáspora.
@@ -47,6 +66,7 @@ Observabilidade completa, CDN, Redis, Meilisearch, filas dedicadas, segurança a
 |---|---|
 | 1 | Conta Supabase (Free), conta GitHub |
 | 2 | Fornecedor de email (SMTP) com DNS de `republica.cv` (SPF, DKIM, DMARC) |
+| 2B | Jurista (parecer sobre voto eletrónico); fornecedor de verificação de identidade (custo por verificação); alojamento do Belenios; pentest externo; guardiões da comissão eleitoral |
 | 4 | Chave de API de pelo menos um fornecedor de IA; documentos oficiais |
 | 5 | Apple Developer (99 USD/ano), Google Play (25 USD), certificado de assinatura Windows, conta Expo |
 | Produção | Supabase Pro (desde 25 USD/mês), hosting web e API |

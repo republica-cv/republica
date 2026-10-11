@@ -46,6 +46,7 @@ Toda a infraestrutura pode ser migrada para um VPS próprio ([ADR-002](docs/arch
 | [design-system.md](docs/design-system.md) | Tokens, tipografia, componentes |
 | [mobile.md](docs/mobile.md) · [desktop.md](docs/desktop.md) · [pwa.md](docs/pwa.md) | Plataformas |
 | [ai.md](docs/ai.md) | Assistente da República (RAG) |
+| [voting.md](docs/voting.md) | Sistema de voto: apoios, sondagens, consultas, votação vinculativa |
 | [accessibility.md](docs/accessibility.md) · [localization.md](docs/localization.md) | Acessibilidade e idiomas |
 | [deployment.md](docs/deployment.md) | Ambientes, CI/CD, distribuição |
 | [contributing.md](docs/contributing.md) | Regras de contribuição e Definition of Done |

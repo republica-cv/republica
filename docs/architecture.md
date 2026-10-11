@@ -35,7 +35,7 @@
       ⇣ migrável para VPS: Supabase self-hosted ou Postgres + MinIO + auth
 ```
 
-Serviços externos: email transacional (SMTP, ex.: Resend), push (Expo Push, Web Push, notificações nativas do Tauri), fornecedores de IA (OpenAI, Anthropic, outros), observabilidade (a definir).
+Serviços externos: Belenios para votação vinculativa (`vote.republica.cv`, ADR-012), verificação de identidade (ADR-013), email transacional (SMTP, ex.: Resend), push (Expo Push, Web Push, notificações nativas do Tauri), fornecedores de IA (OpenAI, Anthropic, outros), observabilidade (a definir).
 
 ## 3. Estrutura do monorepo
 
@@ -47,7 +47,7 @@ republica/
 │   ├── admin/        Next.js: painel interno e CMS
 │   ├── mobile/       Expo + Expo Router                          (ADR-006)
 │   ├── desktop/      Tauri 2 + Vite + React                       (ADR-005)
-│   ├── civic/        consultas e assembleias (fase 2)
+│   ├── civic/        consultas, assembleias e cabine de voto (fases 2 e 2B)  (ADR-012)
 │   └── docs/         documentação pública (fase posterior)
 ├── packages/
 │   ├── design-system/  tokens JSON → CSS vars, preset Tailwind, tema RN (ADR-008)
@@ -66,6 +66,7 @@ republica/
 │   ├── ai/             interface provider-agnostic e RAG         (ADR-009)
 │   ├── analytics/      eventos sem dados pessoais
 │   ├── deep-links/     mapa de rotas partilhado
+│   ├── identity/       adapter de verificação de identidade (KYC)   (ADR-013)
 │   ├── feature-flags/  avaliação de flags
 │   └── config/         tsconfig, eslint, variáveis de ambiente
 ├── infrastructure/   configuração de deploy e self-hosting futuro
