@@ -40,7 +40,7 @@ pnpm --filter @republica/desktop tauri dev
 ## Supabase de desenvolvimento
 
 1. Criar um projeto em supabase.com, região UE (Frankfurt ou Londres).
-2. Copiar para `.env.local`: URL do projeto, anon key, service role key (**só no servidor**) e connection strings (pooler e direta).
+2. Copiar para `.env.local`: URL do projeto, publishable key, secret key (**só no servidor**) e connection strings (transaction e session pooler). Guia passo a passo em [supabase-setup.md](supabase-setup.md).
 3. O plano Free pausa o projeto após 1 semana sem uso. Basta reativá-lo no painel.
 4. **Nunca alterar tabelas no painel.** Todas as mudanças são migrações Prisma (ver [database.md](database.md)).
 

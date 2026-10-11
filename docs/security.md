@@ -26,7 +26,7 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 
 ## Supabase: cuidados específicos
 
-- **RLS ativo em todas as tabelas, sem políticas para `anon` ou `authenticated`.** Os clientes não acedem às tabelas; só a API o faz, com credenciais de servidor. Mesmo que a anon key seja extraída de uma app, não dá acesso a dados.
+- **RLS ativo em todas as tabelas, sem políticas para `anon` ou `authenticated`.** Os clientes não acedem às tabelas; só a API o faz, com credenciais de servidor. Mesmo que a publishable key seja extraída de uma app, não dá acesso a dados.
 - Buckets do Storage privados por defeito. Ficheiros públicos (documentos publicados) num bucket público separado. Uploads com URLs assinados emitidos pela API.
 - O acesso direto à base de dados fica limitado ao IP do servidor da API quando o plano o permitir.
 

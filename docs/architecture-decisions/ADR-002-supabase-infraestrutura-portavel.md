@@ -51,5 +51,5 @@ Em ambas: janela de manutenção curta; atualizar os redirects OAuth. As apps in
 ## Impacto
 
 - **Manutenção:** baixa enquanto for gerido; após a migração, backups, patches e monitorização passam a ser nossa responsabilidade.
-- **Segurança:** RLS ativo e sem políticas para clientes; a service role só existe no servidor ([security.md](../security.md)).
+- **Segurança:** RLS ativo e sem políticas para clientes; a secret key só existe no servidor ([security.md](../security.md)).
 - **Performance:** usar o pooler (Supavisor) para a API; ligação direta só para migrações.
