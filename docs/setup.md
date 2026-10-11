@@ -1,0 +1,56 @@
+# Setup do ambiente de desenvolvimento
+
+> Os comandos `pnpm` abaixo passam a existir na entrega 1.1. Esta página é atualizada à medida que forem criados.
+
+## Requisitos
+
+| Ferramenta | Versão | Uso |
+|---|---|---|
+| Node.js | ≥ 22 LTS | Todo o monorepo |
+| pnpm | ≥ 9 | Gestor de pacotes |
+| Git | recente | Controlo de versões |
+| Rust (rustup) | stable | Desktop (Tauri) |
+| Windows: VS Build Tools 2022 (C++) + WebView2 | — | Compilar o Tauri em Windows |
+| macOS: Xcode Command Line Tools | — | Tauri e iOS |
+| Linux: `webkit2gtk`, `libayatana-appindicator` | — | Tauri em Linux |
+| Expo Go (no telemóvel) | — | Testar o mobile sem emulador |
+| Docker | opcional | Não é necessário: desenvolvemos contra um projeto Supabase na cloud |
+
+## Passos
+
+```bash
+git clone <repo> republica
+cd republica
+pnpm install
+cp .env.example .env.local      # preencher com os valores do projeto Supabase de desenvolvimento
+pnpm db:migrate                 # aplica migrações Prisma
+pnpm db:seed                    # dados DEMO
+pnpm dev                        # arranca api + web + admin
+```
+
+Por aplicação:
+
+```bash
+pnpm --filter @republica/api dev
+pnpm --filter @republica/web dev
+pnpm --filter @republica/mobile start     # ler o QR code com o Expo Go
+pnpm --filter @republica/desktop tauri dev
+```
+
+## Supabase de desenvolvimento
+
+1. Criar um projeto em supabase.com, região UE (Frankfurt ou Londres).
+2. Copiar para `.env.local`: URL do projeto, anon key, service role key (**só no servidor**) e connection strings (pooler e direta).
+3. O plano Free pausa o projeto após 1 semana sem uso. Basta reativá-lo no painel.
+4. **Nunca alterar tabelas no painel.** Todas as mudanças são migrações Prisma (ver [database.md](database.md)).
+
+## Variáveis de ambiente
+
+O ficheiro `.env.example` lista todas as variáveis, sem valores reais. Há quatro ambientes: `development`, `test`, `staging` e `production`. Os secrets de staging e produção vivem no GitHub Actions e no hosting, nunca no repositório.
+
+## Máquina de referência
+
+O desenvolvimento inicial é feito num i5 com 16 GB de RAM. Recomendações:
+
+- Builds mobile via **EAS na cloud**, e testes com Expo Go num telemóvel real em vez de emulador.
+- Correr as apps uma de cada vez quando o Tauri estiver a compilar.

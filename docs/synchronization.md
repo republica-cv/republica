@@ -1,0 +1,64 @@
+# Sincronização entre dispositivos e offline
+
+Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Implementação em `packages/offline`.
+
+## Modelo
+
+- **O servidor é a autoridade.** Os clientes guardam cópias locais e uma fila de operações pendentes.
+- **Armazenamento local:**
+
+| Plataforma | Armazenamento |
+|---|---|
+| Web / PWA | IndexedDB (via Dexie) + Cache Storage do service worker |
+| Mobile | SQLite (`expo-sqlite`); tokens em `expo-secure-store` |
+| Desktop | SQLite (plugin SQL do Tauri); tokens no keychain do sistema operativo |
+
+## O que sincroniza
+
+| Dado | Estratégia de conflito |
+|---|---|
+| Preferências (idioma, tema, acessibilidade) | Por campo, vence a alteração mais recente (timestamp do servidor) |
+| Itens guardados, seguir | Conjunto: adicionar e remover são operações independentes e idempotentes |
+| Progresso de leitura | Vence o maior progresso |
+| Comentários, votos, inscrições em eventos | Só acrescentam; o servidor rejeita duplicados por chave de idempotência ou restrição única |
+| Rascunhos (propostas, posts) | Versão otimista (`If-Match`). Em conflito, o utilizador escolhe entre as duas versões |
+| Estado de onboarding | Vence o passo mais avançado |
+| Conversas IA | Só acrescentam (fase 4), se o utilizador ativar a sincronização |
+
+## Fluxo de escrita
+
+```text
+ação do utilizador
+ → validação local (Zod)
+ → atualização otimista da UI
+ → operação na fila local { id, idempotencyKey, tipo, payload, tentativas, criadoEm }
+ → envio quando online, por ordem
+     ✓ 2xx  → remover da fila, aplicar a resposta do servidor
+     ✗ 409  → conflito → resolver segundo a tabela acima
+     ✗ 4xx  → falha definitiva → reverter e avisar o utilizador
+     ✗ 5xx / rede → retry com backoff exponencial + jitter (máx. ~1 h entre tentativas)
+```
+
+## Fluxo de leitura (pull incremental)
+
+`GET /api/v1/sync/changes?since=<cursor>` devolve as alterações feitas desde o cursor nas coleções que o utilizador sincroniza, mais o novo cursor. Chamado:
+
+- no arranque e ao voltar online;
+- quando a app regressa ao primeiro plano;
+- quando chega um sinal do Realtime ou de uma notificação push.
+
+## Estado visível ao utilizador
+
+O componente `SyncStatus` mostra sempre um de quatro estados: **Sincronizado** · **A sincronizar (n)** · **Offline, n ações pendentes** · **Erro, tocar para ver**.
+
+Regra da especificação: nunca esconder que se está offline.
+
+## Privacidade
+
+- O utilizador pode desligar a sincronização por categoria em Perfil → Sincronização.
+- **Logout ou revogação remota:** apagar a base local, a fila, a cache e os tokens desse dispositivo.
+- "Gerir dados offline" mostra o espaço ocupado e permite apagar tudo.
+
+## Testes obrigatórios
+
+Fila com idempotência · retry com backoff · cada estratégia de conflito · logout limpa dados · cenário E2E "ação offline no mobile → aparece na web".

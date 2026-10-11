@@ -1,0 +1,31 @@
+# dependências
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+.turbo/
+dist/
+build/
+out/
+target/
+.expo/
+*.tsbuildinfo
+
+# ambiente e secrets
+.env
+.env.*
+!.env.example
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs e testes
+*.log
+coverage/
+playwright-report/
+test-results/

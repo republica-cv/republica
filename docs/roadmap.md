@@ -1,0 +1,52 @@
+# Roadmap técnico
+
+Abordagem: **fatias verticais**. Cada fase entrega funcionalidades completas, de produção, em todas as plataformas onde se aplicam. Não se avança com fases inteiras a meio.
+
+No fim de cada fase corre-se a verificação da secção 61 da [especificação](specification.md#61-ordem-de-execução): testes, TypeScript, acessibilidade, responsividade, segurança, performance, sincronização, offline e consistência entre plataformas.
+
+## Fase 1 — Foundation multiplataforma
+
+| # | Entrega | Critério de pronto |
+|---|---|---|
+| 1.1 | Monorepo (pnpm + Turborepo, TS strict, ESLint, Prettier, Vitest), git, `.env.example` | `pnpm build`, `lint`, `typecheck` e `test` passam |
+| 1.2 | Design system: tokens, temas claro e escuro, tipografia, componentes base | Página de tokens visível na web e no mobile |
+| 1.3 | Base de dados: projeto Supabase, schema da Fase 1, migrações Prisma, seed DEMO | `pnpm db:migrate && pnpm db:seed` funcionam |
+| 1.4 | API `/api/v1`: erros, paginação, rate limit, `/health`, `/ready`, OpenAPI | Testes de integração verdes |
+| 1.5 | Autenticação e RBAC: registo, login, MFA, sessões, dispositivos, revogação remota | Testes de permissões para os 11 papéis |
+| 1.6 | Web: homepage, navegação, i18n, SEO, acessibilidade | Lighthouse ≥ 90; axe sem erros |
+| 1.7 | CMS básico no admin + Propostas, Notícias e Documentos | Criar → publicar → ver, nas três entidades |
+| 1.8 | PWA: manifest, service worker, fallback offline, indicador online/offline | Instalável; conteúdo guardado abre sem rede |
+| 1.9 | Shell mobile: tabs, login, homepage, propostas, deep links base | Corre num telemóvel real |
+| 1.10 | Shell desktop: sidebar, command palette, login, propostas | Instalador Windows gerado |
+| 1.11 | Sincronização inicial: preferências e itens guardados | Guardar na web → aparece no mobile |
+| 1.12 | Feature flags + pipelines GitHub Actions | Merge bloqueado com testes a falhar |
+
+## Fase 2 — Participação
+
+Ágora (debates, grupos), comentários, consultas, polls, eventos e agenda, voluntariado com matching, fluxo de membros, notificações (email, push, internas), deep links completos, partilha nativa, moderação híbrida, `apps/civic`.
+
+## Fase 3 — Transparência e dados
+
+Finanças (receitas, despesas, doações, fornecedores), Observatório (datasets e indicadores com fonte), dashboards, exportação (CSV, PDF), offline para relatórios guardados, Território e Diáspora.
+
+## Fase 4 — IA
+
+Ingestão de documentos oficiais, embeddings em pgvector, Assistente da República com citações, pesquisa semântica, resumos, sincronização de conversas, controlos de privacidade.
+
+## Fase 5 — Mobile e desktop completos
+
+Biometria, push completo, offline avançado, upload de media, calendário do dispositivo, auto-updates no Tauri, assinatura e notarização, publicação nas lojas.
+
+## Fase 6 — Escala
+
+Observabilidade completa, CDN, Redis, Meilisearch, filas dedicadas, segurança avançada, disaster recovery, testes de carga, avaliação da migração para VPS ([ADR-002](architecture-decisions/ADR-002-supabase-infraestrutura-portavel.md)).
+
+## Dependências externas por fase
+
+| Fase | Necessário |
+|---|---|
+| 1 | Conta Supabase (Free), conta GitHub |
+| 2 | Fornecedor de email (SMTP), domínio oficial |
+| 4 | Chave de API de pelo menos um fornecedor de IA; documentos oficiais |
+| 5 | Apple Developer (99 USD/ano), Google Play (25 USD), certificado de assinatura Windows, conta Expo |
+| Produção | Supabase Pro (desde 25 USD/mês), hosting web e API |
