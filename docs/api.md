@@ -2,6 +2,32 @@
 
 Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api/v1`. Especificação OpenAPI gerada a partir dos schemas Zod e servida em `/api/v1/docs` (fora de produção).
 
+## Estado (entrega 1.4)
+
+| Disponível                                  | Detalhe                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                               | Processo vivo (não toca na BD). Sem rate limit                                                                      |
+| `GET /ready`                                | BD acessível; 503 `SERVICE_UNAVAILABLE` se não. Sem rate limit                                                      |
+| `GET /api/v1/proposals`                     | Filtros `status` (só estados públicos), `sector`, `municipality` (slug), `priority`, `locale`; paginação por cursor |
+| `GET /api/v1/proposals/:slug`               | Detalhe; rascunhos e propostas em revisão dão 404                                                                   |
+| `GET /api/v1/posts`, `/posts/:slug`         | Notícias e artigos publicados; filtros `type`, `category`                                                           |
+| `GET /api/v1/documents`, `/documents/:slug` | Documentos publicados com versões; filtros `category`, `tag`. A chave do ficheiro no Storage nunca sai              |
+| `/api/v1/docs`                              | OpenAPI + Swagger UI, **só fora de produção**                                                                       |
+
+**Garantias implementadas e testadas:**
+
+- **Política de acesso obrigatória:** cada rota declara `config.access` (`public` ou `{ permission }`); uma rota sem política **impede o arranque**. Rotas com permissão são recusadas com 401 até a autenticação existir (entrega 1.5).
+- **Formato de erro único** (`VALIDATION_ERROR` com o caminho do campo, `NOT_FOUND`, `RATE_LIMITED`…), mensagem em pt-PT ou en, sem stack traces nem SQL.
+- **`x-request-id`** gerado no servidor em todas as respostas (ids enviados pelo cliente são ignorados).
+- **Segurança HTTP:** Helmet (HSTS 2 anos, `nosniff`…), CORS só para origens configuradas, rate limit (100 pedidos/min por IP por defeito), logs sem `Authorization` nem cookies.
+- **Contratos partilhados:** os schemas Zod de `@republica/validation` validam os pedidos **e** as respostas (um campo a mais ou com tipo errado falha antes de sair).
+
+**Correr localmente:** `pnpm --filter @republica/api dev` (porta 4000, lê o `.env.local` da raiz). Documentação em http://localhost:4000/api/v1/docs.
+
+**Produção:** imagem Docker em `apps/api/Dockerfile` (construída a partir da raiz). Bundle único com os packages `@republica/*`; corre como utilizador `node` (não root), com `HEALTHCHECK`. O CI constrói a imagem e testa `/health` dentro do contentor em cada push.
+
+**Variáveis:** `DATABASE_URL` (obrigatória), `APP_ENV`, `PORT`, `HOST`, `LOG_LEVEL`, `CORS_ORIGINS`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW`, `TRUST_PROXY` (true no Railway). Validadas no arranque, com mensagem clara se faltar algo.
+
 ## Recursos
 
 ```text

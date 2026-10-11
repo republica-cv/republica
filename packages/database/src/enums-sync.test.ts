@@ -1,0 +1,31 @@
+import {
+  CONTENT_STATUSES,
+  DOCUMENT_CATEGORIES,
+  POST_TYPES,
+  PROPOSAL_PRIORITIES,
+  PROPOSAL_STATUSES,
+  VISIBILITIES,
+} from '@republica/validation';
+import { describe, expect, it } from 'vitest';
+import {
+  ContentStatus,
+  DocumentCategory,
+  PostType,
+  ProposalPriority,
+  ProposalStatus,
+  Visibility,
+} from './generated/prisma/enums.ts';
+
+/** Os contratos (@republica/validation) e a BD (enums Prisma) têm de ter exatamente os mesmos valores. */
+describe.each([
+  ['ProposalStatus', PROPOSAL_STATUSES, ProposalStatus],
+  ['ProposalPriority', PROPOSAL_PRIORITIES, ProposalPriority],
+  ['ContentStatus', CONTENT_STATUSES, ContentStatus],
+  ['PostType', POST_TYPES, PostType],
+  ['DocumentCategory', DOCUMENT_CATEGORIES, DocumentCategory],
+  ['Visibility', VISIBILITIES, Visibility],
+] as const)('enum %s', (_name, contract, prismaEnum) => {
+  it('coincide entre validation e base de dados', () => {
+    expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());
+  });
+});

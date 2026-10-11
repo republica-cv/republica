@@ -34,3 +34,30 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  api-image:
+    name: Imagem Docker da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construir a imagem
+        run: docker build -f apps/api/Dockerfile -t republica-api:ci .
+
+      - name: Arranque e /health dentro do contentor
+        # A BD é falsa: /health não lhe toca; /ready tem de responder 503 (não 500 nem crash).
+        run: |
+          docker run -d --name api -p 4000:4000 \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
+            republica-api:ci
+          for i in $(seq 1 30); do curl -sf localhost:4000/health && break; sleep 1; done
+          curl -sf localhost:4000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:4000/ready)" = "503"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:4000/api/v1/docs/json)" = "404"
+          test "$(docker exec api whoami)" = "node"
+
+      - name: Logs do contentor
+        if: always()
+        run: docker logs api || true

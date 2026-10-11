@@ -1,4 +1,11 @@
------BEGIN CERTIFICATE-----
+/**
+ * Autoridade de certificação pública do Supabase ("Supabase Root 2021 CA").
+ * Certificado PÚBLICO (não é segredo). Os poolers do Supabase usam esta CA, que não está
+ * nas CAs do sistema; sem ela, a única alternativa seria desligar a verificação TLS.
+ * Impressão digital SHA-256 fixada em client.test.ts.
+ * Válido até 2031-04-26.
+ */
+export const SUPABASE_ROOT_CA = `-----BEGIN CERTIFICATE-----
 MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
 BQAwazELMAkGA1UEBhMCVVMxEDAOBgNVBAgMB0RlbHdhcmUxEzARBgNVBAcMCk5l
 dyBDYXN0bGUxFTATBgNVBAoMDFN1cGFiYXNlIEluYzEeMBwGA1UEAwwVU3VwYWJh
@@ -21,3 +28,4 @@ Cea13BX2ZgJc7Au30vihLhub52De4P/4gonKsNHYdbWjg7OWKwNv/zitGDVDB9Y2
 CMTyZKG3XEu5Ghl1LEnI3QmEKsqaCLv12BnVjbkSeZsMnevJPs1Ye6TjjJwdik5P
 o/bKiIz+Fq8=
 -----END CERTIFICATE-----
+`;

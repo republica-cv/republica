@@ -1,0 +1,13 @@
+# Nunca enviar segredos para o contexto da imagem.
+.env
+.env.*
+!.env.example
+
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/.next
+**/coverage
+packages/database/src/generated
+docs/brand

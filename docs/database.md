@@ -13,7 +13,7 @@ PostgreSQL gerido pelo Supabase, acedido pelo `apps/api` através do Prisma. O s
 | `pnpm db:studio`   | Explorador visual da base de dados                                              |
 
 - **Versões:** Prisma **7.10** estável (a tag `latest` do CLI apontava para uma 8.0 RC).
-- **Ligação:** `createPrismaClient(DATABASE_URL)` de `@republica/database`. Usa o adapter `pg` com **TLS verificado** contra a CA pública do Supabase, guardada em `packages/database/certs/` com impressão digital fixada num teste. Nunca se desliga a verificação TLS em ambientes remotos.
+- **Ligação:** `createPrismaClient(DATABASE_URL)` de `@republica/database`. Usa o adapter `pg` com **TLS verificado** contra a CA pública do Supabase, embutida em `packages/database/src/supabase-ca.ts` (viaja com o bundle) e com impressão digital fixada num teste. Nunca se desliga a verificação TLS em ambientes remotos.
 - **Migrações:** o SQL gerado pelo Prisma pode ser completado à mão (RLS, triggers). A migração `init` ativa o RLS em todas as tabelas, retira acesso a `anon` e `authenticated`, e torna `audit_logs` só de acrescento.
 - **Testes de integração** (`src/database.integration.test.ts`) verificam TLS, RLS, privilégios, `audit_logs` e território. Correm dentro de transações anuladas e são ignorados quando não há `DIRECT_URL`.
 - **Utilizadores DEMO:** IDs fixos `00000000-0000-4000-8000-00000000000N`. Na entrega 1.5 são criados os utilizadores correspondentes no Supabase Auth, com os mesmos IDs.

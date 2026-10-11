@@ -1,0 +1,201 @@
+import type { Database } from '@republica/database';
+import {
+  apiErrorSchema,
+  DEFAULT_LOCALE,
+  documentDetailSchema,
+  documentListQuerySchema,
+  documentSummarySchema,
+  localeQuerySchema,
+  pageSchema,
+  postDetailSchema,
+  postListQuerySchema,
+  postSummarySchema,
+  proposalDetailSchema,
+  proposalListQuerySchema,
+  proposalSummarySchema,
+  slugParamsSchema,
+} from '@republica/validation';
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { afterCursor, paginate } from '../../lib/cursor.ts';
+import { ApiHttpError } from '../../lib/errors.ts';
+import {
+  documentDetailSelect,
+  documentSummarySelect,
+  newestFirst,
+  postDetailSelect,
+  postSummarySelect,
+  proposalDetailSelect,
+  proposalSummarySelect,
+  publicProposalWhere,
+  publicPublishedWhere,
+  toDocumentDetail,
+  toDocumentSummary,
+  toPostDetail,
+  toPostSummary,
+  toProposalDetail,
+  toProposalSummary,
+} from './mappers.ts';
+
+const errors = { 400: apiErrorSchema, 404: apiErrorSchema, 429: apiErrorSchema };
+
+/** Leitura pública de propostas, notícias e documentos (Fase 1). */
+export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+  // ── Propostas ──
+  app.get(
+    '/proposals',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['propostas'],
+        summary: 'Lista propostas públicas (mais recentes primeiro)',
+        querystring: proposalListQuerySchema,
+        response: { 200: pageSchema(proposalSummarySchema), ...errors },
+      },
+    },
+    async ({ query }) => {
+      // Construir (e validar o cursor) antes de tocar na BD.
+      const where = {
+        ...publicProposalWhere(query.locale ?? DEFAULT_LOCALE),
+        ...(query.status && { status: query.status }),
+        ...(query.sector && { sector: query.sector }),
+        ...(query.priority && { priority: query.priority }),
+        ...(query.municipality && { municipality: { slug: query.municipality } }),
+        ...afterCursor(query.cursor),
+      };
+      const rows = await db.proposal.findMany({
+        where,
+        select: proposalSummarySelect,
+        orderBy: [...newestFirst],
+        take: query.limit + 1,
+      });
+      const { page, nextCursor } = paginate(rows, query.limit);
+      return { data: page.map(toProposalSummary), nextCursor };
+    },
+  );
+
+  app.get(
+    '/proposals/:slug',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['propostas'],
+        summary: 'Detalhe de uma proposta pública',
+        params: slugParamsSchema,
+        querystring: localeQuerySchema,
+        response: { 200: proposalDetailSchema, ...errors },
+      },
+    },
+    async ({ params, query }) => {
+      const proposal = await db.proposal.findFirst({
+        where: { ...publicProposalWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        select: proposalDetailSelect,
+      });
+      if (!proposal) throw new ApiHttpError('NOT_FOUND');
+      return toProposalDetail(proposal);
+    },
+  );
+
+  // ── Notícias e artigos ──
+  app.get(
+    '/posts',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['media'],
+        summary: 'Lista notícias e artigos publicados',
+        querystring: postListQuerySchema,
+        response: { 200: pageSchema(postSummarySchema), ...errors },
+      },
+    },
+    async ({ query }) => {
+      const where = {
+        ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...(query.type && { type: query.type }),
+        ...(query.category && { category: query.category }),
+        ...afterCursor(query.cursor),
+      };
+      const rows = await db.post.findMany({
+        where,
+        select: postSummarySelect,
+        orderBy: [...newestFirst],
+        take: query.limit + 1,
+      });
+      const { page, nextCursor } = paginate(rows, query.limit);
+      return { data: page.map(toPostSummary), nextCursor };
+    },
+  );
+
+  app.get(
+    '/posts/:slug',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['media'],
+        summary: 'Detalhe de uma notícia ou artigo',
+        params: slugParamsSchema,
+        querystring: localeQuerySchema,
+        response: { 200: postDetailSchema, ...errors },
+      },
+    },
+    async ({ params, query }) => {
+      const post = await db.post.findFirst({
+        where: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        select: postDetailSelect,
+      });
+      if (!post) throw new ApiHttpError('NOT_FOUND');
+      return toPostDetail(post);
+    },
+  );
+
+  // ── Documentos ──
+  app.get(
+    '/documents',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['documentos'],
+        summary: 'Lista documentos publicados',
+        querystring: documentListQuerySchema,
+        response: { 200: pageSchema(documentSummarySchema), ...errors },
+      },
+    },
+    async ({ query }) => {
+      const where = {
+        ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...(query.category && { category: query.category }),
+        ...(query.tag && { tags: { has: query.tag } }),
+        ...afterCursor(query.cursor),
+      };
+      const rows = await db.document.findMany({
+        where,
+        select: documentSummarySelect,
+        orderBy: [...newestFirst],
+        take: query.limit + 1,
+      });
+      const { page, nextCursor } = paginate(rows, query.limit);
+      return { data: page.map(toDocumentSummary), nextCursor };
+    },
+  );
+
+  app.get(
+    '/documents/:slug',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['documentos'],
+        summary: 'Detalhe de um documento, com histórico de versões',
+        params: slugParamsSchema,
+        querystring: localeQuerySchema,
+        response: { 200: documentDetailSchema, ...errors },
+      },
+    },
+    async ({ params, query }) => {
+      const document = await db.document.findFirst({
+        where: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        select: documentDetailSelect,
+      });
+      if (!document) throw new ApiHttpError('NOT_FOUND');
+      return toDocumentDetail(document);
+    },
+  );
+};

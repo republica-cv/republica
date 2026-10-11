@@ -1,20 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { PoolConfig } from 'pg';
 import { PrismaClient } from './generated/prisma/client.ts';
-
-/**
- * Autoridade de certificação pública do Supabase ("Supabase Root 2021 CA").
- * Os poolers do Supabase usam esta CA, que não está nas CAs do sistema; sem ela,
- * a única alternativa seria desligar a verificação TLS, o que não aceitamos.
- */
-export const SUPABASE_ROOT_CA_PATH = join(
-  import.meta.dirname,
-  '..',
-  'certs',
-  'supabase-root-2021-ca.pem',
-);
+import { SUPABASE_ROOT_CA } from './supabase-ca.ts';
 
 export interface DatabaseSslOptions {
   /**
@@ -39,7 +26,7 @@ export function buildPoolConfig(
   }
   return {
     connectionString: url.toString(),
-    ssl: { ca: ssl.ca ?? readFileSync(SUPABASE_ROOT_CA_PATH, 'utf8'), rejectUnauthorized: true },
+    ssl: { ca: ssl.ca ?? SUPABASE_ROOT_CA, rejectUnauthorized: true },
   };
 }
 

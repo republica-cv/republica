@@ -28,5 +28,6 @@ export const paginationQuerySchema = z.object({
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 /** Visibilidade de conteúdo (CMS, especificação §41). */
-export const visibilitySchema = z.enum(['public', 'members', 'restricted', 'private']);
+export const VISIBILITIES = ['public', 'members', 'restricted', 'private'] as const;
+export const visibilitySchema = z.enum(VISIBILITIES);
 export type Visibility = z.infer<typeof visibilitySchema>;

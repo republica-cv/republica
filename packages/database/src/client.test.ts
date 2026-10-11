@@ -1,7 +1,7 @@
 import { X509Certificate } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildPoolConfig, SUPABASE_ROOT_CA_PATH } from './client.ts';
+import { buildPoolConfig } from './client.ts';
+import { SUPABASE_ROOT_CA } from './supabase-ca.ts';
 
 const URL_WITH_PGBOUNCER =
   'postgresql://postgres.ref:pa%40ss@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?pgbouncer=true';
@@ -30,7 +30,7 @@ describe('buildPoolConfig', () => {
 });
 
 describe('CA do Supabase', () => {
-  const cert = new X509Certificate(readFileSync(SUPABASE_ROOT_CA_PATH));
+  const cert = new X509Certificate(SUPABASE_ROOT_CA);
 
   it('é a "Supabase Root 2021 CA", autoassinada', () => {
     expect(cert.subject).toContain('CN=Supabase Root 2021 CA');
