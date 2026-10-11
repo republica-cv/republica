@@ -7,24 +7,24 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
 - **O servidor é a autoridade.** Os clientes guardam cópias locais e uma fila de operações pendentes.
 - **Armazenamento local:**
 
-| Plataforma | Armazenamento |
-|---|---|
-| Web / PWA | IndexedDB (via Dexie) + Cache Storage do service worker |
-| Mobile | SQLite (`expo-sqlite`); tokens em `expo-secure-store` |
-| Desktop | SQLite (plugin SQL do Tauri); tokens no keychain do sistema operativo |
+| Plataforma | Armazenamento                                                         |
+| ---------- | --------------------------------------------------------------------- |
+| Web / PWA  | IndexedDB (via Dexie) + Cache Storage do service worker               |
+| Mobile     | SQLite (`expo-sqlite`); tokens em `expo-secure-store`                 |
+| Desktop    | SQLite (plugin SQL do Tauri); tokens no keychain do sistema operativo |
 
 ## O que sincroniza
 
-| Dado | Estratégia de conflito |
-|---|---|
-| Preferências (idioma, tema, acessibilidade) | Por campo, vence a alteração mais recente (timestamp do servidor) |
-| Itens guardados, seguir | Conjunto: adicionar e remover são operações independentes e idempotentes |
-| Progresso de leitura | Vence o maior progresso |
-| Comentários, apoios, inscrições em eventos | Só acrescentam; o servidor rejeita duplicados por chave de idempotência ou restrição única |
-| Rascunhos (propostas, posts) | Versão otimista (`If-Match`). Em conflito, o utilizador escolhe entre as duas versões |
-| Estado de onboarding | Vence o passo mais avançado |
-| Conversas IA | Só acrescentam (fase 4), se o utilizador ativar a sincronização |
-| Respostas a sondagens e consultas | Só acrescentam; rejeitadas se a sondagem ou consulta já fechou (o utilizador é avisado) |
+| Dado                                        | Estratégia de conflito                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Preferências (idioma, tema, acessibilidade) | Por campo, vence a alteração mais recente (timestamp do servidor)                          |
+| Itens guardados, seguir                     | Conjunto: adicionar e remover são operações independentes e idempotentes                   |
+| Progresso de leitura                        | Vence o maior progresso                                                                    |
+| Comentários, apoios, inscrições em eventos  | Só acrescentam; o servidor rejeita duplicados por chave de idempotência ou restrição única |
+| Rascunhos (propostas, posts)                | Versão otimista (`If-Match`). Em conflito, o utilizador escolhe entre as duas versões      |
+| Estado de onboarding                        | Vence o passo mais avançado                                                                |
+| Conversas IA                                | Só acrescentam (fase 4), se o utilizador ativar a sincronização                            |
+| Respostas a sondagens e consultas           | Só acrescentam; rejeitadas se a sondagem ou consulta já fechou (o utilizador é avisado)    |
 
 **Exceção:** votos vinculativos (nível 4) **nunca** entram na fila offline. Exigem ligação e confirmação imediata do servidor de voto ([voting.md](voting.md)).
 

@@ -8,21 +8,21 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 
 ## Controlos transversais
 
-| Área | Controlo |
-|---|---|
-| Transporte | HTTPS obrigatório, HSTS com preload, TLS 1.2+ |
-| Headers web | CSP restritiva com nonces, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'` |
-| Autenticação | Supabase Auth (bcrypt), MFA TOTP (obrigatório para papéis administrativos), verificação de email |
-| Sessões | JWT de curta duração + refresh token rotativo; revogação por dispositivo; alerta de login num novo dispositivo |
-| Autorização | RBAC verificado na API em todas as rotas; testes automáticos de permissões |
-| Validação | Zod em todas as entradas; Prisma com consultas parametrizadas (sem SQL injection) |
-| XSS | React escapa por defeito; conteúdo rico do CMS sanitizado no servidor; sem `dangerouslySetInnerHTML` sem sanitização |
-| CSRF | Cookies `SameSite=Lax`, `httpOnly` e `Secure` + verificação de `Origin` nas mutações da web |
-| Abuso | Rate limiting, CAPTCHA que respeite a privacidade (ex.: Turnstile) no registo e em denúncias |
-| Secrets | Só em variáveis de ambiente e secrets do CI. A `service_role` do Supabase **nunca** sai do servidor |
-| Auditoria | `audit_logs` só acrescenta (append-only), para ações administrativas, de moderação, finanças e permissões |
-| Dependências | Dependabot, `pnpm audit`, CodeQL no CI |
-| Backups | Supabase diário + `pg_dump` externo semanal; teste de restauro trimestral |
+| Área         | Controlo                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Transporte   | HTTPS obrigatório, HSTS com preload, TLS 1.2+                                                                          |
+| Headers web  | CSP restritiva com nonces, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'` |
+| Autenticação | Supabase Auth (bcrypt), MFA TOTP (obrigatório para papéis administrativos), verificação de email                       |
+| Sessões      | JWT de curta duração + refresh token rotativo; revogação por dispositivo; alerta de login num novo dispositivo         |
+| Autorização  | RBAC verificado na API em todas as rotas; testes automáticos de permissões                                             |
+| Validação    | Zod em todas as entradas; Prisma com consultas parametrizadas (sem SQL injection)                                      |
+| XSS          | React escapa por defeito; conteúdo rico do CMS sanitizado no servidor; sem `dangerouslySetInnerHTML` sem sanitização   |
+| CSRF         | Cookies `SameSite=Lax`, `httpOnly` e `Secure` + verificação de `Origin` nas mutações da web                            |
+| Abuso        | Rate limiting, CAPTCHA que respeite a privacidade (ex.: Turnstile) no registo e em denúncias                           |
+| Secrets      | Só em variáveis de ambiente e secrets do CI. A `service_role` do Supabase **nunca** sai do servidor                    |
+| Auditoria    | `audit_logs` só acrescenta (append-only), para ações administrativas, de moderação, finanças e permissões              |
+| Dependências | Dependabot, `pnpm audit`, CodeQL no CI                                                                                 |
+| Backups      | Supabase diário + `pg_dump` externo semanal; teste de restauro trimestral                                              |
 
 ## Supabase: cuidados específicos
 
@@ -32,20 +32,20 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 
 ## Threat model por superfície
 
-| Superfície | Ameaças principais | Mitigação |
-|---|---|---|
-| Web | XSS, CSRF, clickjacking, scraping de perfis | CSP, cookies seguros, perfis com visibilidade controlada |
-| Mobile | Tokens extraídos, apps falsas, interceção | Tokens no Keychain/Keystore (`expo-secure-store`), certificado de assinatura verificado, sem secrets no bundle |
-| Desktop | Execução de código através da WebView, updates maliciosos | Allowlist de capabilities do Tauri, CSP, updates assinados (chave Ed25519) |
-| API | Enumeração, abuso, escalada de privilégios | Rate limits, IDs UUID, verificação de permissões e de dono do recurso |
-| Deep links | Abrir a app com parâmetros maliciosos, sequestro de esquema | Universal/App Links verificados por domínio; parâmetros validados com Zod; nunca executar ações sem confirmação |
-| Notificações | Fuga de conteúdo no ecrã bloqueado | Conteúdo mínimo nas notificações push; detalhes só dentro da app |
-| Sincronização | Replay, operações forjadas | Chave de idempotência + autenticação + autorização por operação |
-| Armazenamento offline | Dispositivo perdido ou partilhado | Guardar só conteúdo público e preferências; limpar no logout e na revogação remota |
-| Atualizações | Supply chain | Builds reprodutíveis no CI, assinatura de código, EAS Update com assinatura de código |
-| Votação vinculativa | Quebra de sigilo, voto duplo, manipulação do caderno ou do apuramento, coação | Belenios (cifra no cliente, chave repartida, urna verificável); caderno congelado e auditado; separação de funções; revotação; pentest antes do primeiro uso ([voting.md](voting.md)) |
-| Verificação de identidade | Fuga de documentos e biometria, contas duplicadas | Não guardamos imagens; HMAC do nº de documento; DPA com o fornecedor; DPIA antes de ativar ([ADR-013](architecture-decisions/ADR-013-verificacao-identidade-kyc.md)) |
-| IA | Prompt injection através de documentos, fuga de dados | Fontes só de documentos aprovados; o modelo não tem ferramentas com efeitos; sem dados pessoais no contexto |
+| Superfície                | Ameaças principais                                                            | Mitigação                                                                                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web                       | XSS, CSRF, clickjacking, scraping de perfis                                   | CSP, cookies seguros, perfis com visibilidade controlada                                                                                                                              |
+| Mobile                    | Tokens extraídos, apps falsas, interceção                                     | Tokens no Keychain/Keystore (`expo-secure-store`), certificado de assinatura verificado, sem secrets no bundle                                                                        |
+| Desktop                   | Execução de código através da WebView, updates maliciosos                     | Allowlist de capabilities do Tauri, CSP, updates assinados (chave Ed25519)                                                                                                            |
+| API                       | Enumeração, abuso, escalada de privilégios                                    | Rate limits, IDs UUID, verificação de permissões e de dono do recurso                                                                                                                 |
+| Deep links                | Abrir a app com parâmetros maliciosos, sequestro de esquema                   | Universal/App Links verificados por domínio; parâmetros validados com Zod; nunca executar ações sem confirmação                                                                       |
+| Notificações              | Fuga de conteúdo no ecrã bloqueado                                            | Conteúdo mínimo nas notificações push; detalhes só dentro da app                                                                                                                      |
+| Sincronização             | Replay, operações forjadas                                                    | Chave de idempotência + autenticação + autorização por operação                                                                                                                       |
+| Armazenamento offline     | Dispositivo perdido ou partilhado                                             | Guardar só conteúdo público e preferências; limpar no logout e na revogação remota                                                                                                    |
+| Atualizações              | Supply chain                                                                  | Builds reprodutíveis no CI, assinatura de código, EAS Update com assinatura de código                                                                                                 |
+| Votação vinculativa       | Quebra de sigilo, voto duplo, manipulação do caderno ou do apuramento, coação | Belenios (cifra no cliente, chave repartida, urna verificável); caderno congelado e auditado; separação de funções; revotação; pentest antes do primeiro uso ([voting.md](voting.md)) |
+| Verificação de identidade | Fuga de documentos e biometria, contas duplicadas                             | Não guardamos imagens; HMAC do nº de documento; DPA com o fornecedor; DPIA antes de ativar ([ADR-013](architecture-decisions/ADR-013-verificacao-identidade-kyc.md))                  |
+| IA                        | Prompt injection através de documentos, fuga de dados                         | Fontes só de documentos aprovados; o modelo não tem ferramentas com efeitos; sem dados pessoais no contexto                                                                           |
 
 ## Moderação e decisões sensíveis
 

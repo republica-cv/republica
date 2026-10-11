@@ -19,35 +19,35 @@ A REPÚBLICA junta numa só plataforma:
 
 ## Arquitetura em resumo
 
-| Camada | Tecnologia |
-|---|---|
-| Monorepo | pnpm + Turborepo |
-| Web e admin | Next.js + Tailwind + shadcn/ui |
-| Mobile | React Native + Expo (EAS) |
-| Desktop | Tauri 2 + Vite + React |
-| API | Fastify + TypeScript (`apps/api`) |
+| Camada                | Tecnologia                                  |
+| --------------------- | ------------------------------------------- |
+| Monorepo              | pnpm + Turborepo                            |
+| Web e admin           | Next.js + Tailwind + shadcn/ui              |
+| Mobile                | React Native + Expo (EAS)                   |
+| Desktop               | Tauri 2 + Vite + React                      |
+| API                   | Fastify + TypeScript (`apps/api`)           |
 | Infraestrutura gerida | Supabase: Postgres, Auth, Storage, pgvector |
-| ORM | Prisma |
+| ORM                   | Prisma                                      |
 
 Toda a infraestrutura pode ser migrada para um VPS próprio ([ADR-002](docs/architecture-decisions/ADR-002-supabase-infraestrutura-portavel.md)).
 
 ## Documentação
 
-| Documento | Conteúdo |
-|---|---|
-| [specification.md](docs/specification.md) | Especificação original do produto (fonte de requisitos) |
-| [architecture.md](docs/architecture.md) | Visão geral da arquitetura |
-| [roadmap.md](docs/roadmap.md) | Fases e entregas |
-| [setup.md](docs/setup.md) | Preparar o ambiente de desenvolvimento |
-| [database.md](docs/database.md) | Modelo de dados |
-| [api.md](docs/api.md) | Convenções da API `/api/v1` |
-| [security.md](docs/security.md) | Segurança e threat model |
-| [synchronization.md](docs/synchronization.md) | Sincronização entre dispositivos e offline |
-| [design-system.md](docs/design-system.md) | Tokens, tipografia, componentes |
-| [mobile.md](docs/mobile.md) · [desktop.md](docs/desktop.md) · [pwa.md](docs/pwa.md) | Plataformas |
-| [ai.md](docs/ai.md) | Assistente da República (RAG) |
-| [voting.md](docs/voting.md) | Sistema de voto: apoios, sondagens, consultas, votação vinculativa |
-| [accessibility.md](docs/accessibility.md) · [localization.md](docs/localization.md) | Acessibilidade e idiomas |
-| [deployment.md](docs/deployment.md) | Ambientes, CI/CD, distribuição |
-| [contributing.md](docs/contributing.md) | Regras de contribuição e Definition of Done |
-| [architecture-decisions/](docs/architecture-decisions/README.md) | ADRs |
+| Documento                                                                           | Conteúdo                                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [specification.md](docs/specification.md)                                           | Especificação original do produto (fonte de requisitos)            |
+| [architecture.md](docs/architecture.md)                                             | Visão geral da arquitetura                                         |
+| [roadmap.md](docs/roadmap.md)                                                       | Fases e entregas                                                   |
+| [setup.md](docs/setup.md)                                                           | Preparar o ambiente de desenvolvimento                             |
+| [database.md](docs/database.md)                                                     | Modelo de dados                                                    |
+| [api.md](docs/api.md)                                                               | Convenções da API `/api/v1`                                        |
+| [security.md](docs/security.md)                                                     | Segurança e threat model                                           |
+| [synchronization.md](docs/synchronization.md)                                       | Sincronização entre dispositivos e offline                         |
+| [design-system.md](docs/design-system.md)                                           | Tokens, tipografia, componentes                                    |
+| [mobile.md](docs/mobile.md) · [desktop.md](docs/desktop.md) · [pwa.md](docs/pwa.md) | Plataformas                                                        |
+| [ai.md](docs/ai.md)                                                                 | Assistente da República (RAG)                                      |
+| [voting.md](docs/voting.md)                                                         | Sistema de voto: apoios, sondagens, consultas, votação vinculativa |
+| [accessibility.md](docs/accessibility.md) · [localization.md](docs/localization.md) | Acessibilidade e idiomas                                           |
+| [deployment.md](docs/deployment.md)                                                 | Ambientes, CI/CD, distribuição                                     |
+| [contributing.md](docs/contributing.md)                                             | Regras de contribuição e Definition of Done                        |
+| [architecture-decisions/](docs/architecture-decisions/README.md)                    | ADRs                                                               |

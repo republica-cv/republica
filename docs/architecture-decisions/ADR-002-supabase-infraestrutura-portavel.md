@@ -17,16 +17,16 @@ O projeto precisa de PostgreSQL, autenticação, storage de ficheiros, vetores p
 
 Usar o **Supabase** (região UE) para base de dados, autenticação, storage, pgvector e realtime, com regras que garantem a portabilidade:
 
-| # | Regra |
-|---|---|
-| 1 | O schema muda **só por migrações Prisma** no repositório |
-| 2 | As apps acedem a dados **só pela nossa API** (`/api/v1`); `supabase-js` nos clientes apenas para auth, realtime e upload, através de adapters |
-| 3 | Lógica de servidor **só no `apps/api`**; não usar Edge Functions |
-| 4 | Auth, storage e realtime atrás de interfaces em `packages/auth`, `packages/notifications` e storage |
-| 5 | Storage acedido pelo **protocolo S3** |
-| 6 | Só extensões Postgres standard (pgvector, pg_cron, pgmq, pg_trgm, unaccent) |
-| 7 | **Nenhum URL `*.supabase.co` no código**; tudo por variáveis de ambiente; as apps usam o domínio próprio |
-| 8 | `pg_dump` externo semanal, independente do Supabase |
+| #   | Regra                                                                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | O schema muda **só por migrações Prisma** no repositório                                                                                      |
+| 2   | As apps acedem a dados **só pela nossa API** (`/api/v1`); `supabase-js` nos clientes apenas para auth, realtime e upload, através de adapters |
+| 3   | Lógica de servidor **só no `apps/api`**; não usar Edge Functions                                                                              |
+| 4   | Auth, storage e realtime atrás de interfaces em `packages/auth`, `packages/notifications` e storage                                           |
+| 5   | Storage acedido pelo **protocolo S3**                                                                                                         |
+| 6   | Só extensões Postgres standard (pgvector, pg_cron, pgmq, pg_trgm, unaccent)                                                                   |
+| 7   | **Nenhum URL `*.supabase.co` no código**; tudo por variáveis de ambiente; as apps usam o domínio próprio                                      |
+| 8   | `pg_dump` externo semanal, independente do Supabase                                                                                           |
 
 ## Consequências
 
@@ -41,10 +41,10 @@ Todas (servidor).
 
 ## Estratégia de migração (para VPS)
 
-| Opção | Passos |
-|---|---|
+| Opção               | Passos                                                                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **A** (recomendada) | Supabase self-hosted (Docker Compose oficial) no VPS → `pg_dump` completo, incluindo o schema `auth` → `rclone` do storage → trocar variáveis de ambiente e DNS. As passwords migram (bcrypt) |
-| **B** | Postgres + MinIO + serviço de auth próprio → trocar os adapters de auth e storage. Exige migrar os hashes bcrypt para o novo serviço de auth |
+| **B**               | Postgres + MinIO + serviço de auth próprio → trocar os adapters de auth e storage. Exige migrar os hashes bcrypt para o novo serviço de auth                                                  |
 
 Em ambas: janela de manutenção curta; atualizar os redirects OAuth. As apps instaladas não mudam, porque apontam para o domínio próprio.
 

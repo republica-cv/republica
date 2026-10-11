@@ -1,20 +1,20 @@
 # Setup do ambiente de desenvolvimento
 
-> Os comandos `pnpm` abaixo passam a existir na entrega 1.1. Esta página é atualizada à medida que forem criados.
+> Estado: estrutura do monorepo criada (entrega 1.1). Os comandos `db:*` e as apps ainda não existem; esta página é atualizada a cada entrega.
 
 ## Requisitos
 
-| Ferramenta | Versão | Uso |
-|---|---|---|
-| Node.js | ≥ 22 LTS | Todo o monorepo |
-| pnpm | ≥ 9 | Gestor de pacotes |
-| Git | recente | Controlo de versões |
-| Rust (rustup) | stable | Desktop (Tauri) |
-| Windows: VS Build Tools 2022 (C++) + WebView2 | — | Compilar o Tauri em Windows |
-| macOS: Xcode Command Line Tools | — | Tauri e iOS |
-| Linux: `webkit2gtk`, `libayatana-appindicator` | — | Tauri em Linux |
-| Expo Go (no telemóvel) | — | Testar o mobile sem emulador |
-| Docker | opcional | Não é necessário: desenvolvemos contra um projeto Supabase na cloud |
+| Ferramenta                                     | Versão   | Uso                                                                 |
+| ---------------------------------------------- | -------- | ------------------------------------------------------------------- |
+| Node.js                                        | ≥ 22 LTS | Todo o monorepo                                                     |
+| pnpm                                           | ≥ 9      | Gestor de pacotes                                                   |
+| Git                                            | recente  | Controlo de versões                                                 |
+| Rust (rustup)                                  | stable   | Desktop (Tauri)                                                     |
+| Windows: VS Build Tools 2022 (C++) + WebView2  | —        | Compilar o Tauri em Windows                                         |
+| macOS: Xcode Command Line Tools                | —        | Tauri e iOS                                                         |
+| Linux: `webkit2gtk`, `libayatana-appindicator` | —        | Tauri em Linux                                                      |
+| Expo Go (no telemóvel)                         | —        | Testar o mobile sem emulador                                        |
+| Docker                                         | opcional | Não é necessário: desenvolvemos contra um projeto Supabase na cloud |
 
 ## Passos
 
@@ -54,3 +54,15 @@ O desenvolvimento inicial é feito num i5 com 16 GB de RAM. Recomendações:
 
 - Builds mobile via **EAS na cloud**, e testes com Expo Go num telemóvel real em vez de emulador.
 - Correr as apps uma de cada vez quando o Tauri estiver a compilar.
+
+## Comandos disponíveis
+
+| Comando                                      | O que faz                                                 |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `pnpm install`                               | Instala todas as dependências do monorepo                 |
+| `pnpm check`                                 | Formatação + lint + typecheck + testes (o mesmo que o CI) |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Cada verificação isolada (via Turborepo, com cache)       |
+| `pnpm format`                                | Formata tudo com Prettier                                 |
+| `pnpm build`                                 | Build de todos os packages e apps                         |
+
+O TypeScript está fixado na versão 6.0 ([ADR-014](architecture-decisions/ADR-014-typescript-6.md)).

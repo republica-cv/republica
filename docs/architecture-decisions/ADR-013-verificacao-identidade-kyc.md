@@ -17,16 +17,16 @@ O voto vinculativo exige "uma pessoa, um voto". Uma conta de email ou um número
 
 Opção 2 (escolha do fundador), com estas regras de proteção:
 
-| Regra | Detalhe |
-|---|---|
-| Só para quem vai votar | A verificação é pedida a membros, para o voto vinculativo. Não é exigida para usar a plataforma |
-| Consentimento explícito | Ecrã próprio explica o que é recolhido, por quem, para quê e por quanto tempo; consentimento separado e revogável |
-| **Não guardamos documentos nem selfies** | Na nossa BD fica só: estado, fornecedor, referência, data, validade, nível, e um *hash* do número do documento para detetar duplicados |
-| Retenção no fornecedor | Contrato (DPA) com retenção mínima e eliminação após a decisão; dados tratados na UE ou em país com proteção adequada |
-| Sem treino nem reutilização | O fornecedor não pode usar os dados para outros fins |
-| **Canal alternativo** | Quem não tem smartphone, documento aceite pelo fornecedor ou não quer biometria pode ser verificado presencialmente por um `IDENTITY_REVIEWER`. Ninguém fica excluído do voto por isso |
-| Revisão humana | Falhas e contestações vão para um `IDENTITY_REVIEWER`; nenhuma recusa definitiva é só automática |
-| Validade | A verificação expira (ex.: 2 anos) ou com a validade do documento |
+| Regra                                    | Detalhe                                                                                                                                                                                |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Só para quem vai votar                   | A verificação é pedida a membros, para o voto vinculativo. Não é exigida para usar a plataforma                                                                                        |
+| Consentimento explícito                  | Ecrã próprio explica o que é recolhido, por quem, para quê e por quanto tempo; consentimento separado e revogável                                                                      |
+| **Não guardamos documentos nem selfies** | Na nossa BD fica só: estado, fornecedor, referência, data, validade, nível, e um _hash_ do número do documento para detetar duplicados                                                 |
+| Retenção no fornecedor                   | Contrato (DPA) com retenção mínima e eliminação após a decisão; dados tratados na UE ou em país com proteção adequada                                                                  |
+| Sem treino nem reutilização              | O fornecedor não pode usar os dados para outros fins                                                                                                                                   |
+| **Canal alternativo**                    | Quem não tem smartphone, documento aceite pelo fornecedor ou não quer biometria pode ser verificado presencialmente por um `IDENTITY_REVIEWER`. Ninguém fica excluído do voto por isso |
+| Revisão humana                           | Falhas e contestações vão para um `IDENTITY_REVIEWER`; nenhuma recusa definitiva é só automática                                                                                       |
+| Validade                                 | A verificação expira (ex.: 2 anos) ou com a validade do documento                                                                                                                      |
 
 ### Critérios para escolher o fornecedor (antes da 2B.3)
 

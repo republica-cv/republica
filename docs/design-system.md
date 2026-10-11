@@ -4,11 +4,11 @@ Decisões: [ADR-008](architecture-decisions/ADR-008-design-tokens.md) (tokens) e
 
 ## Referências oficiais
 
-| Ficheiro | Conteúdo |
-|---|---|
-| [brand/republica-ui.png](brand/republica-ui.png) | **Maqueta oficial da interface** (homepage, sidebar, componentes) |
-| [brand/republica-logo.png](brand/republica-logo.png) | Símbolo oficial |
-| [brand/republica-logo-variantes.png](brand/republica-logo-variantes.png) | Logótipo horizontal, vertical, monocromático e invertido |
+| Ficheiro                                                                     | Conteúdo                                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [brand/republica-ui.png](brand/republica-ui.png)                             | **Maqueta oficial da interface** (homepage, sidebar, componentes)              |
+| [brand/republica-logo.png](brand/republica-logo.png)                         | Símbolo oficial                                                                |
+| [brand/republica-logo-variantes.png](brand/republica-logo-variantes.png)     | Logótipo horizontal, vertical, monocromático e invertido                       |
 | [brand/republica-design-system-v1.png](brand/republica-design-system-v1.png) | Folha "Design System v1.0": paleta, tipografia, tokens, componentes, movimento |
 
 Os textos e números das maquetas (Portugal 2050, Lisboa, PIB €252 B, 8.4K cidadãos…) são **ilustrativos**. Não se copiam para a app: o contexto é Cabo Verde e os números têm de ser reais ou marcados `[DEMO]`.
@@ -21,21 +21,21 @@ Os textos e números das maquetas (Portugal 2050, Lisboa, PIB €252 B, 8.4K cid
 
 Três mãos (Terra, Água, Ar) à volta de uma tocha (Fogo, Dourado): **unidade na diversidade**.
 
-| Variante | Uso |
-|---|---|
-| Cores completas | uso principal, fundos claros e escuros |
-| Monocromático | impressão a uma cor, marcas d'água |
-| Invertido (branco) | sobre navy ou sobre fotografia |
+| Variante                   | Uso                                                            |
+| -------------------------- | -------------------------------------------------------------- |
+| Cores completas            | uso principal, fundos claros e escuros                         |
+| Monocromático              | impressão a uma cor, marcas d'água                             |
+| Invertido (branco)         | sobre navy ou sobre fotografia                                 |
 | **Simplificado** (a criar) | favicon, ícones das apps, tamanhos < 48 px; sem as ondas finas |
 
 **Versão simplificada provisória (2026-10-11):** em [`brand/svg/`](brand/svg/), a usar até existir o vetor oficial. As três mãos foram simplificadas em três crescentes (Terra, Água, Ar) à volta da tocha.
 
-| Ficheiro | Uso |
-|---|---|
-| `republica-mark.svg` | símbolo a cores, favicon |
-| `republica-mark-mono.svg` | uma cor (`currentColor`; recorte da chama via `--republica-mark-cutout`) |
-| `republica-mark-inverse.svg` | branco sobre navy ou fotografia |
-| `republica-app-icon.svg` | ícone 1024×1024 para iOS, Android, desktop e PWA (quadrado; cada plataforma aplica a máscara) |
+| Ficheiro                     | Uso                                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `republica-mark.svg`         | símbolo a cores, favicon                                                                      |
+| `republica-mark-mono.svg`    | uma cor (`currentColor`; recorte da chama via `--republica-mark-cutout`)                      |
+| `republica-mark-inverse.svg` | branco sobre navy ou fotografia                                                               |
+| `republica-app-icon.svg`     | ícone 1024×1024 para iOS, Android, desktop e PWA (quadrado; cada plataforma aplica a máscara) |
 
 O nome "REPÚBLICA" e a tagline são compostos em texto ao lado do símbolo até haver o logótipo completo vetorizado.
 
@@ -45,45 +45,45 @@ O nome "REPÚBLICA" e a tagline são compostos em texto ao lado do símbolo até
 
 ### Paleta elemental (oficial)
 
-| Token primitivo | Hex | Origem |
-|---|---|---|
-| `terra` | `#8B4E35` | mão castanha |
-| `agua` | `#1261A0` | mão azul |
-| `ar` | `#68C5E8` | mão azul-clara |
-| `fogo` | `#E6532D` | tocha |
-| `dourado` | `#F3B43F` | chama |
-| `grafite` | `#20252B` | texto |
-| `branco` | `#FFFFFB` | fundo claro |
-| `navy` | ≈ `#0B1B33` (valor exato a afinar na 1.2) | sidebar e fundo escuro da maqueta |
+| Token primitivo | Hex                                       | Origem                            |
+| --------------- | ----------------------------------------- | --------------------------------- |
+| `terra`         | `#8B4E35`                                 | mão castanha                      |
+| `agua`          | `#1261A0`                                 | mão azul                          |
+| `ar`            | `#68C5E8`                                 | mão azul-clara                    |
+| `fogo`          | `#E6532D`                                 | tocha                             |
+| `dourado`       | `#F3B43F`                                 | chama                             |
+| `grafite`       | `#20252B`                                 | texto                             |
+| `branco`        | `#FFFFFB`                                 | fundo claro                       |
+| `navy`          | ≈ `#0B1B33` (valor exato a afinar na 1.2) | sidebar e fundo escuro da maqueta |
 
 ### Contraste medido (WCAG)
 
-| Cor | sobre branco | sobre grafite | sobre navy | Regra |
-|---|---|---|---|---|
-| Terra | 6.5 ✅ | 2.4 | 2.7 | texto/ícone só em fundo claro |
-| Água | 6.5 ✅ | 2.4 | 2.7 | links e ações em fundo claro; em fundo escuro usar Ar |
-| Ar | 1.9 ❌ | 7.9 ✅ | 8.8 ✅ | **nunca** texto sobre branco; ótimo em escuro |
-| Fogo | 3.7 ⚠️ | 4.1 ⚠️ | 4.6 ✅ | só texto grande ou acentos; nunca em grandes áreas |
-| Dourado | 1.8 ❌ | 8.4 ✅ | 9.4 ✅ | fundo de botões **com texto escuro**; nunca texto sobre branco |
+| Cor     | sobre branco | sobre grafite | sobre navy | Regra                                                          |
+| ------- | ------------ | ------------- | ---------- | -------------------------------------------------------------- |
+| Terra   | 6.5 ✅       | 2.4           | 2.7        | texto/ícone só em fundo claro                                  |
+| Água    | 6.5 ✅       | 2.4           | 2.7        | links e ações em fundo claro; em fundo escuro usar Ar          |
+| Ar      | 1.9 ❌       | 7.9 ✅        | 8.8 ✅     | **nunca** texto sobre branco; ótimo em escuro                  |
+| Fogo    | 3.7 ⚠️       | 4.1 ⚠️        | 4.6 ✅     | só texto grande ou acentos; nunca em grandes áreas             |
+| Dourado | 1.8 ❌       | 8.4 ✅        | 9.4 ✅     | fundo de botões **com texto escuro**; nunca texto sobre branco |
 
 ### Tokens semânticos
 
 Os componentes usam **só** estes, nunca os primitivos diretamente.
 
-| Token | Claro | Escuro |
-|---|---|---|
-| `--color-bg-primary` | branco | navy |
-| `--color-bg-secondary` | branco azulado (a afinar) | navy mais claro |
-| `--color-surface` | branco + sombra | grafite/navy elevado |
-| `--color-text-primary` | grafite | branco |
-| `--color-text-secondary` | grafite 70% | branco 70% |
-| `--color-accent` (CTA principal) | **dourado**, texto grafite | **dourado**, texto grafite |
-| `--color-accent-secondary` (links, foco, ações) | água | ar |
-| `--color-border` | prata | branco 12% |
-| `--color-success` | verde orgânico (a definir) | idem, versão clara |
-| `--color-warning` | dourado escuro (a definir) | dourado |
-| `--color-danger` | vermelho distinto do Fogo (a definir) | idem, versão clara |
-| `--color-sidebar-bg` | **navy em ambos os temas** | navy |
+| Token                                           | Claro                                 | Escuro                     |
+| ----------------------------------------------- | ------------------------------------- | -------------------------- |
+| `--color-bg-primary`                            | branco                                | navy                       |
+| `--color-bg-secondary`                          | branco azulado (a afinar)             | navy mais claro            |
+| `--color-surface`                               | branco + sombra                       | grafite/navy elevado       |
+| `--color-text-primary`                          | grafite                               | branco                     |
+| `--color-text-secondary`                        | grafite 70%                           | branco 70%                 |
+| `--color-accent` (CTA principal)                | **dourado**, texto grafite            | **dourado**, texto grafite |
+| `--color-accent-secondary` (links, foco, ações) | água                                  | ar                         |
+| `--color-border`                                | prata                                 | branco 12%                 |
+| `--color-success`                               | verde orgânico (a definir)            | idem, versão clara         |
+| `--color-warning`                               | dourado escuro (a definir)            | dourado                    |
+| `--color-danger`                                | vermelho distinto do Fogo (a definir) | idem, versão clara         |
+| `--color-sidebar-bg`                            | **navy em ambos os temas**            | navy                       |
 
 Categorias (etiquetas e gráficos), por ordem: água, terra, ar, verde, dourado, fogo. Cada etiqueta leva sempre texto e não depende só da cor.
 
@@ -93,23 +93,23 @@ Categorias (etiquetas e gráficos), por ordem: água, terra, ar, verde, dourado,
 
 ## Tipografia
 
-| Token | Fonte | Uso |
-|---|---|---|
+| Token              | Fonte                                                  | Uso                                        |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------ |
 | `--font-editorial` | **Cormorant Garamond** (alternativa: Playfair Display) | hero, citações, títulos editoriais grandes |
-| `--font-heading` | **Sora** (alternativa: Space Grotesk) | títulos de secção, cartões, UI de destaque |
-| `--font-body` | **Inter** | texto, formulários, tabelas |
-| `--font-wordmark` | só no logótipo (imagem/SVG) | "REPÚBLICA" em maiúsculas espaçadas |
+| `--font-heading`   | **Sora** (alternativa: Space Grotesk)                  | títulos de secção, cartões, UI de destaque |
+| `--font-body`      | **Inter**                                              | texto, formulários, tabelas                |
+| `--font-wordmark`  | só no logótipo (imagem/SVG)                            | "REPÚBLICA" em maiúsculas espaçadas        |
 
 Hierarquia da folha oficial:
 
-| Nível | Tamanho | Peso |
-|---|---|---|
-| H1 | 48px | Bold |
-| H2 | 36px | Bold |
-| H3 | 28px | SemiBold |
-| H4 | 22px | SemiBold |
-| H5 | 18px | Medium |
-| H6 | 16px | Medium |
+| Nível | Tamanho | Peso     |
+| ----- | ------- | -------- |
+| H1    | 48px    | Bold     |
+| H2    | 36px    | Bold     |
+| H3    | 28px    | SemiBold |
+| H4    | 22px    | SemiBold |
+| H5    | 18px    | Medium   |
+| H6    | 16px    | Medium   |
 
 Escala fluida na web (`clamp()`); no mobile respeita o tamanho de fonte do sistema. Fontes self-hosted (`next/font`, `expo-font`).
 
@@ -135,11 +135,11 @@ Traço aberto, formas circulares, setas de evolução, símbolos cívicos abstra
 
 ## Botões
 
-| Variante | Visual |
-|---|---|
-| Primário | fundo dourado, texto grafite, `radius-xl` (pílula), seta → opcional |
-| Secundário | contorno (branco sobre imagem/escuro, grafite sobre claro), pílula |
-| Link | texto água (claro) / ar (escuro) + seta → |
+| Variante   | Visual                                                               |
+| ---------- | -------------------------------------------------------------------- |
+| Primário   | fundo dourado, texto grafite, `radius-xl` (pílula), seta → opcional  |
+| Secundário | contorno (branco sobre imagem/escuro, grafite sobre claro), pílula   |
+| Link       | texto água (claro) / ar (escuro) + seta →                            |
 | Destrutivo | vermelho `danger`; só em ações irreversíveis, sempre com confirmação |
 
 ## Breakpoints
@@ -148,32 +148,32 @@ Traço aberto, formas circulares, setas de evolução, símbolos cívicos abstra
 
 ## Layout e navegação
 
-| Largura | Navegação |
-|---|---|
+| Largura                | Navegação                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | ≥ 1024 (web e desktop) | **Sidebar navy persistente** (logótipo, secções, cartão "Torne-se membro", utilizador) + barra superior (pesquisa, notificações, avatar) |
-| < 1024 (web) | Barra superior compacta + **barra inferior** (Início, Propostas, Ágora, Pesquisa, Perfil) + menu completo em drawer |
-| Mobile nativo | Tabs inferiores (igual ao web estreito) |
+| < 1024 (web)           | Barra superior compacta + **barra inferior** (Início, Propostas, Ágora, Pesquisa, Perfil) + menu completo em drawer                      |
+| Mobile nativo          | Tabs inferiores (igual ao web estreito)                                                                                                  |
 
 ## Componentes identificados na maqueta
 
 Além da lista da secção 51 da [especificação](specification.md#51-componentes-ui):
 
-| Componente | Descrição |
-|---|---|
-| `HeroBanner` | imagem de fundo + título editorial + 2 CTAs + cartão de citação em vidro |
-| `PrincipleStrip` | fila de princípios com ícone circular |
-| `FeaturedProposalCard` | cartão grande com imagem, etiqueta "Destaque", CTA |
-| `ImpactStats` | "O que já alcançámos" (só números reais ou DEMO) |
-| `NewsListItem` | miniatura + categoria + data + título |
-| `AgendaItem` | bloco de data (dia/mês) + título + local/hora |
-| `ProposalListItem` | ícone de categoria, título, etiqueta, resumo, custo, prazo, `StatusBadge` |
-| `StatusBadge` | estado da proposta com ícone + texto + cor |
-| `DebateListItem` | avatar, nome, pergunta, contadores |
-| `IndicatorCard` / `IndicatorBar` | valor, variação, fonte; barra de progresso |
-| `ProgressRing` | indicador circular de meta |
-| `VisionCard` | "Cabo Verde 2050" com imagem e CTA |
-| `AppPromo` | download da app (App Store / Google Play) |
-| `MemberCTA` | cartão na sidebar com barra de progresso |
+| Componente                       | Descrição                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `HeroBanner`                     | imagem de fundo + título editorial + 2 CTAs + cartão de citação em vidro  |
+| `PrincipleStrip`                 | fila de princípios com ícone circular                                     |
+| `FeaturedProposalCard`           | cartão grande com imagem, etiqueta "Destaque", CTA                        |
+| `ImpactStats`                    | "O que já alcançámos" (só números reais ou DEMO)                          |
+| `NewsListItem`                   | miniatura + categoria + data + título                                     |
+| `AgendaItem`                     | bloco de data (dia/mês) + título + local/hora                             |
+| `ProposalListItem`               | ícone de categoria, título, etiqueta, resumo, custo, prazo, `StatusBadge` |
+| `StatusBadge`                    | estado da proposta com ícone + texto + cor                                |
+| `DebateListItem`                 | avatar, nome, pergunta, contadores                                        |
+| `IndicatorCard` / `IndicatorBar` | valor, variação, fonte; barra de progresso                                |
+| `ProgressRing`                   | indicador circular de meta                                                |
+| `VisionCard`                     | "Cabo Verde 2050" com imagem e CTA                                        |
+| `AppPromo`                       | download da app (App Store / Google Play)                                 |
+| `MemberCTA`                      | cartão na sidebar com barra de progresso                                  |
 
 Os componentes de estado (`EmptyState`, `LoadingState`, `ErrorState`, `OfflineState`, `SyncStatus`) são obrigatórios em todos os ecrãs de dados.
 

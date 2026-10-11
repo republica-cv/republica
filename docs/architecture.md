@@ -77,16 +77,16 @@ republica/
 
 ## 4. Estratégia de partilha de código
 
-| Camada | Web | Admin | Desktop | Mobile |
-|---|---|---|---|---|
-| Tipos, validação, regras | ✅ partilhado | ✅ | ✅ | ✅ |
-| Cliente API e hooks | ✅ partilhado | ✅ | ✅ | ✅ |
-| Auth e RBAC (cliente) | ✅ partilhado | ✅ | ✅ | ✅ |
-| i18n, flags, analytics | ✅ partilhado | ✅ | ✅ | ✅ |
-| Motor de sync | ✅ (IndexedDB) | — | ✅ (SQLite) | ✅ (SQLite) |
-| Design tokens | ✅ partilhado | ✅ | ✅ | ✅ |
-| Componentes | `ui` | `ui` | `ui` + `desktop-ui` | `mobile-ui` |
-| Routing e ecrãs | próprio | próprio | próprio | próprio |
+| Camada                   | Web            | Admin   | Desktop             | Mobile      |
+| ------------------------ | -------------- | ------- | ------------------- | ----------- |
+| Tipos, validação, regras | ✅ partilhado  | ✅      | ✅                  | ✅          |
+| Cliente API e hooks      | ✅ partilhado  | ✅      | ✅                  | ✅          |
+| Auth e RBAC (cliente)    | ✅ partilhado  | ✅      | ✅                  | ✅          |
+| i18n, flags, analytics   | ✅ partilhado  | ✅      | ✅                  | ✅          |
+| Motor de sync            | ✅ (IndexedDB) | —       | ✅ (SQLite)         | ✅ (SQLite) |
+| Design tokens            | ✅ partilhado  | ✅      | ✅                  | ✅          |
+| Componentes              | `ui`           | `ui`    | `ui` + `desktop-ui` | `mobile-ui` |
+| Routing e ecrãs          | próprio        | próprio | próprio             | próprio     |
 
 O mobile tem componentes próprios porque React Native não usa DOM. Partilha tokens, hooks e lógica, por isso o comportamento é idêntico.
 
@@ -95,12 +95,12 @@ O mobile tem componentes próprios porque React Native não usa DOM. Partilha to
 Navegação principal, igual em todas as plataformas:
 Início · Ideias · Propostas · Ágora · Participar · Território · Dados · Media · Transparência · Perfil.
 
-| Plataforma | Navegação |
-|---|---|
+| Plataforma    | Navegação                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Web ≥ 1024 px | Sidebar navy persistente + barra superior (pesquisa, notificações, avatar), breadcrumbs, footer ([ADR-011](architecture-decisions/ADR-011-identidade-visual-navegacao.md)) |
-| Web < 1024 px | Barra superior compacta + barra inferior + drawer |
-| Mobile | 5 tabs (Início, Propostas, Ágora, Pesquisa, Perfil) + menu "Mais" |
-| Desktop | Sidebar persistente, command palette (Ctrl/Cmd+K), atalhos |
+| Web < 1024 px | Barra superior compacta + barra inferior + drawer                                                                                                                          |
+| Mobile        | 5 tabs (Início, Propostas, Ágora, Pesquisa, Perfil) + menu "Mais"                                                                                                          |
+| Desktop       | Sidebar persistente, command palette (Ctrl/Cmd+K), atalhos                                                                                                                 |
 
 ## 6. Fluxos críticos
 
@@ -110,20 +110,20 @@ Início · Ideias · Propostas · Ágora · Participar · Território · Dados �
 
 ## 7. Decisões de contexto (2026-10-11)
 
-| Tema | Decisão |
-|---|---|
-| País e contexto legal | **Cabo Verde.** Lei de proteção de dados pessoais de Cabo Verde (autoridade: CNPD) + RGPD para utilizadores da diáspora na UE |
-| Hierarquia territorial | Nacional → Ilha → Concelho (município) → Freguesia → Núcleo local; Diáspora → País → Comunidade |
-| Hosting | **Vercel** (web e admin) + **Railway** (API em Docker). Ver [deployment.md](deployment.md) |
-| Erros e crashes | **Sentry** (web, API, mobile, desktop) |
-| Repositório | GitHub privado |
-| Domínio | **republica.cv** (ver [deployment.md](deployment.md#domínios)) |
+| Tema                   | Decisão                                                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| País e contexto legal  | **Cabo Verde.** Lei de proteção de dados pessoais de Cabo Verde (autoridade: CNPD) + RGPD para utilizadores da diáspora na UE |
+| Hierarquia territorial | Nacional → Ilha → Concelho (município) → Freguesia → Núcleo local; Diáspora → País → Comunidade                               |
+| Hosting                | **Vercel** (web e admin) + **Railway** (API em Docker). Ver [deployment.md](deployment.md)                                    |
+| Erros e crashes        | **Sentry** (web, API, mobile, desktop)                                                                                        |
+| Repositório            | GitHub privado                                                                                                                |
+| Domínio                | **republica.cv** (ver [deployment.md](deployment.md#domínios))                                                                |
 
 ## 8. Questões em aberto
 
-| Questão | Impacto |
-|---|---|
+| Questão                                                                              | Impacto                          |
+| ------------------------------------------------------------------------------------ | -------------------------------- |
 | Logótipo oficial em SVG (existe versão simplificada provisória em `docs/brand/svg/`) | Favicon, ícones das apps, splash |
-| Imagens finais (paisagens de Cabo Verde, pessoas) | Hero, cartões |
-| Variante e ortografia do Kriolu | Localização |
-| Conteúdo oficial (manifesto, programa) | Homepage, Movimento, IA |
+| Imagens finais (paisagens de Cabo Verde, pessoas)                                    | Hero, cartões                    |
+| Variante e ortografia do Kriolu                                                      | Localização                      |
+| Conteúdo oficial (manifesto, programa)                                               | Homepage, Movimento, IA          |

@@ -4,23 +4,23 @@ A web (`apps/web`) é instalável como Progressive Web App.
 
 ## Componentes
 
-| Peça | Implementação |
-|---|---|
-| Manifest | `app/manifest.ts` (Next.js): nome, ícones (maskable incluído), cores dos tokens, `display: standalone`, shortcuts (Propostas, Ágora, Agenda) |
-| Service worker | **Serwist** (sucessor do next-pwa) |
-| Ícones e splash | Gerados a partir do logótipo (provisório: monograma "R") |
-| Push | Web Push com chaves VAPID; subscrição guardada em `devices` |
+| Peça            | Implementação                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Manifest        | `app/manifest.ts` (Next.js): nome, ícones (maskable incluído), cores dos tokens, `display: standalone`, shortcuts (Propostas, Ágora, Agenda) |
+| Service worker  | **Serwist** (sucessor do next-pwa)                                                                                                           |
+| Ícones e splash | Gerados a partir de `docs/brand/svg/republica-app-icon.svg` (provisório)                                                                     |
+| Push            | Web Push com chaves VAPID; subscrição guardada em `devices`                                                                                  |
 
 ## Estratégias de cache
 
-| Recurso | Estratégia |
-|---|---|
-| Assets estáticos com hash | Cache-first, imutáveis |
-| Páginas públicas | Stale-while-revalidate |
-| Pedidos à API (GET) | Network-first com fallback para IndexedDB |
-| Mutações | Nunca em cache; vão para a fila offline (`packages/offline`) |
-| Conteúdo "guardado offline" | Pré-carregado explicitamente para IndexedDB e Cache Storage |
-| Sem rede e sem cache | Página `/offline` |
+| Recurso                     | Estratégia                                                   |
+| --------------------------- | ------------------------------------------------------------ |
+| Assets estáticos com hash   | Cache-first, imutáveis                                       |
+| Páginas públicas            | Stale-while-revalidate                                       |
+| Pedidos à API (GET)         | Network-first com fallback para IndexedDB                    |
+| Mutações                    | Nunca em cache; vão para a fila offline (`packages/offline`) |
+| Conteúdo "guardado offline" | Pré-carregado explicitamente para IndexedDB e Cache Storage  |
+| Sem rede e sem cache        | Página `/offline`                                            |
 
 ## Comportamento
 

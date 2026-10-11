@@ -19,70 +19,76 @@ O Supabase guarda as credenciais no schema `auth` (`auth.users`). A nossa tabela
 ## Domínios e tabelas
 
 ### Identidade e acesso
-| Tabela | Notas |
-|---|---|
-| `users` | id = id do Supabase Auth; estado (ativo, suspenso, eliminado) |
-| `profiles` | nome público, avatar, bio, município (opcional) |
-| `roles`, `permissions`, `role_permissions`, `user_roles` | RBAC; `user_roles` com âmbito opcional (região ou município) |
-| `sessions`, `devices` | dispositivo, plataforma, último acesso, revogação |
-| `user_preferences` | idioma, tema, acessibilidade, sync |
-| `consents` | tipo, versão do texto, data, revogação |
+
+| Tabela                                                   | Notas                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------- |
+| `users`                                                  | id = id do Supabase Auth; estado (ativo, suspenso, eliminado) |
+| `profiles`                                               | nome público, avatar, bio, município (opcional)               |
+| `roles`, `permissions`, `role_permissions`, `user_roles` | RBAC; `user_roles` com âmbito opcional (região ou município)  |
+| `sessions`, `devices`                                    | dispositivo, plataforma, último acesso, revogação             |
+| `user_preferences`                                       | idioma, tema, acessibilidade, sync                            |
+| `consents`                                               | tipo, versão do texto, data, revogação                        |
 
 ### Conteúdo (CMS)
-| Tabela | Notas |
-|---|---|
-| `pages`, `posts` | slug, status, locale, visibility, version |
+
+| Tabela                           | Notas                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| `pages`, `posts`                 | slug, status, locale, visibility, version                                    |
 | `proposals`, `proposal_versions` | todos os campos da secção 12 da especificação; estado com máquina de estados |
-| `documents`, `document_versions` | categoria, ficheiro no Storage, tags |
-| `media` | tipo, ficheiro, legendas, transcrição |
-| `faqs` | — |
-| `content_translations` | traduções por entidade e locale |
+| `documents`, `document_versions` | categoria, ficheiro no Storage, tags                                         |
+| `media`                          | tipo, ficheiro, legendas, transcrição                                        |
+| `faqs`                           | —                                                                            |
+| `content_translations`           | traduções por entidade e locale                                              |
 
 ### Participação
-| Tabela | Notas |
-|---|---|
-| `comments` | polimórfica (alvo: tipo + id), hierarquia por `parent_id` |
-| `endorsements` | apoios (nível 1), únicos por utilizador e alvo. Substitui `votes` da especificação, para não confundir com votação ([voting.md](voting.md)) |
-| `polls`, `poll_options`, `poll_participations`, `poll_answers` | sondagens; participação e resposta **sem ligação** entre si |
-| `consultations`, `consultation_questions`, `consultation_participations`, `consultation_answers` | consultas; idem |
-| `events`, `event_registrations` | capacidade, estado da inscrição |
-| `memberships` | estado, data de adesão, consentimento |
-| `volunteers`, `volunteer_skills`, `volunteer_opportunities` | localização só ao nível do município |
-| `groups`, `group_members` | Ágora |
-| `reputation_events` | reputação não financeira, apenas informativa |
+
+| Tabela                                                                                           | Notas                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comments`                                                                                       | polimórfica (alvo: tipo + id), hierarquia por `parent_id`                                                                                   |
+| `endorsements`                                                                                   | apoios (nível 1), únicos por utilizador e alvo. Substitui `votes` da especificação, para não confundir com votação ([voting.md](voting.md)) |
+| `polls`, `poll_options`, `poll_participations`, `poll_answers`                                   | sondagens; participação e resposta **sem ligação** entre si                                                                                 |
+| `consultations`, `consultation_questions`, `consultation_participations`, `consultation_answers` | consultas; idem                                                                                                                             |
+| `events`, `event_registrations`                                                                  | capacidade, estado da inscrição                                                                                                             |
+| `memberships`                                                                                    | estado, data de adesão, consentimento                                                                                                       |
+| `volunteers`, `volunteer_skills`, `volunteer_opportunities`                                      | localização só ao nível do município                                                                                                        |
+| `groups`, `group_members`                                                                        | Ágora                                                                                                                                       |
+| `reputation_events`                                                                              | reputação não financeira, apenas informativa                                                                                                |
 
 ### Votação
 
 Níveis e regras em [voting.md](voting.md). Os **boletins vinculativos não existem nesta base de dados**: vivem cifrados no Belenios.
 
-| Tabela | Notas |
-|---|---|
-| `identity_verifications` | estado, fornecedor, referência, nível, `verified_at`, `expires_at`, `document_hash` (HMAC, para duplicados). **Sem imagens nem dados do documento** |
-| `elections` | título, tipo de boletim, âmbito, regras de elegibilidade, calendário, estado, `belenios_election_id` |
-| `election_options` | candidatos ou opções (cópia para mostrar; a fonte de verdade é o Belenios) |
-| `election_roles` | comissão e guardiões por eleição |
-| `electoral_rolls` | caderno congelado: eleição, membro, hash de congelamento; imutável depois de "Caderno congelado" |
-| `election_participations` | votou / não votou (se os estatutos o permitirem), sem sentido de voto |
-| `election_results` | resultados publicados, número de votantes, link para a prova verificável |
+| Tabela                    | Notas                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity_verifications`  | estado, fornecedor, referência, nível, `verified_at`, `expires_at`, `document_hash` (HMAC, para duplicados). **Sem imagens nem dados do documento** |
+| `elections`               | título, tipo de boletim, âmbito, regras de elegibilidade, calendário, estado, `belenios_election_id`                                                |
+| `election_options`        | candidatos ou opções (cópia para mostrar; a fonte de verdade é o Belenios)                                                                          |
+| `election_roles`          | comissão e guardiões por eleição                                                                                                                    |
+| `electoral_rolls`         | caderno congelado: eleição, membro, hash de congelamento; imutável depois de "Caderno congelado"                                                    |
+| `election_participations` | votou / não votou (se os estatutos o permitirem), sem sentido de voto                                                                               |
+| `election_results`        | resultados publicados, número de votantes, link para a prova verificável                                                                            |
 
 Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam em `audit_logs`. Um trigger impede alterações ao caderno depois de congelado.
 
 ### Território
+
 `regions`, `municipalities`, `parishes`, `local_chapters`, `diaspora_communities`.
 
 ### Transparência e dados
+
 `donations`, `expenses`, `suppliers`, `contracts`, `financial_reports`, `datasets`, `indicators`, `indicator_values` (cada valor com fonte, data e metodologia obrigatórias).
 
 ### Sistema
-| Tabela | Notas |
-|---|---|
-| `saved_items`, `reading_progress` | sincronizados entre dispositivos |
-| `sync_operations` | registo de operações aplicadas, com chave de idempotência |
-| `notifications`, `notification_preferences` | por categoria e canal |
-| `reports` | denúncias e moderação |
-| `audit_logs` | quem, o quê, quando, antes e depois; só acrescenta |
-| `feature_flags` | — |
-| `ai_sources`, `ai_chunks` (vector), `ai_conversations`, `ai_messages` | Fase 4 |
+
+| Tabela                                                                | Notas                                                     |
+| --------------------------------------------------------------------- | --------------------------------------------------------- |
+| `saved_items`, `reading_progress`                                     | sincronizados entre dispositivos                          |
+| `sync_operations`                                                     | registo de operações aplicadas, com chave de idempotência |
+| `notifications`, `notification_preferences`                           | por categoria e canal                                     |
+| `reports`                                                             | denúncias e moderação                                     |
+| `audit_logs`                                                          | quem, o quê, quando, antes e depois; só acrescenta        |
+| `feature_flags`                                                       | —                                                         |
+| `ai_sources`, `ai_chunks` (vector), `ai_conversations`, `ai_messages` | Fase 4                                                    |
 
 ## Índices
 

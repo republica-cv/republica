@@ -21,13 +21,13 @@ O fundador entregou a maqueta oficial (República_UI), o logótipo e uma folha d
 
 ## Decisão (escolhas do fundador, 2026-10-11)
 
-| Tema | Decisão |
-|---|---|
-| Paleta | Elemental oficial + navy da maqueta como base escura |
-| CTA principal | **Dourado** `#F3B43F` com texto grafite; Água/Ar para links e ações secundárias |
-| Tema | **Segue o sistema**; claro e escuro com o mesmo cuidado |
+| Tema          | Decisão                                                                               |
+| ------------- | ------------------------------------------------------------------------------------- |
+| Paleta        | Elemental oficial + navy da maqueta como base escura                                  |
+| CTA principal | **Dourado** `#F3B43F` com texto grafite; Água/Ar para links e ações secundárias       |
+| Tema          | **Segue o sistema**; claro e escuro com o mesmo cuidado                               |
 | Navegação web | **Sidebar navy** em ≥ 1024 px; abaixo disso, barra superior + barra inferior + drawer |
-| Tipografia | Cormorant Garamond (editorial), Sora (títulos), Inter (texto) |
+| Tipografia    | Cormorant Garamond (editorial), Sora (títulos), Inter (texto)                         |
 
 Detalhes em [design-system.md](../design-system.md).
 

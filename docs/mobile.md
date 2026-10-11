@@ -4,14 +4,14 @@ Decisão: [ADR-006](architecture-decisions/ADR-006-mobile-expo.md). App em `apps
 
 ## Stack
 
-| Área | Tecnologia |
-|---|---|
-| Base | Expo (SDK estável mais recente), Expo Router (rotas por ficheiro, deep links automáticos) |
-| Lógica partilhada | `packages/api`, `validation`, `auth`, `offline`, `localization`, `feature-flags` |
-| UI | `packages/mobile-ui` + tokens de `design-system` |
-| Armazenamento | `expo-sqlite` (dados), `expo-secure-store` (tokens) |
-| Notificações | `expo-notifications` + Expo Push Service |
-| Outros | `expo-local-authentication` (biometria opcional), `expo-calendar`, `expo-sharing`, `expo-document-picker`, `expo-image-picker` |
+| Área              | Tecnologia                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Base              | Expo (SDK estável mais recente), Expo Router (rotas por ficheiro, deep links automáticos)                                      |
+| Lógica partilhada | `packages/api`, `validation`, `auth`, `offline`, `localization`, `feature-flags`                                               |
+| UI                | `packages/mobile-ui` + tokens de `design-system`                                                                               |
+| Armazenamento     | `expo-sqlite` (dados), `expo-secure-store` (tokens)                                                                            |
+| Notificações      | `expo-notifications` + Expo Push Service                                                                                       |
+| Outros            | `expo-local-authentication` (biometria opcional), `expo-calendar`, `expo-sharing`, `expo-document-picker`, `expo-image-picker` |
 
 ## Navegação
 
@@ -21,11 +21,11 @@ Decisão: [ADR-006](architecture-decisions/ADR-006-mobile-expo.md). App em `apps
 
 ## Deep links
 
-| Tipo | Formato |
-|---|---|
-| Esquema da app | `republica://` |
+| Tipo                  | Formato                                                   |
+| --------------------- | --------------------------------------------------------- |
+| Esquema da app        | `republica://`                                            |
 | iOS (Universal Links) | `https://republica.cv/…` via `apple-app-site-association` |
-| Android (App Links) | `https://republica.cv/…` via `assetlinks.json` |
+| Android (App Links)   | `https://republica.cv/…` via `assetlinks.json`            |
 
 As rotas são as mesmas da web (`/propostas/<slug>`), definidas em `packages/deep-links`. Todos os parâmetros são validados antes de abrir o ecrã.
 

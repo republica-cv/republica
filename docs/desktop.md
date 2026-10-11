@@ -4,13 +4,13 @@ Decisão: [ADR-005](architecture-decisions/ADR-005-desktop-tauri-spa.md). App em
 
 ## Stack
 
-| Área | Tecnologia |
-|---|---|
-| Base | **Tauri 2**: backend Rust mínimo + WebView do sistema |
-| Interface | Vite + React + TypeScript (SPA, sem SSR) |
-| Routing | TanStack Router |
-| Componentes | `packages/ui` + `packages/desktop-ui` |
-| Lógica | os mesmos packages partilhados da web e do mobile |
+| Área          | Tecnologia                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Base          | **Tauri 2**: backend Rust mínimo + WebView do sistema                                                                                                        |
+| Interface     | Vite + React + TypeScript (SPA, sem SSR)                                                                                                                     |
+| Routing       | TanStack Router                                                                                                                                              |
+| Componentes   | `packages/ui` + `packages/desktop-ui`                                                                                                                        |
+| Lógica        | os mesmos packages partilhados da web e do mobile                                                                                                            |
 | Plugins Tauri | `sql` (SQLite), `notification`, `deep-link`, `updater`, `clipboard-manager`, `dialog`, `fs` (limitado), `global-shortcut`, `window-state`, `single-instance` |
 
 A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS e WebKitGTK no Linux. Por isso testam-se as três.
@@ -35,11 +35,11 @@ A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS 
 
 ## Distribuição
 
-| Sistema | Formato | Assinatura |
-|---|---|---|
+| Sistema | Formato                                          | Assinatura                                                 |
+| ------- | ------------------------------------------------ | ---------------------------------------------------------- |
 | Windows | `.msi` / NSIS `.exe`; Microsoft Store (opcional) | Certificado de code signing (OV, ou Azure Trusted Signing) |
-| macOS | `.dmg` (universal: Intel + Apple Silicon) | Apple Developer ID + notarização |
-| Linux | `.AppImage`, `.deb`, `.rpm` | Assinatura GPG |
+| macOS   | `.dmg` (universal: Intel + Apple Silicon)        | Apple Developer ID + notarização                           |
+| Linux   | `.AppImage`, `.deb`, `.rpm`                      | Assinatura GPG                                             |
 
 - **Atualizações automáticas:** updater do Tauri com manifesto assinado (Ed25519), canais beta e stable.
 - **Builds no GitHub Actions** em runners Windows, macOS e Ubuntu (`tauri-action`).

@@ -2,24 +2,24 @@
 
 ## Ambientes
 
-| Ambiente | Base de dados | Uso |
-|---|---|---|
-| `development` | Projeto Supabase dev (Free) | Desenvolvimento local |
-| `test` | Projeto Supabase de testes ou Postgres efémero no CI | Testes de integração e E2E |
-| `staging` | Projeto Supabase staging | Validação antes de produção |
-| `production` | Projeto Supabase Pro, região UE | Público |
+| Ambiente      | Base de dados                                        | Uso                         |
+| ------------- | ---------------------------------------------------- | --------------------------- |
+| `development` | Projeto Supabase dev (Free)                          | Desenvolvimento local       |
+| `test`        | Projeto Supabase de testes ou Postgres efémero no CI | Testes de integração e E2E  |
+| `staging`     | Projeto Supabase staging                             | Validação antes de produção |
+| `production`  | Projeto Supabase Pro, região UE                      | Público                     |
 
-Cada ambiente tem os seus secrets, guardados nos *environments* do GitHub Actions e no hosting.
+Cada ambiente tem os seus secrets, guardados nos _environments_ do GitHub Actions e no hosting.
 
 ## Hosting (decidido em 2026-10-11)
 
-| Componente | Opção inicial | Alternativa VPS (ADR-002) |
-|---|---|---|
-| `apps/web`, `apps/admin` | **Vercel** (região UE) | Node + Caddy/Nginx no VPS |
-| `apps/api` | **Railway**, contentor Docker (região UE) | Docker no VPS |
-| Base de dados, Auth, Storage | Supabase | Supabase self-hosted ou Postgres + MinIO |
-| Mobile | EAS Build / Submit / Update | — |
-| Desktop | GitHub Releases + endpoint de updates | Ficheiros estáticos no VPS |
+| Componente                   | Opção inicial                             | Alternativa VPS (ADR-002)                |
+| ---------------------------- | ----------------------------------------- | ---------------------------------------- |
+| `apps/web`, `apps/admin`     | **Vercel** (região UE)                    | Node + Caddy/Nginx no VPS                |
+| `apps/api`                   | **Railway**, contentor Docker (região UE) | Docker no VPS                            |
+| Base de dados, Auth, Storage | Supabase                                  | Supabase self-hosted ou Postgres + MinIO |
+| Mobile                       | EAS Build / Submit / Update               | —                                        |
+| Desktop                      | GitHub Releases + endpoint de updates     | Ficheiros estáticos no VPS               |
 
 A API é sempre empacotada como **imagem Docker**, para correr igual em qualquer sítio.
 
@@ -27,16 +27,16 @@ A API é sempre empacotada como **imagem Docker**, para correr igual em qualquer
 
 Domínio oficial: **`republica.cv`**. O registo e a gestão do DNS cabem ao movimento; a delegação para os fornecedores faz-se antes do primeiro deploy público.
 
-| Endereço | Aponta para | Uso |
-|---|---|---|
-| `republica.cv` (+ `www` → redirect) | Vercel | Web pública e PWA; Universal/App Links (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`) |
-| `admin.republica.cv` | Vercel | Painel administrativo |
-| `api.republica.cv` | Railway | API `/api/v1`, `/health`, `/ready` |
-| `auth.republica.cv` | Supabase (custom domain, add-on pago) | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth |
-| `media.republica.cv` | Storage / CDN | Ficheiros públicos (documentos, imagens) |
-| `vote.republica.cv` | Belenios (Railway ou VPS) | Votação vinculativa (Fase 2B) |
-| `updates.republica.cv` | GitHub Releases ou estático | Manifesto de atualizações do desktop |
-| `staging.republica.cv`, `api.staging.republica.cv` | Vercel / Railway | Ambiente de staging |
+| Endereço                                           | Aponta para                           | Uso                                                                                                                |
+| -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `republica.cv` (+ `www` → redirect)                | Vercel                                | Web pública e PWA; Universal/App Links (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`) |
+| `admin.republica.cv`                               | Vercel                                | Painel administrativo                                                                                              |
+| `api.republica.cv`                                 | Railway                               | API `/api/v1`, `/health`, `/ready`                                                                                 |
+| `auth.republica.cv`                                | Supabase (custom domain, add-on pago) | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth                                                           |
+| `media.republica.cv`                               | Storage / CDN                         | Ficheiros públicos (documentos, imagens)                                                                           |
+| `vote.republica.cv`                                | Belenios (Railway ou VPS)             | Votação vinculativa (Fase 2B)                                                                                      |
+| `updates.republica.cv`                             | GitHub Releases ou estático           | Manifesto de atualizações do desktop                                                                               |
+| `staging.republica.cv`, `api.staging.republica.cv` | Vercel / Railway                      | Ambiente de staging                                                                                                |
 
 Email: `@republica.cv` com SPF, DKIM e DMARC configurados para o fornecedor SMTP (Fase 2).
 
@@ -69,12 +69,12 @@ Pipelines separados por área (`web`, `api`, `mobile`, `desktop`, `packages`, `i
 - **Canais:** `beta` → `staging` → `production`.
 - **Rollback:**
 
-| Componente | Como reverter |
-|---|---|
-| Web | Redeploy da versão anterior |
-| API | Imagem anterior |
-| Mobile | EAS Update anterior |
-| Desktop | Manifesto de update aponta para a versão anterior |
+| Componente | Como reverter                                     |
+| ---------- | ------------------------------------------------- |
+| Web        | Redeploy da versão anterior                       |
+| API        | Imagem anterior                                   |
+| Mobile     | EAS Update anterior                               |
+| Desktop    | Manifesto de update aponta para a versão anterior |
 
 - Funcionalidades novas atrás de **feature flags**, desligáveis sem deploy.
 
@@ -84,10 +84,10 @@ Ver [mobile.md](mobile.md) e [desktop.md](desktop.md): lojas, assinatura, notari
 
 ## Observabilidade
 
-| Peça | Implementação |
-|---|---|
-| Health checks | `/health` (o processo está vivo) e `/ready` (BD e dependências acessíveis) |
-| Logs | Estruturados em JSON |
-| Tracing | OpenTelemetry |
+| Peça            | Implementação                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| Health checks   | `/health` (o processo está vivo) e `/ready` (BD e dependências acessíveis)                             |
+| Logs            | Estruturados em JSON                                                                                   |
+| Tracing         | OpenTelemetry                                                                                          |
 | Erros e crashes | **Sentry** em web, API, mobile (`@sentry/react-native`) e desktop; self-hostable se migrarmos para VPS |
-| Uptime | Monitor externo nos health checks |
+| Uptime          | Monitor externo nos health checks                                                                      |
