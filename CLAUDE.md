@@ -11,7 +11,12 @@ Projeto **REPÚBLICA**, uma superapp cívica multiplataforma. Requisitos complet
 
 1. Ler a arquitetura existente e o ADR relevante.
 2. Reutilizar packages existentes antes de criar novos.
-3. Validar no monorepo: `pnpm lint && pnpm typecheck && pnpm test`.
+3. Validar no monorepo: `pnpm check`.
+
+## Git
+
+- **Nunca commitar nem fazer push direto para o `main`.** Trabalhar numa branch (`feat/…`, `fix/…`, `chore/…`), abrir PR com `gh pr create`, esperar o CI verde e só então fazer merge por squash (`gh pr merge --squash --delete-branch`).
+- Antes de cada commit, confirmar que não entram segredos (o CI corre gitleaks, mas não se depende só dele).
 
 ## Regras de arquitetura
 
