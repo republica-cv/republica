@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">REPÚBLICA</title>
+  <!-- PROVISÓRIO: versão simplificada do símbolo (três mãos → três crescentes; tocha). Substituir pelo vetor oficial. -->
+  <path fill="currentColor" d="M78.5 358.5A205 205 0 0 1 185.9 63.4A520 520 0 0 0 78.5 358.5Z"/>
+  <path fill="currentColor" d="M256 51A205 205 0 0 1 457.9 291.6A520 520 0 0 0 256 51Z"/>
+  <path fill="currentColor" d="M433.5 358.5A205 205 0 0 1 124.2 413A520 520 0 0 0 433.5 358.5Z"/>
+  <g transform="translate(256 262) scale(.86) translate(-256 -240)">
+    <path fill="currentColor" d="M256 214C214 206 198 160 232 112c2 26 16 38 28 24 18-22 12-44 4-58 44 22 56 80 34 116-10 14-24 20-42 20z"/>
+    <path fill="var(--republica-mark-cutout, #FFFFFB)" d="M257 208c-20-6-26-30-12-54 4 14 14 18 22 8 16 18 14 42-10 46z"/>
+    <rect x="190" y="224" width="132" height="18" rx="4" fill="currentColor"/>
+    <path fill="currentColor" d="M202 250h108l-18 26h-72z"/>
+    <path fill="currentColor" d="M226 284h60l-20 120h-20z"/>
+  </g>
+</svg>

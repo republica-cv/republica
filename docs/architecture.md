@@ -116,13 +116,13 @@ Início · Ideias · Propostas · Ágora · Participar · Território · Dados �
 | Hosting | **Vercel** (web e admin) + **Railway** (API em Docker). Ver [deployment.md](deployment.md) |
 | Erros e crashes | **Sentry** (web, API, mobile, desktop) |
 | Repositório | GitHub privado |
+| Domínio | **republica.cv** (ver [deployment.md](deployment.md#domínios)) |
 
 ## 8. Questões em aberto
 
 | Questão | Impacto |
 |---|---|
-| Domínio oficial | Deep links, emails, URLs da API |
-| Logótipo em SVG + versão simplificada para ícones | Favicon, ícones das apps, splash |
+| Logótipo oficial em SVG (existe versão simplificada provisória em `docs/brand/svg/`) | Favicon, ícones das apps, splash |
 | Imagens finais (paisagens de Cabo Verde, pessoas) | Hero, cartões |
 | Variante e ortografia do Kriolu | Localização |
 | Conteúdo oficial (manifesto, programa) | Homepage, Movimento, IA |

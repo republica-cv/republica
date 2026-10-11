@@ -28,7 +28,18 @@ Três mãos (Terra, Água, Ar) à volta de uma tocha (Fogo, Dourado): **unidade 
 | Invertido (branco) | sobre navy ou sobre fotografia |
 | **Simplificado** (a criar) | favicon, ícones das apps, tamanhos < 48 px; sem as ondas finas |
 
-**Pendente:** os logótipos só existem em PNG. É preciso um **SVG** vetorial (ideal: o ficheiro original do designer; alternativa: vetorização provisória).
+**Versão simplificada provisória (2026-10-11):** em [`brand/svg/`](brand/svg/), a usar até existir o vetor oficial. As três mãos foram simplificadas em três crescentes (Terra, Água, Ar) à volta da tocha.
+
+| Ficheiro | Uso |
+|---|---|
+| `republica-mark.svg` | símbolo a cores, favicon |
+| `republica-mark-mono.svg` | uma cor (`currentColor`; recorte da chama via `--republica-mark-cutout`) |
+| `republica-mark-inverse.svg` | branco sobre navy ou fotografia |
+| `republica-app-icon.svg` | ícone 1024×1024 para iOS, Android, desktop e PWA (quadrado; cada plataforma aplica a máscara) |
+
+O nome "REPÚBLICA" e a tagline são compostos em texto ao lado do símbolo até haver o logótipo completo vetorizado.
+
+**Pendente:** substituir pelo vetor oficial do logótipo completo (símbolo + nome).
 
 ## Cor
 
@@ -168,4 +179,12 @@ Os componentes de estado (`EmptyState`, `LoadingState`, `ErrorState`, `OfflineSt
 
 ## Imagens
 
-As fotografias da maqueta não estão disponíveis como ficheiros. Na Fase 1 usam-se imagens provisórias marcadas como tal (com licença livre ou geradas e identificadas). As imagens finais (paisagens de Cabo Verde, pessoas reais com consentimento) são escolhidas pela equipa.
+As fotografias da maqueta não estão disponíveis como ficheiros. **Decisão: usar imagens temporárias** até a equipa entregar as finais (paisagens de Cabo Verde, pessoas reais com consentimento).
+
+Regras para as temporárias:
+
+- **Fonte:** fotografias com licença livre para uso comercial, preferindo paisagens de Cabo Verde. Exemplo: Unsplash, descarregadas e servidas por nós, sem hotlink.
+- Cada imagem é registada em `assets/images/temp/CREDITS.md` com autor, fonte, licença e URL.
+- Os ficheiros levam o prefixo `temp-` (ex.: `temp-hero-praia.avif`). Um teste no CI lista as `temp-` ainda em uso antes de um lançamento público.
+- **Sem pessoas identificáveis** a representar membros ou dirigentes do movimento. Silhuetas, multidões desfocadas ou paisagens.
+- Otimizadas na entrada: AVIF/WebP, no máximo 2560 px de largura, com `alt` descritivo.

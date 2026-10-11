@@ -23,6 +23,22 @@ Cada ambiente tem os seus secrets, guardados nos *environments* do GitHub Action
 
 A API é sempre empacotada como **imagem Docker**, para correr igual em qualquer sítio.
 
+## Domínios
+
+Domínio oficial: **`republica.cv`**. O registo e a gestão do DNS cabem ao movimento; a delegação para os fornecedores faz-se antes do primeiro deploy público.
+
+| Endereço | Aponta para | Uso |
+|---|---|---|
+| `republica.cv` (+ `www` → redirect) | Vercel | Web pública e PWA; Universal/App Links (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`) |
+| `admin.republica.cv` | Vercel | Painel administrativo |
+| `api.republica.cv` | Railway | API `/api/v1`, `/health`, `/ready` |
+| `auth.republica.cv` | Supabase (custom domain, add-on pago) | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth |
+| `media.republica.cv` | Storage / CDN | Ficheiros públicos (documentos, imagens) |
+| `updates.republica.cv` | GitHub Releases ou estático | Manifesto de atualizações do desktop |
+| `staging.republica.cv`, `api.staging.republica.cv` | Vercel / Railway | Ambiente de staging |
+
+Email: `@republica.cv` com SPF, DKIM e DMARC configurados para o fornecedor SMTP (Fase 2).
+
 ## Pipeline (GitHub Actions)
 
 ```text

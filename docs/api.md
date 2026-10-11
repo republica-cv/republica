@@ -1,6 +1,6 @@
 # API
 
-Servidor: `apps/api` (Fastify + TypeScript). Base: `https://<domínio-api>/api/v1`. Especificação OpenAPI gerada a partir dos schemas Zod e servida em `/api/v1/docs` (fora de produção).
+Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api/v1`. Especificação OpenAPI gerada a partir dos schemas Zod e servida em `/api/v1/docs` (fora de produção).
 
 ## Recursos
 

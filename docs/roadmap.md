@@ -46,7 +46,7 @@ Observabilidade completa, CDN, Redis, Meilisearch, filas dedicadas, segurança a
 | Fase | Necessário |
 |---|---|
 | 1 | Conta Supabase (Free), conta GitHub |
-| 2 | Fornecedor de email (SMTP), domínio oficial |
+| 2 | Fornecedor de email (SMTP) com DNS de `republica.cv` (SPF, DKIM, DMARC) |
 | 4 | Chave de API de pelo menos um fornecedor de IA; documentos oficiais |
 | 5 | Apple Developer (99 USD/ano), Google Play (25 USD), certificado de assinatura Windows, conta Expo |
 | Produção | Supabase Pro (desde 25 USD/mês), hosting web e API |

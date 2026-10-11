@@ -24,8 +24,8 @@ Decisão: [ADR-006](architecture-decisions/ADR-006-mobile-expo.md). App em `apps
 | Tipo | Formato |
 |---|---|
 | Esquema da app | `republica://` |
-| iOS (Universal Links) | `https://<domínio>/…` via `apple-app-site-association` |
-| Android (App Links) | `https://<domínio>/…` via `assetlinks.json` |
+| iOS (Universal Links) | `https://republica.cv/…` via `apple-app-site-association` |
+| Android (App Links) | `https://republica.cv/…` via `assetlinks.json` |
 
 As rotas são as mesmas da web (`/propostas/<slug>`), definidas em `packages/deep-links`. Todos os parâmetros são validados antes de abrir o ecrã.
 

@@ -24,7 +24,7 @@ A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS 
 - Drag and drop para upload de documentos (com permissão).
 - Notificações nativas; o estado da janela é lembrado entre sessões.
 - Modo apresentação (fullscreen, tipografia maior) para dados e propostas.
-- Os links externos abrem no navegador; os links `https://<domínio>/…` e `republica://` abrem dentro da app.
+- Os links externos abrem no navegador; os links `https://republica.cv/…` e `republica://` abrem dentro da app.
 
 ## Segurança
 
