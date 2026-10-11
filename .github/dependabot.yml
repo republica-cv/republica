@@ -26,6 +26,9 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: '@prisma/*'
         update-types: [version-update:semver-major]
+      # Os tipos acompanham a versão do Node em uso (Node 24): sobem com o runtime, não sozinhos.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
