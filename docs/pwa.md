@@ -8,7 +8,7 @@ A web (`apps/web`) é instalável como Progressive Web App.
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Manifest        | `app/manifest.ts` (Next.js): nome, ícones (maskable incluído), cores dos tokens, `display: standalone`, shortcuts (Propostas, Ágora, Agenda) |
 | Service worker  | **Serwist** (sucessor do next-pwa)                                                                                                           |
-| Ícones e splash | Gerados a partir de `docs/brand/svg/republica-app-icon.svg` (provisório)                                                                     |
+| Ícones e splash | Gerados a partir de `docs/brand/svg/republica-app-icon.svg` (vetorização fiel do símbolo oficial)                                            |
 | Push            | Web Push com chaves VAPID; subscrição guardada em `devices`                                                                                  |
 
 ## Estratégias de cache
