@@ -20,7 +20,7 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
 | Preferências (idioma, tema, acessibilidade) | Por campo, vence a alteração mais recente (timestamp do servidor) |
 | Itens guardados, seguir | Conjunto: adicionar e remover são operações independentes e idempotentes |
 | Progresso de leitura | Vence o maior progresso |
-| Comentários, votos, inscrições em eventos | Só acrescentam; o servidor rejeita duplicados por chave de idempotência ou restrição única |
+| Comentários, apoios, inscrições em eventos | Só acrescentam; o servidor rejeita duplicados por chave de idempotência ou restrição única |
 | Rascunhos (propostas, posts) | Versão otimista (`If-Match`). Em conflito, o utilizador escolhe entre as duas versões |
 | Estado de onboarding | Vence o passo mais avançado |
 | Conversas IA | Só acrescentam (fase 4), se o utilizador ativar a sincronização |

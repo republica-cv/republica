@@ -35,7 +35,7 @@
       ⇣ migrável para VPS: Supabase self-hosted ou Postgres + MinIO + auth
 ```
 
-Serviços externos: Belenios para votação vinculativa (`vote.republica.cv`, ADR-012), verificação de identidade (ADR-013), email transacional (SMTP, ex.: Resend), push (Expo Push, Web Push, notificações nativas do Tauri), fornecedores de IA (OpenAI, Anthropic, outros), observabilidade (a definir).
+Serviços externos: Belenios para votação vinculativa (`vote.republica.cv`, ADR-012), verificação de identidade (ADR-013), email transacional (SMTP, ex.: Resend), push (Expo Push, Web Push, notificações nativas do Tauri), fornecedores de IA (OpenAI, Anthropic, outros), observabilidade (Sentry).
 
 ## 3. Estrutura do monorepo
 
