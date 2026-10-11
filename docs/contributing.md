@@ -2,11 +2,29 @@
 
 ## Fluxo
 
-1. Criar uma branch a partir de `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`.
+**Nunca se envia código diretamente para o `main`.** O `main` é a versão oficial: só recebe alterações por pull request com o CI verde.
+
+1. Atualizar o `main` local e criar uma branch: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`.
 2. Commits em **Conventional Commits**, em português: `feat(propostas): filtro por município`.
-3. Abrir um PR com descrição, capturas de ecrã das plataformas afetadas e a checklist da Definition of Done.
-4. Todos os checks do CI verdes + 1 revisão aprovada.
-5. Mudanças de arquitetura → novo ADR em [architecture-decisions/](architecture-decisions/README.md).
+3. Antes de abrir o PR: `pnpm check` local verde.
+4. Abrir um PR (o modelo já traz a checklist da Definition of Done) com descrição e capturas das plataformas afetadas.
+5. Esperar pelo CI verde: verificações e testes, deteção de segredos, imagem Docker da API.
+6. Merge por **squash** (um commit por PR no `main`); a branch é apagada automaticamente.
+7. Mudanças de arquitetura → novo ADR em [architecture-decisions/](architecture-decisions/README.md).
+
+### Proteção do `main`
+
+| Hoje (grátis)                                                                                    | Futuro (GitHub Pro, ~4 USD/mês)                                                                       |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| A regra acima é cumprida **por processo**: o GitHub não a impõe em repositórios privados sem Pro | Ativar a proteção do `main`: merge só por PR, CI obrigatório verde, sem push direto, histórico linear |
+
+Ao ativar o Pro: _Settings → Branches → Add rule_ para `main` (ou pedir ao agente para configurar via `gh api`), com os checks obrigatórios **Formatação, lint, typecheck e testes**, **Deteção de segredos (gitleaks)** e **Imagem Docker da API**.
+
+### Automatismos do repositório
+
+- **CI** em cada push e PR (`.github/workflows/ci.yml`).
+- **Deteção de segredos** com gitleaks (`.gitleaks.toml`) sobre todo o histórico. Regras próprias para URLs Postgres com password e chaves do Supabase.
+- **Dependabot** (`.github/dependabot.yml`): PRs semanais agrupados (segunda, 06:00 de Cabo Verde) e alertas de segurança. TypeScript e Prisma não sobem de versão major automaticamente (ADR-014).
 
 ## Convenções de código
 

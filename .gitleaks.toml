@@ -1,0 +1,28 @@
+# Deteção de segredos (gitleaks). Corre no CI em cada push/PR (docs/security.md).
+title = "REPÚBLICA"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "URL de ligação Postgres com password"
+regex = '''postgres(?:ql)?://[^:\s"'/@]+:([^@\s"']{6,})@[^\s"']+'''
+secretGroup = 1
+keywords = ["postgres"]
+
+  [[rules.allowlists]]
+  description = "Valores fictícios usados em testes e na documentação"
+  regexes = ['''^(pa%40ss|\[YOUR-PASSWORD\]|MinhaPass123|SuaPass)$''']
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "supabase-publishable-key"
+description = "Supabase publishable key (não é secreta, mas não deve estar no código: vem do ambiente)"
+regex = '''sb_publishable_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_publishable_"]
