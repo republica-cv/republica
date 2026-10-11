@@ -1,0 +1,149 @@
+import { ROLES, ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_PERMISSIONS,
+  authorize,
+  effectivePermissions,
+  needsMfa,
+  ROLE_PERMISSIONS,
+  type Permission,
+  type Principal,
+  type RoleGrant,
+} from './index';
+
+const SANTIAGO = 'region-santiago';
+const FOGO = 'region-fogo';
+const PRAIA = 'mun-praia';
+const SAO_FILIPE = 'mun-sao-filipe';
+
+function principal(roles: (Role | RoleGrant)[], aal: 'aal1' | 'aal2' = 'aal1'): Principal {
+  return {
+    userId: 'u1',
+    sessionId: 's1',
+    aal,
+    roles: roles.map((r) => (typeof r === 'string' ? { role: r } : r)),
+  };
+}
+
+describe('catálogo', () => {
+  it('todos os 14 papéis têm permissões definidas', () => {
+    expect(Object.keys(ROLE_PERMISSIONS).sort()).toEqual([...ROLES].sort());
+  });
+
+  it('só referencia permissões do catálogo', () => {
+    for (const perms of Object.values(ROLE_PERMISSIONS)) {
+      for (const p of perms) expect(ALL_PERMISSIONS).toContain(p);
+    }
+  });
+
+  it('todos os utilizadores podem gerir a própria conta', () => {
+    for (const role of ROLES) {
+      expect(ROLE_PERMISSIONS[role]).toEqual(
+        expect.arrayContaining(['self:read', 'self:update', 'self:sessions']),
+      );
+    }
+  });
+});
+
+describe('separação de funções (docs/voting.md)', () => {
+  const separated: Permission[] = ['election:manage', 'election:trustee', 'identity:review'];
+
+  it.each(['SUPER_ADMIN', 'ADMIN'] as const)(
+    '%s não tem funções eleitorais nem de identidade',
+    (role) => {
+      for (const p of separated) {
+        expect(authorize(principal([role], 'aal2'), p)).toEqual({
+          allowed: false,
+          reason: 'FORBIDDEN',
+        });
+      }
+    },
+  );
+
+  it('cada função eleitoral só pertence ao seu papel', () => {
+    const owners = (p: Permission) => ROLES.filter((r) => ROLE_PERMISSIONS[r].includes(p));
+    expect(owners('election:manage')).toEqual(['ELECTION_COMMISSION']);
+    expect(owners('election:trustee')).toEqual(['ELECTION_TRUSTEE']);
+    expect(owners('identity:review')).toEqual(['IDENTITY_REVIEWER']);
+  });
+
+  it('só SUPER_ADMIN atribui papéis', () => {
+    expect(ROLES.filter((r) => ROLE_PERMISSIONS[r].includes('role:assign'))).toEqual([
+      'SUPER_ADMIN',
+    ]);
+  });
+});
+
+describe('MFA obrigatório para papéis administrativos', () => {
+  it('EDITOR sem MFA: MFA_REQUIRED para publicar', () => {
+    expect(authorize(principal(['EDITOR', 'USER']), 'proposal:publish')).toEqual({
+      allowed: false,
+      reason: 'MFA_REQUIRED',
+    });
+  });
+
+  it('EDITOR com MFA (aal2): pode publicar', () => {
+    expect(authorize(principal(['EDITOR', 'USER'], 'aal2'), 'proposal:publish')).toEqual({
+      allowed: true,
+    });
+  });
+
+  it('EDITOR sem MFA continua a gerir a própria conta (via USER)', () => {
+    expect(authorize(principal(['EDITOR', 'USER']), 'self:sessions').allowed).toBe(true);
+  });
+
+  it('MEMBER não precisa de MFA para criar propostas', () => {
+    expect(authorize(principal(['MEMBER']), 'proposal:create').allowed).toBe(true);
+  });
+
+  it('USER sem a permissão: FORBIDDEN (não MFA_REQUIRED)', () => {
+    expect(authorize(principal(['USER']), 'proposal:publish')).toEqual({
+      allowed: false,
+      reason: 'FORBIDDEN',
+    });
+  });
+
+  it('needsMfa identifica quem deve configurar o segundo fator', () => {
+    expect(needsMfa(principal(['USER', 'MEMBER']))).toBe(false);
+    for (const role of ROLES_REQUIRING_MFA) expect(needsMfa(principal([role]))).toBe(true);
+  });
+});
+
+describe('papéis com âmbito territorial', () => {
+  const regional = { role: 'REGIONAL_ADMIN', scopeRegionId: SANTIAGO } as const;
+  const local = { role: 'LOCAL_COORDINATOR', scopeMunicipalityId: PRAIA } as const;
+
+  it('REGIONAL_ADMIN atua dentro da sua ilha', () => {
+    const p = principal([regional], 'aal2');
+    expect(authorize(p, 'member:manage', { regionId: SANTIAGO }).allowed).toBe(true);
+    expect(authorize(p, 'member:manage', { regionId: FOGO }).allowed).toBe(false);
+  });
+
+  it('LOCAL_COORDINATOR atua só no seu concelho', () => {
+    const p = principal([local]);
+    expect(authorize(p, 'member:manage', { municipalityId: PRAIA }).allowed).toBe(true);
+    expect(authorize(p, 'member:manage', { municipalityId: SAO_FILIPE }).allowed).toBe(false);
+  });
+
+  it('papel com âmbito mas sem âmbito definido não concede nada (falha fechada)', () => {
+    const p = principal([{ role: 'LOCAL_COORDINATOR' }]);
+    expect(authorize(p, 'member:manage').allowed).toBe(false);
+    expect(effectivePermissions(p)).not.toContain('member:manage');
+  });
+});
+
+describe('effectivePermissions', () => {
+  it('acumula papéis e respeita o MFA', () => {
+    const withoutMfa = effectivePermissions(principal(['EDITOR', 'MEMBER']));
+    expect(withoutMfa).toContain('proposal:create');
+    expect(withoutMfa).not.toContain('proposal:publish');
+    expect(effectivePermissions(principal(['EDITOR', 'MEMBER'], 'aal2'))).toContain(
+      'proposal:publish',
+    );
+  });
+
+  it('não devolve duplicados e vem ordenado', () => {
+    const perms = effectivePermissions(principal(['USER', 'MEMBER', 'VOLUNTEER']));
+    expect(perms).toEqual([...new Set(perms)].sort());
+  });
+});

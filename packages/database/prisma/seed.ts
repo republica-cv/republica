@@ -8,8 +8,10 @@
  *
  * Idempotente: pode correr várias vezes. Executar com `pnpm db:seed`.
  */
-import { existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { PERMISSIONS, ROLE_PERMISSIONS, type Permission } from '@republica/auth';
 import { ROLES, ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
 import { createPrismaClient } from '../src/client.ts';
 import type { DocumentCategory, Platform, ProposalStatus } from '../src/generated/prisma/enums.ts';
@@ -207,6 +209,22 @@ async function seedReference() {
       },
     });
   }
+
+  // Espelho do catálogo de @republica/auth (fonte de verdade é o código; a BD serve o admin e a auditoria).
+  for (const [key, description] of Object.entries(PERMISSIONS) as [Permission, string][]) {
+    await db.permission.upsert({
+      where: { key },
+      create: { key, description },
+      update: { description },
+    });
+  }
+  await db.permission.deleteMany({ where: { key: { notIn: Object.keys(PERMISSIONS) } } });
+  await db.rolePermission.deleteMany({});
+  await db.rolePermission.createMany({
+    data: ROLES.flatMap((roleKey) =>
+      ROLE_PERMISSIONS[roleKey].map((permissionKey) => ({ roleKey, permissionKey })),
+    ),
+  });
 
   for (const [index, island] of ISLANDS.entries()) {
     const region = await db.region.upsert({
@@ -439,6 +457,74 @@ async function main() {
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);
+  await seedDemoAuthUsers();
+}
+
+// ─────────────────────── Contas de login DEMO (Supabase Auth) ───────────────────────
+
+const demoEmail = (role: Role) => `demo.${role.toLowerCase().replace(/_/g, '-')}@republica.cv`;
+
+/**
+ * Cria no Supabase Auth as contas dos utilizadores DEMO, com os MESMOS ids das linhas `users`.
+ * Email já confirmado (não envia emails). Password comum, guardada só no .env.local
+ * (DEMO_USERS_PASSWORD); se não existir, é gerada e acrescentada ao .env.local.
+ * Ignorado se faltar SUPABASE_URL ou SUPABASE_SECRET_KEY (ex.: CI).
+ */
+async function seedDemoAuthUsers() {
+  const url = process.env.SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret) {
+    console.warn('Contas DEMO no Supabase Auth: ignorado (sem SUPABASE_URL/SUPABASE_SECRET_KEY).');
+    return;
+  }
+
+  let password = process.env.DEMO_USERS_PASSWORD;
+  if (!password) {
+    password = `Demo-${randomBytes(12).toString('base64url')}`;
+    if (existsSync(rootEnv)) {
+      appendFileSync(
+        rootEnv,
+        `\n# Password comum das contas DEMO (gerada pelo seed; só desenvolvimento)\nDEMO_USERS_PASSWORD=${password}\n`,
+      );
+      console.warn(
+        'Password das contas DEMO gerada e guardada em .env.local (DEMO_USERS_PASSWORD).',
+      );
+    }
+  }
+
+  const headers = {
+    apikey: secret,
+    Authorization: `Bearer ${secret}`,
+    'Content-Type': 'application/json',
+  };
+  for (const user of DEMO_USERS) {
+    const body = {
+      email: demoEmail(user.role),
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: user.name, is_demo: true },
+    };
+    const created = await fetch(`${url}/auth/v1/admin/users`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ id: user.id, ...body }),
+    });
+    if (created.ok) continue;
+    // Já existe: atualizar (password e metadados) para o seed continuar idempotente.
+    const updated = await fetch(`${url}/auth/v1/admin/users/${user.id}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(body),
+    });
+    if (!updated.ok) {
+      throw new Error(
+        `Supabase Auth recusou a conta DEMO ${body.email}: ${created.status} / ${updated.status} ${await updated.text()}`,
+      );
+    }
+  }
+  console.warn(
+    `Contas DEMO no Supabase Auth: ${DEMO_USERS.map((u) => demoEmail(u.role)).join(', ')}`,
+  );
 }
 
 try {

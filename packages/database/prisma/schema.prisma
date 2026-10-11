@@ -169,7 +169,7 @@ model User {
 
 model Profile {
   userId         String     @id @map("user_id") @db.Uuid
-  displayName    String     @map("display_name") @db.VarChar(120)
+  displayName    String?    @map("display_name") @db.VarChar(120)
   avatarKey      String?    @map("avatar_key")
   bio            String?    @db.VarChar(500)
   /// Localização aproximada (só concelho), nunca morada (especificação §15, §22).

@@ -1,0 +1,21 @@
+{
+  "name": "@republica/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Permissões RBAC e regras de autorização da REPÚBLICA (ADR-004). Independente do fornecedor de autenticação.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@republica/validation": "workspace:^"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

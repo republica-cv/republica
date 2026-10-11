@@ -1,0 +1,99 @@
+import type { Role } from '@republica/validation';
+
+/**
+ * Catálogo de permissões (especificação §26). Formato `recurso:ação`.
+ * Fonte única: a API verifica-as; os clientes só as usam para mostrar/esconder UI.
+ */
+export const PERMISSIONS = {
+  // Próprio utilizador
+  'self:read': 'Ver o próprio perfil, sessões e dispositivos',
+  'self:update': 'Editar o próprio perfil e preferências',
+  'self:sessions': 'Terminar as próprias sessões e remover dispositivos',
+
+  // Conteúdo
+  'proposal:create': 'Criar propostas (em rascunho)',
+  'proposal:edit': 'Editar propostas de outros autores',
+  'proposal:publish': 'Publicar propostas e mudar o seu estado',
+  'proposal:archive': 'Arquivar propostas',
+  'proposal:read_unpublished': 'Ver rascunhos e propostas em revisão',
+  'post:create': 'Criar notícias e artigos',
+  'post:edit': 'Editar notícias e artigos',
+  'post:publish': 'Publicar notícias e artigos',
+  'document:create': 'Carregar documentos',
+  'document:edit': 'Editar documentos',
+  'document:publish': 'Publicar documentos',
+
+  // Participação e comunidade
+  'comment:moderate': 'Moderar comentários e denúncias',
+  'member:manage': 'Gerir adesões de membros',
+  'volunteer:manage': 'Gerir voluntários e oportunidades',
+  'territory:manage': 'Gerir núcleos locais e território',
+
+  // Administração
+  'user:read': 'Ver utilizadores (dados mínimos)',
+  'user:manage': 'Suspender e reativar utilizadores',
+  'role:assign': 'Atribuir e retirar papéis',
+  'audit:read': 'Consultar o registo de auditoria',
+  'feature_flag:manage': 'Ligar e desligar funcionalidades',
+  'analytics:read': 'Ver métricas agregadas',
+  'finance:manage': 'Gerir a transparência financeira',
+
+  // Votação vinculativa e identidade (docs/voting.md) — separação de funções
+  'election:manage': 'Configurar eleições, congelar caderno, publicar resultados',
+  'election:trustee': 'Guardar parte da chave e participar no apuramento',
+  'identity:review': 'Rever verificações de identidade',
+} as const;
+
+export type Permission = keyof typeof PERMISSIONS;
+export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
+
+const SELF: Permission[] = ['self:read', 'self:update', 'self:sessions'];
+const CONTENT_EDITORIAL: Permission[] = [
+  'proposal:create',
+  'proposal:edit',
+  'proposal:publish',
+  'proposal:archive',
+  'proposal:read_unpublished',
+  'post:create',
+  'post:edit',
+  'post:publish',
+  'document:create',
+  'document:edit',
+  'document:publish',
+];
+
+/**
+ * Funções eleitorais e de identidade NUNCA são herdadas pela administração:
+ * nenhum admin consegue sozinho mexer num caderno eleitoral, apurar ou validar identidades.
+ */
+const SEPARATED_DUTIES: Permission[] = ['election:manage', 'election:trustee', 'identity:review'];
+const ADMINISTRATION = ALL_PERMISSIONS.filter((p) => !SEPARATED_DUTIES.includes(p));
+
+/** Permissões de cada papel. Um utilizador acumula as permissões de todos os seus papéis. */
+export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
+  SUPER_ADMIN: ADMINISTRATION,
+  ADMIN: ADMINISTRATION.filter((p) => p !== 'role:assign'),
+  EDITOR: [...SELF, ...CONTENT_EDITORIAL],
+  MODERATOR: [...SELF, 'comment:moderate', 'user:read'],
+  ANALYST: [...SELF, 'analytics:read'],
+  FINANCE: [...SELF, 'finance:manage'],
+  REGIONAL_ADMIN: [
+    ...SELF,
+    'proposal:create',
+    'proposal:edit',
+    'proposal:read_unpublished',
+    'member:manage',
+    'volunteer:manage',
+    'territory:manage',
+  ],
+  LOCAL_COORDINATOR: [...SELF, 'proposal:create', 'member:manage', 'volunteer:manage'],
+  VOLUNTEER: [...SELF],
+  MEMBER: [...SELF, 'proposal:create'],
+  USER: [...SELF],
+  ELECTION_COMMISSION: [...SELF, 'election:manage'],
+  ELECTION_TRUSTEE: [...SELF, 'election:trustee'],
+  IDENTITY_REVIEWER: [...SELF, 'identity:review'],
+};
+
+/** Papéis cujas permissões são limitadas a uma ilha ou concelho (user_roles.scope_*). */
+export const SCOPED_ROLES: readonly Role[] = ['REGIONAL_ADMIN', 'LOCAL_COORDINATOR'];
