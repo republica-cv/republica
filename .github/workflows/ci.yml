@@ -29,6 +29,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Vulnerabilidades conhecidas (high/critical)
+        run: pnpm audit --audit-level high
+
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
