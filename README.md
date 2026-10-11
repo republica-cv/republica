@@ -39,6 +39,7 @@ Toda a infraestrutura pode ser migrada para um VPS próprio ([ADR-002](docs/arch
 | [architecture.md](docs/architecture.md)                                             | Visão geral da arquitetura                                         |
 | [roadmap.md](docs/roadmap.md)                                                       | Fases e entregas                                                   |
 | [setup.md](docs/setup.md)                                                           | Preparar o ambiente de desenvolvimento                             |
+| [supabase-setup.md](docs/supabase-setup.md)                                         | Passo a passo: criar o projeto Supabase e o `.env.local`           |
 | [database.md](docs/database.md)                                                     | Modelo de dados                                                    |
 | [api.md](docs/api.md)                                                               | Convenções da API `/api/v1`                                        |
 | [security.md](docs/security.md)                                                     | Segurança e threat model                                           |
