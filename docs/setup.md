@@ -55,6 +55,16 @@ O desenvolvimento inicial é feito num i5 com 16 GB de RAM. Recomendações:
 - Builds mobile via **EAS na cloud**, e testes com Expo Go num telemóvel real em vez de emulador.
 - Correr as apps uma de cada vez quando o Tauri estiver a compilar.
 
+## Correr a web localmente
+
+```bash
+pnpm --filter @republica/api dev     # API em http://localhost:4000 (lê o .env.local)
+pnpm --filter @republica/web dev     # site em http://localhost:3000
+pnpm --filter @republica/web test:e2e  # E2E (Playwright) contra uma API simulada
+```
+
+Na primeira vez: `pnpm --filter @republica/web exec playwright install chromium`.
+
 ## Comandos disponíveis
 
 | Comando                                      | O que faz                                                 |

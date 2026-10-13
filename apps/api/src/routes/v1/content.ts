@@ -7,6 +7,7 @@ import {
   documentSummarySchema,
   localeQuerySchema,
   pageSchema,
+  platformStatsSchema,
   postDetailSchema,
   postListQuerySchema,
   postSummarySchema,
@@ -40,6 +41,30 @@ const errors = { 400: apiErrorSchema, 404: apiErrorSchema, 429: apiErrorSchema }
 
 /** Leitura pública de propostas, notícias e documentos (Fase 1). */
 export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+  // ── Estatísticas (contagens reais, por idioma) ──
+  app.get(
+    '/stats',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['sistema'],
+        summary: 'Contagens públicas da plataforma',
+        querystring: localeQuerySchema,
+        response: { 200: platformStatsSchema, ...errors },
+      },
+    },
+    async ({ query }) => {
+      const locale = query.locale ?? DEFAULT_LOCALE;
+      const [proposals, documents, news, municipalities] = await Promise.all([
+        db.proposal.count({ where: publicProposalWhere(locale) }),
+        db.document.count({ where: publicPublishedWhere(locale) }),
+        db.post.count({ where: { ...publicPublishedWhere(locale), type: 'news' } }),
+        db.municipality.count(),
+      ]);
+      return { proposals, documents, news, municipalities };
+    },
+  );
+
   // ── Propostas ──
   app.get(
     '/proposals',

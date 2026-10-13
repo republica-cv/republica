@@ -184,3 +184,14 @@ export type DocumentListQuery = z.infer<typeof documentListQuerySchema>;
 /** Parâmetros de detalhe por slug (`/proposals/:slug?locale=pt-PT`). */
 export const slugParamsSchema = z.object({ slug: slugSchema });
 export const localeQuerySchema = z.object({ locale: localeSchema.optional() });
+
+// ───────────────────────── Estatísticas públicas ─────────────────────────
+
+/** Contagens reais da plataforma (nunca números inventados: especificação §56). */
+export const platformStatsSchema = z.object({
+  proposals: z.number().int(),
+  documents: z.number().int(),
+  news: z.number().int(),
+  municipalities: z.number().int(),
+});
+export type PlatformStats = z.infer<typeof platformStatsSchema>;

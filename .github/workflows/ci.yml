@@ -58,6 +58,60 @@ jobs:
       - name: Analisar o repositório
         run: ./gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
 
+  web:
+    name: Web (E2E + Lighthouse)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
+    env:
+      API_INTERNAL_URL: http://localhost:4100
+      APP_ENV: test
+      PUBLIC_WEB_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Navegador para os testes (Chromium)
+        run: pnpm --filter @republica/web exec playwright install --with-deps chromium
+
+      - name: API simulada (dados fixos no formato do contrato)
+        run: |
+          node apps/web/e2e/mock-api.mjs 4100 &
+          for i in $(seq 1 20); do curl -sf localhost:4100/health && break; sleep 1; done
+
+      - name: Build de produção da web
+        run: pnpm --filter @republica/web build
+
+      - name: Testes E2E (desktop + telemóvel, axe WCAG 2.2 AA)
+        run: pnpm --filter @republica/web test:e2e
+        env:
+          CI: 'true'
+
+      - name: Lighthouse (acessibilidade e boas práticas bloqueiam; desempenho avisa)
+        run: |
+          pnpm --filter @republica/web exec next start --port 3100 &
+          for i in $(seq 1 30); do curl -sf localhost:3100/ -o /dev/null && break; sleep 1; done
+          npx -y @lhci/cli@0.15.1 autorun --config=apps/web/lighthouserc.json
+
+      - name: Relatórios
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-relatorios
+          path: |
+            apps/web/playwright-report
+            .lighthouseci
+          retention-days: 7
+          if-no-files-found: ignore
+
   api-image:
     name: Imagem Docker da API
     runs-on: ubuntu-latest

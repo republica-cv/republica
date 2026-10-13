@@ -9,19 +9,26 @@ Implementação em `packages/localization`.
 | `pt-PT` | Português (norma europeia, usada em Cabo Verde) | idioma base                                                                                   |
 | `pt-BR` | Português (Brasil)                              | previsto                                                                                      |
 | `kea`   | Kriolu (Kabuverdianu)                           | previsto; a variante (Badiu, Sampadjudu) e a ortografia (ALUPEC) são a confirmar com a equipa |
-| `en`    | Inglês                                          | previsto                                                                                      |
+| `en`    | Inglês                                          | interface em rascunho (a rever)                                                               |
 | `fr`    | Francês                                         | previsto                                                                                      |
 | `es`    | Espanhol                                        | previsto                                                                                      |
 
 Nenhuma tradução é inventada para publicação. As traduções são feitas ou revistas por pessoas. A tradução automática pode servir como rascunho, sempre marcado como tal.
+
+## Estado (entrega 1.6)
+
+- **Idiomas da interface:** `pt-PT` (base, revisto) e `en` (**rascunho**, a rever por tradutor). Os outros 4 entram em `UI_LOCALES` quando houver tradução revista.
+- **Ficheiros:** `packages/localization/messages/<idioma>.json` (ICU MessageFormat). Um teste garante as mesmas chaves e as mesmas variáveis em todos os idiomas.
+- **URLs:** português sem prefixo (`/propostas`), outros com prefixo (`/en/propostas`). `hreflang` em todas as páginas e no sitemap.
+- **Deteção:** na primeira visita a `/`, um navegador noutro idioma suportado é encaminhado para esse idioma (ex.: diáspora com navegador em inglês → `/en`). A escolha manual fica guardada no cookie `NEXT_LOCALE`. Os motores de pesquisa recebem o português.
 
 ## Regras
 
 - **Nenhuma string visível no código.** Tudo por chave: `t('proposals.status.public')`.
 - Formato ICU MessageFormat para plurais, género e variáveis.
 - Datas, números e moedas com `Intl`, nunca formatados à mão.
-- As chaves vivem em `packages/localization/locales/<locale>/<namespace>.json`.
-- Uma chave em falta faz o CI falhar no idioma base e cai no idioma base nos restantes.
+- As chaves vivem em `packages/localization/messages/<idioma>.json`, agrupadas por área (`nav`, `home`, `proposals`…).
+- Uma chave em falta ou com variáveis diferentes entre idiomas faz o CI falhar.
 
 ## Por plataforma
 

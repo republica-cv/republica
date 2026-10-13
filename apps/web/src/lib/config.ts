@@ -1,0 +1,19 @@
+/**
+ * Configuração do servidor web. Sem valores secretos: só URLs públicos e o ambiente.
+ * Em desenvolvimento, sem variáveis, aponta para a API local.
+ */
+export const config = {
+  appEnv: process.env.APP_ENV ?? 'development',
+  /** URL público do site (canonical, sitemap, OpenGraph). */
+  siteUrl: (process.env.PUBLIC_WEB_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+  /** URL da API usado pelo servidor Next (pode ser interno). */
+  apiUrl: (
+    process.env.API_INTERNAL_URL ??
+    process.env.PUBLIC_API_URL ??
+    'http://localhost:4000'
+  ).replace(/\/$/, ''),
+  /** Segundos de cache das páginas públicas (ISR). */
+  revalidateSeconds: 60,
+} as const;
+
+export const isProduction = config.appEnv === 'production';

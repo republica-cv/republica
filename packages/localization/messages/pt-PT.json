@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "siteName": "REPÚBLICA",
+    "tagline": "Liberdade • Evolução • Prosperidade",
+    "defaultTitle": "REPÚBLICA — Liberdade • Evolução • Prosperidade",
+    "titleTemplate": "{title} · REPÚBLICA",
+    "description": "Plataforma cívica e política da REPÚBLICA: visão, propostas, participação, dados e transparência. Uma nova República para uma nova era."
+  },
+  "a11y": {
+    "skipToContent": "Saltar para o conteúdo",
+    "mainNavigation": "Navegação principal",
+    "mobileNavigation": "Navegação rápida",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "home": "Página inicial da REPÚBLICA",
+    "externalLink": "(abre noutra janela)",
+    "languageSwitcher": "Idioma"
+  },
+  "nav": {
+    "home": "Início",
+    "movement": "O Movimento",
+    "vision": "Visão",
+    "proposals": "Propostas",
+    "agora": "Ágora",
+    "territory": "Território",
+    "media": "Media",
+    "agenda": "Agenda",
+    "transparency": "Transparência",
+    "data": "Dados",
+    "documents": "Documentos",
+    "participate": "Participar",
+    "profile": "Perfil",
+    "search": "Pesquisar",
+    "more": "Mais"
+  },
+  "topbar": {
+    "searchPlaceholder": "Pesquisar na República…",
+    "signIn": "Entrar"
+  },
+  "memberCta": {
+    "text": "Juntos construímos uma República mais forte.",
+    "action": "Torne-se membro"
+  },
+  "demo": {
+    "banner": "Ambiente de demonstração: os conteúdos marcados [DEMO] são fictícios e não representam posições do movimento."
+  },
+  "home": {
+    "hero": {
+      "title": "Uma nova República para uma nova era.",
+      "subtitle": "Mais liberdade. Mais oportunidades. Mais futuro.",
+      "primaryCta": "Conheça a nossa visão",
+      "secondaryCta": "Participe",
+      "quote": "A liberdade é o fundamento da prosperidade e a educação o seu motor.",
+      "quoteAuthor": "REPÚBLICA",
+      "quoteRole": "Movimento Cívico e Político"
+    },
+    "principles": {
+      "title": "Os nossos princípios",
+      "freedom": "Liberdade individual",
+      "ruleOfLaw": "Estado de Direito",
+      "democracy": "Democracia",
+      "innovation": "Inovação e Tecnologia",
+      "sustainability": "Sustentabilidade"
+    },
+    "proposals": {
+      "title": "Propostas",
+      "featured": "Destaque",
+      "seeAll": "Ver todas",
+      "seeProposal": "Ver proposta",
+      "cost": "Custo: {cost}",
+      "deadline": "Prazo: {months, plural, one {# mês} other {# meses}}",
+      "national": "Nacional"
+    },
+    "stats": {
+      "title": "Na plataforma",
+      "proposals": "{count, plural, one {proposta pública} other {propostas públicas}}",
+      "documents": "{count, plural, one {documento} other {documentos}}",
+      "news": "{count, plural, one {notícia} other {notícias}}",
+      "municipalities": "concelhos de Cabo Verde"
+    },
+    "news": {
+      "title": "Notícias em destaque",
+      "seeAll": "Ver todas"
+    },
+    "agenda": {
+      "title": "Agenda",
+      "empty": "A agenda de eventos chega em breve."
+    },
+    "vision": {
+      "title": "Cabo Verde 2050",
+      "subtitle": "Juntos pelo futuro",
+      "cta": "Explorar visão"
+    },
+    "agora": {
+      "title": "Participe na Ágora",
+      "subtitle": "Debata. Partilhe ideias. Construa soluções.",
+      "cta": "Entrar na Ágora",
+      "soon": "Disponível em breve"
+    },
+    "observatory": {
+      "title": "Observatório da República",
+      "subtitle": "Dados que guiam melhores decisões.",
+      "cta": "Ver dados",
+      "soon": "Os indicadores, sempre com fonte, chegam em breve."
+    }
+  },
+  "proposals": {
+    "status": {
+      "draft": "Rascunho",
+      "in_review": "Em revisão",
+      "public": "Pública",
+      "in_consultation": "Em consulta",
+      "approved": "Aprovada",
+      "implementation": "Em implementação",
+      "completed": "Concluída",
+      "archived": "Arquivada"
+    },
+    "sector": {
+      "economia": "Economia",
+      "educacao": "Educação",
+      "saude": "Saúde",
+      "energia": "Energia",
+      "ambiente": "Ambiente",
+      "agricultura": "Agricultura",
+      "turismo": "Turismo",
+      "justica": "Justiça",
+      "juventude": "Juventude",
+      "tecnologia": "Tecnologia",
+      "territorio": "Território",
+      "diaspora": "Diáspora",
+      "other": "Outro"
+    }
+  },
+  "sections": {
+    "comingSoon": {
+      "badge": "Em construção",
+      "title": "{section}",
+      "body": "Esta secção está a ser construída. Entretanto, explore as propostas e as notícias na página inicial.",
+      "back": "Voltar ao início"
+    }
+  },
+  "states": {
+    "loading": "A carregar…",
+    "empty": "Ainda não há conteúdos aqui.",
+    "error": "Não foi possível carregar este conteúdo.",
+    "retry": "Tentar novamente",
+    "offline": "Está offline. A mostrar o que foi guardado."
+  },
+  "footer": {
+    "tagline": "Juntos, construímos uma República mais forte.",
+    "principles": "Liberdade individual • Soberania cidadã • Inovação • Futuro",
+    "legal": "Informação legal",
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "cookies": "Cookies",
+    "accessibility": "Acessibilidade",
+    "transparency": "Transparência",
+    "copyright": "© {year} REPÚBLICA"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Os dados enviados não são válidos.",
+    "BAD_REQUEST": "Pedido inválido.",
+    "UNAUTHORIZED": "É necessário iniciar sessão.",
+    "FORBIDDEN": "Não tem permissão para esta ação.",
+    "MFA_REQUIRED": "Esta ação exige verificação em dois passos.",
+    "NOT_FOUND": "Não encontrámos o que procura.",
+    "CONFLICT": "O conteúdo foi alterado entretanto.",
+    "RATE_LIMITED": "Demasiados pedidos. Tente novamente dentro de instantes.",
+    "SERVICE_UNAVAILABLE": "Serviço temporariamente indisponível.",
+    "INTERNAL_ERROR": "Ocorreu um erro inesperado."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "A página que procura não existe ou foi movida.",
+    "back": "Voltar ao início"
+  }
+}

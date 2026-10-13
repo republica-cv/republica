@@ -8,6 +8,7 @@ import { createPrismaClient, type Database } from '@republica/database';
 import {
   documentDetailSchema,
   pageSchema,
+  platformStatsSchema,
   postSummarySchema,
   proposalDetailSchema,
   proposalSummarySchema,
@@ -112,6 +113,26 @@ describe.skipIf(!databaseUrl)('conteúdo público (integração)', () => {
     const document = documentDetailSchema.parse(res.json());
     expect(document.versions.length).toBeGreaterThan(0);
     expect(res.body).not.toContain('fileKey');
+  });
+
+  it('/stats devolve contagens reais da BD (só conteúdo público)', async () => {
+    const res = await app.inject('/api/v1/stats');
+    expect(res.statusCode).toBe(200);
+    const stats = platformStatsSchema.parse(res.json());
+    const visible = {
+      visibility: 'public' as const,
+      deletedAt: null,
+      publishedAt: { not: null },
+      locale: 'pt-PT',
+    };
+    expect(stats).toEqual({
+      proposals: await db.proposal.count({
+        where: { ...visible, status: { in: [...PUBLIC_PROPOSAL_STATUSES] } },
+      }),
+      documents: await db.document.count({ where: { ...visible, status: 'published' } }),
+      news: await db.post.count({ where: { ...visible, status: 'published', type: 'news' } }),
+      municipalities: 22,
+    });
   });
 
   it('slug inexistente: 404', async () => {

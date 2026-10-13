@@ -1,0 +1,22 @@
+{
+  "name": "@republica/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cliente tipado da API /api/v1, partilhado por web, admin, desktop e mobile. Valida as respostas com os contratos de @republica/validation.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@republica/validation": "workspace:^",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

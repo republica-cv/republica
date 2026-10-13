@@ -1,27 +1,78 @@
 {
   "color": {
     "$type": "color",
-    "terra": { "$value": "#8B4E35", "$description": "Paleta elemental oficial — mão castanha" },
-    "agua": { "$value": "#1261A0", "$description": "Paleta elemental oficial — mão azul" },
-    "ar": { "$value": "#68C5E8", "$description": "Paleta elemental oficial — mão azul-clara" },
-    "fogo": { "$value": "#E6532D", "$description": "Paleta elemental oficial — tocha" },
-    "dourado": { "$value": "#F3B43F", "$description": "Paleta elemental oficial — chama" },
-    "dourado-hover": { "$value": "#E0A22E" },
-    "dourado-hover-dark": { "$value": "#F7C661" },
-    "grafite": { "$value": "#20252B", "$description": "Paleta elemental oficial — texto" },
-    "branco": { "$value": "#FFFFFB", "$description": "Paleta elemental oficial — fundo claro" },
-    "white": { "$value": "#FFFFFF" },
-    "navy-900": { "$value": "#0B1B33", "$description": "Sidebar e fundo escuro da maqueta" },
-    "navy-800": { "$value": "#0F2240" },
-    "navy-700": { "$value": "#13294A" },
-    "navy-600": { "$value": "#24406A" },
-    "slate-600": { "$value": "#4A5563" },
-    "slate-300": { "$value": "#B7C3D3" },
-    "prata-200": { "$value": "#D5DDE7" },
-    "prata-100": { "$value": "#F4F7FB" },
-    "verde-700": { "$value": "#2E7D4F" },
-    "verde-300": { "$value": "#5FD38D" },
-    "ambar-700": { "$value": "#8A5D00" },
+    "terra": {
+      "$value": "#8B4E35",
+      "$description": "Paleta elemental oficial — mão castanha"
+    },
+    "agua": {
+      "$value": "#1261A0",
+      "$description": "Paleta elemental oficial — mão azul"
+    },
+    "ar": {
+      "$value": "#68C5E8",
+      "$description": "Paleta elemental oficial — mão azul-clara"
+    },
+    "fogo": {
+      "$value": "#E6532D",
+      "$description": "Paleta elemental oficial — tocha"
+    },
+    "dourado": {
+      "$value": "#F3B43F",
+      "$description": "Paleta elemental oficial — chama"
+    },
+    "dourado-hover": {
+      "$value": "#E0A22E"
+    },
+    "dourado-hover-dark": {
+      "$value": "#F7C661"
+    },
+    "grafite": {
+      "$value": "#20252B",
+      "$description": "Paleta elemental oficial — texto"
+    },
+    "branco": {
+      "$value": "#FFFFFB",
+      "$description": "Paleta elemental oficial — fundo claro"
+    },
+    "white": {
+      "$value": "#FFFFFF"
+    },
+    "navy-900": {
+      "$value": "#0B1B33",
+      "$description": "Sidebar e fundo escuro da maqueta"
+    },
+    "navy-800": {
+      "$value": "#0F2240"
+    },
+    "navy-700": {
+      "$value": "#13294A"
+    },
+    "navy-600": {
+      "$value": "#24406A"
+    },
+    "slate-600": {
+      "$value": "#4A5563"
+    },
+    "slate-300": {
+      "$value": "#B7C3D3"
+    },
+    "prata-200": {
+      "$value": "#D5DDE7"
+    },
+    "prata-100": {
+      "$value": "#F4F7FB"
+    },
+    "verde-700": {
+      "$value": "#276B43",
+      "$description": "Sucesso (claro): ≥ 4,5:1 também sobre o próprio fundo tingido das etiquetas"
+    },
+    "verde-300": {
+      "$value": "#5FD38D"
+    },
+    "ambar-700": {
+      "$value": "#8A5D00"
+    },
     "ar-750": {
       "$value": "#1B7FA8",
       "$description": "Ar escurecido para gráficos em fundo claro (3:1)"
@@ -30,87 +81,221 @@
       "$value": "#A87410",
       "$description": "Dourado escurecido para gráficos em fundo claro (3:1)"
     },
-    "terra-300": { "$value": "#C98B6C", "$description": "Terra clareada para fundo escuro (3:1)" },
-    "agua-300": { "$value": "#6FA8DC", "$description": "Água clareada para fundo escuro (3:1)" },
-    "vermelho-700": { "$value": "#C62828" },
-    "vermelho-300": { "$value": "#FF8A80" }
+    "terra-300": {
+      "$value": "#C98B6C",
+      "$description": "Terra clareada para fundo escuro (3:1)"
+    },
+    "agua-300": {
+      "$value": "#6FA8DC",
+      "$description": "Água clareada para fundo escuro (3:1)"
+    },
+    "vermelho-700": {
+      "$value": "#B71C1C",
+      "$description": "Erro (claro): ≥ 4,5:1 também sobre o próprio fundo tingido"
+    },
+    "vermelho-300": {
+      "$value": "#FF8A80"
+    }
   },
   "font": {
     "family": {
       "$type": "fontFamily",
-      "editorial": { "$value": ["Cormorant Garamond", "Playfair Display", "Georgia", "serif"] },
-      "heading": { "$value": ["Sora", "Space Grotesk", "system-ui", "sans-serif"] },
+      "editorial": {
+        "$value": ["Cormorant Garamond", "Playfair Display", "Georgia", "serif"]
+      },
+      "heading": {
+        "$value": ["Sora", "Space Grotesk", "system-ui", "sans-serif"]
+      },
       "body": {
         "$value": ["Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
       }
     },
     "weight": {
       "$type": "fontWeight",
-      "regular": { "$value": 400 },
-      "medium": { "$value": 500 },
-      "semibold": { "$value": 600 },
-      "bold": { "$value": 700 }
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
     }
   },
   "typography": {
     "$type": "typography",
-    "h1": { "$value": { "fontSize": 48, "lineHeight": 1.15, "fontWeight": 700 } },
-    "h2": { "$value": { "fontSize": 36, "lineHeight": 1.2, "fontWeight": 700 } },
-    "h3": { "$value": { "fontSize": 28, "lineHeight": 1.25, "fontWeight": 600 } },
-    "h4": { "$value": { "fontSize": 22, "lineHeight": 1.3, "fontWeight": 600 } },
-    "h5": { "$value": { "fontSize": 18, "lineHeight": 1.4, "fontWeight": 500 } },
-    "h6": { "$value": { "fontSize": 16, "lineHeight": 1.4, "fontWeight": 500 } },
-    "body-lg": { "$value": { "fontSize": 18, "lineHeight": 1.6, "fontWeight": 400 } },
-    "body": { "$value": { "fontSize": 16, "lineHeight": 1.6, "fontWeight": 400 } },
-    "body-sm": { "$value": { "fontSize": 14, "lineHeight": 1.5, "fontWeight": 400 } },
-    "caption": { "$value": { "fontSize": 12, "lineHeight": 1.4, "fontWeight": 500 } }
+    "h1": {
+      "$value": {
+        "fontSize": 48,
+        "lineHeight": 1.15,
+        "fontWeight": 700
+      }
+    },
+    "h2": {
+      "$value": {
+        "fontSize": 36,
+        "lineHeight": 1.2,
+        "fontWeight": 700
+      }
+    },
+    "h3": {
+      "$value": {
+        "fontSize": 28,
+        "lineHeight": 1.25,
+        "fontWeight": 600
+      }
+    },
+    "h4": {
+      "$value": {
+        "fontSize": 22,
+        "lineHeight": 1.3,
+        "fontWeight": 600
+      }
+    },
+    "h5": {
+      "$value": {
+        "fontSize": 18,
+        "lineHeight": 1.4,
+        "fontWeight": 500
+      }
+    },
+    "h6": {
+      "$value": {
+        "fontSize": 16,
+        "lineHeight": 1.4,
+        "fontWeight": 500
+      }
+    },
+    "body-lg": {
+      "$value": {
+        "fontSize": 18,
+        "lineHeight": 1.6,
+        "fontWeight": 400
+      }
+    },
+    "body": {
+      "$value": {
+        "fontSize": 16,
+        "lineHeight": 1.6,
+        "fontWeight": 400
+      }
+    },
+    "body-sm": {
+      "$value": {
+        "fontSize": 14,
+        "lineHeight": 1.5,
+        "fontWeight": 400
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontSize": 12,
+        "lineHeight": 1.4,
+        "fontWeight": 500
+      }
+    }
   },
   "space": {
-    "$type": "dimension",
-    "1": { "$value": 4 },
-    "2": { "$value": 8 },
-    "3": { "$value": 12 },
-    "4": { "$value": 16 },
-    "6": { "$value": 24 },
-    "8": { "$value": 32 },
-    "12": { "$value": 48 },
-    "16": { "$value": 64 }
+    "1": {
+      "$value": 4
+    },
+    "2": {
+      "$value": 8
+    },
+    "3": {
+      "$value": 12
+    },
+    "4": {
+      "$value": 16
+    },
+    "6": {
+      "$value": 24
+    },
+    "8": {
+      "$value": 32
+    },
+    "12": {
+      "$value": 48
+    },
+    "16": {
+      "$value": 64
+    },
+    "$type": "dimension"
   },
   "radius": {
     "$type": "dimension",
-    "sm": { "$value": 4 },
-    "md": { "$value": 8 },
-    "lg": { "$value": 16 },
-    "xl": { "$value": 24 },
-    "full": { "$value": 9999 }
+    "sm": {
+      "$value": 4
+    },
+    "md": {
+      "$value": 8
+    },
+    "lg": {
+      "$value": 16
+    },
+    "xl": {
+      "$value": 24
+    },
+    "full": {
+      "$value": 9999
+    }
   },
   "shadow": {
     "$type": "shadow",
-    "sm": { "$value": "0 1px 2px rgb(11 27 51 / 0.06), 0 1px 3px rgb(11 27 51 / 0.08)" },
-    "md": { "$value": "0 4px 12px rgb(11 27 51 / 0.08), 0 2px 4px rgb(11 27 51 / 0.06)" },
-    "lg": { "$value": "0 16px 40px rgb(11 27 51 / 0.12), 0 4px 12px rgb(11 27 51 / 0.08)" }
+    "sm": {
+      "$value": "0 1px 2px rgb(11 27 51 / 0.06), 0 1px 3px rgb(11 27 51 / 0.08)"
+    },
+    "md": {
+      "$value": "0 4px 12px rgb(11 27 51 / 0.08), 0 2px 4px rgb(11 27 51 / 0.06)"
+    },
+    "lg": {
+      "$value": "0 16px 40px rgb(11 27 51 / 0.12), 0 4px 12px rgb(11 27 51 / 0.08)"
+    }
   },
   "motion": {
     "duration": {
       "$type": "duration",
-      "fast": { "$value": 200 },
-      "normal": { "$value": 300 },
-      "slow": { "$value": 400 }
+      "fast": {
+        "$value": 200
+      },
+      "normal": {
+        "$value": 300
+      },
+      "slow": {
+        "$value": 400
+      }
     },
     "easing": {
       "$type": "cubicBezier",
-      "standard": { "$value": [0.2, 0, 0, 1] }
+      "standard": {
+        "$value": [0.2, 0, 0, 1]
+      }
     }
   },
   "touch": {
     "$type": "dimension",
-    "min": { "$value": 44, "$description": "Área mínima de toque (docs/accessibility.md)" }
+    "min": {
+      "$value": 44,
+      "$description": "Área mínima de toque (docs/accessibility.md)"
+    }
   },
   "breakpoint": {
     "$type": "dimension",
-    "tablet": { "$value": 640 },
-    "desktop": { "$value": 1024 },
-    "large": { "$value": 1440 },
-    "ultrawide": { "$value": 1920 }
+    "tablet": {
+      "$value": 640
+    },
+    "desktop": {
+      "$value": 1024
+    },
+    "large": {
+      "$value": 1440
+    },
+    "ultrawide": {
+      "$value": 1920
+    }
   }
 }
