@@ -17,6 +17,8 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import { buildTestApp } from './test-helpers.ts';
+import { createTranslationService } from './translation/service.ts';
+import { createMemoryTranslationStore } from './translation/store.ts';
 
 const rootEnv = join(import.meta.dirname, '..', '..', '..', '.env.local');
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
@@ -133,6 +135,40 @@ describe.skipIf(!databaseUrl)('conteúdo público (integração)', () => {
       news: await db.post.count({ where: { ...visible, status: 'published', type: 'news' } }),
       municipalities: 22,
     });
+  });
+
+  it('translate=fr: traduz só os textos (nunca slug, estado, custo ou ids) e indica-o', async () => {
+    const translation = createTranslationService({
+      store: createMemoryTranslationStore(),
+      translator: async (texts, target) => texts.map((t) => `[${target}] ${t}`),
+      dailyCharLimit: 1_000_000,
+    });
+    const translated = await buildTestApp({ db, translation });
+    const original = proposalDetailSchema.parse(
+      (await app.inject('/api/v1/proposals/demo-proposta-01')).json(),
+    );
+    const res = await translated.inject('/api/v1/proposals/demo-proposta-01?translate=fr');
+    const fr = proposalDetailSchema.parse(res.json());
+    expect(fr.title).toBe(`[fr] ${original.title}`);
+    expect(fr.problem).toBe(`[fr] ${original.problem}`);
+    expect({ slug: fr.slug, status: fr.status, cost: fr.estimatedCost, id: fr.id }).toEqual({
+      slug: original.slug,
+      status: original.status,
+      cost: original.estimatedCost,
+      id: original.id,
+    });
+    expect(fr.machineTranslation).toEqual({
+      locale: 'fr',
+      provider: 'google',
+      status: 'translated',
+    });
+    expect(original.machineTranslation).toBeUndefined();
+
+    const list = pageSchema(proposalSummarySchema).parse(
+      (await translated.inject('/api/v1/proposals?limit=2&translate=zh')).json(),
+    );
+    expect(list.data.every((p) => p.title.startsWith('[zh] ') && p.machineTranslation)).toBe(true);
+    await translated.close();
   });
 
   it('slug inexistente: 404', async () => {

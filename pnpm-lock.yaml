@@ -101,6 +101,9 @@ importers:
       '@republica/database':
         specifier: workspace:^
         version: link:../../packages/database
+      '@republica/localization':
+        specifier: workspace:^
+        version: link:../../packages/localization
       '@republica/validation':
         specifier: workspace:^
         version: link:../../packages/validation
@@ -146,6 +149,9 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.13.0
@@ -233,6 +239,9 @@ importers:
 
   packages/localization:
     dependencies:
+      '@formatjs/icu-messageformat-parser':
+        specifier: ^3.5.21
+        version: 3.5.21
       '@republica/validation':
         specifier: workspace:^
         version: link:../validation
@@ -240,6 +249,9 @@ importers:
       '@republica/config':
         specifier: workspace:^
         version: link:../config
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
 
   packages/ui:
     dependencies:

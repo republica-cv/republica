@@ -2,7 +2,7 @@ import { Button } from '@republica/ui';
 import { Search } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getPathname, Link } from '@/i18n/navigation';
-import { LanguageSwitcher } from './language-switcher';
+import { LanguageMenu } from './language-menu';
 import { Logo } from './logo';
 import { MobileMenu } from './mobile-menu';
 
@@ -44,7 +44,7 @@ export async function Topbar() {
         </form>
 
         <div className="ml-auto flex items-center gap-2 desktop:ml-4">
-          <LanguageSwitcher />
+          <LanguageMenu />
           <Button asChild size="sm" variant="secondary" className="hidden sm:inline-flex">
             <Link href="/entrar">{t('topbar.signIn')}</Link>
           </Button>

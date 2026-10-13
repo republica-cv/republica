@@ -18,6 +18,8 @@ import {
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { afterCursor, paginate } from '../../lib/cursor.ts';
+import { TRANSLATED_FIELDS, translateItems, translateOne } from '../../translation/apply.ts';
+import type { TranslationService } from '../../translation/service.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
 import {
   documentDetailSelect,
@@ -40,7 +42,10 @@ import {
 const errors = { 400: apiErrorSchema, 404: apiErrorSchema, 429: apiErrorSchema };
 
 /** Leitura pública de propostas, notícias e documentos (Fase 1). */
-export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+export const contentRoutes: FastifyPluginAsyncZod<{
+  db: Database;
+  translation: TranslationService;
+}> = async (app, { db, translation }) => {
   // ── Estatísticas (contagens reais, por idioma) ──
   app.get(
     '/stats',
@@ -94,7 +99,13 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         take: query.limit + 1,
       });
       const { page, nextCursor } = paginate(rows, query.limit);
-      return { data: page.map(toProposalSummary), nextCursor };
+      const data = await translateItems(
+        translation,
+        page.map(toProposalSummary),
+        TRANSLATED_FIELDS.proposalSummary,
+        query.translate,
+      );
+      return { data, nextCursor };
     },
   );
 
@@ -116,7 +127,12 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         select: proposalDetailSelect,
       });
       if (!proposal) throw new ApiHttpError('NOT_FOUND');
-      return toProposalDetail(proposal);
+      return translateOne(
+        translation,
+        toProposalDetail(proposal),
+        TRANSLATED_FIELDS.proposalDetail,
+        query.translate,
+      );
     },
   );
 
@@ -146,7 +162,13 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         take: query.limit + 1,
       });
       const { page, nextCursor } = paginate(rows, query.limit);
-      return { data: page.map(toPostSummary), nextCursor };
+      const data = await translateItems(
+        translation,
+        page.map(toPostSummary),
+        TRANSLATED_FIELDS.postSummary,
+        query.translate,
+      );
+      return { data, nextCursor };
     },
   );
 
@@ -168,7 +190,12 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         select: postDetailSelect,
       });
       if (!post) throw new ApiHttpError('NOT_FOUND');
-      return toPostDetail(post);
+      return translateOne(
+        translation,
+        toPostDetail(post),
+        TRANSLATED_FIELDS.postDetail,
+        query.translate,
+      );
     },
   );
 
@@ -198,7 +225,13 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         take: query.limit + 1,
       });
       const { page, nextCursor } = paginate(rows, query.limit);
-      return { data: page.map(toDocumentSummary), nextCursor };
+      const data = await translateItems(
+        translation,
+        page.map(toDocumentSummary),
+        TRANSLATED_FIELDS.documentSummary,
+        query.translate,
+      );
+      return { data, nextCursor };
     },
   );
 
@@ -220,7 +253,12 @@ export const contentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         select: documentDetailSelect,
       });
       if (!document) throw new ApiHttpError('NOT_FOUND');
-      return toDocumentDetail(document);
+      return translateOne(
+        translation,
+        toDocumentDetail(document),
+        TRANSLATED_FIELDS.documentDetail,
+        query.translate,
+      );
     },
   );
 };

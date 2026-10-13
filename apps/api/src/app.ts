@@ -21,7 +21,11 @@ import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
 import { healthRoutes } from './routes/health.ts';
 import { contentRoutes } from './routes/v1/content.ts';
+import { i18nRoutes } from './routes/v1/i18n.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { createTranslationService, type TranslationService } from './translation/service.ts';
+import { createPrismaTranslationStore } from './translation/store.ts';
+import { createGoogleTranslator } from './translation/translator.ts';
 
 export interface AppDependencies {
   config: AppConfig;
@@ -32,6 +36,8 @@ export interface AppDependencies {
   sessions?: AuthSessionStore;
   /** Autenticação (por defeito: tokens do Supabase Auth verificados por JWKS). */
   auth?: AuthService;
+  /** Tradução automática (por defeito: Google + cache na BD; sem chave, desligada). */
+  translation?: TranslationService;
 }
 
 export async function buildApp({ config, db, checkDatabase, ...deps }: AppDependencies) {
@@ -42,6 +48,15 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
       db,
       sessions,
       verifyToken: createTokenVerifier({ issuer: config.auth.issuer }),
+    });
+  const translation =
+    deps.translation ??
+    createTranslationService({
+      store: createPrismaTranslationStore(db),
+      translator: config.translation.googleApiKey
+        ? createGoogleTranslator(config.translation.googleApiKey)
+        : null,
+      dailyCharLimit: config.translation.dailyCharLimit,
     });
 
   const app = Fastify({
@@ -117,7 +132,8 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
         await db.$queryRaw`select 1`;
       }),
   });
-  await app.register(contentRoutes, { prefix: '/api/v1', db });
+  await app.register(contentRoutes, { prefix: '/api/v1', db, translation });
+  await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
 
   return app;

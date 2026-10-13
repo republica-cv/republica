@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { idSchema, localeSchema, paginationQuerySchema, slugSchema } from './common';
+import {
+  idSchema,
+  localeSchema,
+  machineLocaleSchema,
+  machineTranslationSchema,
+  paginationQuerySchema,
+  slugSchema,
+} from './common';
 import { proposalStatusSchema } from './proposal';
 
 /** Estados editoriais de notícias e documentos (enum `content_status` na BD). */
@@ -85,6 +92,8 @@ export const proposalSummarySchema = z.object({
   timelineMonths: z.number().int().nullable(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
+  machineTranslation: machineTranslationSchema.optional(),
 });
 export type ProposalSummary = z.infer<typeof proposalSummarySchema>;
 
@@ -109,6 +118,7 @@ export const proposalListQuerySchema = paginationQuerySchema.extend({
   municipality: slugSchema.optional(),
   priority: proposalPrioritySchema.optional(),
   locale: localeSchema.optional(),
+  translate: machineLocaleSchema.optional(),
 });
 export type ProposalListQuery = z.infer<typeof proposalListQuerySchema>;
 
@@ -125,6 +135,8 @@ export const postSummarySchema = z.object({
   coverImageAlt: z.string().nullable(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
+  machineTranslation: machineTranslationSchema.optional(),
 });
 export type PostSummary = z.infer<typeof postSummarySchema>;
 
@@ -139,6 +151,7 @@ export const postListQuerySchema = paginationQuerySchema.extend({
   type: postTypeSchema.optional(),
   category: z.string().max(60).optional(),
   locale: localeSchema.optional(),
+  translate: machineLocaleSchema.optional(),
 });
 export type PostListQuery = z.infer<typeof postListQuerySchema>;
 
@@ -155,6 +168,8 @@ export const documentSummarySchema = z.object({
   currentVersion: z.number().int(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
+  machineTranslation: machineTranslationSchema.optional(),
 });
 export type DocumentSummary = z.infer<typeof documentSummarySchema>;
 
@@ -178,12 +193,16 @@ export const documentListQuerySchema = paginationQuerySchema.extend({
   category: documentCategorySchema.optional(),
   tag: z.string().max(60).optional(),
   locale: localeSchema.optional(),
+  translate: machineLocaleSchema.optional(),
 });
 export type DocumentListQuery = z.infer<typeof documentListQuerySchema>;
 
 /** Parâmetros de detalhe por slug (`/proposals/:slug?locale=pt-PT`). */
 export const slugParamsSchema = z.object({ slug: slugSchema });
-export const localeQuerySchema = z.object({ locale: localeSchema.optional() });
+export const localeQuerySchema = z.object({
+  locale: localeSchema.optional(),
+  translate: machineLocaleSchema.optional(),
+});
 
 // ───────────────────────── Estatísticas públicas ─────────────────────────
 

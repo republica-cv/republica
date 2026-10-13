@@ -28,6 +28,15 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 **Variáveis:** `DATABASE_URL` (obrigatória), `APP_ENV`, `PORT`, `HOST`, `LOG_LEVEL`, `CORS_ORIGINS`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW`, `TRUST_PROXY` (true no Railway). Validadas no arranque, com mensagem clara se faltar algo.
 
+## Tradução automática (entrega 1.6b, ADR-015)
+
+| Rota                                                                          | O que faz                                                                                                                                |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/i18n/:lang/messages`                                             | Textos da interface traduzidos do português (`lang`: fr, es, de, it, nl, ru, ar, zh)                                                     |
+| `?translate=<lang>` em `/proposals`, `/posts`, `/documents` (lista e detalhe) | Traduz só os campos de texto; nunca slugs, estados, valores ou ids. A resposta inclui `machineTranslation: { locale, provider, status }` |
+
+`status`: `translated` · `partial` · `unavailable` (sem chave, limite diário ou falha do fornecedor — o texto fica em português). Variáveis: `GOOGLE_TRANSLATE_API_KEY`, `TRANSLATE_DAILY_CHAR_LIMIT` (por defeito 200 000).
+
 ## Recursos
 
 ```text

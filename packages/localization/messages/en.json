@@ -173,5 +173,14 @@
     "title": "Page not found",
     "body": "The page you are looking for does not exist or has moved.",
     "back": "Back to home"
+  },
+  "languages": {
+    "label": "Language",
+    "current": "Language: {language}",
+    "ours": "Translated by us",
+    "machine": "Machine translation (Google)",
+    "machineBanner": "Machine translation by Google. It may contain errors. The official version is in Portuguese.",
+    "machineUnavailable": "Machine translation is not available right now. Showing the Portuguese original.",
+    "viewOriginal": "View the Portuguese original"
   }
 }

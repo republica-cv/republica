@@ -6,20 +6,21 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 
 ## Fase 1 — Foundation multiplataforma
 
-| #      | Entrega                                                                               | Critério de pronto                                |
-| ------ | ------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| ✅ 1.1 | Monorepo (pnpm + Turborepo, TS strict, ESLint, Prettier, Vitest), git, `.env.example` | `pnpm build`, `lint`, `typecheck` e `test` passam |
-| ✅ 1.2 | Design system: tokens, temas claro e escuro, tipografia, componentes base             | Página de tokens visível na web e no mobile       |
-| ✅ 1.3 | Base de dados: projeto Supabase, schema da Fase 1, migrações Prisma, seed DEMO        | `pnpm db:migrate && pnpm db:seed` funcionam       |
-| ✅ 1.4 | API `/api/v1`: erros, paginação, rate limit, `/health`, `/ready`, OpenAPI             | Testes de integração verdes                       |
-| ✅ 1.5 | Autenticação e RBAC: registo, login, MFA, sessões, dispositivos, revogação remota     | Testes de permissões para os 11 papéis            |
-| ✅ 1.6 | Web: homepage, navegação, i18n, SEO, acessibilidade                                   | Lighthouse ≥ 90; axe sem erros                    |
-| 1.7    | CMS básico no admin + Propostas, Notícias e Documentos                                | Criar → publicar → ver, nas três entidades        |
-| 1.8    | PWA: manifest, service worker, fallback offline, indicador online/offline             | Instalável; conteúdo guardado abre sem rede       |
-| 1.9    | Shell mobile: tabs, login, homepage, propostas, deep links base                       | Corre num telemóvel real                          |
-| 1.10   | Shell desktop: sidebar, command palette, login, propostas                             | Instalador Windows gerado                         |
-| 1.11   | Sincronização inicial: preferências e itens guardados                                 | Guardar na web → aparece no mobile                |
-| 1.12   | Feature flags + pipelines GitHub Actions                                              | Merge bloqueado com testes a falhar               |
+| #       | Entrega                                                                                          | Critério de pronto                                               |
+| ------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| ✅ 1.1  | Monorepo (pnpm + Turborepo, TS strict, ESLint, Prettier, Vitest), git, `.env.example`            | `pnpm build`, `lint`, `typecheck` e `test` passam                |
+| ✅ 1.2  | Design system: tokens, temas claro e escuro, tipografia, componentes base                        | Página de tokens visível na web e no mobile                      |
+| ✅ 1.3  | Base de dados: projeto Supabase, schema da Fase 1, migrações Prisma, seed DEMO                   | `pnpm db:migrate && pnpm db:seed` funcionam                      |
+| ✅ 1.4  | API `/api/v1`: erros, paginação, rate limit, `/health`, `/ready`, OpenAPI                        | Testes de integração verdes                                      |
+| ✅ 1.5  | Autenticação e RBAC: registo, login, MFA, sessões, dispositivos, revogação remota                | Testes de permissões para os 11 papéis                           |
+| ✅ 1.6  | Web: homepage, navegação, i18n, SEO, acessibilidade                                              | Lighthouse ≥ 90; axe sem erros                                   |
+| ✅ 1.6b | Idiomas: seletor em dois grupos, tradução automática (Google) com cache e limite, base do Kriolu | Testes E2E de idiomas; aviso e `noindex` nas páginas automáticas |
+| 1.7     | CMS básico no admin + Propostas, Notícias e Documentos                                           | Criar → publicar → ver, nas três entidades                       |
+| 1.8     | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
+| 1.9     | Shell mobile: tabs, login, homepage, propostas, deep links base                                  | Corre num telemóvel real                                         |
+| 1.10    | Shell desktop: sidebar, command palette, login, propostas                                        | Instalador Windows gerado                                        |
+| 1.11    | Sincronização inicial: preferências e itens guardados                                            | Guardar na web → aparece no mobile                               |
+| 1.12    | Feature flags + pipelines GitHub Actions                                                         | Merge bloqueado com testes a falhar                              |
 
 ### Pendentes registados durante a Fase 1
 

@@ -37,3 +37,18 @@ export const LOCALE_NAMES: Record<UiLocale, string> = {
 
 /** Tag BCP 47 para `<html lang>` e Intl. */
 export const HTML_LANG: Record<UiLocale, string> = { 'pt-PT': 'pt-PT', en: 'en' };
+
+export {
+  applyMessageTranslations,
+  fromTranslatedHtml,
+  GOOGLE_LANGUAGE_CODE,
+  isMachineLocale,
+  MACHINE_HTML_LANG,
+  MACHINE_LOCALE_NAMES,
+  MACHINE_LOCALES,
+  PROTECTED_TERMS,
+  toTranslatableHtml,
+  translatableTexts,
+  type MachineLocale,
+} from './machine';
+export { PREPARED_LOCALES, translationCoverage, type PreparedLocale } from './prepared';

@@ -1,14 +1,26 @@
 import 'server-only';
 import { createApiClient } from '@republica/api-client';
-import type { Locale } from '@republica/validation';
+import { DEFAULT_LOCALE, isMachineLocale, isUiLocale } from '@republica/localization';
 import { config } from './config';
 
-/** Cliente da API para Server Components, com cache ISR do Next. */
-export function serverApi(locale: Locale) {
+/**
+ * Cliente da API para Server Components, com cache ISR do Next.
+ * Idiomas automáticos pedem o conteúdo português com `translate=<idioma>`.
+ */
+export function serverApi(locale: string) {
+  const requestInit = { next: { revalidate: config.revalidateSeconds } };
+  if (isMachineLocale(locale)) {
+    return createApiClient({
+      baseUrl: config.apiUrl,
+      locale: DEFAULT_LOCALE,
+      translate: locale,
+      requestInit,
+    });
+  }
   return createApiClient({
     baseUrl: config.apiUrl,
-    locale,
-    requestInit: { next: { revalidate: config.revalidateSeconds } },
+    locale: isUiLocale(locale) ? locale : DEFAULT_LOCALE,
+    requestInit,
   });
 }
 

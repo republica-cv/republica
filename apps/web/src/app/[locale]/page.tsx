@@ -1,4 +1,3 @@
-import type { Locale } from '@republica/validation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Hero } from '@/components/home/hero';
 import { LatestNews } from '@/components/home/news';
@@ -16,7 +15,7 @@ export const revalidate = 60;
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const api = serverApi(locale as Locale);
+  const api = serverApi(locale);
   const t = await getTranslations();
 
   const [proposals, news, stats] = await Promise.all([

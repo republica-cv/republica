@@ -30,6 +30,7 @@
     "@republica/auth": "workspace:^",
     "@republica/config": "workspace:^",
     "@republica/database": "workspace:^",
+    "@republica/localization": "workspace:^",
     "@republica/validation": "workspace:^",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15"

@@ -173,5 +173,14 @@
     "title": "Página não encontrada",
     "body": "A página que procura não existe ou foi movida.",
     "back": "Voltar ao início"
+  },
+  "languages": {
+    "label": "Idioma",
+    "current": "Idioma: {language}",
+    "ours": "Traduzido por nós",
+    "machine": "Tradução automática (Google)",
+    "machineBanner": "Tradução automática do Google. Pode conter erros. A versão oficial está em português.",
+    "machineUnavailable": "A tradução automática não está disponível de momento. A mostrar o original em português.",
+    "viewOriginal": "Ver original em português"
   }
 }
