@@ -1,4 +1,4 @@
-import { HTML_LANG, type UiLocale } from '@republica/localization';
+import { HTML_LANG, isMachineLocale } from '@republica/localization';
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Inter, Sora } from 'next/font/google';
 import { notFound } from 'next/navigation';
@@ -6,8 +6,10 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
+import { MachineTranslationBanner } from '@/components/layout/machine-banner';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Topbar } from '@/components/layout/topbar';
+import { htmlLang, UI_LOCALES } from '@/i18n/locales';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { config, isProduction } from '@/lib/config';
@@ -22,8 +24,9 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 });
 
+/** Só os idiomas nossos são gerados no build; os automáticos são gerados a pedido (e em cache). */
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
+  return UI_LOCALES.map((locale) => ({ locale }));
 }
 
 export const viewport: Viewport = {
@@ -44,7 +47,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     alternates: {
       canonical: getPathname({ href: '/', locale }),
       languages: Object.fromEntries(
-        routing.locales.map((l) => [HTML_LANG[l], getPathname({ href: '/', locale: l })]),
+        UI_LOCALES.map((l) => [HTML_LANG[l], getPathname({ href: '/', locale: l })]),
       ),
     },
     openGraph: {
@@ -59,8 +62,11 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
       title: t('meta.defaultTitle'),
       description: t('meta.description'),
     },
-    // Ambientes que não são produção nunca são indexados.
-    robots: isProduction ? { index: true, follow: true } : { index: false, follow: false },
+    // Indexáveis: só produção e só idiomas traduzidos por nós (nunca tradução automática).
+    robots:
+      isProduction && !isMachineLocale(locale)
+        ? { index: true, follow: true }
+        : { index: false, follow: false },
   };
 }
 
@@ -72,7 +78,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   return (
     <html
-      lang={HTML_LANG[locale as UiLocale]}
+      lang={htmlLang(locale)}
       className={`${sora.variable} ${inter.variable} ${cormorant.variable}`}
     >
       <body className="min-h-dvh antialiased">
@@ -90,6 +96,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
                 {t('demo.banner')}
               </p>
             )}
+            {isMachineLocale(locale) && <MachineTranslationBanner locale={locale} />}
             <Topbar />
             <main
               id="conteudo"

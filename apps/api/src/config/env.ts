@@ -23,6 +23,10 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW: z.string().default('1 minute'),
   /** true atrás de um proxy (Railway, Caddy): necessário para obter o IP real no rate limiting. */
   TRUST_PROXY: booleanFromEnv.default(false),
+  /** Google Cloud Translation (opcional). Sem chave, os idiomas automáticos ficam em português. */
+  GOOGLE_TRANSLATE_API_KEY: z.string().min(1).optional(),
+  /** Máximo de caracteres enviados ao tradutor por dia (controlo de custos). */
+  TRANSLATE_DAILY_CHAR_LIMIT: z.coerce.number().int().nonnegative().default(200_000),
 });
 
 export interface AppConfig {
@@ -35,6 +39,7 @@ export interface AppConfig {
   corsOrigins: string[];
   rateLimit: { max: number; timeWindow: string };
   trustProxy: boolean;
+  translation: { googleApiKey: string | null; dailyCharLimit: number };
 }
 
 /** Lê e valida a configuração. Falha no arranque com uma mensagem clara se faltar algo. */
@@ -57,5 +62,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .filter(Boolean),
     rateLimit: { max: e.RATE_LIMIT_MAX, timeWindow: e.RATE_LIMIT_WINDOW },
     trustProxy: e.TRUST_PROXY,
+    translation: {
+      googleApiKey: e.GOOGLE_TRANSLATE_API_KEY ?? null,
+      dailyCharLimit: e.TRANSLATE_DAILY_CHAR_LIMIT,
+    },
   };
 }

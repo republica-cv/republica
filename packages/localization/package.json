@@ -11,12 +11,15 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "coverage": "tsx scripts/coverage.ts"
   },
   "dependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.21",
     "@republica/validation": "workspace:^"
   },
   "devDependencies": {
-    "@republica/config": "workspace:^"
+    "@republica/config": "workspace:^",
+    "tsx": "^4.23.15"
   }
 }

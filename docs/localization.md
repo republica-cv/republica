@@ -15,12 +15,20 @@ Implementação em `packages/localization`.
 
 Nenhuma tradução é inventada para publicação. As traduções são feitas ou revistas por pessoas. A tradução automática pode servir como rascunho, sempre marcado como tal.
 
-## Estado (entrega 1.6)
+## Modelo: dois grupos (ADR-015)
 
-- **Idiomas da interface:** `pt-PT` (base, revisto) e `en` (**rascunho**, a rever por tradutor). Os outros 4 entram em `UI_LOCALES` quando houver tradução revista.
-- **Ficheiros:** `packages/localization/messages/<idioma>.json` (ICU MessageFormat). Um teste garante as mesmas chaves e as mesmas variáveis em todos os idiomas.
-- **URLs:** português sem prefixo (`/propostas`), outros com prefixo (`/en/propostas`). `hreflang` em todas as páginas e no sitemap.
-- **Deteção:** na primeira visita a `/`, um navegador noutro idioma suportado é encaminhado para esse idioma (ex.: diáspora com navegador em inglês → `/en`). A escolha manual fica guardada no cookie `NEXT_LOCALE`. Os motores de pesquisa recebem o português.
+| Grupo                            | Idiomas                                                                          | Endereço                                               | Indexado | Estado                                                               |
+| -------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ | -------- | -------------------------------------------------------------------- |
+| **Traduzido por nós**            | Português (base)                                                                 | `/`                                                    | Sim      | Oficial                                                              |
+|                                  | English                                                                          | `/en`                                                  | Sim      | Rascunho, a rever                                                    |
+|                                  | Kriolu (`kea`)                                                                   | —                                                      | —        | **Em preparação** (`pnpm --filter @republica/localization coverage`) |
+| **Tradução automática (Google)** | Français, Español, Deutsch, Italiano, Nederlands, Русский, العربية, 中文（简体） | `/fr`, `/es`, `/de`, `/it`, `/nl`, `/ru`, `/ar`, `/zh` | **Não**  | Indicativa, sempre com aviso                                         |
+
+- **Ficheiros:** só `pt-PT.json`, `en.json` e `kea.json` (`packages/localization/messages/`). Os idiomas automáticos não têm ficheiro: a API traduz o português.
+- **Deteção:** um navegador em inglês vai para `/en`; um navegador noutra língua fica em português. A tradução automática só acontece por escolha no seletor, que fica memorizada (cookie `NEXT_LOCALE`).
+- **Aviso:** todas as páginas automáticas mostram "Tradução automática do Google. Pode conter erros. A versão oficial está em português." com ligação para o original.
+- **Custos:** cache por texto e limite diário (`TRANSLATE_DAILY_CHAR_LIMIT`). Sem chave Google, os idiomas automáticos mostram o português com aviso.
+- **Kriolu:** variante e ortografia (ALUPEC) a definir com a equipa de tradução; guia em `packages/localization/messages/README.md`.
 
 ## Regras
 

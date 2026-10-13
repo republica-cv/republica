@@ -630,3 +630,32 @@ model FeatureFlag {
 
   @@map("feature_flags")
 }
+
+// ───────────────────── Tradução automática (entrega 1.6b) ─────────────────────
+
+/// Cache das traduções automáticas: cada texto é traduzido uma única vez por idioma.
+/// A chave é o hash do texto: editar um conteúdo gera naturalmente uma nova tradução.
+model MachineTranslation {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceHash     String   @map("source_hash") @db.Char(64)
+  sourceLang     String   @map("source_lang") @db.VarChar(10)
+  targetLang     String   @map("target_lang") @db.VarChar(10)
+  sourceText     String   @map("source_text")
+  translatedText String   @map("translated_text")
+  provider       String   @db.VarChar(30)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([sourceHash, sourceLang, targetLang])
+  @@index([targetLang])
+  @@map("machine_translations")
+}
+
+/// Caracteres enviados ao tradutor por dia (limite de custos).
+model MachineTranslationUsage {
+  day        DateTime @id @db.Date
+  characters Int      @default(0)
+  requests   Int      @default(0)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("machine_translation_usage")
+}

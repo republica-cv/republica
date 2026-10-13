@@ -12,6 +12,7 @@ import {
   type ApiErrorCode,
   type DocumentListQuery,
   type Locale,
+  type MachineLocale,
   type PostListQuery,
   type ProposalListQuery,
 } from '@republica/validation';
@@ -35,6 +36,8 @@ export interface ApiClientOptions {
   baseUrl: string;
   /** Idioma das mensagens de erro e, por defeito, do conteúdo pedido. */
   locale?: Locale;
+  /** Tradução automática do conteúdo (idiomas do grupo "Google"). */
+  translate?: MachineLocale;
   /** Token de sessão, quando existir (rotas autenticadas). */
   getAccessToken?: () => Promise<string | null> | string | null;
   /** Identificador do dispositivo registado (header X-Device-Id). */
@@ -99,8 +102,16 @@ export function createApiClient(options: ApiClientOptions) {
     return parsed.data;
   }
 
-  const withLocale = <Q extends { locale?: Locale | undefined }>(q: Q): Q =>
-    q.locale || !options.locale ? q : { ...q, locale: options.locale };
+  /** Acrescenta o idioma do conteúdo e, se configurado, a tradução automática pedida. */
+  const withLocale = <
+    Q extends { locale?: Locale | undefined; translate?: MachineLocale | undefined },
+  >(
+    q: Q,
+  ): Q => ({
+    ...q,
+    ...(options.locale && !q.locale && { locale: options.locale }),
+    ...(options.translate && !q.translate && { translate: options.translate }),
+  });
 
   return {
     stats: () => request(platformStatsSchema, '/stats', { query: withLocale({}) }),

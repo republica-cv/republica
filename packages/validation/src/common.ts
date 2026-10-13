@@ -31,3 +31,20 @@ export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 export const VISIBILITIES = ['public', 'members', 'restricted', 'private'] as const;
 export const visibilitySchema = z.enum(VISIBILITIES);
 export type Visibility = z.infer<typeof visibilitySchema>;
+
+/**
+ * Idiomas por tradução AUTOMÁTICA (Google), a partir do português. Não são idiomas de
+ * conteúdo: nunca são indexados e levam sempre aviso (docs/localization.md).
+ */
+export const MACHINE_LOCALES = ['fr', 'es', 'de', 'it', 'nl', 'ru', 'ar', 'zh'] as const;
+export const machineLocaleSchema = z.enum(MACHINE_LOCALES);
+export type MachineLocale = z.infer<typeof machineLocaleSchema>;
+
+/** Estado de uma tradução automática devolvida pela API. */
+export const machineTranslationSchema = z.object({
+  locale: machineLocaleSchema,
+  provider: z.literal('google'),
+  /** `partial`/`unavailable`: parte ou todo o texto ficou em português (ex.: limite diário). */
+  status: z.enum(['translated', 'partial', 'unavailable']),
+});
+export type MachineTranslationInfo = z.infer<typeof machineTranslationSchema>;

@@ -78,3 +78,14 @@ describe('createApiClient', () => {
     await expect(api.stats()).rejects.toMatchObject({ code: 'NETWORK_ERROR', status: 0 });
   });
 });
+
+describe('tradução automática', () => {
+  it('acrescenta translate a todos os pedidos de conteúdo', async () => {
+    const fetch = fakeFetch(200, { data: [], nextCursor: null });
+    const api = createApiClient({ baseUrl: 'http://x', locale: 'pt-PT', translate: 'fr', fetch });
+    await api.proposals.list({ limit: 2 });
+    expect(fetch.mock.calls[0]?.[0]).toBe(
+      'http://x/api/v1/proposals?limit=2&locale=pt-PT&translate=fr',
+    );
+  });
+});

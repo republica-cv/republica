@@ -3,12 +3,31 @@
  * (@republica/validation). O cliente da API valida-as; dados fora do contrato fazem
  * o teste falhar. Uso: node e2e/mock-api.mjs [porta]
  */
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 const NOTE = 'Texto de demonstração para testes E2E.';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const day = (n) => new Date(Date.UTC(2026, 9, 10 - n)).toISOString();
+
+const PT_MESSAGES = JSON.parse(
+  readFileSync(
+    new URL('../../../packages/localization/messages/pt-PT.json', import.meta.url),
+    'utf8',
+  ),
+);
+const MACHINE = ['fr', 'es', 'de', 'it', 'nl', 'ru', 'ar', 'zh'];
+const I18N_PATH = new RegExp('^/api/v1/i18n/([a-z]+)/messages' + '$');
+
+/** "Tradução" visível nos testes: prefixa cada mensagem com o idioma (mantém o ICU válido). */
+const prefixTree = (tree, lang) =>
+  Object.fromEntries(
+    Object.entries(tree).map(([k, v]) => [
+      k,
+      typeof v === 'string' ? `[${lang}] ${v}` : prefixTree(v, lang),
+    ]),
+  );
 
 const proposals = [
   ['public', 'tecnologia', null],
@@ -60,10 +79,30 @@ const routes = {
 createServer((req, res) => {
   const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
   let body = routes[pathname];
+
+  const i18n = I18N_PATH.exec(pathname);
+  if (i18n && MACHINE.includes(i18n[1])) {
+    const lang = i18n[1];
+    body = {
+      machineTranslation: { locale: lang, provider: 'google', status: 'translated' },
+      messages: prefixTree(PT_MESSAGES, lang),
+    };
+  }
+
   if (body && 'data' in body) {
     const limit = Number(searchParams.get('limit') ?? 20);
-    body = { ...body, data: body.data.slice(0, limit) };
+    const lang = searchParams.get('translate');
+    let data = body.data.slice(0, limit);
+    if (lang && MACHINE.includes(lang)) {
+      data = data.map((item) => ({
+        ...item,
+        title: `[${lang}] ${item.title}`,
+        machineTranslation: { locale: lang, provider: 'google', status: 'translated' },
+      }));
+    }
+    body = { ...body, data };
   }
+
   res.setHeader('content-type', 'application/json');
   res.setHeader('x-request-id', 'e2e');
   if (!body) {
