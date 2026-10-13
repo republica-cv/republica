@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "siteName": "REPÚBLICA",
+    "tagline": "Freedom • Evolution • Prosperity",
+    "defaultTitle": "REPÚBLICA — Freedom • Evolution • Prosperity",
+    "titleTemplate": "{title} · REPÚBLICA",
+    "description": "REPÚBLICA's civic and political platform: vision, proposals, participation, data and transparency. A new Republic for a new era."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Quick navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "home": "REPÚBLICA home page",
+    "externalLink": "(opens in a new window)",
+    "languageSwitcher": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "movement": "The Movement",
+    "vision": "Vision",
+    "proposals": "Proposals",
+    "agora": "Agora",
+    "territory": "Territory",
+    "media": "Media",
+    "agenda": "Agenda",
+    "transparency": "Transparency",
+    "data": "Data",
+    "documents": "Documents",
+    "participate": "Participate",
+    "profile": "Profile",
+    "search": "Search",
+    "more": "More"
+  },
+  "topbar": {
+    "searchPlaceholder": "Search the Republic…",
+    "signIn": "Sign in"
+  },
+  "memberCta": {
+    "text": "Together we build a stronger Republic.",
+    "action": "Become a member"
+  },
+  "demo": {
+    "banner": "Demo environment: content marked [DEMO] is fictitious and does not represent the movement's positions."
+  },
+  "home": {
+    "hero": {
+      "title": "A new Republic for a new era.",
+      "subtitle": "More freedom. More opportunity. More future.",
+      "primaryCta": "Discover our vision",
+      "secondaryCta": "Take part",
+      "quote": "Freedom is the foundation of prosperity, and education is its engine.",
+      "quoteAuthor": "REPÚBLICA",
+      "quoteRole": "Civic and Political Movement"
+    },
+    "principles": {
+      "title": "Our principles",
+      "freedom": "Individual freedom",
+      "ruleOfLaw": "Rule of law",
+      "democracy": "Democracy",
+      "innovation": "Innovation and Technology",
+      "sustainability": "Sustainability"
+    },
+    "proposals": {
+      "title": "Proposals",
+      "featured": "Featured",
+      "seeAll": "See all",
+      "seeProposal": "View proposal",
+      "cost": "Cost: {cost}",
+      "deadline": "Timeline: {months, plural, one {# month} other {# months}}",
+      "national": "National"
+    },
+    "stats": {
+      "title": "On the platform",
+      "proposals": "{count, plural, one {public proposal} other {public proposals}}",
+      "documents": "{count, plural, one {document} other {documents}}",
+      "news": "{count, plural, one {news story} other {news stories}}",
+      "municipalities": "municipalities of Cabo Verde"
+    },
+    "news": {
+      "title": "Featured news",
+      "seeAll": "See all"
+    },
+    "agenda": {
+      "title": "Agenda",
+      "empty": "The events calendar is coming soon."
+    },
+    "vision": {
+      "title": "Cabo Verde 2050",
+      "subtitle": "Together for the future",
+      "cta": "Explore the vision"
+    },
+    "agora": {
+      "title": "Join the Agora",
+      "subtitle": "Debate. Share ideas. Build solutions.",
+      "cta": "Enter the Agora",
+      "soon": "Coming soon"
+    },
+    "observatory": {
+      "title": "Republic Observatory",
+      "subtitle": "Data for better decisions.",
+      "cta": "See the data",
+      "soon": "Indicators, always with their sources, are coming soon."
+    }
+  },
+  "proposals": {
+    "status": {
+      "draft": "Draft",
+      "in_review": "Under review",
+      "public": "Public",
+      "in_consultation": "In consultation",
+      "approved": "Approved",
+      "implementation": "In implementation",
+      "completed": "Completed",
+      "archived": "Archived"
+    },
+    "sector": {
+      "economia": "Economy",
+      "educacao": "Education",
+      "saude": "Health",
+      "energia": "Energy",
+      "ambiente": "Environment",
+      "agricultura": "Agriculture",
+      "turismo": "Tourism",
+      "justica": "Justice",
+      "juventude": "Youth",
+      "tecnologia": "Technology",
+      "territorio": "Territory",
+      "diaspora": "Diaspora",
+      "other": "Other"
+    }
+  },
+  "sections": {
+    "comingSoon": {
+      "badge": "Under construction",
+      "title": "{section}",
+      "body": "This section is being built. In the meantime, explore the proposals and news on the home page.",
+      "back": "Back to home"
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet.",
+    "error": "This content could not be loaded.",
+    "retry": "Try again",
+    "offline": "You are offline. Showing saved content."
+  },
+  "footer": {
+    "tagline": "Together, we build a stronger Republic.",
+    "principles": "Individual freedom • Citizen sovereignty • Innovation • Future",
+    "legal": "Legal information",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "accessibility": "Accessibility",
+    "transparency": "Transparency",
+    "copyright": "© {year} REPÚBLICA"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "The submitted data is not valid.",
+    "BAD_REQUEST": "Bad request.",
+    "UNAUTHORIZED": "You need to sign in.",
+    "FORBIDDEN": "You do not have permission for this action.",
+    "MFA_REQUIRED": "This action requires two-step verification.",
+    "NOT_FOUND": "We couldn't find what you're looking for.",
+    "CONFLICT": "The content has changed in the meantime.",
+    "RATE_LIMITED": "Too many requests. Please try again shortly.",
+    "SERVICE_UNAVAILABLE": "Service temporarily unavailable.",
+    "INTERNAL_ERROR": "An unexpected error occurred."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "back": "Back to home"
+  }
+}

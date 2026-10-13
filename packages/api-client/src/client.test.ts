@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiClientError, createApiClient } from './index';
+
+const STATS = { proposals: 8, documents: 10, news: 7, municipalities: 22 };
+
+function fakeFetch(status: number, body: unknown, headers: Record<string, string> = {}) {
+  return vi.fn<typeof fetch>(
+    async () =>
+      new Response(body === null ? null : JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json', ...headers },
+      }),
+  );
+}
+
+describe('createApiClient', () => {
+  it('monta o URL, o idioma e devolve dados validados', async () => {
+    const fetch = fakeFetch(200, STATS);
+    const api = createApiClient({ baseUrl: 'https://api.republica.cv/', locale: 'en', fetch });
+    expect(await api.stats()).toEqual(STATS);
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe('https://api.republica.cv/api/v1/stats?locale=en');
+    expect((init?.headers as Record<string, string>)['Accept-Language']).toBe('en');
+  });
+
+  it('omite parâmetros indefinidos e codifica o slug', async () => {
+    const fetch = fakeFetch(200, { data: [], nextCursor: null });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    await api.proposals.list({ limit: 3, sector: undefined });
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/proposals?limit=3');
+  });
+
+  it('envia o token e o dispositivo quando existem', async () => {
+    const fetch = fakeFetch(401, {
+      error: { code: 'UNAUTHORIZED', message: 'x', details: [], requestId: 'r1' },
+    });
+    const api = createApiClient({
+      baseUrl: 'http://x',
+      fetch,
+      getAccessToken: async () => 'tok',
+      deviceId: 'dev-1',
+    });
+    await expect(api.me.get()).rejects.toBeInstanceOf(ApiClientError);
+    const headers = fetch.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer tok');
+    expect(headers['X-Device-Id']).toBe('dev-1');
+  });
+
+  it('converte o erro da API no código estável', async () => {
+    const api = createApiClient({
+      baseUrl: 'http://x',
+      fetch: fakeFetch(404, {
+        error: { code: 'NOT_FOUND', message: 'x', details: [], requestId: 'req-9' },
+      }),
+    });
+    await expect(api.posts.get('nao-existe')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      status: 404,
+      requestId: 'req-9',
+    });
+  });
+
+  it('rejeita respostas fora do contrato (nunca passa dados inválidos à UI)', async () => {
+    const api = createApiClient({
+      baseUrl: 'http://x',
+      fetch: fakeFetch(200, { proposals: 'muitas' }),
+    });
+    await expect(api.stats()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+  });
+
+  it('falha de rede: NETWORK_ERROR', async () => {
+    const api = createApiClient({
+      baseUrl: 'http://x',
+      fetch: vi.fn<typeof fetch>(async () => {
+        throw new TypeError('fetch failed');
+      }),
+    });
+    await expect(api.stats()).rejects.toMatchObject({ code: 'NETWORK_ERROR', status: 0 });
+  });
+});

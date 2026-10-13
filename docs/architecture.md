@@ -56,11 +56,11 @@ republica/
 │   ├── desktop-ui/     sidebar, command palette, atalhos
 │   ├── types/          tipos de domínio partilhados
 │   ├── validation/     schemas Zod (fonte de tipos e validação)
-│   ├── api/            contratos + cliente tipado + hooks TanStack Query
-│   ├── auth/           adapter de autenticação + RBAC            (ADR-004)
+│   ├── api-client/     cliente tipado da API (valida as respostas com os contratos)
+│   ├── auth/           permissões RBAC e authorize() (ADR-004)
 │   ├── database/       Prisma schema, migrações, seed DEMO
 │   ├── offline/        motor de sincronização e fila offline     (ADR-007)
-│   ├── localization/   i18n e dicionários
+│   ├── localization/   textos da interface (pt-PT, en) e utilitários de idioma
 │   ├── notifications/  tipos, preferências, adapters de canal
 │   ├── search/         interface de pesquisa                     (ADR-010)
 │   ├── ai/             interface provider-agnostic e RAG         (ADR-009)

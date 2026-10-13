@@ -1,0 +1,22 @@
+{
+  "name": "@republica/localization",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Textos da interface por idioma (ICU MessageFormat) e utilitários de localização.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages/*.json": "./messages/*.json"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@republica/validation": "workspace:^"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

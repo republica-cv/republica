@@ -36,6 +36,38 @@ describe.each(['light', 'dark'] as const)('contraste WCAG AA — tema %s', (them
   );
 });
 
+/** Mistura `fg` sobre `bg` com opacidade `a` (como `bg-positive/10` no Tailwind). */
+function tint(fg: string, bg: string, a: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) =>
+      Math.round(ch(fg, i) * a + ch(bg, i) * (1 - a))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
+describe.each(['light', 'dark'] as const)(
+  'etiquetas (texto sobre o próprio tinto) — %s',
+  (themeName) => {
+    const theme: Record<string, string> = tokens.color[themeName];
+    it.each(['success', 'warning', 'danger', 'accent-secondary'])(
+      '%s a 10 % sobre bg-primary, bg-secondary e surface: ≥ 4,5:1',
+      (token) => {
+        const fg = theme[token] ?? '';
+        for (const surface of ['bg-primary', 'bg-secondary', 'surface']) {
+          const bg = theme[surface] ?? '';
+          expect(
+            contrastRatio(fg, tint(fg, bg, 0.1)),
+            `${token} sobre ${surface}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      },
+    );
+  },
+);
+
 describe('paleta oficial', () => {
   it('mantém os valores da folha Design System v1.0', () => {
     expect(tokens.color.palette).toMatchObject({

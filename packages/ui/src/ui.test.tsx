@@ -3,7 +3,18 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button, Card, CardContent, CardDescription, CardTitle, cn, StatusBadge } from './index';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardTitle,
+  cn,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  StatusBadge,
+} from './index';
 
 afterEach(cleanup);
 
@@ -123,6 +134,36 @@ describe('StatusBadge', () => {
         {PROPOSAL_STATUSES.map((s) => (
           <StatusBadge key={s} status={s} label={s} />
         ))}
+      </div>,
+    );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('estados', () => {
+  it('EmptyState mostra a mensagem e a ação', () => {
+    render(<EmptyState message="Nada aqui" action={<Button>Criar</Button>} />);
+    expect(screen.getByText('Nada aqui')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Criar' })).toBeDefined();
+  });
+
+  it('ErrorState é anunciado como alerta', () => {
+    render(<ErrorState message="Falhou" />);
+    expect(screen.getByRole('alert').textContent).toContain('Falhou');
+  });
+
+  it('LoadingState tem rótulo para leitores de ecrã e esconde o esqueleto', () => {
+    const { container } = render(<LoadingState label="A carregar" lines={2} />);
+    expect(screen.getByRole('status').textContent).toBe('A carregar');
+    expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+  });
+
+  it('não têm violações de acessibilidade', async () => {
+    const { container } = render(
+      <div>
+        <EmptyState message="Vazio" />
+        <ErrorState message="Erro" />
+        <LoadingState label="A carregar" />
       </div>,
     );
     await expectNoAxeViolations(container);

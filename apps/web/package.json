@@ -1,0 +1,37 @@
+{
+  "name": "@republica/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Site público e PWA da REPÚBLICA (Next.js).",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@republica/api-client": "workspace:^",
+    "@republica/design-system": "workspace:^",
+    "@republica/localization": "workspace:^",
+    "@republica/ui": "workspace:^",
+    "@republica/validation": "workspace:^",
+    "lucide-react": "^1.55.0",
+    "next": "^16.4.0",
+    "next-intl": "^4.14.9",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.64.0",
+    "@republica/config": "workspace:^",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

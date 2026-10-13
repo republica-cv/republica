@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+@import '@republica/design-system/theme.css';
+
+/* Classes usadas pelos componentes partilhados. */
+@source '../../../../packages/ui/src';
+
+/* Fontes self-hosted pelo next/font (variáveis definidas no <html>). */
+:root {
+  --font-heading: var(--font-sora), 'Sora', system-ui, sans-serif;
+  --font-body: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-editorial: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-sans: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Espaço para a barra inferior no telemóvel (inclui a área segura do iPhone). */
+.pb-bottom-nav {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+dialog::backdrop {
+  background: rgb(11 27 51 / 0.6);
+}
