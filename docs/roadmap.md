@@ -21,6 +21,15 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | 1.11   | Sincronização inicial: preferências e itens guardados                                 | Guardar na web → aparece no mobile                |
 | 1.12   | Feature flags + pipelines GitHub Actions                                              | Merge bloqueado com testes a falhar               |
 
+### Pendentes registados durante a Fase 1
+
+| Origem | Pendente                                                                                 | Quando                         |
+| ------ | ---------------------------------------------------------------------------------------- | ------------------------------ |
+| 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)              | Quando as contas existirem     |
+| 1.6    | LCP em telemóvel (Lighthouse CI, rede 4G simulada): 3,4 s vs meta 2,5 s. Desempenho ≥ 90 | Entrega 1.8 (PWA e desempenho) |
+| 1.6    | Rever a tradução inglesa (rascunho)                                                      | Antes do lançamento            |
+| 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                         | Antes do lançamento            |
+
 ## Fase 2 — Participação
 
 Ágora (debates, grupos), comentários, consultas, polls, eventos e agenda, voluntariado com matching, fluxo de membros, notificações (email, push, internas), deep links completos, partilha nativa, moderação híbrida, `apps/civic`.
