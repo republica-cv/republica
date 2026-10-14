@@ -272,5 +272,120 @@
       "electoral": "Electoral documents",
       "transparency": "Transparency"
     }
+  },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "code": "6-digit code"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Sign in to your REPÚBLICA account.",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "forgot": "Forgot your password?",
+      "registration": "Registration for new accounts opens soon.",
+      "passwordChanged": "Password changed. Sign in with your new password.",
+      "linkInvalid": "The link has expired or was already used. Request a new one."
+    },
+    "verify": {
+      "title": "Two-step verification",
+      "intro": "Open your authenticator app and enter the REPÚBLICA code.",
+      "submit": "Verify",
+      "pending": "Verifying…",
+      "otherAccount": "Sign in with another account"
+    },
+    "forgot": {
+      "title": "Reset password",
+      "intro": "Enter your account email. We will send you a link to create a new password.",
+      "submit": "Send link",
+      "pending": "Sending…",
+      "sent": "If an account exists for this email, you will receive a link within minutes. Please also check your spam folder.",
+      "back": "Back to sign in"
+    },
+    "newPassword": {
+      "title": "New password",
+      "intro": "Choose a new password for your account.",
+      "hint": "At least {min} characters. An easy-to-remember phrase is a good option.",
+      "submit": "Save password",
+      "pending": "Saving…"
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "EMAIL_NOT_CONFIRMED": "Please confirm your email first (check your inbox).",
+      "INVALID_CODE": "Incorrect code. Check the latest code in your app.",
+      "CODE_EXPIRED": "The code has expired. Please try again.",
+      "WEAK_PASSWORD": "This password is too weak or too common. Choose another one.",
+      "SAME_PASSWORD": "The new password must be different from the current one.",
+      "RATE_LIMITED": "Too many attempts. Please wait a few minutes.",
+      "NO_SESSION": "Your session has ended. Please sign in again.",
+      "UNAVAILABLE": "Service temporarily unavailable. Please try later.",
+      "invalidEmail": "Enter a valid email.",
+      "required": "Fill in this field.",
+      "passwordTooShort": "The password needs at least {min} characters.",
+      "passwordTooLong": "The password can have at most {max} characters.",
+      "mismatch": "The passwords do not match.",
+      "codeFormat": "The code has 6 digits."
+    }
+  },
+  "account": {
+    "title": "My profile",
+    "noName": "No display name",
+    "roles": "Roles",
+    "role": {
+      "SUPER_ADMIN": "Super administrator",
+      "ADMIN": "Administrator",
+      "EDITOR": "Editor",
+      "MODERATOR": "Moderator",
+      "ANALYST": "Analyst",
+      "FINANCE": "Finance",
+      "REGIONAL_ADMIN": "Regional administrator",
+      "LOCAL_COORDINATOR": "Local coordinator",
+      "VOLUNTEER": "Volunteer",
+      "MEMBER": "Member",
+      "USER": "User",
+      "ELECTION_COMMISSION": "Electoral commission",
+      "ELECTION_TRUSTEE": "Election trustee",
+      "IDENTITY_REVIEWER": "Identity reviewer"
+    },
+    "security": {
+      "title": "Security",
+      "mfaOn": "Two-step verification is on.",
+      "mfaOff": "Two-step verification is off.",
+      "mfaRequired": "Your role requires two-step verification. Without it, administrative functions are blocked.",
+      "manage": "Manage two-step verification"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "intro": "Where your account is signed in. End any you do not recognise.",
+      "current": "This session",
+      "unknownDevice": "Unidentified device",
+      "lastActive": "Last active: {date}",
+      "mfa": "With two-step verification",
+      "revoke": "End",
+      "revokeOthers": "End all other sessions",
+      "empty": "There are no other sessions.",
+      "error": "Could not load the sessions."
+    },
+    "signOut": "Sign out"
+  },
+  "mfaSetup": {
+    "title": "Two-step verification",
+    "intro": "Besides your password, we ask for a code from your authenticator app (for example Google Authenticator, Microsoft Authenticator or Aegis).",
+    "required": "Your role requires two-step verification. Turn it on to continue.",
+    "active": "Two-step verification is on for this account.",
+    "start": "Turn on two-step verification",
+    "pending": "Preparing…",
+    "step1": "1. Scan this QR code with your authenticator app.",
+    "qrAlt": "QR code for the authenticator app",
+    "secret": "Cannot scan the code? Enter this key:",
+    "step2": "2. Enter the 6-digit code shown in the app.",
+    "verify": "Confirm and turn on",
+    "verifying": "Confirming…",
+    "done": "Two-step verification is on.",
+    "back": "Back to profile"
   }
 }

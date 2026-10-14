@@ -272,5 +272,120 @@
       "electoral": "Documentos eleitorais",
       "transparency": "Transparência"
     }
+  },
+  "auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "Nova password",
+      "confirmPassword": "Repetir a nova password",
+      "code": "Código de 6 dígitos"
+    },
+    "signIn": {
+      "title": "Entrar",
+      "intro": "Entre na sua conta da REPÚBLICA.",
+      "submit": "Entrar",
+      "pending": "A entrar…",
+      "forgot": "Esqueceu-se da password?",
+      "registration": "O registo de novas contas abre em breve.",
+      "passwordChanged": "Password alterada. Entre com a nova password.",
+      "linkInvalid": "A ligação expirou ou já foi usada. Peça uma nova."
+    },
+    "verify": {
+      "title": "Verificação em dois passos",
+      "intro": "Abra a aplicação autenticadora e introduza o código da REPÚBLICA.",
+      "submit": "Verificar",
+      "pending": "A verificar…",
+      "otherAccount": "Entrar com outra conta"
+    },
+    "forgot": {
+      "title": "Recuperar password",
+      "intro": "Indique o email da sua conta. Enviamos uma ligação para criar uma nova password.",
+      "submit": "Enviar ligação",
+      "pending": "A enviar…",
+      "sent": "Se existir uma conta com este email, vai receber uma ligação dentro de minutos. Veja também a pasta de spam.",
+      "back": "Voltar a entrar"
+    },
+    "newPassword": {
+      "title": "Nova password",
+      "intro": "Escolha uma password nova para a sua conta.",
+      "hint": "Pelo menos {min} caracteres. Uma frase fácil de lembrar é uma boa opção.",
+      "submit": "Guardar password",
+      "pending": "A guardar…"
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Email ou password incorretos.",
+      "EMAIL_NOT_CONFIRMED": "Confirme primeiro o seu email (veja a caixa de entrada).",
+      "INVALID_CODE": "Código incorreto. Confirme o código mais recente na aplicação.",
+      "CODE_EXPIRED": "O código expirou. Tente novamente.",
+      "WEAK_PASSWORD": "Esta password é demasiado fraca ou conhecida. Escolha outra.",
+      "SAME_PASSWORD": "A nova password tem de ser diferente da atual.",
+      "RATE_LIMITED": "Demasiadas tentativas. Aguarde alguns minutos.",
+      "NO_SESSION": "A sessão terminou. Entre novamente.",
+      "UNAVAILABLE": "Serviço temporariamente indisponível. Tente mais tarde.",
+      "invalidEmail": "Indique um email válido.",
+      "required": "Preencha este campo.",
+      "passwordTooShort": "A password precisa de pelo menos {min} caracteres.",
+      "passwordTooLong": "A password pode ter no máximo {max} caracteres.",
+      "mismatch": "As passwords não coincidem.",
+      "codeFormat": "O código tem 6 dígitos."
+    }
+  },
+  "account": {
+    "title": "O meu perfil",
+    "noName": "Sem nome de apresentação",
+    "roles": "Papéis",
+    "role": {
+      "SUPER_ADMIN": "Super administrador",
+      "ADMIN": "Administrador",
+      "EDITOR": "Editor",
+      "MODERATOR": "Moderador",
+      "ANALYST": "Analista",
+      "FINANCE": "Finanças",
+      "REGIONAL_ADMIN": "Administrador regional",
+      "LOCAL_COORDINATOR": "Coordenador local",
+      "VOLUNTEER": "Voluntário",
+      "MEMBER": "Membro",
+      "USER": "Utilizador",
+      "ELECTION_COMMISSION": "Comissão eleitoral",
+      "ELECTION_TRUSTEE": "Custódio eleitoral",
+      "IDENTITY_REVIEWER": "Revisor de identidade"
+    },
+    "security": {
+      "title": "Segurança",
+      "mfaOn": "Verificação em dois passos ativa.",
+      "mfaOff": "Verificação em dois passos desativada.",
+      "mfaRequired": "O seu papel exige verificação em dois passos. Sem ela, as funções administrativas ficam bloqueadas.",
+      "manage": "Gerir verificação em dois passos"
+    },
+    "sessions": {
+      "title": "Sessões ativas",
+      "intro": "Onde a sua conta está aberta. Termine as que não reconhece.",
+      "current": "Esta sessão",
+      "unknownDevice": "Dispositivo não identificado",
+      "lastActive": "Última atividade: {date}",
+      "mfa": "Com verificação em dois passos",
+      "revoke": "Terminar",
+      "revokeOthers": "Terminar todas as outras",
+      "empty": "Não há outras sessões.",
+      "error": "Não foi possível carregar as sessões."
+    },
+    "signOut": "Terminar sessão"
+  },
+  "mfaSetup": {
+    "title": "Verificação em dois passos",
+    "intro": "Além da password, pedimos um código da sua aplicação autenticadora (por exemplo, Google Authenticator, Microsoft Authenticator ou Aegis).",
+    "required": "O seu papel exige verificação em dois passos. Ative-a para continuar.",
+    "active": "A verificação em dois passos está ativa nesta conta.",
+    "start": "Ativar verificação em dois passos",
+    "pending": "A preparar…",
+    "step1": "1. Leia este código QR com a aplicação autenticadora.",
+    "qrAlt": "Código QR para a aplicação autenticadora",
+    "secret": "Não consegue ler o código? Introduza esta chave:",
+    "step2": "2. Introduza o código de 6 dígitos que a aplicação mostra.",
+    "verify": "Confirmar e ativar",
+    "verifying": "A confirmar…",
+    "done": "Verificação em dois passos ativada.",
+    "back": "Voltar ao perfil"
   }
 }

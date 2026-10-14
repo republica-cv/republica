@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { handleAuth, handleMe } from './mock-auth.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 const NOTE = 'Texto de demonstração para testes E2E.';
@@ -216,14 +217,36 @@ function handle(pathname, searchParams) {
   return undefined;
 }
 
-createServer((req, res) => {
+async function readJson(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString() || '{}');
+  } catch {
+    return {};
+  }
+}
+
+createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
-  let body = handle(pathname, searchParams);
+  const method = req.method ?? 'GET';
   res.setHeader('content-type', 'application/json');
   res.setHeader('x-request-id', 'e2e');
+
+  // Autenticação (Supabase Auth simulado) e conta (/api/v1/me*).
+  const auth =
+    handleAuth(method, pathname, searchParams, req.headers, await readJson(req)) ??
+    handleMe(method, pathname, req.headers);
+  if (auth) {
+    res.statusCode = auth.status;
+    res.end(auth.body === null ? undefined : JSON.stringify(auth.body));
+    return;
+  }
+
+  let body = method === 'GET' ? handle(pathname, searchParams) : undefined;
   if (!body) {
     res.statusCode = 404;
     body = { error: { code: 'NOT_FOUND', message: 'x', details: [], requestId: 'e2e' } };
   }
   res.end(JSON.stringify(body));
-}).listen(PORT, () => console.log(`API simulada em http://localhost:${PORT}`));
+}).listen(PORT, () => process.stdout.write(`API simulada em http://localhost:${PORT}\n`));

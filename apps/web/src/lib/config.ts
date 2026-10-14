@@ -12,6 +12,9 @@ export const config = {
     process.env.PUBLIC_API_URL ??
     'http://localhost:4000'
   ).replace(/\/$/, ''),
+  /** Supabase Auth (só no servidor Next: os tokens ficam em cookies httpOnly). */
+  supabaseUrl: (process.env.SUPABASE_URL ?? '').replace(/\/$/, ''),
+  supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? '',
   /** Segundos de cache das páginas públicas (ISR). */
   revalidateSeconds: 60,
 } as const;

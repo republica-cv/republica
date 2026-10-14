@@ -26,3 +26,10 @@ id = "supabase-publishable-key"
 description = "Supabase publishable key (não é secreta, mas não deve estar no código: vem do ambiente)"
 regex = '''sb_publishable_[A-Za-z0-9_-]{20,}'''
 keywords = ["sb_publishable_"]
+
+# Valor fictício exato usado pelos E2E (Supabase Auth simulado em apps/web/e2e/mock-auth.mjs).
+# Só este valor; qualquer outra chave continua a ser detetada.
+[[allowlists]]
+description = "Chave fictícia dos testes E2E"
+targetRules = ["generic-api-key"]
+regexes = ['''^e2e-publishable-key$''']
