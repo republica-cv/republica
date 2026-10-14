@@ -1,0 +1,73 @@
+import { EmptyState, ErrorState } from '@republica/ui';
+import type { PostType } from '@republica/validation';
+import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { SectionCard } from '@/components/home/section-card';
+import { PostItem } from '@/components/content/items';
+import { PageHeader, PageShell } from '@/components/content/page-header';
+import { POST_SECTIONS } from '@/components/content/post-pages';
+import { load, serverApi } from '@/lib/api';
+import { pageAlternates } from '@/lib/seo';
+
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/media'>): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'mediaPage' });
+  return {
+    title: t('title'),
+    description: t('intro'),
+    alternates: pageAlternates('/media', locale),
+  };
+}
+
+export default async function MediaPage({ params }: PageProps<'/[locale]/media'>) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const api = serverApi(locale);
+  const t = await getTranslations();
+  const types: PostType[] = ['news', 'article'];
+  const results = await Promise.all(
+    types.map((type) => load(async () => (await api.posts.list({ type, limit: 6 })).data)),
+  );
+
+  return (
+    <PageShell>
+      <PageHeader
+        title={t('mediaPage.title')}
+        intro={t('mediaPage.intro')}
+        crumbs={[{ label: t('mediaPage.title') }]}
+      />
+      <div className="grid gap-6 desktop:grid-cols-2">
+        {types.map((type, i) => {
+          const result = results[i];
+          const section = POST_SECTIONS[type];
+          return (
+            <SectionCard
+              key={type}
+              id={`media-${type}`}
+              title={t(`mediaPage.${section.label}`)}
+              seeAll={{ href: section.path, label: t('mediaPage.seeAll') }}
+            >
+              {!result?.ok ? (
+                <ErrorState message={t('states.error')} />
+              ) : result.data.length === 0 ? (
+                <EmptyState message={t('mediaPage.empty')} />
+              ) : (
+                <ul className="flex flex-col gap-5">
+                  {result.data.map((post) => (
+                    <li key={post.id}>
+                      <PostItem post={post} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+          );
+        })}
+      </div>
+    </PageShell>
+  );
+}

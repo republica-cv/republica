@@ -1,0 +1,119 @@
+import { ApiClientError } from '@republica/api-client';
+import { Card, ErrorState } from '@republica/ui';
+import { FileClock } from 'lucide-react';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { cache } from 'react';
+import { PageHeader, PageShell } from '@/components/content/page-header';
+import { serverApi } from '@/lib/api';
+import { formatDate } from '@/lib/format';
+import { pageAlternates } from '@/lib/seo';
+
+export const revalidate = 60;
+
+type Result = Awaited<ReturnType<ReturnType<typeof serverApi>['documents']['get']>>;
+
+/** Um só pedido por página (metadados e conteúdo). 404 da API → página 404. */
+const getDocument = cache(async (locale: string, slug: string): Promise<Result | null> => {
+  try {
+    return await serverApi(locale).documents.get(slug);
+  } catch (error) {
+    if (error instanceof ApiClientError && error.code === 'NOT_FOUND') notFound();
+    return null;
+  }
+});
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/documentos/[slug]'>): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const document = await getDocument(locale, slug);
+  if (!document) return {};
+  return {
+    title: document.title,
+    description: document.description,
+    alternates: pageAlternates(`/documentos/${slug}`, locale, { translations: false }),
+  };
+}
+
+export default async function DocumentPage({ params }: PageProps<'/[locale]/documentos/[slug]'>) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const crumbs = [{ label: t('documentsPage.title'), href: '/documentos' }];
+  const d = await getDocument(locale, slug);
+
+  if (!d) {
+    return (
+      <PageShell>
+        <PageHeader title={t('documentsPage.title')} crumbs={crumbs} />
+        <ErrorState message={t('states.error')} />
+      </PageShell>
+    );
+  }
+
+  const versions = [...d.versions].sort((a, b) => b.version - a.version);
+
+  return (
+    <PageShell>
+      <PageHeader title={d.title} intro={d.description} crumbs={[...crumbs, { label: d.title }]}>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
+          <span className="font-semibold text-link">
+            {t(`documentsPage.categories.${d.category}`)}
+          </span>
+          <span>{t('documentsPage.version', { version: d.currentVersion })}</span>
+        </p>
+      </PageHeader>
+
+      <p className="inline-flex items-center gap-2 self-start rounded-md bg-caution/10 px-3 py-2 text-body-sm text-fg">
+        <FileClock aria-hidden className="size-4 text-caution" />
+        {t('documentsPage.noFile')}
+      </p>
+
+      <Card className="p-5">
+        <section aria-labelledby="sec-versions" className="flex flex-col gap-3">
+          <h2 id="sec-versions" className="font-heading text-h5 text-fg">
+            {t('documentsPage.versions')}
+          </h2>
+          <ol className="flex flex-col divide-y divide-line">
+            {versions.map((v) => (
+              <li key={v.version} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+                <p className="flex flex-wrap items-center gap-x-3 text-body-sm font-semibold text-fg">
+                  {t('documentsPage.version', { version: v.version })}
+                  {v.version === d.currentVersion && (
+                    <span className="rounded-full bg-positive/10 px-2 py-0.5 text-caption text-positive">
+                      {t('documentsPage.current')}
+                    </span>
+                  )}
+                  <time dateTime={v.createdAt} className="font-normal text-fg-muted">
+                    {formatDate(v.createdAt, locale)}
+                  </time>
+                </p>
+                {v.changeNote && <p className="text-body-sm text-fg-muted">{v.changeNote}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </Card>
+
+      {d.tags.length > 0 && (
+        <section aria-labelledby="sec-tags" className="flex flex-col gap-2">
+          <h2 id="sec-tags" className="font-heading text-h6 text-fg">
+            {t('documentsPage.tags')}
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {d.tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full bg-canvas-subtle px-3 py-1 text-caption text-fg"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </PageShell>
+  );
+}

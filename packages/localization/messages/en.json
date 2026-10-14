@@ -182,5 +182,95 @@
     "machineBanner": "Machine translation by Google. It may contain errors. The official version is in Portuguese.",
     "machineUnavailable": "Machine translation is not available right now. Showing the Portuguese original.",
     "viewOriginal": "View the Portuguese original"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "home": "Home"
+  },
+  "pagination": {
+    "more": "Next page",
+    "first": "Back to the first page",
+    "label": "Pagination"
+  },
+  "proposalsPage": {
+    "title": "Proposals",
+    "intro": "The movement’s proposals: problem, solution, cost, timeline and sources for each.",
+    "filters": {
+      "label": "Filter proposals",
+      "status": "Status",
+      "sector": "Sector",
+      "municipality": "Municipality",
+      "all": "All",
+      "apply": "Apply filters",
+      "clear": "Clear filters"
+    },
+    "empty": "No proposals match these filters.",
+    "sections": {
+      "problem": "Problem",
+      "diagnosis": "Diagnosis",
+      "objective": "Objective",
+      "solution": "Solution",
+      "beneficiaries": "Beneficiaries"
+    },
+    "facts": {
+      "title": "Proposal facts",
+      "cost": "Estimated cost",
+      "funding": "Funding source",
+      "timeline": "Timeline",
+      "scope": "Scope",
+      "priority": "Priority",
+      "indicators": "Success indicators",
+      "sources": "Sources",
+      "noSources": "No sources given.",
+      "version": "Version {version}",
+      "updated": "Updated on {date}",
+      "author": "Authorship",
+      "notDefined": "Not defined"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "months": "{months, plural, one {# month} other {# months}}"
+  },
+  "mediaPage": {
+    "title": "Media",
+    "intro": "News and articles from REPÚBLICA.",
+    "news": "News",
+    "articles": "Articles",
+    "seeAll": "See all",
+    "empty": "Nothing published here yet.",
+    "publishedOn": "Published on {date}",
+    "by": "By {author}"
+  },
+  "documentsPage": {
+    "title": "Documents",
+    "intro": "The movement’s documents, with versions and dates.",
+    "filters": {
+      "label": "Filter documents",
+      "category": "Category",
+      "all": "All",
+      "apply": "Apply",
+      "clear": "Clear"
+    },
+    "empty": "No documents match this filter.",
+    "versions": "Version history",
+    "version": "Version {version}",
+    "current": "Current version",
+    "noFile": "File not yet available",
+    "tags": "Tags",
+    "categories": {
+      "manifesto": "Manifesto",
+      "statutes": "Statutes",
+      "program": "Programme",
+      "proposal": "Proposals",
+      "report": "Reports",
+      "study": "Studies",
+      "legislation": "Legislation",
+      "speech": "Speeches",
+      "electoral": "Electoral documents",
+      "transparency": "Transparency"
+    }
   }
 }
