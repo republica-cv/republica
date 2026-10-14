@@ -87,3 +87,31 @@ export const registerDeviceSchema = z.object({
 export type RegisterDevice = z.infer<typeof registerDeviceSchema>;
 
 export const idParamsSchema = z.object({ id: idSchema });
+
+// ───────────────────────── Formulários de autenticação ─────────────────────────
+
+/** Espaços e maiúsculas normalizados ANTES de validar (teclados móveis acrescentam espaços). */
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
+
+/** Password nova: 10 a 72 caracteres (limite do bcrypt). Sem regras de composição (NIST 800-63B). */
+export const PASSWORD_MIN = 10;
+export const PASSWORD_MAX = 72;
+export const newPasswordSchema = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
+
+export const signInSchema = z.object({
+  email: emailSchema,
+  // No login não se impõe a política (contas antigas); só limites sensatos.
+  password: z.string().min(1).max(PASSWORD_MAX),
+});
+
+/** Código de 6 dígitos de uma aplicação autenticadora (TOTP). Aceita espaços. */
+export const totpCodeSchema = z
+  .string()
+  .transform((v) => v.replace(/\s/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/));
+
+export const passwordResetRequestSchema = z.object({ email: emailSchema });
+
+export const newPasswordFormSchema = z
+  .object({ password: newPasswordSchema, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'mismatch' });

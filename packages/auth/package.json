@@ -3,9 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Permissões RBAC e regras de autorização da REPÚBLICA (ADR-004). Independente do fornecedor de autenticação.",
+  "description": "Permissões RBAC, regras de autorização e interface de autenticação da REPÚBLICA (ADR-004). O fornecedor (Supabase) fica isolado em @republica/auth/supabase.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./gateway": "./src/gateway.ts",
+    "./supabase": "./src/supabase.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -13,9 +15,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@republica/validation": "workspace:^"
+    "@republica/validation": "workspace:^",
+    "@supabase/supabase-js": "^2.117.3"
   },
   "devDependencies": {
-    "@republica/config": "workspace:^"
+    "@republica/config": "workspace:^",
+    "@types/node": "^24.19.2"
   }
 }

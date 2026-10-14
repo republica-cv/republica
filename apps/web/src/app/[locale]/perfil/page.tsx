@@ -1,0 +1,155 @@
+import { Button, buttonVariants, Card, ErrorState } from '@republica/ui';
+import { Laptop, LogOut, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { privateMetadata } from '@/components/auth/auth-card';
+import { PageHeader, PageShell } from '@/components/content/page-header';
+import { Link } from '@/i18n/navigation';
+import { load } from '@/lib/api';
+import { revokeOtherSessionsAction, revokeSessionAction, signOutAction } from '@/lib/auth/actions';
+import { authedApi, requireMe } from '@/lib/auth/server';
+import { formatDate } from '@/lib/format';
+import { describeUserAgent } from '@/lib/user-agent';
+
+export async function generateMetadata({ params }: PageProps<'/[locale]/perfil'>) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'account' });
+  return privateMetadata(t('title'));
+}
+
+export default async function ProfilePage({ params }: PageProps<'/[locale]/perfil'>) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const me = await requireMe(locale, '/perfil');
+  const t = await getTranslations('account');
+  const api = await authedApi(locale);
+  const sessions = await load(async () => (await api.me.sessions.list()).data);
+  const mfaOn = me.mfa.aal === 'aal2';
+  const others = sessions.ok ? sessions.data.filter((s) => !s.current).length : 0;
+
+  return (
+    <PageShell>
+      <PageHeader title={me.profile.displayName ?? t('noName')} crumbs={[{ label: t('title') }]}>
+        {me.profile.municipality && (
+          <p className="text-body-sm text-fg-muted">{me.profile.municipality.name}</p>
+        )}
+      </PageHeader>
+
+      <div className="grid gap-6 desktop:grid-cols-2">
+        <Card className="p-5">
+          <section aria-labelledby="sec-roles" className="flex flex-col gap-3">
+            <h2 id="sec-roles" className="font-heading text-h5 text-fg">
+              {t('roles')}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {me.roles.map((r) => (
+                <li
+                  key={`${r.role}-${r.scopeRegion ?? ''}-${r.scopeMunicipality ?? ''}`}
+                  className="rounded-full bg-canvas-subtle px-3 py-1 text-caption text-fg"
+                >
+                  {t(`role.${r.role}`)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Card>
+
+        <Card className="p-5">
+          <section aria-labelledby="sec-security" className="flex flex-col gap-3">
+            <h2 id="sec-security" className="font-heading text-h5 text-fg">
+              {t('security.title')}
+            </h2>
+            <p className="flex items-center gap-2 text-body-sm text-fg">
+              {mfaOn ? (
+                <ShieldCheck aria-hidden className="size-5 text-positive" />
+              ) : (
+                <ShieldAlert aria-hidden className="size-5 text-caution" />
+              )}
+              {mfaOn ? t('security.mfaOn') : t('security.mfaOff')}
+            </p>
+            {me.mfa.required && !mfaOn && (
+              <p className="rounded-md bg-caution/10 p-3 text-body-sm text-fg">
+                {t('security.mfaRequired')}
+              </p>
+            )}
+            <Link
+              href="/perfil/seguranca"
+              className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
+            >
+              {t('security.manage')}
+            </Link>
+          </section>
+        </Card>
+      </div>
+
+      <Card className="p-5">
+        <section aria-labelledby="sec-sessions" className="flex flex-col gap-3">
+          <h2 id="sec-sessions" className="font-heading text-h5 text-fg">
+            {t('sessions.title')}
+          </h2>
+          <p className="text-body-sm text-fg-muted">{t('sessions.intro')}</p>
+          {!sessions.ok ? (
+            <ErrorState message={t('sessions.error')} />
+          ) : (
+            <ul className="divide-y divide-line">
+              {sessions.data.map((s) => (
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="flex items-start gap-3">
+                    <Laptop aria-hidden className="mt-0.5 size-5 shrink-0 text-fg-muted" />
+                    <div className="flex flex-col gap-0.5">
+                      <p className="text-body-sm font-semibold text-fg">
+                        {s.device?.name ??
+                          describeUserAgent(s.userAgent) ??
+                          t('sessions.unknownDevice')}
+                        {s.current && (
+                          <span className="ml-2 rounded-full bg-positive/10 px-2 py-0.5 text-caption text-positive">
+                            {t('sessions.current')}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-caption text-fg-muted">
+                        {t('sessions.lastActive', {
+                          date: formatDate(s.lastActiveAt, locale) ?? '',
+                        })}
+                        {s.aal === 'aal2' && ` · ${t('sessions.mfa')}`}
+                      </p>
+                    </div>
+                  </div>
+                  <form action={revokeSessionAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="current" value={String(s.current)} />
+                    <Button type="submit" size="sm" variant="ghost">
+                      {t('sessions.revoke')}
+                    </Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          {sessions.ok && others === 0 && (
+            <p className="text-caption text-fg-muted">{t('sessions.empty')}</p>
+          )}
+          {others > 0 && (
+            <form action={revokeOtherSessionsAction}>
+              <input type="hidden" name="locale" value={locale} />
+              <Button type="submit" variant="secondary" size="sm">
+                {t('sessions.revokeOthers')}
+              </Button>
+            </form>
+          )}
+        </section>
+      </Card>
+
+      <form action={signOutAction}>
+        <input type="hidden" name="locale" value={locale} />
+        <Button type="submit" variant="ghost">
+          <LogOut aria-hidden />
+          {t('signOut')}
+        </Button>
+      </form>
+    </PageShell>
+  );
+}

@@ -1,0 +1,205 @@
+'use server';
+
+import type { TotpEnrollment } from '@republica/auth/gateway';
+import {
+  newPasswordFormSchema,
+  passwordResetRequestSchema,
+  signInSchema,
+  totpCodeSchema,
+} from '@republica/validation';
+import { hasLocale } from 'next-intl';
+import { cookies } from 'next/headers';
+import { getPathname, redirect } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
+import { config } from '../config';
+import { SESSION_HINT_COOKIE, SESSION_HINT_OPTIONS } from './cookies';
+import { DEFAULT_AFTER_SIGN_IN, safeNext, verifyPath } from './paths';
+import { authedApi, getAuth, getMe } from './server';
+
+/**
+ * Server Actions de autenticação. Correm só no servidor (o Next verifica a origem
+ * do pedido: proteção CSRF). Os erros são chaves de tradução, nunca texto do fornecedor.
+ */
+
+export interface FormState {
+  /** Chave em `auth.errors.*`. */
+  error?: string | undefined;
+  fields?: Record<string, string> | undefined;
+  done?: boolean | undefined;
+}
+
+export interface EnrollState extends FormState {
+  enrollment?: TotpEnrollment | undefined;
+}
+
+/** Termina a sessão neste dispositivo (tokens e sinal da interface). */
+async function endSession() {
+  await (await getAuth()).signOut();
+  (await cookies()).delete(SESSION_HINT_COOKIE);
+}
+
+const text = (form: FormData, key: string) => {
+  const value = form.get(key);
+  return typeof value === 'string' ? value : '';
+};
+
+function localeOf(form: FormData) {
+  const value = text(form, 'locale');
+  return hasLocale(routing.locales, value) ? value : routing.defaultLocale;
+}
+
+// ───────────────────────── Login ─────────────────────────
+
+export async function signInAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const next = safeNext(text(form, 'next'));
+  const parsed = signInSchema.safeParse({
+    email: text(form, 'email'),
+    password: text(form, 'password'),
+  });
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0]);
+      fields[field] = field === 'email' ? 'invalidEmail' : 'required';
+    }
+    return { fields };
+  }
+
+  const auth = await getAuth();
+  const result = await auth.signInWithPassword(parsed.data.email, parsed.data.password);
+  if (!result.ok) return { error: result.error };
+  (await cookies()).set(SESSION_HINT_COOKIE, '1', SESSION_HINT_OPTIONS);
+
+  const target = await afterSignIn(next);
+  return redirect({ href: target, locale });
+}
+
+/** Depois do login: segundo fator, ativação obrigatória do MFA, ou destino pedido. */
+async function afterSignIn(next: string): Promise<string> {
+  const auth = await getAuth();
+  const status = await auth.mfaStatus();
+  if (status.ok && status.data.current === 'aal1' && status.data.next === 'aal2') {
+    return verifyPath(next);
+  }
+  const me = await getMe(routing.defaultLocale);
+  if (me?.mfa.required && status.ok && status.data.factors.length === 0) {
+    return '/perfil/seguranca';
+  }
+  return next;
+}
+
+export async function verifyTotpAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const next = safeNext(text(form, 'next'));
+  const code = totpCodeSchema.safeParse(text(form, 'code'));
+  if (!code.success) return { fields: { code: 'codeFormat' } };
+
+  const auth = await getAuth();
+  const status = await auth.mfaStatus();
+  if (!status.ok) return { error: status.error };
+  const factor = status.data.factors[0];
+  if (!factor) return { error: 'NO_SESSION' };
+  const result = await auth.verifyTotp(factor.id, code.data);
+  if (!result.ok) return { error: result.error };
+  return redirect({ href: next, locale });
+}
+
+export async function signOutAction(form: FormData) {
+  const locale = localeOf(form);
+  await endSession();
+  redirect({ href: '/', locale });
+}
+
+// ───────────────────────── Recuperar password ─────────────────────────
+
+export async function requestPasswordResetAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const parsed = passwordResetRequestSchema.safeParse({ email: text(form, 'email') });
+  if (!parsed.success) return { fields: { email: 'invalidEmail' } };
+
+  const after = getPathname({ href: '/conta/nova-password', locale });
+  const redirectTo = `${config.siteUrl}/auth/callback?next=${encodeURIComponent(after)}`;
+  const result = await (await getAuth()).requestPasswordReset(parsed.data.email, redirectTo);
+  // Resposta igual exista ou não a conta (sem enumeração).
+  return result.ok || result.error !== 'RATE_LIMITED' ? { done: true } : { error: result.error };
+}
+
+export async function updatePasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const parsed = newPasswordFormSchema.safeParse({
+    password: text(form, 'password'),
+    confirm: text(form, 'confirm'),
+  });
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0]);
+      fields[field] =
+        field === 'confirm'
+          ? 'mismatch'
+          : issue.code === 'too_big'
+            ? 'passwordTooLong'
+            : 'passwordTooShort';
+    }
+    return { fields };
+  }
+
+  const auth = await getAuth();
+  const result = await auth.updatePassword(parsed.data.password);
+  if (!result.ok) return { error: result.error };
+  // Nova entrada com a nova password (e segundo fator, se existir).
+  await endSession();
+  return redirect({ href: '/entrar?alterada=1', locale });
+}
+
+// ───────────────────────── MFA ─────────────────────────
+
+export async function startMfaEnrollAction(_: EnrollState, form: FormData): Promise<EnrollState> {
+  void form;
+  const result = await (await getAuth()).enrollTotp();
+  return result.ok ? { enrollment: result.data } : { error: result.error };
+}
+
+export async function confirmMfaEnrollAction(
+  state: EnrollState,
+  form: FormData,
+): Promise<EnrollState> {
+  const locale = localeOf(form);
+  const factorId = text(form, 'factorId');
+  const code = totpCodeSchema.safeParse(text(form, 'code'));
+  if (!code.success) return { ...state, error: undefined, fields: { code: 'codeFormat' } };
+  if (!factorId) return { error: 'NO_SESSION' };
+
+  const result = await (await getAuth()).verifyTotp(factorId, code.data);
+  if (!result.ok) return { ...state, fields: undefined, error: result.error };
+  return redirect({ href: '/perfil/seguranca?ativada=1', locale });
+}
+
+// ───────────────────────── Sessões ─────────────────────────
+
+export async function revokeSessionAction(form: FormData) {
+  const locale = localeOf(form);
+  const id = text(form, 'id');
+  const current = text(form, 'current') === 'true';
+  try {
+    await (await authedApi(locale)).me.sessions.revoke(id);
+  } catch {
+    // A lista é recarregada a seguir e mostra o estado real.
+  }
+  if (current) {
+    await endSession();
+    redirect({ href: '/', locale });
+  }
+  redirect({ href: DEFAULT_AFTER_SIGN_IN, locale });
+}
+
+export async function revokeOtherSessionsAction(form: FormData) {
+  const locale = localeOf(form);
+  try {
+    await (await authedApi(locale)).me.sessions.revokeOthers();
+  } catch {
+    // Idem.
+  }
+  redirect({ href: DEFAULT_AFTER_SIGN_IN, locale });
+}

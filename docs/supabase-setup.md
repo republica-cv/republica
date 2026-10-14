@@ -91,6 +91,17 @@ Porquê o _Session pooler_ e não a _Direct connection_? A ligação direta do S
 2. As restantes variáveis (email, push, IA, S3, Sentry…) **ficam vazias por agora**; são preenchidas nas fases em que forem precisas.
 3. Diz "pronto" no chat. Eu testo a ligação **sem mostrar nenhuma chave no ecrã**.
 
+## Passo 7 — Endereços de regresso do login (recuperar password)
+
+O email "recuperar password" leva o utilizador de volta ao site. O Supabase só aceita endereços autorizados.
+
+1. No painel: **Authentication → URL Configuration**.
+2. **Site URL**: `http://localhost:3000` (em produção: `https://republica.cv`).
+3. Em **Redirect URLs**, carregar em **Add URL** e acrescentar:
+   - `http://localhost:3000/auth/callback`
+   - `https://republica.cv/auth/callback` (produção; pode ficar já)
+4. **Save**.
+
 ## Resumo do que deve ficar preenchido
 
 ```env

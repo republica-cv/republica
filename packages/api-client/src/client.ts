@@ -7,6 +7,7 @@ import {
   platformStatsSchema,
   postDetailSchema,
   postSummarySchema,
+  sessionSchema,
   proposalDetailSchema,
   proposalSummarySchema,
   territorySchema,
@@ -17,7 +18,7 @@ import {
   type PostListQuery,
   type ProposalListQuery,
 } from '@republica/validation';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 /** Erro da API (formato único, docs/api.md) ou de rede. O cliente traduz pelo `code`. */
 export class ApiClientError extends Error {
@@ -148,6 +149,16 @@ export function createApiClient(options: ApiClientOptions) {
 
     me: {
       get: () => request(meSchema, '/me'),
+      sessions: {
+        list: () => request(z.object({ data: z.array(sessionSchema) }), '/me/sessions'),
+        /** Terminar uma sessão (a atual equivale a sair). */
+        revoke: (id: string) =>
+          request(z.null(), `/me/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        revokeOthers: () =>
+          request(z.object({ revoked: z.number().int() }), '/me/sessions/revoke-others', {
+            method: 'POST',
+          }),
+      },
     },
   };
 }

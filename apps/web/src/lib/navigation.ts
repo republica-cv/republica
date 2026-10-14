@@ -78,8 +78,6 @@ export const COMING_SOON_SECTIONS: Record<string, NavKey | 'legal'> = {
   dados: 'data',
   participar: 'participate',
   pesquisa: 'search',
-  perfil: 'profile',
-  entrar: 'profile',
   privacidade: 'legal',
   termos: 'legal',
   cookies: 'legal',

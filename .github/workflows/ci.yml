@@ -67,6 +67,9 @@ jobs:
       API_INTERNAL_URL: http://localhost:4100
       APP_ENV: test
       PUBLIC_WEB_URL: http://localhost:3100
+      # Supabase Auth simulado pela API de testes (apps/web/e2e/mock-auth.mjs): sem segredos.
+      SUPABASE_URL: http://localhost:4100
+      SUPABASE_PUBLISHABLE_KEY: e2e-publishable-key
     steps:
       - uses: actions/checkout@v7
 

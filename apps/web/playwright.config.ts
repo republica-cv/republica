@@ -42,7 +42,14 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}`,
       timeout: 180_000,
       reuseExistingServer: !isCI,
-      env: { API_INTERNAL_URL: `http://localhost:${API_PORT}`, APP_ENV: 'test' },
+      env: {
+        API_INTERNAL_URL: `http://localhost:${API_PORT}`,
+        APP_ENV: 'test',
+        PUBLIC_WEB_URL: `http://localhost:${WEB_PORT}`,
+        // Supabase Auth simulado pela mesma API de testes (e2e/mock-auth.mjs).
+        SUPABASE_URL: `http://localhost:${API_PORT}`,
+        SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',
+      },
     },
   ],
 });
