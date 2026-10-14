@@ -182,5 +182,95 @@
     "machineBanner": "Tradução automática do Google. Pode conter erros. A versão oficial está em português.",
     "machineUnavailable": "A tradução automática não está disponível de momento. A mostrar o original em português.",
     "viewOriginal": "Ver original em português"
+  },
+  "breadcrumb": {
+    "label": "Caminho",
+    "home": "Início"
+  },
+  "pagination": {
+    "more": "Página seguinte",
+    "first": "Voltar à primeira página",
+    "label": "Paginação"
+  },
+  "proposalsPage": {
+    "title": "Propostas",
+    "intro": "Propostas do movimento: problema, solução, custo, prazo e fontes de cada uma.",
+    "filters": {
+      "label": "Filtrar propostas",
+      "status": "Estado",
+      "sector": "Setor",
+      "municipality": "Concelho",
+      "all": "Todos",
+      "apply": "Aplicar filtros",
+      "clear": "Limpar filtros"
+    },
+    "empty": "Nenhuma proposta corresponde a estes filtros.",
+    "sections": {
+      "problem": "Problema",
+      "diagnosis": "Diagnóstico",
+      "objective": "Objetivo",
+      "solution": "Solução",
+      "beneficiaries": "Beneficiários"
+    },
+    "facts": {
+      "title": "Ficha da proposta",
+      "cost": "Custo estimado",
+      "funding": "Fonte de financiamento",
+      "timeline": "Prazo",
+      "scope": "Âmbito",
+      "priority": "Prioridade",
+      "indicators": "Indicadores de sucesso",
+      "sources": "Fontes",
+      "noSources": "Sem fontes indicadas.",
+      "version": "Versão {version}",
+      "updated": "Atualizada a {date}",
+      "author": "Autoria",
+      "notDefined": "Não definido"
+    },
+    "priority": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "months": "{months, plural, one {# mês} other {# meses}}"
+  },
+  "mediaPage": {
+    "title": "Media",
+    "intro": "Notícias e artigos da REPÚBLICA.",
+    "news": "Notícias",
+    "articles": "Artigos",
+    "seeAll": "Ver todos",
+    "empty": "Ainda não há publicações aqui.",
+    "publishedOn": "Publicado a {date}",
+    "by": "Por {author}"
+  },
+  "documentsPage": {
+    "title": "Documentos",
+    "intro": "Documentos do movimento, com versões e datas.",
+    "filters": {
+      "label": "Filtrar documentos",
+      "category": "Categoria",
+      "all": "Todas",
+      "apply": "Aplicar",
+      "clear": "Limpar"
+    },
+    "empty": "Nenhum documento corresponde a este filtro.",
+    "versions": "Histórico de versões",
+    "version": "Versão {version}",
+    "current": "Versão em vigor",
+    "noFile": "Ficheiro ainda não disponível",
+    "tags": "Etiquetas",
+    "categories": {
+      "manifesto": "Manifesto",
+      "statutes": "Estatutos",
+      "program": "Programa",
+      "proposal": "Propostas",
+      "report": "Relatórios",
+      "study": "Estudos",
+      "legislation": "Legislação",
+      "speech": "Discursos",
+      "electoral": "Documentos eleitorais",
+      "transparency": "Transparência"
+    }
   }
 }

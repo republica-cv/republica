@@ -12,6 +12,7 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 | `GET /api/v1/proposals/:slug`               | Detalhe; rascunhos e propostas em revisão dão 404                                                                   |
 | `GET /api/v1/posts`, `/posts/:slug`         | Notícias e artigos publicados; filtros `type`, `category`                                                           |
 | `GET /api/v1/documents`, `/documents/:slug` | Documentos publicados com versões; filtros `category`, `tag`. A chave do ficheiro no Storage nunca sai              |
+| `GET /api/v1/territory`                     | Ilhas e concelhos de Cabo Verde, por ordem (filtros de concelho). Cache 1 h                                         |
 | `/api/v1/docs`                              | OpenAPI + Swagger UI, **só fora de produção**                                                                       |
 
 **Garantias implementadas e testadas:**

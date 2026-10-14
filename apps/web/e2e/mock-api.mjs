@@ -10,6 +10,7 @@ const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 const NOTE = 'Texto de demonstração para testes E2E.';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const day = (n) => new Date(Date.UTC(2026, 9, 10 - n)).toISOString();
+const author = { displayName: '[DEMO] Equipa editorial' };
 
 const PT_MESSAGES = JSON.parse(
   readFileSync(
@@ -19,6 +20,7 @@ const PT_MESSAGES = JSON.parse(
 );
 const MACHINE = ['fr', 'es', 'de', 'it', 'nl', 'ru', 'ar', 'zh'];
 const I18N_PATH = new RegExp('^/api/v1/i18n/([a-z]+)/messages' + '$');
+const DETAIL_PATH = new RegExp('^/api/v1/(proposals|posts|documents)/([a-z0-9-]+)' + '$');
 
 /** "Tradução" visível nos testes: prefixa cada mensagem com o idioma (mantém o ICU válido). */
 const prefixTree = (tree, lang) =>
@@ -29,80 +31,194 @@ const prefixTree = (tree, lang) =>
     ]),
   );
 
-const proposals = [
+const territory = {
+  regions: [
+    {
+      slug: 'santiago',
+      name: 'Santiago',
+      municipalities: [
+        { slug: 'praia', name: 'Praia' },
+        { slug: 'tarrafal', name: 'Tarrafal' },
+      ],
+    },
+    { slug: 'sal', name: 'Sal', municipalities: [{ slug: 'sal', name: 'Sal' }] },
+  ],
+};
+
+// 14 propostas: mais do que uma página (12), para testar a paginação.
+const PROPOSAL_ROWS = [
   ['public', 'tecnologia', null],
   ['in_consultation', 'juventude', { id: uuid(901), slug: 'praia', name: 'Praia' }],
   ['approved', 'turismo', { id: uuid(902), slug: 'sal', name: 'Sal' }],
   ['implementation', 'energia', null],
-].map(([status, sector, municipality], i) => ({
-  id: uuid(i + 1),
-  slug: `e2e-proposta-${i + 1}`,
-  locale: 'pt-PT',
-  title: `[DEMO] Proposta E2E ${i + 1}`,
-  summary: NOTE,
-  sector,
-  priority: 'medium',
-  status,
-  municipality,
-  estimatedCost: String((i + 1) * 1_000_000) + '.00',
-  currency: 'CVE',
-  timelineMonths: 12 + i,
-  publishedAt: day(i),
-  isDemo: true,
-}));
+];
+const proposals = Array.from({ length: 14 }, (_, i) => {
+  const [status, sector, municipality] = PROPOSAL_ROWS[i % PROPOSAL_ROWS.length];
+  return {
+    id: uuid(i + 1),
+    slug: `e2e-proposta-${i + 1}`,
+    locale: 'pt-PT',
+    title: `[DEMO] Proposta E2E ${i + 1}`,
+    summary: NOTE,
+    sector,
+    priority: 'medium',
+    status,
+    municipality,
+    estimatedCost: String((i + 1) * 1_000_000) + '.00',
+    currency: 'CVE',
+    timelineMonths: 12 + i,
+    publishedAt: day(i),
+    isDemo: true,
+  };
+});
+const proposalDetail = (p) => ({
+  ...p,
+  problem: `Problema: ${NOTE}`,
+  diagnosis: `Diagnóstico: ${NOTE}`,
+  objective: `Objetivo: ${NOTE}`,
+  solution: `Solução: ${NOTE}`,
+  beneficiaries: `Beneficiários: ${NOTE}`,
+  fundingSource: null,
+  indicators: [{ name: '[DEMO] Indicador de exemplo', target: 1000, unit: 'pessoas' }],
+  sources: [
+    { title: '[DEMO] Fonte de exemplo', url: 'https://example.org/fonte' },
+    { title: '[DEMO] Ligação perigosa', url: 'javascript:alert(1)' },
+  ],
+  version: 2,
+  updatedAt: day(0),
+  author,
+});
 
-const posts = [1, 2, 3, 4].map((i) => ({
+const posts = [1, 2, 3, 4, 5].map((i) => ({
   id: uuid(100 + i),
-  slug: `e2e-noticia-${i}`,
+  slug: i === 5 ? 'e2e-artigo-1' : `e2e-noticia-${i}`,
   locale: 'pt-PT',
-  type: 'news',
-  title: `[DEMO] Notícia E2E ${i}`,
+  type: i === 5 ? 'article' : 'news',
+  title: i === 5 ? '[DEMO] Artigo E2E 1' : `[DEMO] Notícia E2E ${i}`,
   excerpt: NOTE,
-  category: ['economia', 'educacao', 'ambiente', 'diaspora'][i - 1],
+  category: ['economia', 'educacao', 'ambiente', 'diaspora', 'tecnologia'][i - 1],
   coverImageAlt: null,
   publishedAt: day(i),
   isDemo: true,
 }));
+const postDetail = (p) => ({
+  ...p,
+  body: [
+    NOTE,
+    '## Subtítulo de exemplo',
+    'Texto com **destaque** e uma [ligação externa](https://example.org).',
+    '<script>window.__xss = true</script><b id="html-cru">HTML cru</b>',
+  ].join('\n\n'),
+  updatedAt: day(0),
+  author,
+});
+
+const CATEGORIES = ['manifesto', 'statutes', 'program', 'report'];
+const documents = CATEGORIES.map((category, i) => ({
+  id: uuid(200 + i),
+  slug: `e2e-documento-${i + 1}`,
+  locale: 'pt-PT',
+  title: `[DEMO] Documento E2E ${i + 1}`,
+  description: NOTE,
+  category,
+  tags: ['demo', category],
+  currentVersion: 2,
+  publishedAt: day(i),
+  isDemo: true,
+}));
+const documentDetail = (d) => ({
+  ...d,
+  updatedAt: day(0),
+  author,
+  versions: [1, 2].map((version) => ({
+    version,
+    changeNote: `[DEMO] Alterações da versão ${version}`,
+    hasFile: false,
+    mimeType: null,
+    sizeBytes: null,
+    createdAt: day(10 - version),
+  })),
+});
+
+const lists = {
+  '/api/v1/proposals': {
+    items: proposals,
+    filters: { status: 'status', sector: 'sector', municipality: 'municipality.slug' },
+  },
+  '/api/v1/posts': { items: posts, filters: { type: 'type', category: 'category' } },
+  '/api/v1/documents': { items: documents, filters: { category: 'category' } },
+};
+const details = {
+  proposals: [proposals, proposalDetail],
+  posts: [posts, postDetail],
+  documents: [documents, documentDetail],
+};
 
 const routes = {
   '/health': { status: 'ok', uptimeSeconds: 1 },
+  '/api/v1/territory': territory,
   '/api/v1/stats': {
     proposals: proposals.length,
-    documents: 10,
-    news: posts.length,
+    documents: documents.length,
+    news: posts.filter((p) => p.type === 'news').length,
     municipalities: 22,
   },
-  '/api/v1/proposals': { data: proposals, nextCursor: null },
-  '/api/v1/posts': { data: posts, nextCursor: null },
 };
 
-createServer((req, res) => {
-  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
-  let body = routes[pathname];
+const get = (item, path) => path.split('.').reduce((v, k) => v?.[k], item);
+
+/** Tradução simulada: prefixa o título (e só o título) e marca o item. */
+function translate(item, lang) {
+  if (!lang || !MACHINE.includes(lang)) return item;
+  return {
+    ...item,
+    title: `[${lang}] ${item.title}`,
+    machineTranslation: { locale: lang, provider: 'google', status: 'translated' },
+  };
+}
+
+function handle(pathname, searchParams) {
+  if (routes[pathname]) return routes[pathname];
+  const lang = searchParams.get('translate');
 
   const i18n = I18N_PATH.exec(pathname);
   if (i18n && MACHINE.includes(i18n[1])) {
-    const lang = i18n[1];
-    body = {
-      machineTranslation: { locale: lang, provider: 'google', status: 'translated' },
-      messages: prefixTree(PT_MESSAGES, lang),
+    return {
+      machineTranslation: { locale: i18n[1], provider: 'google', status: 'translated' },
+      messages: prefixTree(PT_MESSAGES, i18n[1]),
     };
   }
 
-  if (body && 'data' in body) {
-    const limit = Number(searchParams.get('limit') ?? 20);
-    const lang = searchParams.get('translate');
-    let data = body.data.slice(0, limit);
-    if (lang && MACHINE.includes(lang)) {
-      data = data.map((item) => ({
-        ...item,
-        title: `[${lang}] ${item.title}`,
-        machineTranslation: { locale: lang, provider: 'google', status: 'translated' },
-      }));
+  const list = lists[pathname];
+  if (list) {
+    // Conteúdo só existe em português: outros idiomas de conteúdo dão lista vazia.
+    const locale = searchParams.get('locale') ?? 'pt-PT';
+    let items = locale === 'pt-PT' ? list.items : [];
+    for (const [param, field] of Object.entries(list.filters)) {
+      const value = searchParams.get(param);
+      if (value) items = items.filter((item) => get(item, field) === value);
     }
-    body = { ...body, data };
+    const limit = Number(searchParams.get('limit') ?? 20);
+    const start = Number(searchParams.get('cursor') ?? 0);
+    const page = items.slice(start, start + limit);
+    const next = start + limit < items.length ? String(start + limit) : null;
+    return { data: page.map((item) => translate(item, lang)), nextCursor: next };
   }
 
+  const detail = DETAIL_PATH.exec(pathname);
+  if (detail) {
+    const [items, toDetail] = details[detail[1]];
+    const item = items.find((i) => i.slug === detail[2]);
+    if (item && (searchParams.get('locale') ?? 'pt-PT') === 'pt-PT') {
+      return translate(toDetail(item), lang);
+    }
+  }
+  return undefined;
+}
+
+createServer((req, res) => {
+  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  let body = handle(pathname, searchParams);
   res.setHeader('content-type', 'application/json');
   res.setHeader('x-request-id', 'e2e');
   if (!body) {

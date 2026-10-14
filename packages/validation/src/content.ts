@@ -33,6 +33,23 @@ export const DOCUMENT_CATEGORIES = [
 export const documentCategorySchema = z.enum(DOCUMENT_CATEGORIES);
 export type DocumentCategory = z.infer<typeof documentCategorySchema>;
 
+/** Setores de proposta (chaves de `proposals.sector.*` em @republica/localization). */
+export const PROPOSAL_SECTORS = [
+  'economia',
+  'educacao',
+  'saude',
+  'energia',
+  'ambiente',
+  'agricultura',
+  'turismo',
+  'justica',
+  'juventude',
+  'tecnologia',
+  'territorio',
+  'diaspora',
+] as const;
+export type ProposalSector = (typeof PROPOSAL_SECTORS)[number];
+
 export const PROPOSAL_PRIORITIES = ['low', 'medium', 'high'] as const;
 export const proposalPrioritySchema = z.enum(PROPOSAL_PRIORITIES);
 export type ProposalPriority = z.infer<typeof proposalPrioritySchema>;
@@ -214,3 +231,17 @@ export const platformStatsSchema = z.object({
   municipalities: z.number().int(),
 });
 export type PlatformStats = z.infer<typeof platformStatsSchema>;
+
+// ───────────────────────── Território ─────────────────────────
+
+/** Ilhas e concelhos de Cabo Verde (filtros e páginas de território). */
+export const territorySchema = z.object({
+  regions: z.array(
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      municipalities: z.array(z.object({ slug: z.string(), name: z.string() })),
+    }),
+  ),
+});
+export type Territory = z.infer<typeof territorySchema>;

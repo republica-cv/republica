@@ -9,6 +9,7 @@ import {
   postSummarySchema,
   proposalDetailSchema,
   proposalSummarySchema,
+  territorySchema,
   type ApiErrorCode,
   type DocumentListQuery,
   type Locale,
@@ -115,6 +116,8 @@ export function createApiClient(options: ApiClientOptions) {
 
   return {
     stats: () => request(platformStatsSchema, '/stats', { query: withLocale({}) }),
+
+    territory: () => request(territorySchema, '/territory'),
 
     proposals: {
       list: (query: Partial<ProposalListQuery> = {}) =>

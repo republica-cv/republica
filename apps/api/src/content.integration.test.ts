@@ -13,6 +13,7 @@ import {
   proposalDetailSchema,
   proposalSummarySchema,
   PUBLIC_PROPOSAL_STATUSES,
+  territorySchema,
 } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
@@ -169,6 +170,14 @@ describe.skipIf(!databaseUrl)('conteúdo público (integração)', () => {
     );
     expect(list.data.every((p) => p.title.startsWith('[zh] ') && p.machineTranslation)).toBe(true);
     await translated.close();
+  });
+
+  it('/territory devolve as 9 ilhas e os 22 concelhos, por ordem', async () => {
+    const res = await app.inject('/api/v1/territory');
+    const { regions } = territorySchema.parse(res.json());
+    expect(regions).toHaveLength(9);
+    expect(regions.flatMap((r) => r.municipalities)).toHaveLength(22);
+    expect(regions.find((r) => r.slug === 'santiago')?.municipalities).toHaveLength(9);
   });
 
   it('slug inexistente: 404', async () => {

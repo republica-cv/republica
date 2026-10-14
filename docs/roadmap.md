@@ -16,6 +16,10 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.6  | Web: homepage, navegação, i18n, SEO, acessibilidade                                              | Lighthouse ≥ 90; axe sem erros                                   |
 | ✅ 1.6b | Idiomas: seletor em dois grupos, tradução automática (Google) com cache e limite, base do Kriolu | Testes E2E de idiomas; aviso e `noindex` nas páginas automáticas |
 | 1.7     | CMS básico no admin + Propostas, Notícias e Documentos                                           | Criar → publicar → ver, nas três entidades                       |
+| ✅ 1.7a | Web: páginas públicas de propostas (filtros), media e documentos                                 | E2E com axe; HTML cru nunca interpretado                         |
+| 1.7b    | Login na web e no admin, com MFA (TOTP) para editores                                            | Editor sem MFA não entra no admin                                |
+| 1.7c    | API do CMS: criar, editar, rever e publicar, com versões e auditoria                             | Testes de permissões e de estados                                |
+| 1.7d    | `apps/admin`: interface do CMS                                                                   | Criar → publicar → ver, nas três entidades                       |
 | 1.8     | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
 | 1.9     | Shell mobile: tabs, login, homepage, propostas, deep links base                                  | Corre num telemóvel real                                         |
 | 1.10    | Shell desktop: sidebar, command palette, login, propostas                                        | Instalador Windows gerado                                        |
@@ -29,6 +33,8 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)              | Quando as contas existirem     |
 | 1.6    | LCP em telemóvel (Lighthouse CI, rede 4G simulada): 3,4 s vs meta 2,5 s. Desempenho ≥ 90 | Entrega 1.8 (PWA e desempenho) |
 | 1.6    | Rever a tradução inglesa (rascunho)                                                      | Antes do lançamento            |
+| 1.6b   | Chave da Google Cloud Translation API (`GOOGLE_TRANSLATE_API_KEY`), restrita a essa API  | Antes do staging (1.12)        |
+| 1.7a   | Descarregar ficheiros de documentos (Supabase Storage via API)                           | Entrega 1.7c                   |
 | 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                         | Antes do lançamento            |
 
 ## Fase 2 — Participação

@@ -15,6 +15,7 @@ import {
   proposalListQuerySchema,
   proposalSummarySchema,
   slugParamsSchema,
+  territorySchema,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { afterCursor, paginate } from '../../lib/cursor.ts';
@@ -46,6 +47,31 @@ export const contentRoutes: FastifyPluginAsyncZod<{
   db: Database;
   translation: TranslationService;
 }> = async (app, { db, translation }) => {
+  // ── Território (ilhas e concelhos) ──
+  app.get(
+    '/territory',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['território'],
+        summary: 'Ilhas e concelhos de Cabo Verde',
+        response: { 200: territorySchema, ...errors },
+      },
+    },
+    async (_request, reply) => {
+      const regions = await db.region.findMany({
+        orderBy: { sortOrder: 'asc' },
+        select: {
+          slug: true,
+          name: true,
+          municipalities: { orderBy: { name: 'asc' }, select: { slug: true, name: true } },
+        },
+      });
+      reply.header('cache-control', 'public, max-age=3600');
+      return { regions };
+    },
+  );
+
   // ── Estatísticas (contagens reais, por idioma) ──
   app.get(
     '/stats',
