@@ -94,13 +94,17 @@ test.describe('painel', () => {
   test('lista de propostas com filtro por estado (GET, no URL)', async ({ page }) => {
     await signInAsEditor(page, '/propostas');
     const list = page.getByRole('list', { name: 'Propostas' });
-    await expect(list.getByRole('listitem')).toHaveCount(14);
+    await expect(list.getByRole('listitem').first()).toBeVisible();
+    await expect(list.locator('[data-status]').filter({ hasNotText: 'Rascunho' })).not.toHaveCount(
+      0,
+    );
 
     await page.getByLabel('Estado').selectOption('draft');
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await expect(page).toHaveURL(/estado=draft/);
-    await expect(list.getByRole('listitem')).toHaveCount(1);
-    await expect(list.getByText('Rascunho')).toBeVisible();
+    await expect(list.getByRole('listitem').first()).toBeVisible();
+    // Com o filtro, todos os itens estão em rascunho.
+    await expect(list.locator('[data-status]').filter({ hasNotText: 'Rascunho' })).toHaveCount(0);
     await expectNoA11yViolations(page);
 
     await page.getByRole('link', { name: 'Limpar' }).click();

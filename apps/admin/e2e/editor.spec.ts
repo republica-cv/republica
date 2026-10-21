@@ -1,0 +1,185 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+
+/** Editor do painel contra o CMS simulado em memória (apps/web/e2e/mock-cms.mjs). */
+
+async function signInAsEditor(page: Page, path: string) {
+  await page.goto(path);
+  await page.getByLabel('Email').fill('editor@e2e.test');
+  await page.getByLabel('Password', { exact: true }).fill('e2e-password-123');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByLabel('Código de 6 dígitos').fill('123456');
+  await page.getByRole('button', { name: 'Verificar' }).click();
+}
+
+/** Título único por execução (projetos, tentativas e reexecuções partilham a API simulada). */
+const unique = (info: TestInfo, what: string) =>
+  `[DEMO] ${what} ${info.project.name} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+const formAlert = (page: Page) => page.locator('main [role=alert]').first();
+const statusMessage = (page: Page) => page.locator('main [role=status]').first();
+
+async function expectNoA11yViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+}
+
+test.describe('propostas', () => {
+  test('criar: validação junto aos campos, sem perder o que se escreveu', async ({
+    page,
+  }, info) => {
+    await signInAsEditor(page, '/propostas');
+    await page.getByRole('link', { name: 'Nova proposta' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nova proposta');
+
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(formAlert(page)).toHaveText('Corrija os campos assinalados.');
+    await expect(page.getByLabel('Título', { exact: true })).toHaveAccessibleDescription(
+      'Preencha este campo.',
+    );
+
+    const title = unique(info, 'Proposta');
+    await page.getByLabel('Título', { exact: true }).fill(title);
+    await page.getByLabel('Setor').selectOption('energia');
+    await page.getByLabel('Custo estimado (CVE)').fill('abc');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page.getByLabel('Custo estimado (CVE)')).toHaveAccessibleDescription(
+      /Número inválido\./,
+    );
+    await expect(page.getByLabel('Título', { exact: true })).toHaveValue(title);
+
+    await page.getByLabel('Custo estimado (CVE)').fill('2 500 000,50');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/propostas\/[0-9a-f-]+\?criado=1$/);
+    await expect(statusMessage(page)).toHaveText('Rascunho criado. Pode continuar a editar.');
+    await expect(page.getByLabel('Custo estimado (CVE)')).toHaveValue('2500000.50');
+    await expectNoA11yViolations(page);
+  });
+
+  test('rever → publicar exige os campos editoriais → guardar → publicar', async ({
+    page,
+  }, info) => {
+    await signInAsEditor(page, '/propostas/nova');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Publicar'));
+    await page.getByLabel('Setor').selectOption('ambiente');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/criado=1/);
+
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(statusMessage(page)).toHaveText('Estado alterado.');
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(formAlert(page)).toContainText('faltam campos');
+    await expect(page.getByLabel('Problema', { exact: true })).toHaveAccessibleDescription(
+      'Obrigatório para publicar.',
+    );
+
+    for (const label of ['Problema', 'Diagnóstico', 'Objetivo', 'Solução', 'Beneficiários']) {
+      await page.getByLabel(label, { exact: true }).fill(`[DEMO] ${label} de teste.`);
+    }
+    await page.getByLabel('Resumo', { exact: true }).fill('[DEMO] Resumo de teste.');
+    await page.getByLabel('Nota da alteração (opcional)').fill('Texto completo');
+    await page.getByRole('button', { name: 'Guardar alterações' }).click();
+    await expect(statusMessage(page)).toHaveText('Alterações guardadas.');
+    await expect(page.getByText('Versão 2', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(statusMessage(page)).toHaveText('Estado alterado.');
+    await expect(page.locator('[data-status="public"]')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver no site' })).toHaveAttribute(
+      'href',
+      /\/propostas\/demo-publicar/,
+    );
+    // Publicada: o endereço deixa de poder mudar.
+    await expect(page.getByText('Publicado: o endereço já não pode mudar.')).toBeVisible();
+  });
+
+  test('guardar sem alterações e conflito entre duas janelas', async ({ page, context }, info) => {
+    await signInAsEditor(page, '/propostas/nova');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Conflito'));
+    await page.getByLabel('Setor').selectOption('saude');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/criado=1/);
+    const editUrl = page.url().split('?')[0] ?? '';
+
+    await page.getByRole('button', { name: 'Guardar alterações' }).click();
+    await expect(formAlert(page)).toHaveText('Não há alterações para guardar.');
+
+    const other = await context.newPage();
+    await other.goto(editUrl);
+    await page.goto(editUrl);
+    await other.getByLabel('Resumo', { exact: true }).fill('[DEMO] Mudado noutra janela.');
+    await other.getByRole('button', { name: 'Guardar alterações' }).click();
+    await expect(other.locator('main [role=status]').first()).toHaveText('Alterações guardadas.');
+
+    await page.getByLabel('Resumo', { exact: true }).fill('[DEMO] Mudado nesta janela.');
+    await page.getByRole('button', { name: 'Guardar alterações' }).click();
+    await expect(formAlert(page)).toContainText('Alguém alterou este conteúdo entretanto.');
+  });
+
+  test('indicadores e fontes cabem na caixa (sem sair para fora)', async ({ page }) => {
+    await signInAsEditor(page, '/propostas/nova');
+    const section = page.getByRole('region', { name: 'Fontes' });
+    const box = await section.boundingBox();
+    const field = await page.getByLabel('Data da fonte 1').boundingBox();
+    expect(box && field && field.x + field.width <= box.x + box.width).toBe(true);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('notícias e documentos', () => {
+  test('notícia: criar, rever e publicar', async ({ page }, info) => {
+    await signInAsEditor(page, '/noticias');
+    await page.getByRole('link', { name: 'Nova notícia ou artigo' }).click();
+    await page.getByLabel('Categoria').selectOption('economia');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Notícia'));
+    await page.getByLabel('Excerto').fill('[DEMO] Excerto.');
+    await page.getByLabel('Texto', { exact: true }).fill('[DEMO] Corpo **em Markdown**.');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/noticias\/[0-9a-f-]+\?criado=1$/);
+
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(statusMessage(page)).toHaveText('Estado alterado.');
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page.locator('[data-status="published"]')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver no site' })).toHaveAttribute(
+      'href',
+      /\/media\/noticias\//,
+    );
+    await expectNoA11yViolations(page);
+  });
+
+  test('documento: criar com etiquetas e acrescentar uma versão', async ({ page }, info) => {
+    await signInAsEditor(page, '/documentos/nova');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Documento'));
+    await page.getByLabel('Categoria').selectOption('report');
+    await page.getByLabel('Etiquetas').fill('Demo, Teste');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/documentos\/[0-9a-f-]+\?criado=1$/);
+    await expect(page.getByLabel('Etiquetas')).toHaveValue('demo, teste');
+
+    await page.getByRole('button', { name: 'Criar a versão 2' }).click();
+    await expect(page.getByLabel('O que mudou nesta versão')).toHaveAccessibleDescription(
+      'Preencha este campo.',
+    );
+    await page.getByLabel('O que mudou nesta versão').fill('Revisão de números');
+    await page.getByRole('button', { name: 'Criar a versão 2' }).click();
+    await expect(statusMessage(page)).toHaveText('Versão criada.');
+    await expect(page.getByRole('button', { name: 'Criar a versão 3' })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {
+    await signInAsEditor(page, '/documentos/nova');
+    const title = unique(info, 'Na lista');
+    await page.getByLabel('Título', { exact: true }).fill(title);
+    await page.getByLabel('Categoria').selectOption('study');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/criado=1/);
+    await page.getByRole('link', { name: 'Voltar à lista' }).click();
+    await page.getByRole('link', { name: title }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  });
+});

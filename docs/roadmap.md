@@ -20,7 +20,7 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.7b | Login na web com MFA (TOTP), recuperação de password, perfil e sessões                           | Papel administrativo sem MFA é obrigado a ativá-lo; E2E          |
 | ✅ 1.7c | API do CMS: criar, editar, rever e publicar, com versões e auditoria                             | Testes de permissões e de estados                                |
 | ✅ 1.7d | Painel (`apps/admin`): porta com sessão, MFA e permissões; início e listas com filtros           | E2E da porta (MFA, sem acesso) e das listas; axe                 |
-| 1.7e    | Painel: criar e editar propostas, notícias e documentos; rever, publicar e arquivar              | Criar → publicar → ver, nas três entidades                       |
+| ✅ 1.7e | Painel: criar e editar propostas, notícias e documentos; rever, publicar e arquivar              | Criar → publicar → ver, nas três entidades                       |
 | 1.7f    | Ficheiros dos documentos: carregar e descarregar (Supabase Storage via API, URL assinado)        | Ficheiro carregado no painel e descarregado no site              |
 | 1.8     | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
 | 1.9     | Shell mobile: tabs, login, homepage, propostas, deep links base                                  | Corre num telemóvel real                                         |

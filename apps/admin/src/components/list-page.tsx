@@ -1,4 +1,7 @@
+import { buttonVariants } from '@republica/ui';
+import { Plus } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import type { Row } from './content-list';
 import { ContentList, ListCard, ListFilters, Pagination } from './content-list';
 
@@ -32,7 +35,10 @@ export async function ListPage<S extends string>({
   query,
   statuses,
   result,
+  newItem,
 }: {
+  /** Botão "Novo…" (quando a conta pode criar). */
+  newItem?: { href: string; label: string } | undefined;
   title: string;
   path: string;
   query: ListQuery<S>;
@@ -42,7 +48,15 @@ export async function ListPage<S extends string>({
   const t = await getTranslations('admin.list');
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="font-editorial text-h2 text-fg">{title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-editorial text-h2 text-fg">{title}</h1>
+        {newItem && (
+          <Link href={newItem.href} className={buttonVariants({ size: 'sm' })}>
+            <Plus aria-hidden />
+            {newItem.label}
+          </Link>
+        )}
+      </div>
       <ListFilters path={path} statuses={statuses} status={query.status} mine={query.mine} />
       <ListCard>
         <ContentList rows={result.ok ? result.rows : []} failed={!result.ok} label={title} />
