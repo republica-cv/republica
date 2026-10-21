@@ -1,6 +1,5 @@
 import { HTML_LANG, isMachineLocale } from '@republica/localization';
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter, Sora } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -13,16 +12,8 @@ import { htmlLang, UI_LOCALES } from '@/i18n/locales';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { config, isProduction } from '@/lib/config';
+import { cormorant, inter, sora } from '../fonts';
 import '../globals.css';
-
-const sora = Sora({ subsets: ['latin'], variable: '--font-sora', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
 
 /** Só os idiomas nossos são gerados no build; os automáticos são gerados a pedido (e em cache). */
 export function generateStaticParams() {

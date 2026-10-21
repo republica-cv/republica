@@ -22,13 +22,13 @@ export const ADMIN_NAV: readonly Item[] = [
 const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
-/** Navegação do painel: vertical no computador, em linha (com scroll) no telemóvel. */
+/** Navegação do painel: vertical no computador; em linhas (todas visíveis) no telemóvel. */
 export function AdminNav() {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();
   return (
     <nav aria-label={t('label')}>
-      <ul className="flex gap-1 overflow-x-auto desktop:flex-col desktop:overflow-visible">
+      <ul className="flex flex-wrap gap-1 desktop:flex-col">
         {ADMIN_NAV.map(({ key, href, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
