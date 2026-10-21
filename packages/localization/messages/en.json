@@ -444,6 +444,124 @@
     "postType": {
       "news": "News",
       "article": "Article"
+    },
+    "editor": {
+      "new": {
+        "proposals": "New proposal",
+        "posts": "New news item or article",
+        "documents": "New document"
+      },
+      "edit": {
+        "proposals": "Edit proposal",
+        "posts": "Edit news item or article",
+        "documents": "Edit document"
+      },
+      "back": "Back to the list",
+      "create": "Create draft",
+      "creating": "Creating…",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "created": "Draft created. You can keep editing.",
+      "saved": "Changes saved.",
+      "viewOnSite": "View on site",
+      "changeNote": "Change note (optional)",
+      "changeNoteHint": "Kept in the version history.",
+      "slug": "Address (slug)",
+      "slugHint": "Lowercase letters, numbers and hyphens. Empty: generated from the title. Cannot change after publication.",
+      "slugLocked": "Published: the address can no longer change.",
+      "sections": {
+        "identification": "Identification",
+        "content": "Content",
+        "facts": "Facts",
+        "indicators": "Success indicators",
+        "sources": "Sources",
+        "status": "Status and publication"
+      },
+      "fields": {
+        "title": "Title",
+        "summary": "Summary",
+        "sector": "Sector",
+        "priority": "Priority",
+        "municipality": "Municipality",
+        "national": "National (no municipality)",
+        "estimatedCost": "Estimated cost (CVE)",
+        "fundingSource": "Funding source",
+        "timelineMonths": "Timeline (months)",
+        "indicatorName": "Indicator {n}",
+        "indicatorTarget": "Target for indicator {n}",
+        "indicatorUnit": "Unit for indicator {n}",
+        "sourceTitle": "Title of source {n}",
+        "sourceUrl": "Link of source {n}",
+        "sourceDate": "Date of source {n}",
+        "type": "Type",
+        "excerpt": "Excerpt",
+        "body": "Text",
+        "category": "Category",
+        "coverImageAlt": "Cover image alternative text",
+        "description": "Description",
+        "tags": "Tags"
+      },
+      "hints": {
+        "summary": "Up to 600 characters. Shown in lists and search.",
+        "body": "Simple Markdown (## subheading, **bold**, [link](https://…)). HTML is not interpreted.",
+        "indicators": "To publish, indicators need at least one source. Empty rows are ignored.",
+        "sources": "Empty rows are ignored.",
+        "estimatedCost": "Numbers only (e.g. 25000000 or 1500.50).",
+        "tags": "Separated by commas.",
+        "sourceUrl": "https://…"
+      },
+      "status": {
+        "current": "Current status",
+        "version": "Version {version}",
+        "moveTo": "Change status",
+        "none": "No status changes are available for your account.",
+        "changed": "Status changed.",
+        "proposals": {
+          "in_review": "Send for review",
+          "draft": "Back to draft",
+          "public": "Publish",
+          "in_consultation": "Open consultation",
+          "approved": "Mark as approved",
+          "implementation": "Mark in implementation",
+          "completed": "Mark as completed",
+          "archived": "Archive"
+        },
+        "content": {
+          "in_review": "Send for review",
+          "draft": "Back to draft",
+          "published": "Publish",
+          "archived": "Archive"
+        }
+      },
+      "newVersion": {
+        "title": "New version",
+        "intro": "Record a new version when the document content changes.",
+        "note": "What changed in this version",
+        "submit": "Create version {n}",
+        "pending": "Creating…",
+        "done": "Version created.",
+        "fileSoon": "File upload arrives in the next delivery."
+      },
+      "errors": {
+        "form": "Please correct the highlighted fields.",
+        "required": "Fill in this field.",
+        "tooShort": "Too short.",
+        "tooLong": "Too long.",
+        "invalid": "Invalid value.",
+        "invalidUrl": "Invalid link: start with https://",
+        "invalidNumber": "Invalid number.",
+        "required_for_publication": "Required to publish.",
+        "publishMissing": "Could not publish: fields are missing (highlighted in the form).",
+        "taken": "This address is already in use.",
+        "locked": "The address cannot change after publication.",
+        "conflict": "Someone changed this content in the meantime. Reload the page to see the current version before saving.",
+        "forbidden": "Your account does not have permission for this action.",
+        "mfa": "This action requires two-step verification. Please sign in again.",
+        "notFound": "This content no longer exists or you do not have access to it.",
+        "unavailable": "Could not complete. Please try again.",
+        "noChanges": "There are no changes to save.",
+        "invalidTransition": "This status change is not possible from the current status."
+      }
     }
   }
 }

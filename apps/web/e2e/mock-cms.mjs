@@ -1,0 +1,210 @@
+/**
+ * CMS simulado em memória para os E2E do painel: criar, ver, editar (com versão),
+ * mudar o estado e nova versão de documento. Segue as regras da API real que os
+ * testes do painel exercitam (estados permitidos, campos obrigatórios para publicar,
+ * conflito de versão). As permissões finas e o território são testados na API.
+ */
+import { randomUUID } from 'node:crypto';
+
+const now = () => new Date().toISOString();
+const author = { displayName: '[DEMO] Editor E2E' };
+const MUNICIPALITIES = {
+  praia: { id: '00000000-0000-4000-9000-000000000901', slug: 'praia', name: 'Praia' },
+  tarrafal: { id: '00000000-0000-4000-9000-000000000903', slug: 'tarrafal', name: 'Tarrafal' },
+  sal: { id: '00000000-0000-4000-9000-000000000902', slug: 'sal', name: 'Sal' },
+};
+
+const PROPOSAL_TRANSITIONS = {
+  draft: ['in_review', 'archived'],
+  in_review: ['draft', 'public', 'archived'],
+  public: ['in_consultation', 'approved', 'archived'],
+  in_consultation: ['public', 'approved', 'archived'],
+  approved: ['implementation', 'archived'],
+  implementation: ['completed', 'archived'],
+  completed: ['archived'],
+  archived: ['draft'],
+};
+const CONTENT_TRANSITIONS = {
+  draft: ['in_review', 'archived'],
+  in_review: ['draft', 'published', 'archived'],
+  published: ['archived'],
+  archived: ['draft'],
+};
+const PUBLIC = ['public', 'in_consultation', 'approved', 'implementation', 'completed'];
+
+/** Itens criados durante os testes (os mais recentes primeiro nas listas). */
+const store = { proposals: new Map(), posts: new Map(), documents: new Map() };
+export const createdItems = (kind) => [...store[kind].values()].reverse();
+
+const fail = (status, code, details = []) => ({
+  status,
+  body: { error: { code, message: 'x', details, requestId: 'e2e' } },
+});
+
+const slugify = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 100) || 'conteudo';
+
+function create(kind, body) {
+  const id = randomUUID();
+  const base = {
+    id,
+    slug: body.slug ?? `${slugify(body.title)}-${id.slice(0, 4)}`,
+    locale: body.locale ?? 'pt-PT',
+    title: body.title,
+    publishedAt: null,
+    isDemo: true,
+    status: 'draft',
+    visibility: 'public',
+    version: 1,
+    createdAt: now(),
+    updatedAt: now(),
+    author,
+  };
+  let item;
+  if (kind === 'proposals') {
+    item = {
+      ...base,
+      summary: body.summary ?? '',
+      problem: body.problem ?? '',
+      diagnosis: body.diagnosis ?? '',
+      objective: body.objective ?? '',
+      solution: body.solution ?? '',
+      beneficiaries: body.beneficiaries ?? '',
+      sector: body.sector,
+      priority: body.priority ?? 'medium',
+      municipality: body.municipality ? (MUNICIPALITIES[body.municipality] ?? null) : null,
+      estimatedCost: body.estimatedCost ?? null,
+      currency: body.currency ?? 'CVE',
+      fundingSource: body.fundingSource ?? null,
+      timelineMonths: body.timelineMonths ?? null,
+      indicators: body.indicators ?? [],
+      sources: body.sources ?? [],
+    };
+  } else if (kind === 'posts') {
+    item = {
+      ...base,
+      type: body.type ?? 'news',
+      excerpt: body.excerpt ?? '',
+      body: body.body ?? '',
+      category: body.category,
+      coverImageAlt: body.coverImageAlt ?? null,
+    };
+  } else {
+    item = {
+      ...base,
+      description: body.description ?? '',
+      category: body.category,
+      tags: (body.tags ?? []).map((t) => t.toLowerCase()),
+      currentVersion: 1,
+      versions: [
+        {
+          version: 1,
+          changeNote: body.changeNote ?? null,
+          hasFile: false,
+          mimeType: null,
+          sizeBytes: null,
+          createdAt: now(),
+        },
+      ],
+    };
+  }
+  store[kind].set(id, item);
+  return { status: 201, body: item };
+}
+
+function update(kind, item, body) {
+  if (body.version !== item.version)
+    return fail(409, 'CONFLICT', [{ path: 'version', issue: 'stale' }]);
+  const { slug, municipality, ...fields } = body;
+  delete fields.version;
+  delete fields.changeNote;
+  if (slug !== undefined && slug !== item.slug) {
+    if (item.publishedAt) return fail(409, 'CONFLICT', [{ path: 'slug', issue: 'locked' }]);
+    item.slug = slug;
+  }
+  if (municipality !== undefined)
+    item.municipality = municipality ? MUNICIPALITIES[municipality] : null;
+  Object.assign(item, fields, { version: item.version + 1, updatedAt: now() });
+  if (kind === 'documents' && fields.tags) item.tags = fields.tags.map((t) => t.toLowerCase());
+  return { status: 200, body: item };
+}
+
+function missingForPublication(kind, item) {
+  const required =
+    kind === 'proposals'
+      ? ['summary', 'problem', 'diagnosis', 'objective', 'solution', 'beneficiaries']
+      : kind === 'posts'
+        ? ['excerpt', 'body']
+        : ['description'];
+  const missing = required
+    .filter((f) => !String(item[f] ?? '').trim())
+    .map((path) => ({ path, issue: 'required_for_publication' }));
+  if (
+    kind === 'proposals' &&
+    missing.length === 0 &&
+    item.indicators.length > 0 &&
+    item.sources.length === 0
+  ) {
+    missing.push({ path: 'sources', issue: 'required_for_publication' });
+  }
+  return missing;
+}
+
+function transition(kind, item, body) {
+  const map = kind === 'proposals' ? PROPOSAL_TRANSITIONS : CONTENT_TRANSITIONS;
+  if (!map[item.status].includes(body.to)) {
+    return fail(400, 'BAD_REQUEST', [{ path: 'to', issue: `invalid_transition:${item.status}` }]);
+  }
+  if (body.version !== item.version)
+    return fail(409, 'CONFLICT', [{ path: 'version', issue: 'stale' }]);
+  const goesPublic = kind === 'proposals' ? PUBLIC.includes(body.to) : body.to === 'published';
+  const isPublic =
+    kind === 'proposals' ? PUBLIC.includes(item.status) : item.status === 'published';
+  if (goesPublic && !isPublic) {
+    const missing = missingForPublication(kind, item);
+    if (missing.length > 0) return fail(400, 'VALIDATION_ERROR', missing);
+  }
+  item.status = body.to;
+  if (goesPublic && !item.publishedAt) item.publishedAt = now();
+  item.updatedAt = now();
+  return { status: 200, body: item };
+}
+
+const ITEM_PATH = new RegExp(
+  '^/api/v1/cms/(proposals|posts|documents)(?:/([0-9a-f-]{36}))?(/transition|/versions)?' + '$',
+);
+
+/** Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada). */
+export function handleCmsItem(method, pathname, body) {
+  const m = ITEM_PATH.exec(pathname);
+  if (!m) return undefined;
+  const [, kind, id, action] = m;
+  if (!id) return method === 'POST' ? create(kind, body) : undefined;
+  const item = store[kind].get(id);
+  if (!item) return fail(404, 'NOT_FOUND');
+  if (method === 'GET' && !action) return { status: 200, body: item };
+  if (method === 'PATCH' && !action) return update(kind, item, body);
+  if (method === 'POST' && action === '/transition') return transition(kind, item, body);
+  if (method === 'POST' && action === '/versions' && kind === 'documents') {
+    if (body.version !== item.version)
+      return fail(409, 'CONFLICT', [{ path: 'version', issue: 'stale' }]);
+    item.currentVersion += 1;
+    item.version += 1;
+    item.versions.unshift({
+      version: item.currentVersion,
+      changeNote: body.changeNote,
+      hasFile: false,
+      mimeType: null,
+      sizeBytes: null,
+      createdAt: now(),
+    });
+    return { status: 201, body: item };
+  }
+  return fail(404, 'NOT_FOUND');
+}

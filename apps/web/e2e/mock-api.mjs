@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { handleAuth, handleMe, permissionsOf, sessionOf } from './mock-auth.mjs';
+import { createdItems, handleCmsItem } from './mock-cms.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 const NOTE = 'Texto de demonstração para testes E2E.';
@@ -179,7 +180,7 @@ function translate(item, lang) {
 }
 
 /**
- * CMS (/api/v1/cms/*): só listas, para o painel. Exige sessão com permissões editoriais
+ * CMS (/api/v1/cms/*): listas aqui; o resto em e2e/mock-cms.mjs. Exige sessão com permissões editoriais
  * (MFA verificado), como a API real: 401 sem sessão, 403 sem permissão.
  */
 const CMS_STATUS = ['draft', 'in_review', 'published', 'archived'];
@@ -203,20 +204,24 @@ const CMS_PERMISSION = {
   documents: 'document:create',
 };
 
-function handleCms(pathname, searchParams, headers) {
-  const match = CMS_PATH.exec(pathname);
-  if (!match) return undefined;
+function handleCms(method, pathname, searchParams, headers, body) {
+  const kind = new RegExp('^/api/v1/cms/(proposals|posts|documents)').exec(pathname)?.[1];
+  if (!kind) return undefined;
   const error = (status, code) => ({
     status,
     body: { error: { code, message: 'x', details: [], requestId: 'e2e' } },
   });
   const current = sessionOf(headers);
   if (!current) return error(401, 'UNAUTHORIZED');
-  if (!permissionsOf(current.user, current.session).includes(CMS_PERMISSION[match[1]])) {
+  if (!permissionsOf(current.user, current.session).includes(CMS_PERMISSION[kind])) {
     return error(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
   }
+  // Criar, ver, editar, mudar estado: CMS em memória (e2e/mock-cms.mjs).
+  if (!(method === 'GET' && CMS_PATH.test(pathname))) return handleCmsItem(method, pathname, body);
   const status = searchParams.get('status');
-  const items = cmsLists[match[1]]().filter((i) => !status || i.status === status);
+  const items = [...createdItems(kind), ...cmsLists[kind]()].filter(
+    (i) => !status || i.status === status,
+  );
   const limit = Number(searchParams.get('limit') ?? 20);
   return { status: 200, body: { data: items.slice(0, limit), nextCursor: null } };
 }
@@ -276,11 +281,12 @@ createServer(async (req, res) => {
   res.setHeader('content-type', 'application/json');
   res.setHeader('x-request-id', 'e2e');
 
-  // Autenticação (Supabase Auth simulado) e conta (/api/v1/me*).
+  // Autenticação (Supabase Auth simulado), conta (/api/v1/me*) e CMS (/api/v1/cms/*).
+  const payload = await readJson(req);
   const auth =
-    handleAuth(method, pathname, searchParams, req.headers, await readJson(req)) ??
+    handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??
-    (method === 'GET' ? handleCms(pathname, searchParams, req.headers) : undefined);
+    handleCms(method, pathname, searchParams, req.headers, payload);
   if (auth) {
     res.statusCode = auth.status;
     res.end(auth.body === null ? undefined : JSON.stringify(auth.body));

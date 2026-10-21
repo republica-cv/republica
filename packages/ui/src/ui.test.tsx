@@ -13,7 +13,10 @@ import {
   EmptyState,
   ErrorState,
   LoadingState,
+  SelectField,
   StatusBadge,
+  TextAreaField,
+  TextField,
 } from './index';
 
 afterEach(cleanup);
@@ -166,6 +169,35 @@ describe('estados', () => {
         <LoadingState label="A carregar" />
       </div>,
     );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('campos de formulário', () => {
+  it('erro e dica ligados ao campo; sem violações de acessibilidade', async () => {
+    const { container } = render(
+      <form>
+        <TextField name="titulo" label="Título" hint="Até 200 caracteres" error="Obrigatório" />
+        <TextAreaField name="sources.0.title" label="Fonte" error="Demasiado curto" />
+        <SelectField
+          name="concelho"
+          label="Concelho"
+          placeholder="Nacional"
+          options={[{ group: 'Santiago', options: [{ value: 'praia', label: 'Praia' }] }]}
+        />
+      </form>,
+    );
+    const description = (el: HTMLElement) =>
+      (el.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(' ');
+    const title = screen.getByLabelText('Título');
+    expect(title.getAttribute('aria-invalid')).toBe('true');
+    expect(description(title)).toBe('Até 200 caracteres Obrigatório');
+    expect(description(screen.getByLabelText('Fonte'))).toBe('Demasiado curto');
+    expect(screen.getByRole('option', { name: 'Praia' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Santiago' })).toBeTruthy();
     await expectNoAxeViolations(container);
   });
 });

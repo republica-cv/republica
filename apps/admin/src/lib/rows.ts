@@ -39,6 +39,7 @@ export async function proposalRows(page: ProposalPage['data']): Promise<Row[]> {
     title: p.title,
     status: p.status,
     statusLabel: t(`proposals.status.${p.status}`),
+    href: `/propostas/${p.id}`,
     isDemo: p.isDemo,
     meta: [
       sector(p.sector),
@@ -55,6 +56,7 @@ export async function postRows(page: PostPage['data']): Promise<Row[]> {
     title: p.title,
     status: p.status,
     statusLabel: t(`admin.status.${p.status}`),
+    href: `/noticias/${p.id}`,
     isDemo: p.isDemo,
     meta: [t(`admin.postType.${p.type}`), sector(p.category), ...common(p.version, p.updatedAt)],
   }));
@@ -67,6 +69,7 @@ export async function documentRows(page: DocumentPage['data']): Promise<Row[]> {
     title: d.title,
     status: d.status,
     statusLabel: t(`admin.status.${d.status}`),
+    href: `/documentos/${d.id}`,
     isDemo: d.isDemo,
     meta: [t(`documentsPage.categories.${d.category}`), ...common(d.version, d.updatedAt)],
   }));

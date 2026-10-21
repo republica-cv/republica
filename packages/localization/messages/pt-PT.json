@@ -444,6 +444,124 @@
     "postType": {
       "news": "Notícia",
       "article": "Artigo"
+    },
+    "editor": {
+      "new": {
+        "proposals": "Nova proposta",
+        "posts": "Nova notícia ou artigo",
+        "documents": "Novo documento"
+      },
+      "edit": {
+        "proposals": "Editar proposta",
+        "posts": "Editar notícia ou artigo",
+        "documents": "Editar documento"
+      },
+      "back": "Voltar à lista",
+      "create": "Criar rascunho",
+      "creating": "A criar…",
+      "save": "Guardar alterações",
+      "saving": "A guardar…",
+      "created": "Rascunho criado. Pode continuar a editar.",
+      "saved": "Alterações guardadas.",
+      "viewOnSite": "Ver no site",
+      "changeNote": "Nota da alteração (opcional)",
+      "changeNoteHint": "Fica no histórico de versões.",
+      "slug": "Endereço (slug)",
+      "slugHint": "Letras minúsculas, números e hífenes. Vazio: gerado a partir do título. Depois de publicado, já não muda.",
+      "slugLocked": "Publicado: o endereço já não pode mudar.",
+      "sections": {
+        "identification": "Identificação",
+        "content": "Conteúdo",
+        "facts": "Ficha",
+        "indicators": "Indicadores de sucesso",
+        "sources": "Fontes",
+        "status": "Estado e publicação"
+      },
+      "fields": {
+        "title": "Título",
+        "summary": "Resumo",
+        "sector": "Setor",
+        "priority": "Prioridade",
+        "municipality": "Concelho",
+        "national": "Nacional (sem concelho)",
+        "estimatedCost": "Custo estimado (CVE)",
+        "fundingSource": "Fonte de financiamento",
+        "timelineMonths": "Prazo (meses)",
+        "indicatorName": "Indicador {n}",
+        "indicatorTarget": "Meta do indicador {n}",
+        "indicatorUnit": "Unidade do indicador {n}",
+        "sourceTitle": "Título da fonte {n}",
+        "sourceUrl": "Ligação da fonte {n}",
+        "sourceDate": "Data da fonte {n}",
+        "type": "Tipo",
+        "excerpt": "Excerto",
+        "body": "Texto",
+        "category": "Categoria",
+        "coverImageAlt": "Texto alternativo da imagem de capa",
+        "description": "Descrição",
+        "tags": "Etiquetas"
+      },
+      "hints": {
+        "summary": "Até 600 caracteres. Aparece nas listas e nas pesquisas.",
+        "body": "Markdown simples (## subtítulo, **negrito**, [ligação](https://…)). HTML não é interpretado.",
+        "indicators": "Para publicar, indicadores precisam de pelo menos uma fonte. Linhas vazias são ignoradas.",
+        "sources": "Linhas vazias são ignoradas.",
+        "estimatedCost": "Só números (ex.: 25000000 ou 1500,50).",
+        "tags": "Separadas por vírgulas.",
+        "sourceUrl": "https://…"
+      },
+      "status": {
+        "current": "Estado atual",
+        "version": "Versão {version}",
+        "moveTo": "Mudar o estado",
+        "none": "Não há mudanças de estado disponíveis para a sua conta.",
+        "changed": "Estado alterado.",
+        "proposals": {
+          "in_review": "Enviar para revisão",
+          "draft": "Voltar a rascunho",
+          "public": "Publicar",
+          "in_consultation": "Abrir consulta",
+          "approved": "Marcar como aprovada",
+          "implementation": "Marcar em implementação",
+          "completed": "Marcar como concluída",
+          "archived": "Arquivar"
+        },
+        "content": {
+          "in_review": "Enviar para revisão",
+          "draft": "Voltar a rascunho",
+          "published": "Publicar",
+          "archived": "Arquivar"
+        }
+      },
+      "newVersion": {
+        "title": "Nova versão",
+        "intro": "Registe uma nova versão quando o conteúdo do documento mudar.",
+        "note": "O que mudou nesta versão",
+        "submit": "Criar a versão {n}",
+        "pending": "A criar…",
+        "done": "Versão criada.",
+        "fileSoon": "O carregamento do ficheiro chega na próxima entrega."
+      },
+      "errors": {
+        "form": "Corrija os campos assinalados.",
+        "required": "Preencha este campo.",
+        "tooShort": "Demasiado curto.",
+        "tooLong": "Demasiado longo.",
+        "invalid": "Valor inválido.",
+        "invalidUrl": "Ligação inválida: comece por https://",
+        "invalidNumber": "Número inválido.",
+        "required_for_publication": "Obrigatório para publicar.",
+        "publishMissing": "Não foi possível publicar: faltam campos (assinalados no formulário).",
+        "taken": "Este endereço já está a ser usado.",
+        "locked": "O endereço não pode mudar depois de publicado.",
+        "conflict": "Alguém alterou este conteúdo entretanto. Recarregue a página para ver a versão atual antes de guardar.",
+        "forbidden": "A sua conta não tem permissão para esta ação.",
+        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
+        "notFound": "Este conteúdo já não existe ou não tem acesso a ele.",
+        "unavailable": "Não foi possível concluir. Tente novamente.",
+        "noChanges": "Não há alterações para guardar.",
+        "invalidTransition": "Esta mudança de estado não é possível a partir do estado atual."
+      }
     }
   }
 }

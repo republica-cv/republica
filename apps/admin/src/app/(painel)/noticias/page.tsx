@@ -2,7 +2,7 @@ import { CONTENT_STATUSES } from '@republica/validation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ListPage, readListQuery } from '@/components/list-page';
-import { authedApi } from '@/lib/auth/server';
+import { authedApi, getMe } from '@/lib/auth/server';
 import { postRows } from '@/lib/rows';
 
 const PAGE_SIZE = 20;
@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PostsPage({ searchParams }: PageProps<'/noticias'>) {
   const query = readListQuery(await searchParams, CONTENT_STATUSES);
   const t = await getTranslations();
+  const me = await getMe();
   const result = await (
     await authedApi()
   ).cms.posts
@@ -38,6 +39,11 @@ export default async function PostsPage({ searchParams }: PageProps<'/noticias'>
       query={query}
       statuses={CONTENT_STATUSES.map((s) => ({ value: s, label: t(`admin.status.${s}`) }))}
       result={result}
+      newItem={
+        me?.permissions.includes('post:create')
+          ? { href: '/noticias/nova', label: t('admin.editor.new.posts') }
+          : undefined
+      }
     />
   );
 }
