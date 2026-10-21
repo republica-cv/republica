@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@republica/validation": "workspace:^",
-    "@supabase/supabase-js": "^2.117.3"
+    "@supabase/supabase-js": "^2.118.0"
   },
   "devDependencies": {
     "@republica/config": "workspace:^",
