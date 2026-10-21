@@ -24,7 +24,7 @@ declare module 'fastify' {
   }
 }
 
-/** O principal de uma rota não pública (sempre definido depois do preHandler). */
+/** O principal de uma rota não pública (sempre definido depois do preValidation). */
 export function requirePrincipal(request: FastifyRequest): Principal {
   if (!request.principal) throw new ApiHttpError('UNAUTHORIZED');
   return request.principal;
@@ -48,7 +48,9 @@ export function registerAccessPolicy(app: FastifyInstance, auth: AuthService) {
     }
   });
 
-  app.addHook('preHandler', async (request) => {
+  // Antes da validação: sem sessão ou permissão, a resposta é 401/403, nunca um 400
+  // que revele o formato esperado do pedido.
+  app.addHook('preValidation', async (request) => {
     const access = request.routeOptions.config.access;
     if (access === undefined || access === 'public') return;
 

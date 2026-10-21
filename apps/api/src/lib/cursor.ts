@@ -52,3 +52,22 @@ export function paginate<T extends { id: string; publishedAt: Date | null }>(
       : null;
   return { page, nextCursor };
 }
+
+/** O mesmo cursor, para listas ordenadas por outra data (ex.: CMS por `updatedAt`). */
+export function afterCursorBy<F extends string>(field: F, cursor: string | undefined) {
+  if (!cursor) return {};
+  const { publishedAt: at, id } = decodeCursor(cursor);
+  return { OR: [{ [field]: { lt: at } }, { [field]: at, id: { lt: id } }] };
+}
+
+export function paginateBy<T extends { id: string }>(
+  rows: T[],
+  limit: number,
+  dateOf: (row: T) => Date,
+) {
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
+  const nextCursor =
+    rows.length > limit && last ? encodeCursor({ publishedAt: dateOf(last), id: last.id }) : null;
+  return { page, nextCursor };
+}

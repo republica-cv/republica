@@ -38,6 +38,30 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 `status`: `translated` · `partial` · `unavailable` (sem chave, limite diário ou falha do fornecedor — o texto fica em português). Variáveis: `GOOGLE_TRANSLATE_API_KEY`, `TRANSLATE_DAILY_CHAR_LIMIT` (por defeito 200 000).
 
+## CMS (entrega 1.7c)
+
+Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem MFA (`aal2`), caso contrário a resposta é `403 MFA_REQUIRED`.
+
+| Rota                                                 | Função                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /cms/proposals`, `/cms/posts`, `/cms/documents` | Lista por "atualizado em" (desc); filtros `status`, `mine`, `locale`; paginação por cursor |
+| `GET /cms/<tipo>/:id`                                | Detalhe em qualquer estado                                                                 |
+| `POST /cms/<tipo>`                                   | Cria em rascunho; o slug é gerado a partir do título se não for indicado                   |
+| `PATCH /cms/<tipo>/:id`                              | Edita só os campos enviados; exige a `version` lida (`409 CONFLICT` se mudou entretanto)   |
+| `POST /cms/<tipo>/:id/transition`                    | Muda o estado (`{ to, version }`)                                                          |
+| `POST /cms/documents/:id/versions`                   | Nova versão do documento (o ficheiro chega numa entrega seguinte)                          |
+
+**Regras editoriais** (`apps/api/src/cms/policy.ts`):
+
+- Quem tem `*:edit` lê e edita tudo, dentro do seu âmbito territorial. O autor (`*:create`) lê os seus conteúdos e edita-os enquanto estão em rascunho.
+- Rascunho ↔ revisão: o autor ou um editor. Publicar: `*:publish`. Arquivar ou recuperar: `proposal:archive` / `*:publish`.
+- Quem não pode ler um conteúdo recebe `404`, para não se revelar que existe.
+- Publicar exige os campos editoriais preenchidos. Propostas com indicadores precisam de pelo menos uma fonte. O erro `VALIDATION_ERROR` lista cada campo em falta (`required_for_publication`).
+- Depois da primeira publicação, o slug não muda (`409`, `slug: locked`).
+- Papéis com âmbito (ilha/concelho) só criam, veem e editam propostas do seu território.
+- Cada edição de proposta guarda uma versão completa em `proposal_versions`. Todas as escritas ficam em `audit_logs`, na mesma transação.
+- Fora de produção, o conteúdo criado fica marcado como DEMO.
+
 ## Recursos
 
 ```text
