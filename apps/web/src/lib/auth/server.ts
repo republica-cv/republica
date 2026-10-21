@@ -1,43 +1,31 @@
 import 'server-only';
 import { createApiClient } from '@republica/api-client';
 import type { AuthGateway } from '@republica/auth/gateway';
-import { createSupabaseAuthGateway } from '@republica/auth/supabase';
+import { createCookieAuthGateway } from '@republica/auth/ssr';
 import { DEFAULT_LOCALE, isUiLocale } from '@republica/localization';
 import type { Me } from '@republica/validation';
-import { createServerClient } from '@supabase/ssr';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { redirect } from '@/i18n/navigation';
 import { config } from '../config';
-import { AUTH_COOKIE_OPTIONS } from './cookies';
+import { AUTH_CONFIG } from './cookies';
 import { signInPath } from './paths';
 
 /**
  * Autenticação no servidor Next (ADR-004): o Supabase só é usado através da
- * AuthGateway e só para autenticação. Em Server Components os cookies não podem
- * ser escritos (a renovação é feita no proxy); em Server Actions e Route Handlers sim.
+ * AuthGateway e só para autenticação (@republica/auth/ssr). Em Server Components os
+ * cookies não podem ser escritos (a renovação é feita no proxy); em Server Actions sim.
  */
 export const getAuth = cache(async (): Promise<AuthGateway> => {
   const store = await cookies();
-  // O login corre no servidor: o navegador de quem entra identifica a sessão (lista de sessões).
-  const userAgent = (await headers()).get('user-agent');
-  const client = createServerClient(config.supabaseUrl, config.supabasePublishableKey, {
-    cookieOptions: AUTH_COOKIE_OPTIONS,
-    ...(userAgent && { global: { headers: { 'user-agent': userAgent.slice(0, 512) } } }),
-    cookies: {
+  return createCookieAuthGateway(
+    AUTH_CONFIG,
+    {
       getAll: () => store.getAll(),
-      setAll: (list) => {
-        try {
-          for (const { name, value, options } of list) {
-            store.set(name, value, { ...options, ...AUTH_COOKIE_OPTIONS });
-          }
-        } catch {
-          // Server Component: sem escrita de cookies (o proxy renova a sessão).
-        }
-      },
+      set: ({ name, value, options }) => store.set(name, value, options),
     },
-  });
-  return createSupabaseAuthGateway(client);
+    (await headers()).get('user-agent'),
+  );
 });
 
 /** Cliente da API com o token da sessão. Nunca em cache: dados pessoais. */

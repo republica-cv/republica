@@ -1,20 +1,15 @@
+import type { AuthCookieConfig } from '@republica/auth/ssr';
 import type { CookieOptions } from '@supabase/ssr';
 import { config } from '../config';
 
-/**
- * Cookies da sessão: httpOnly (o JavaScript do navegador nunca vê os tokens),
- * SameSite=Lax (CSRF) e Secure fora de localhost (docs/security.md).
- */
-export const AUTH_COOKIE_OPTIONS: CookieOptions = {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: config.siteUrl.startsWith('https://'),
-  path: '/',
-};
+export { hasAuthCookie } from '@republica/auth/ssr';
 
-/** Prefixo dos cookies do Supabase Auth (sb-<ref>-auth-token…). */
-export const hasAuthCookie = (names: string[]) =>
-  names.some((n) => n.startsWith('sb-') && n.includes('-auth-token'));
+/** Ligação ao fornecedor de autenticação (cookies httpOnly, Secure em HTTPS). */
+export const AUTH_CONFIG: AuthCookieConfig = {
+  supabaseUrl: config.supabaseUrl,
+  publishableKey: config.supabasePublishableKey,
+  secure: config.siteUrl.startsWith('https://'),
+};
 
 /**
  * Sinal sem dados para a interface ("há sessão"): permite à topbar mostrar "Perfil"

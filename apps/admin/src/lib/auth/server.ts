@@ -1,0 +1,79 @@
+import 'server-only';
+import { createApiClient } from '@republica/api-client';
+import type { AuthGateway } from '@republica/auth/gateway';
+import { createCookieAuthGateway } from '@republica/auth/ssr';
+import { DEFAULT_LOCALE, type Me } from '@republica/validation';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { cache } from 'react';
+import { AUTH_CONFIG, config } from '../config';
+import { signInPath, verifyPath } from './paths';
+
+/** AuthGateway ligada aos cookies httpOnly deste pedido (ADR-004). */
+export const getAuth = cache(async (): Promise<AuthGateway> => {
+  const store = await cookies();
+  return createCookieAuthGateway(
+    AUTH_CONFIG,
+    {
+      getAll: () => store.getAll(),
+      set: ({ name, value, options }) => store.set(name, value, options),
+    },
+    (await headers()).get('user-agent'),
+  );
+});
+
+/** Cliente da API com o token da sessão. Nunca em cache. */
+export async function authedApi() {
+  const auth = await getAuth();
+  return createApiClient({
+    baseUrl: config.apiUrl,
+    locale: DEFAULT_LOCALE,
+    getAccessToken: () => auth.getAccessToken(),
+    requestInit: { cache: 'no-store' },
+  });
+}
+
+/** Conta atual (a API decide: token, sessão ativa, papéis), ou null. */
+export const getMe = cache(async (): Promise<Me | null> => {
+  const auth = await getAuth();
+  if (!(await auth.getAccessToken())) return null;
+  try {
+    return await (await authedApi()).me.get();
+  } catch {
+    return null;
+  }
+});
+
+/** Permissões que dão acesso ao painel. Só `proposal:create` (membros) não chega. */
+export const EDITORIAL_PERMISSIONS = [
+  'proposal:edit',
+  'proposal:publish',
+  'post:create',
+  'post:edit',
+  'post:publish',
+  'document:create',
+  'document:edit',
+  'document:publish',
+] as const;
+
+export const hasEditorialAccess = (me: Me) =>
+  me.permissions.some((p) => (EDITORIAL_PERMISSIONS as readonly string[]).includes(p));
+
+/**
+ * Porta do painel. Por ordem:
+ * 1. sem sessão → login;
+ * 2. papel que exige MFA sem segundo fator → ativar MFA;
+ * 3. segundo fator por verificar nesta sessão → código;
+ * 4. sem permissões editoriais → "sem acesso".
+ * As permissões vêm da API (efetivas nesta sessão), nunca do token.
+ */
+export async function requireEditor(returnTo: string): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect(signInPath(returnTo));
+  const status = await (await getAuth()).mfaStatus();
+  if (!status.ok) redirect(signInPath(returnTo));
+  if (me.mfa.required && status.data.factors.length === 0) redirect('/seguranca');
+  if (status.data.current === 'aal1' && status.data.next === 'aal2') redirect(verifyPath(returnTo));
+  if (!hasEditorialAccess(me)) redirect('/sem-acesso');
+  return me;
+}

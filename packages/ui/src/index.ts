@@ -9,5 +9,6 @@ export {
   CardTitle,
   type CardTitleProps,
 } from './components/card';
-export { StatusBadge, type StatusBadgeProps } from './components/status-badge';
+export { StatusBadge, type BadgeStatus, type StatusBadgeProps } from './components/status-badge';
 export { EmptyState, ErrorState, LoadingState } from './components/states';
+export { FormMessage, SubmitButton, TextField } from './components/form';

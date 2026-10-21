@@ -387,5 +387,63 @@
     "verifying": "A confirmar…",
     "done": "Verificação em dois passos ativada.",
     "back": "Voltar ao perfil"
+  },
+  "admin": {
+    "meta": {
+      "title": "Painel REPÚBLICA",
+      "template": "{title} · Painel REPÚBLICA"
+    },
+    "nav": {
+      "label": "Navegação do painel",
+      "dashboard": "Início",
+      "proposals": "Propostas",
+      "posts": "Notícias e artigos",
+      "documents": "Documentos",
+      "viewSite": "Ver o site público"
+    },
+    "signIn": {
+      "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
+    },
+    "noAccess": {
+      "title": "Sem acesso ao painel",
+      "body": "A sua conta não tem permissões editoriais. Se precisa de acesso, peça-o a um administrador."
+    },
+    "user": {
+      "signedInAs": "Sessão de {name}",
+      "signOut": "Terminar sessão",
+      "noName": "Sem nome"
+    },
+    "dashboard": {
+      "title": "Início",
+      "greeting": "Olá, {name}",
+      "intro": "Os conteúdos alterados mais recentemente.",
+      "seeAll": "Ver todos"
+    },
+    "list": {
+      "filterLabel": "Filtrar a lista",
+      "status": "Estado",
+      "all": "Todos",
+      "mine": "Só os meus",
+      "apply": "Filtrar",
+      "clear": "Limpar",
+      "updated": "Atualizado a {date}",
+      "version": "Versão {version}",
+      "empty": "Nenhum conteúdo com estes filtros.",
+      "error": "Não foi possível carregar a lista. Tente novamente.",
+      "more": "Página seguinte",
+      "first": "Voltar à primeira página",
+      "pagination": "Paginação",
+      "demo": "DEMO"
+    },
+    "status": {
+      "draft": "Rascunho",
+      "in_review": "Em revisão",
+      "published": "Publicado",
+      "archived": "Arquivado"
+    },
+    "postType": {
+      "news": "Notícia",
+      "article": "Artigo"
+    }
   }
 }

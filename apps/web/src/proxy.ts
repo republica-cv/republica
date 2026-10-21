@@ -1,15 +1,9 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { hasAuthCookie, refreshAuthCookies } from '@republica/auth/ssr';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ALL_LOCALES, DEFAULT_LOCALE, UI_LOCALES } from './i18n/locales';
 import { routing } from './i18n/routing';
-import {
-  AUTH_COOKIE_OPTIONS,
-  hasAuthCookie,
-  SESSION_HINT_COOKIE,
-  SESSION_HINT_OPTIONS,
-} from './lib/auth/cookies';
-import { config as appConfig } from './lib/config';
+import { AUTH_CONFIG, SESSION_HINT_COOKIE, SESSION_HINT_OPTIONS } from './lib/auth/cookies';
 
 const intl = createMiddleware(routing);
 const COOKIE = 'NEXT_LOCALE';
@@ -61,7 +55,7 @@ export default async function proxy(request: NextRequest) {
   }
   // A renovação vem primeiro: a página recebe já os tokens novos neste pedido.
   const signedIn = hasAuthCookie(request.cookies.getAll().map((c) => c.name));
-  const refreshed = signedIn ? await refreshSession(request) : null;
+  const refreshed = signedIn ? await refreshAuthCookies(AUTH_CONFIG, request.cookies) : null;
   const response = intl(request);
   // Sinal da interface sempre coerente com a existência de sessão.
   const hint = request.cookies.has(SESSION_HINT_COOKIE);
@@ -69,41 +63,12 @@ export default async function proxy(request: NextRequest) {
   if (!signedIn && hint) response.cookies.delete(SESSION_HINT_COOKIE);
   if (refreshed) {
     for (const { name, value, options } of refreshed) {
-      response.cookies.set(name, value, { ...options, ...AUTH_COOKIE_OPTIONS });
+      response.cookies.set(name, value, options);
     }
     // Respostas de quem tem sessão nunca ficam em caches partilhadas.
     response.headers.set('cache-control', 'private, no-store');
   }
   return response;
-}
-
-type CookieToSet = { name: string; value: string; options: CookieOptions };
-
-/**
- * Renova a sessão (Server Components não podem escrever cookies). Não valida o
- * utilizador: quem decide é sempre a API, em cada pedido.
- */
-async function refreshSession(request: NextRequest): Promise<CookieToSet[]> {
-  const toSet: CookieToSet[] = [];
-  if (!appConfig.supabaseUrl) return toSet;
-  const supabase = createServerClient(appConfig.supabaseUrl, appConfig.supabasePublishableKey, {
-    cookieOptions: AUTH_COOKIE_OPTIONS,
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        for (const cookie of list) {
-          request.cookies.set(cookie.name, cookie.value);
-          toSet.push(cookie);
-        }
-      },
-    },
-  });
-  try {
-    await supabase.auth.getSession();
-  } catch {
-    // Fornecedor indisponível: a página continua (a API recusará um token expirado).
-  }
-  return toSet;
 }
 
 export const config = {

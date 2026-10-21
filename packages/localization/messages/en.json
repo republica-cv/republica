@@ -387,5 +387,63 @@
     "verifying": "Confirming…",
     "done": "Two-step verification is on.",
     "back": "Back to profile"
+  },
+  "admin": {
+    "meta": {
+      "title": "REPÚBLICA panel",
+      "template": "{title} · REPÚBLICA panel"
+    },
+    "nav": {
+      "label": "Panel navigation",
+      "dashboard": "Home",
+      "proposals": "Proposals",
+      "posts": "News and articles",
+      "documents": "Documents",
+      "viewSite": "View the public site"
+    },
+    "signIn": {
+      "intro": "REPÚBLICA editorial panel. Access restricted to the team."
+    },
+    "noAccess": {
+      "title": "No access to the panel",
+      "body": "Your account has no editorial permissions. If you need access, ask an administrator."
+    },
+    "user": {
+      "signedInAs": "Signed in as {name}",
+      "signOut": "Sign out",
+      "noName": "No name"
+    },
+    "dashboard": {
+      "title": "Home",
+      "greeting": "Hello, {name}",
+      "intro": "The most recently changed content.",
+      "seeAll": "See all"
+    },
+    "list": {
+      "filterLabel": "Filter the list",
+      "status": "Status",
+      "all": "All",
+      "mine": "Only mine",
+      "apply": "Filter",
+      "clear": "Clear",
+      "updated": "Updated on {date}",
+      "version": "Version {version}",
+      "empty": "No content matches these filters.",
+      "error": "Could not load the list. Please try again.",
+      "more": "Next page",
+      "first": "Back to the first page",
+      "pagination": "Pagination",
+      "demo": "DEMO"
+    },
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "postType": {
+      "news": "News",
+      "article": "Article"
+    }
   }
 }
