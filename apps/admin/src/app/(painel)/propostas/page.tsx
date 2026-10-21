@@ -1,0 +1,43 @@
+import { PROPOSAL_STATUSES } from '@republica/validation';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { ListPage, readListQuery } from '@/components/list-page';
+import { authedApi } from '@/lib/auth/server';
+import { proposalRows } from '@/lib/rows';
+
+const PAGE_SIZE = 20;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('admin.nav');
+  return { title: t('proposals') };
+}
+
+export default async function ProposalsPage({ searchParams }: PageProps<'/propostas'>) {
+  const query = readListQuery(await searchParams, PROPOSAL_STATUSES);
+  const t = await getTranslations();
+  const result = await (
+    await authedApi()
+  ).cms.proposals
+    .list({
+      status: query.status,
+      mine: query.mine || undefined,
+      cursor: query.cursor,
+      limit: PAGE_SIZE,
+    })
+    .then(async (page) => ({
+      ok: true as const,
+      rows: await proposalRows(page.data),
+      nextCursor: page.nextCursor,
+    }))
+    .catch(() => ({ ok: false as const }));
+
+  return (
+    <ListPage
+      title={t('admin.nav.proposals')}
+      path="/propostas"
+      query={query}
+      statuses={PROPOSAL_STATUSES.map((s) => ({ value: s, label: t(`proposals.status.${s}`) }))}
+      result={result}
+    />
+  );
+}

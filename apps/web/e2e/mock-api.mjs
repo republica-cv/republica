@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { handleAuth, handleMe } from './mock-auth.mjs';
+import { handleAuth, handleMe, permissionsOf, sessionOf } from './mock-auth.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 const NOTE = 'Texto de demonstração para testes E2E.';
@@ -178,6 +178,49 @@ function translate(item, lang) {
   };
 }
 
+/**
+ * CMS (/api/v1/cms/*): só listas, para o painel. Exige sessão com permissões editoriais
+ * (MFA verificado), como a API real: 401 sem sessão, 403 sem permissão.
+ */
+const CMS_STATUS = ['draft', 'in_review', 'published', 'archived'];
+const CMS_PATH = new RegExp('^/api/v1/cms/(proposals|posts|documents)' + '$');
+const cmsLists = {
+  proposals: () =>
+    proposals.map((p, i) => ({
+      ...p,
+      status: i === 0 ? 'draft' : p.status,
+      version: 1,
+      updatedAt: day(i),
+    })),
+  posts: () =>
+    posts.map((p, i) => ({ ...p, status: CMS_STATUS[i % 4], version: 1, updatedAt: day(i) })),
+  documents: () =>
+    documents.map((d, i) => ({ ...d, status: CMS_STATUS[i % 4], version: 1, updatedAt: day(i) })),
+};
+const CMS_PERMISSION = {
+  proposals: 'proposal:create',
+  posts: 'post:create',
+  documents: 'document:create',
+};
+
+function handleCms(pathname, searchParams, headers) {
+  const match = CMS_PATH.exec(pathname);
+  if (!match) return undefined;
+  const error = (status, code) => ({
+    status,
+    body: { error: { code, message: 'x', details: [], requestId: 'e2e' } },
+  });
+  const current = sessionOf(headers);
+  if (!current) return error(401, 'UNAUTHORIZED');
+  if (!permissionsOf(current.user, current.session).includes(CMS_PERMISSION[match[1]])) {
+    return error(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
+  }
+  const status = searchParams.get('status');
+  const items = cmsLists[match[1]]().filter((i) => !status || i.status === status);
+  const limit = Number(searchParams.get('limit') ?? 20);
+  return { status: 200, body: { data: items.slice(0, limit), nextCursor: null } };
+}
+
 function handle(pathname, searchParams) {
   if (routes[pathname]) return routes[pathname];
   const lang = searchParams.get('translate');
@@ -236,7 +279,8 @@ createServer(async (req, res) => {
   // Autenticação (Supabase Auth simulado) e conta (/api/v1/me*).
   const auth =
     handleAuth(method, pathname, searchParams, req.headers, await readJson(req)) ??
-    handleMe(method, pathname, req.headers);
+    handleMe(method, pathname, req.headers) ??
+    (method === 'GET' ? handleCms(pathname, searchParams, req.headers) : undefined);
   if (auth) {
     res.statusCode = auth.status;
     res.end(auth.body === null ? undefined : JSON.stringify(auth.body));

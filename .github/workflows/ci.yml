@@ -59,7 +59,7 @@ jobs:
         run: ./gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
 
   web:
-    name: Web (E2E + Lighthouse)
+    name: Web e admin (E2E + Lighthouse)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: check
@@ -98,6 +98,17 @@ jobs:
         env:
           CI: 'true'
 
+      - name: Build de produção do painel (admin)
+        run: pnpm --filter @republica/admin build
+        env:
+          ADMIN_URL: http://localhost:3101
+
+      - name: Testes E2E do painel (porta, MFA, permissões, listas, axe)
+        run: pnpm --filter @republica/admin test:e2e
+        env:
+          CI: 'true'
+          ADMIN_URL: http://localhost:3101
+
       - name: Lighthouse (acessibilidade e boas práticas bloqueiam; desempenho avisa)
         run: |
           pnpm --filter @republica/web exec next start --port 3100 &
@@ -111,6 +122,7 @@ jobs:
           name: web-relatorios
           path: |
             apps/web/playwright-report
+            apps/admin/playwright-report
             .lighthouseci
           retention-days: 7
           if-no-files-found: ignore

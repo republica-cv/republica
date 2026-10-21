@@ -1,5 +1,5 @@
 import { buttonVariants } from '@republica/ui';
-import { getLocale, getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AuthCard, privateMetadata } from '@/components/auth/auth-card';
 import { VerifyForm } from '@/components/auth/forms';
 import { redirect } from '@/i18n/navigation';
@@ -35,7 +35,7 @@ export default async function VerifyPage({
       intro={t('intro')}
       footer={
         <form action={signOutAction}>
-          <input type="hidden" name="locale" value={await getLocale()} />
+          <input type="hidden" name="locale" value={locale} />
           <button type="submit" className={buttonVariants({ variant: 'link' })}>
             {t('otherAccount')}
           </button>

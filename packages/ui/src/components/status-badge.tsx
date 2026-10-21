@@ -1,4 +1,4 @@
-import type { ProposalStatus } from '@republica/validation';
+import type { ContentStatus, ProposalStatus } from '@republica/validation';
 import { cva } from 'class-variance-authority';
 import {
   Archive,
@@ -30,8 +30,11 @@ const badgeVariants = cva(
 
 type Tone = 'neutral' | 'info' | 'success' | 'warning';
 
+/** Estados de propostas e de conteúdo editorial (notícias, documentos). */
+export type BadgeStatus = ProposalStatus | ContentStatus;
+
 /** Cada estado tem ícone + texto + cor: a cor nunca é a única pista (WCAG 1.4.1). */
-const STATUS_STYLE: Record<ProposalStatus, { tone: Tone; icon: LucideIcon }> = {
+const STATUS_STYLE: Record<BadgeStatus, { tone: Tone; icon: LucideIcon }> = {
   draft: { tone: 'neutral', icon: PencilLine },
   in_review: { tone: 'warning', icon: Eye },
   public: { tone: 'info', icon: Globe },
@@ -40,10 +43,11 @@ const STATUS_STYLE: Record<ProposalStatus, { tone: Tone; icon: LucideIcon }> = {
   implementation: { tone: 'warning', icon: Hammer },
   completed: { tone: 'success', icon: Flag },
   archived: { tone: 'neutral', icon: Archive },
+  published: { tone: 'success', icon: Globe },
 };
 
 export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  status: ProposalStatus;
+  status: BadgeStatus;
   /** Texto já traduzido (ex.: `t('proposals.status.approved')`). Nunca texto fixo. */
   label: string;
 }

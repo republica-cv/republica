@@ -108,7 +108,7 @@ function startSession(email, userAgent) {
 }
 
 /** Sessão válida a partir do header Authorization (como a API real: revogação imediata). */
-function sessionOf(headers) {
+export function sessionOf(headers) {
   const token = (headers.authorization ?? '').replace(/^Bearer /, '');
   const claims = decode(token);
   const session = claims && sessions.get(claims.session_id);
@@ -213,6 +213,26 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
   return fail(404, 'not_found');
 }
 
+/**
+ * Permissões efetivas (como a API real): papéis administrativos só contam com MFA (aal2).
+ */
+const EDITORIAL = [
+  'proposal:create',
+  'proposal:edit',
+  'proposal:publish',
+  'post:create',
+  'post:edit',
+  'post:publish',
+  'document:create',
+  'document:edit',
+  'document:publish',
+];
+export function permissionsOf(user, session) {
+  const self = ['self:read', 'self:sessions', 'self:update'];
+  if (user.role === 'MEMBER') return [...self, 'proposal:create'];
+  return session.aal === 'aal2' ? [...self, ...EDITORIAL] : self;
+}
+
 /** Rotas /api/v1/me* da API, com a mesma regra da real: token + sessão ativa. */
 export function handleMe(method, pathname, headers) {
   if (!pathname.startsWith('/api/v1/me')) return undefined;
@@ -232,7 +252,7 @@ export function handleMe(method, pathname, headers) {
         id: user.id,
         profile: { displayName: user.name, bio: null, municipality: null },
         roles: [{ role: user.role, scopeRegion: null, scopeMunicipality: null }],
-        permissions: [],
+        permissions: permissionsOf(user, session),
         mfa: { required: user.mfaRequired, aal: session.aal },
         preferences: { locale: 'pt-PT', theme: 'system', reducedMotion: false, fontScale: 1 },
       },

@@ -1,0 +1,39 @@
+{
+  "name": "@republica/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Painel de administração (CMS) da REPÚBLICA (Next.js). Privado: sempre noindex e com MFA.",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@republica/api-client": "workspace:^",
+    "@republica/auth": "workspace:^",
+    "@republica/design-system": "workspace:^",
+    "@republica/localization": "workspace:^",
+    "@republica/ui": "workspace:^",
+    "@republica/validation": "workspace:^",
+    "lucide-react": "^1.59.0",
+    "next": "^16.4.2",
+    "next-intl": "^4.14.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.64.1",
+    "@republica/config": "workspace:^",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3"
+  }
+}

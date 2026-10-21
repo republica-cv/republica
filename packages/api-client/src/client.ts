@@ -254,9 +254,9 @@ export type ApiClient = ReturnType<typeof createApiClient>;
 
 /** Filtros das listas do CMS. */
 export interface CmsListQuery<S extends string> {
-  status?: S;
-  mine?: boolean;
-  locale?: string;
-  limit?: number;
-  cursor?: string;
+  status?: S | undefined;
+  mine?: boolean | undefined;
+  locale?: string | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
 }
