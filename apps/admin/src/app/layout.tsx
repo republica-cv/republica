@@ -1,19 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter, Sora } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { isProduction } from '@/lib/config';
+import { cormorant, inter, sora } from './fonts';
 import './globals.css';
-
-const sora = Sora({ subsets: ['latin'], variable: '--font-sora', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.meta');
