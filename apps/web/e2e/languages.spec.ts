@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function openMenu(page: Page) {
-  await page.getByRole('button', { name: /^Idioma:|^Language:|^\[fr\] Idioma:/ }).click();
+  await page.getByRole('button', { name: /Idioma:|Language:|\[fr\] Idioma:/ }).click();
 }
 
 test.describe('seletor de idiomas', () => {
@@ -26,7 +26,7 @@ test.describe('seletor de idiomas', () => {
     await openMenu(page);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('navigation', { name: 'Idioma' })).toBeHidden();
-    await expect(page.getByRole('button', { name: /^Idioma:/ })).toBeFocused();
+    await expect(page.getByRole('button', { name: /Idioma:/ })).toBeFocused();
   });
 
   test('tradução automática: endereço próprio, aviso, conteúdo traduzido e sem indexação', async ({

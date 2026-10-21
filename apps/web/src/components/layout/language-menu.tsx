@@ -87,12 +87,16 @@ export function LanguageMenu() {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={t('current', { language: names[locale] ?? locale })}
         onClick={() => setOpen((v) => !v)}
         className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-body-sm font-semibold text-fg hover:bg-fg/5"
       >
         <Globe aria-hidden className="size-4" />
-        <span aria-hidden>{shortCode}</span>
+        {/* Nome acessível começa pelo texto visível (WCAG 2.5.3): "PT — Idioma: Português". */}
+        <span>{shortCode}</span>
+        <span className="sr-only">
+          {' — '}
+          {t('current', { language: names[locale] ?? locale })}
+        </span>
         <ChevronDown
           aria-hidden
           className={cn('size-4 transition-transform', open && 'rotate-180')}

@@ -2,7 +2,10 @@ import { cn } from '@republica/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 
-/** Símbolo oficial + nome. `inverse` para fundos navy (sidebar, rodapé). */
+/**
+ * Símbolo oficial + nome. `inverse` para fundos navy (sidebar, rodapé).
+ * O nome acessível começa pelo texto visível (WCAG 2.5.3): "REPÚBLICA — página inicial".
+ */
 export async function Logo({
   inverse = false,
   compact = false,
@@ -14,11 +17,7 @@ export async function Logo({
 }) {
   const t = await getTranslations();
   return (
-    <Link
-      href="/"
-      aria-label={t('a11y.home')}
-      className={cn('flex items-center gap-3 rounded-md', className)}
-    >
+    <Link href="/" className={cn('flex items-center gap-3 rounded-md', className)}>
       <img
         src="/images/republica-symbol.svg"
         alt=""
@@ -35,8 +34,10 @@ export async function Logo({
         >
           {t('meta.siteName')}
         </span>
+        <span className="sr-only"> — {t('a11y.home')}</span>
         {!compact && (
           <span
+            aria-hidden
             className={cn(
               'mt-1 text-[0.5rem] font-semibold tracking-[0.14em] whitespace-nowrap uppercase',
               inverse ? 'text-sidebar-fg-muted' : 'text-fg-muted',
