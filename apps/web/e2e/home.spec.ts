@@ -93,7 +93,7 @@ test.describe('navegação', () => {
 
   test('troca de idioma mantém a página', async ({ page }) => {
     await page.goto('/movimento');
-    await page.getByRole('button', { name: /^Idioma:/ }).click();
+    await page.getByRole('button', { name: /Idioma:/ }).click();
     await page.getByRole('link', { name: 'English' }).click();
     await expect(page).toHaveURL(/\/en\/movimento$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Movement');
@@ -128,7 +128,7 @@ test.describe('deteção de idioma', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'A new Republic for a new era.',
     );
-    await page.getByRole('button', { name: /^Language:/ }).click();
+    await page.getByRole('button', { name: /Language:/ }).click();
     await page.getByRole('link', { name: 'Português' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Uma nova República para uma nova era.',
