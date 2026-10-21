@@ -506,6 +506,8 @@ model Document {
   status             ContentStatus    @default(draft)
   visibility         Visibility       @default(public)
   authorId           String           @map("author_id") @db.Uuid
+  /// Contador de edições dos metadados (controlo de concorrência no CMS).
+  version            Int              @default(1)
   /// Versão em vigor; o ficheiro de cada versão está em document_versions.
   currentVersion     Int              @default(1) @map("current_version")
   isDemo             Boolean          @default(false) @map("is_demo")

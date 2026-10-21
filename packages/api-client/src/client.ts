@@ -1,5 +1,11 @@
 import {
   apiErrorSchema,
+  cmsDocumentSchema,
+  cmsDocumentSummarySchema,
+  cmsPostSchema,
+  cmsPostSummarySchema,
+  cmsProposalSchema,
+  cmsProposalSummarySchema,
   documentDetailSchema,
   documentSummarySchema,
   meSchema,
@@ -12,6 +18,14 @@ import {
   proposalSummarySchema,
   territorySchema,
   type ApiErrorCode,
+  type ContentStatus,
+  type DocumentCreate,
+  type DocumentUpdate,
+  type PostCreate,
+  type PostUpdate,
+  type ProposalCreate,
+  type ProposalStatus,
+  type ProposalUpdate,
   type DocumentListQuery,
   type Locale,
   type MachineLocale,
@@ -58,6 +72,16 @@ function toSearch(query: Query | undefined): string {
   const s = params.toString();
   return s ? `?${s}` : '';
 }
+
+const cmsDocument = cmsDocumentSchema.extend({ version: z.number().int() });
+
+const cmsQuery = (q: CmsListQuery<string>): Query => ({
+  status: q.status,
+  mine: q.mine === undefined ? undefined : String(q.mine),
+  locale: q.locale,
+  limit: q.limit,
+  cursor: q.cursor,
+});
 
 export function createApiClient(options: ApiClientOptions) {
   const base = options.baseUrl.replace(/\/$/, '');
@@ -147,6 +171,69 @@ export function createApiClient(options: ApiClientOptions) {
         }),
     },
 
+    /** CMS (requer sessão; editores com MFA). Edições levam a `version` lida: CONFLICT se mudou. */
+    cms: {
+      proposals: {
+        list: (q: CmsListQuery<ProposalStatus> = {}) =>
+          request(pageSchema(cmsProposalSummarySchema), '/cms/proposals', { query: cmsQuery(q) }),
+        get: (id: string) => request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}`),
+        create: (body: Partial<ProposalCreate> & Pick<ProposalCreate, 'title' | 'sector'>) =>
+          request(cmsProposalSchema, '/cms/proposals', { method: 'POST', body }),
+        update: (id: string, body: ProposalUpdate) =>
+          request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        transition: (id: string, to: ProposalStatus, version: number) =>
+          request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}/transition`, {
+            method: 'POST',
+            body: { to, version },
+          }),
+      },
+      posts: {
+        list: (q: CmsListQuery<ContentStatus> = {}) =>
+          request(pageSchema(cmsPostSummarySchema), '/cms/posts', { query: cmsQuery(q) }),
+        get: (id: string) => request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}`),
+        create: (body: Partial<PostCreate> & Pick<PostCreate, 'title' | 'category'>) =>
+          request(cmsPostSchema, '/cms/posts', { method: 'POST', body }),
+        update: (id: string, body: PostUpdate) =>
+          request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+        transition: (id: string, to: ContentStatus, version: number) =>
+          request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}/transition`, {
+            method: 'POST',
+            body: { to, version },
+          }),
+      },
+      documents: {
+        list: (q: CmsListQuery<ContentStatus> = {}) =>
+          request(
+            pageSchema(cmsDocumentSummarySchema.extend({ version: z.number().int() })),
+            '/cms/documents',
+            {
+              query: cmsQuery(q),
+            },
+          ),
+        get: (id: string) => request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}`),
+        create: (body: Partial<DocumentCreate> & Pick<DocumentCreate, 'title' | 'category'>) =>
+          request(cmsDocument, '/cms/documents', { method: 'POST', body }),
+        update: (id: string, body: DocumentUpdate) =>
+          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        newVersion: (id: string, version: number, changeNote: string) =>
+          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}/versions`, {
+            method: 'POST',
+            body: { version, changeNote },
+          }),
+        transition: (id: string, to: ContentStatus, version: number) =>
+          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}/transition`, {
+            method: 'POST',
+            body: { to, version },
+          }),
+      },
+    },
+
     me: {
       get: () => request(meSchema, '/me'),
       sessions: {
@@ -164,3 +251,12 @@ export function createApiClient(options: ApiClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/** Filtros das listas do CMS. */
+export interface CmsListQuery<S extends string> {
+  status?: S;
+  mine?: boolean;
+  locale?: string;
+  limit?: number;
+  cursor?: string;
+}
