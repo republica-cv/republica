@@ -42,14 +42,17 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem MFA (`aal2`), caso contrário a resposta é `403 MFA_REQUIRED`.
 
-| Rota                                                 | Função                                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `GET /cms/proposals`, `/cms/posts`, `/cms/documents` | Lista por "atualizado em" (desc); filtros `status`, `mine`, `locale`; paginação por cursor |
-| `GET /cms/<tipo>/:id`                                | Detalhe em qualquer estado                                                                 |
-| `POST /cms/<tipo>`                                   | Cria em rascunho; o slug é gerado a partir do título se não for indicado                   |
-| `PATCH /cms/<tipo>/:id`                              | Edita só os campos enviados; exige a `version` lida (`409 CONFLICT` se mudou entretanto)   |
-| `POST /cms/<tipo>/:id/transition`                    | Muda o estado (`{ to, version }`)                                                          |
-| `POST /cms/documents/:id/versions`                   | Nova versão do documento (o ficheiro chega numa entrega seguinte)                          |
+| Rota                                                    | Função                                                                                                                                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /cms/proposals`, `/cms/posts`, `/cms/documents`    | Lista por "atualizado em" (desc); filtros `status`, `mine`, `locale`; paginação por cursor                                                                                                                               |
+| `GET /cms/<tipo>/:id`                                   | Detalhe em qualquer estado                                                                                                                                                                                               |
+| `POST /cms/<tipo>`                                      | Cria em rascunho; o slug é gerado a partir do título se não for indicado                                                                                                                                                 |
+| `PATCH /cms/<tipo>/:id`                                 | Edita só os campos enviados; exige a `version` lida (`409 CONFLICT` se mudou entretanto)                                                                                                                                 |
+| `POST /cms/<tipo>/:id/transition`                       | Muda o estado (`{ to, version }`)                                                                                                                                                                                        |
+| `POST /cms/documents/:id/versions`                      | Nova versão do documento                                                                                                                                                                                                 |
+| `POST /cms/documents/:id/versions/:version/file`        | Carregar o PDF da versão (multipart). A API verifica que é mesmo um PDF (pelo conteúdo) e o tamanho, guarda a impressão SHA-256 e audita. Depois de publicado, o ficheiro de uma versão não muda (`409`, `file: locked`) |
+| `GET /cms/documents/:id/versions/:version/file`         | Ligação temporária (5 min) para o painel, em qualquer estado                                                                                                                                                             |
+| `GET /documents/:slug/versions/:version/file` (público) | Só documentos publicados: redireciona (`302`) para uma ligação temporária; nunca em cache. Sem storage configurado: `503`                                                                                                |
 
 **Regras editoriais** (`apps/api/src/cms/policy.ts`):
 

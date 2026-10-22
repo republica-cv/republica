@@ -12,6 +12,8 @@ export const config = {
     process.env.PUBLIC_API_URL ??
     'http://localhost:4000'
   ).replace(/\/$/, ''),
+  /** URL público da API (ligações que o navegador abre, ex.: descarregar PDFs). */
+  publicApiUrl: (process.env.PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, ''),
   /** Supabase Auth (só no servidor Next: os tokens ficam em cookies httpOnly). */
   supabaseUrl: (process.env.SUPABASE_URL ?? '').replace(/\/$/, ''),
   supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? '',

@@ -141,8 +141,25 @@ test.describe('documentos', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Documento E2E 1');
     await expect(page.getByRole('heading', { name: 'Histórico de versões' })).toBeVisible();
     await expect(page.getByText('Versão em vigor')).toBeVisible();
-    await expect(page.getByText('Ficheiro ainda não disponível')).toBeVisible();
+    // PDF da versão em vigor: a ligação vai à API, que redireciona para uma ligação temporária.
+    const download = page.getByRole('link', { name: /^Descarregar PDF/ });
+    await expect(download).toHaveAttribute(
+      'href',
+      /\/api\/v1\/documents\/e2e-documento-1\/versions\/2\/file\?locale=pt-PT$/,
+    );
+    await expect(download).toContainText('1,2 MB');
+    await expect(
+      page.getByRole('link', { name: 'Descarregar o PDF da versão 2 (1,2 MB)' }),
+    ).toBeVisible();
+    // A versão 1 não tem ficheiro: sem ligação.
+    await expect(page.getByRole('link', { name: /versão 1/ })).toHaveCount(0);
     await expectNoA11yViolations(page);
+  });
+
+  test('documento sem ficheiro: aviso, sem ligação de download', async ({ page }) => {
+    await page.goto('/documentos/e2e-documento-2');
+    await expect(page.getByText('Ficheiro ainda não disponível')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Descarregar/ })).toHaveCount(0);
   });
 });
 

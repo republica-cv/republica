@@ -79,7 +79,9 @@ export async function readNotice(params: SearchParams) {
         ? t('status.changed')
         : first(params.versao)
           ? t('newVersion.done')
-          : undefined;
+          : first(params.ficheiro)
+            ? t('files.done')
+            : undefined;
   const error = erro && t.has(`errors.${erro}`) ? t(`errors.${erro}`) : undefined;
   return { success, error, fields };
 }

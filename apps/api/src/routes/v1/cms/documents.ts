@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import type { Database, Prisma } from '@republica/database';
 import {
   apiErrorSchema,
@@ -10,6 +11,8 @@ import {
   documentCreateSchema,
   documentNewVersionSchema,
   documentUpdateSchema,
+  documentVersionParamsSchema,
+  fileLinkSchema,
   pageSchema,
   type CmsDocument,
 } from '@republica/validation';
@@ -22,6 +25,7 @@ import { ApiHttpError } from '../../../lib/errors.ts';
 import { requirePrincipal } from '../../../plugins/access-policy.ts';
 import { documentDetailSelect, toDocumentDetail, toDocumentSummary } from '../mappers.ts';
 import { contentTransitionKind } from './posts.ts';
+import { FILE_LINK_TTL_SECONDS, isPdf, type FileStore } from '../../../storage/file-store.ts';
 import { audit, listWhere, sentFields } from './shared.ts';
 
 const errors = {
@@ -63,10 +67,11 @@ const refSelect = {
 /** Resposta do CMS: o detalhe público + estado, visibilidade e versão de edição. */
 const cmsDocumentWithVersionSchema = cmsDocumentSchema.extend({ version: z.number().int() });
 
-export const cmsDocumentRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolean }> = async (
-  app,
-  { db, isDemo },
-) => {
+export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
+  db: Database;
+  isDemo: boolean;
+  fileStore: FileStore | null;
+}> = async (app, { db, isDemo, fileStore }) => {
   async function load(id: string): Promise<CmsDocument & { version: number }> {
     const row = await db.document.findUniqueOrThrow({ where: { id }, select: cmsSelect });
     return {
@@ -347,6 +352,122 @@ export const cmsDocumentRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: bo
         );
       });
       return load(row.id);
+    },
+  );
+
+  // ── Ficheiros (privados; ADR-002) ──
+
+  const needStorage = () => {
+    if (!fileStore) throw new ApiHttpError('SERVICE_UNAVAILABLE');
+    return fileStore;
+  };
+
+  async function findVersion(documentId: string, version: number) {
+    const v = await db.documentVersion.findUnique({
+      where: { documentId_version: { documentId, version } },
+      select: { id: true, fileKey: true },
+    });
+    if (!v) throw new ApiHttpError('NOT_FOUND');
+    return v;
+  }
+
+  app.post(
+    '/cms/documents/:id/versions/:version/file',
+    {
+      config: { access: { permission: 'document:create' } },
+      schema: {
+        tags: ['cms'],
+        summary: 'Carregar o ficheiro (PDF) de uma versão do documento',
+        consumes: ['multipart/form-data'],
+        params: documentVersionParamsSchema,
+        response: { 200: cmsDocumentWithVersionSchema, ...errors, 503: apiErrorSchema },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const store = needStorage();
+      // Permissões e estado ANTES de ler o ficheiro.
+      const row = await findRef(request.params.id);
+      policy.assertCanEdit(p, row);
+      const version = await findVersion(row.id, request.params.version);
+      // Depois de publicado, o ficheiro de uma versão não muda: cria-se uma versão nova.
+      if (version.fileKey && row.publishedAt) {
+        throw new ApiHttpError('CONFLICT', [{ path: 'file', issue: 'locked' }]);
+      }
+
+      const part = await request.file();
+      if (!part) throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'required' }]);
+      let bytes: Buffer;
+      try {
+        bytes = await part.toBuffer();
+      } catch (error) {
+        if ((error as { code?: string }).code === 'FST_REQ_FILE_TOO_LARGE') {
+          throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'too_large' }]);
+        }
+        throw error;
+      }
+      // O tipo verifica-se pelo conteúdo: o nome e o tipo enviados não contam.
+      if (!isPdf(bytes)) {
+        throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'not_pdf' }]);
+      }
+
+      const key = `documents/${row.id}/v${request.params.version}-${randomUUID()}.pdf`;
+      const checksum = createHash('sha256').update(bytes).digest('hex');
+      await store.put(key, bytes, 'application/pdf');
+      try {
+        await db.$transaction(async (tx) => {
+          await tx.documentVersion.update({
+            where: { id: version.id },
+            data: {
+              fileKey: key,
+              mimeType: 'application/pdf',
+              sizeBytes: BigInt(bytes.length),
+              checksum,
+            },
+          });
+          await tx.document.update({ where: { id: row.id }, data: { updatedAt: new Date() } });
+          await audit(tx, request, p, 'document.file_upload', 'document', row.id, null, {
+            version: request.params.version,
+            sizeBytes: bytes.length,
+            checksum,
+          });
+        });
+      } catch (error) {
+        // Sem registo na BD, o ficheiro carregado não fica órfão.
+        await store.delete(key).catch(() => undefined);
+        throw error;
+      }
+      if (version.fileKey) await store.delete(version.fileKey).catch(() => undefined);
+      return load(row.id);
+    },
+  );
+
+  app.get(
+    '/cms/documents/:id/versions/:version/file',
+    {
+      config: { access: { permission: 'document:create' } },
+      schema: {
+        tags: ['cms'],
+        summary: 'Ligação temporária para descarregar o ficheiro (qualquer estado)',
+        params: documentVersionParamsSchema,
+        response: { 200: fileLinkSchema, ...errors, 503: apiErrorSchema },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const store = needStorage();
+      const row = await findRef(request.params.id);
+      policy.assertCanRead(p, row);
+      const version = await findVersion(row.id, request.params.version);
+      if (!version.fileKey) throw new ApiHttpError('NOT_FOUND');
+      return {
+        url: await store.signedDownloadUrl(
+          version.fileKey,
+          `${row.slug}-v${request.params.version}.pdf`,
+          FILE_LINK_TTL_SECONDS,
+        ),
+        expiresInSeconds: FILE_LINK_TTL_SECONDS,
+      };
     },
   );
 };

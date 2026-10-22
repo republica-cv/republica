@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { DocumentForm, NewVersionForm } from '@/components/editor/document-form';
+import { FilesPanel } from '@/components/editor/files';
 import { EditorPage, readNotice, StatusPanel } from '@/components/editor/page';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404, publicUrl } from '@/lib/cms/load';
@@ -46,6 +47,7 @@ export default async function EditDocumentPage({
             </h2>
             <NewVersionForm document={document} />
           </section>
+          <FilesPanel document={document} />
         </>
       }
     >

@@ -177,11 +177,13 @@ function transition(kind, item, body) {
 }
 
 const ITEM_PATH = new RegExp(
-  '^/api/v1/cms/(proposals|posts|documents)(?:/([0-9a-f-]{36}))?(/transition|/versions)?' + '$',
+  '^/api/v1/cms/(proposals|posts|documents)(?:/([0-9a-f-]{36}))?(/transition|/versions(?:/\\d+/file)?)?' +
+    '$',
 );
+const FILE_PATH = new RegExp('/versions/(\\d+)/file' + '$');
 
 /** Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada). */
-export function handleCmsItem(method, pathname, body) {
+export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0)) {
   const m = ITEM_PATH.exec(pathname);
   if (!m) return undefined;
   const [, kind, id, action] = m;
@@ -191,6 +193,28 @@ export function handleCmsItem(method, pathname, body) {
   if (method === 'GET' && !action) return { status: 200, body: item };
   if (method === 'PATCH' && !action) return update(kind, item, body);
   if (method === 'POST' && action === '/transition') return transition(kind, item, body);
+  const file = FILE_PATH.exec(pathname);
+  if (file && kind === 'documents') {
+    const v = item.versions.find((x) => x.version === Number(file[1]));
+    if (!v) return fail(404, 'NOT_FOUND');
+    if (method === 'GET') {
+      if (!v.hasFile) return fail(404, 'NOT_FOUND');
+      return {
+        status: 200,
+        body: {
+          url: `https://ficheiros.test/${item.slug}-v${v.version}.pdf`,
+          expiresInSeconds: 300,
+        },
+      };
+    }
+    // Como a API real: o tipo verifica-se pelo conteúdo (um PDF começa por "%PDF-").
+    if (!raw.includes(Buffer.from('%PDF-'))) {
+      return fail(400, 'VALIDATION_ERROR', [{ path: 'file', issue: 'not_pdf' }]);
+    }
+    Object.assign(v, { hasFile: true, mimeType: 'application/pdf', sizeBytes: raw.length });
+    item.updatedAt = now();
+    return { status: 200, body: item };
+  }
   if (method === 'POST' && action === '/versions' && kind === 'documents') {
     if (body.version !== item.version)
       return fail(409, 'CONFLICT', [{ path: 'version', issue: 'stale' }]);

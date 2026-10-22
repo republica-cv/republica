@@ -171,6 +171,55 @@ test.describe('notícias e documentos', () => {
     await expectNoA11yViolations(page);
   });
 
+  test('documento: carregar o PDF (recusa o que não é PDF) e descarregar', async ({
+    page,
+  }, info) => {
+    await signInAsEditor(page, '/documentos/nova');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Com PDF'));
+    await page.getByLabel('Categoria').selectOption('report');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/criado=1/);
+
+    const files = page.getByRole('region', { name: 'Ficheiros (PDF)' });
+    await expect(files.getByText('Sem ficheiro')).toBeVisible();
+
+    // Sem ficheiro escolhido.
+    await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
+    await expect(files.getByLabel(/Ficheiro PDF/)).toHaveAccessibleDescription(
+      'Escolha um ficheiro PDF.',
+    );
+
+    // Nome .pdf mas conteúdo HTML: recusado pelo conteúdo.
+    await files.getByLabel(/Ficheiro PDF/).setInputFiles({
+      name: 'falso.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('<html>não sou um PDF</html>'),
+    });
+    await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
+    await expect(files.getByLabel(/Ficheiro PDF/)).toHaveAccessibleDescription(
+      'O ficheiro não é um PDF válido.',
+    );
+
+    await files.getByLabel(/Ficheiro PDF/).setInputFiles({
+      name: 'relatorio.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\n[DEMO]\n%%EOF\n'),
+    });
+    await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
+    await expect(statusMessage(page)).toHaveText('Ficheiro carregado.');
+    await expect(files.getByText(/^PDF · /)).toBeVisible();
+    await expect(files.getByRole('button', { name: 'Substituir o PDF da versão 1' })).toBeVisible();
+
+    // Descarregar: o painel pede a ligação temporária e redireciona.
+    const href = await files
+      .getByRole('link', { name: 'Descarregar o PDF da versão 1' })
+      .getAttribute('href');
+    const res = await page.request.get(href ?? '', { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    expect(res.headers().location).toMatch(/^https:\/\/ficheiros\.test\/.+-v1\.pdf$/);
+    await expectNoA11yViolations(page);
+  });
+
   test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {
     await signInAsEditor(page, '/documentos/nova');
     const title = unique(info, 'Na lista');

@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
     '@republica/auth',
   ],
   poweredByHeader: false,
+  experimental: {
+    // PDFs dos documentos (até 20 MB, verificados na API) + margem do multipart.
+    serverActions: { bodySizeLimit: '21mb' },
+  },
   reactStrictMode: true,
   async headers() {
     return [

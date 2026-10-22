@@ -271,7 +271,9 @@
       "speech": "Discursos",
       "electoral": "Documentos eleitorais",
       "transparency": "Transparência"
-    }
+    },
+    "download": "Descarregar PDF",
+    "downloadVersion": "Descarregar o PDF da versão {n} ({size})"
   },
   "auth": {
     "fields": {
@@ -560,7 +562,26 @@
         "notFound": "Este conteúdo já não existe ou não tem acesso a ele.",
         "unavailable": "Não foi possível concluir. Tente novamente.",
         "noChanges": "Não há alterações para guardar.",
-        "invalidTransition": "Esta mudança de estado não é possível a partir do estado atual."
+        "invalidTransition": "Esta mudança de estado não é possível a partir do estado atual.",
+        "fileRequired": "Escolha um ficheiro PDF.",
+        "fileTooLarge": "O ficheiro é demasiado grande.",
+        "notPdf": "O ficheiro não é um PDF válido.",
+        "fileLocked": "Documento publicado: o ficheiro desta versão já não pode mudar. Crie uma nova versão.",
+        "storageUnavailable": "O armazenamento de ficheiros não está configurado ou está indisponível."
+      },
+      "files": {
+        "title": "Ficheiros (PDF)",
+        "version": "Versão {n}",
+        "noFile": "Sem ficheiro",
+        "size": "PDF · {size}",
+        "download": "Descarregar",
+        "downloadLabel": "Descarregar o PDF da versão {n}",
+        "upload": "Carregar o PDF da versão {n}",
+        "replace": "Substituir o PDF da versão {n}",
+        "uploading": "A carregar…",
+        "label": "Ficheiro PDF (máximo {max} MB)",
+        "done": "Ficheiro carregado.",
+        "lockedHint": "Documento publicado: para mudar o ficheiro, crie uma nova versão."
       }
     }
   }

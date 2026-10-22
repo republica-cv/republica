@@ -1,13 +1,14 @@
-import { ApiClientError } from '@republica/api-client';
-import { Card, ErrorState } from '@republica/ui';
-import { FileClock } from 'lucide-react';
+import { ApiClientError, documentFileUrl } from '@republica/api-client';
+import { buttonVariants, Card, ErrorState } from '@republica/ui';
+import { Download, FileClock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { serverApi } from '@/lib/api';
-import { formatDate } from '@/lib/format';
+import { config } from '@/lib/config';
+import { formatDate, formatNumber } from '@/lib/format';
 import { pageAlternates } from '@/lib/seo';
 
 export const revalidate = 60;
@@ -54,6 +55,12 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
   }
 
   const versions = [...d.versions].sort((a, b) => b.version - a.version);
+  const current = versions.find((v) => v.version === d.currentVersion);
+  // A API só entrega ficheiros de documentos publicados, por ligação temporária.
+  const fileUrl = (version: number) =>
+    documentFileUrl(config.publicApiUrl, d.slug, version, d.locale);
+  const megabytes = (bytes: number) =>
+    `${formatNumber(Math.max(0.1, Math.round(bytes / 104857.6) / 10), locale)} MB`;
 
   return (
     <PageShell>
@@ -66,10 +73,24 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
         </p>
       </PageHeader>
 
-      <p className="inline-flex items-center gap-2 self-start rounded-md bg-caution/10 px-3 py-2 text-body-sm text-fg">
-        <FileClock aria-hidden className="size-4 text-caution" />
-        {t('documentsPage.noFile')}
-      </p>
+      {current?.hasFile ? (
+        <a
+          href={fileUrl(current.version)}
+          className={buttonVariants({ className: 'self-start' })}
+          rel="nofollow"
+        >
+          <Download aria-hidden />
+          {t('documentsPage.download')}
+          {current.sizeBytes !== null && (
+            <span className="font-normal">({megabytes(current.sizeBytes)})</span>
+          )}
+        </a>
+      ) : (
+        <p className="inline-flex items-center gap-2 self-start rounded-md bg-caution/10 px-3 py-2 text-body-sm text-fg">
+          <FileClock aria-hidden className="size-4 text-caution" />
+          {t('documentsPage.noFile')}
+        </p>
+      )}
 
       <Card className="p-5">
         <section aria-labelledby="sec-versions" className="flex flex-col gap-3">
@@ -91,6 +112,19 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
                   </time>
                 </p>
                 {v.changeNote && <p className="text-body-sm text-fg-muted">{v.changeNote}</p>}
+                {v.hasFile && (
+                  <a
+                    href={fileUrl(v.version)}
+                    rel="nofollow"
+                    className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link underline underline-offset-2"
+                  >
+                    <Download aria-hidden className="size-4" />
+                    {t('documentsPage.downloadVersion', {
+                      n: v.version,
+                      size: v.sizeBytes === null ? 'PDF' : megabytes(v.sizeBytes),
+                    })}
+                  </a>
+                )}
               </li>
             ))}
           </ol>
