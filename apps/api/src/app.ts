@@ -1,3 +1,4 @@
+import multipart from '@fastify/multipart';
 import { randomUUID } from 'node:crypto';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -26,6 +27,7 @@ import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { createS3FileStore, type FileStore } from './storage/file-store.ts';
 import { createTranslationService, type TranslationService } from './translation/service.ts';
 import { createPrismaTranslationStore } from './translation/store.ts';
 import { createGoogleTranslator } from './translation/translator.ts';
@@ -41,9 +43,17 @@ export interface AppDependencies {
   auth?: AuthService;
   /** Tradução automática (por defeito: Google + cache na BD; sem chave, desligada). */
   translation?: TranslationService;
+  /** Ficheiros privados (por defeito: S3 se configurado; senão, indisponível). */
+  fileStore?: FileStore | null;
 }
 
 export async function buildApp({ config, db, checkDatabase, ...deps }: AppDependencies) {
+  const fileStore =
+    deps.fileStore !== undefined
+      ? deps.fileStore
+      : config.storage
+        ? createS3FileStore(config.storage)
+        : null;
   const sessions = deps.sessions ?? createSupabaseSessionStore(db);
   const auth =
     deps.auth ??
@@ -135,14 +145,18 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
         await db.$queryRaw`select 1`;
       }),
   });
-  await app.register(contentRoutes, { prefix: '/api/v1', db, translation });
+  // Ficheiros: um por pedido, com tamanho máximo (o conteúdo é verificado na rota).
+  await app.register(multipart, {
+    limits: { fileSize: config.documentMaxBytes, files: 1, fields: 5, parts: 6 },
+  });
+  await app.register(contentRoutes, { prefix: '/api/v1', db, translation, fileStore });
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';
   await app.register(cmsProposalRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsPostRoutes, { prefix: '/api/v1', db, isDemo });
-  await app.register(cmsDocumentRoutes, { prefix: '/api/v1', db, isDemo });
+  await app.register(cmsDocumentRoutes, { prefix: '/api/v1', db, isDemo, fileStore });
 
   return app;
 }

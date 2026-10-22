@@ -17,6 +17,7 @@ import { authedApi } from '../auth/server';
 import {
   apiErrorState,
   changedFields,
+  DOCUMENT_MAX_MB,
   documentFromForm,
   formValues,
   postFromForm,
@@ -198,6 +199,36 @@ export async function newDocumentVersionAction(
     return failed(prev, form, apiErrorState(e));
   }
   redirect(`/documentos/${id}?versao=1`);
+}
+
+/** Carregar o PDF de uma versão (a API verifica que é mesmo um PDF e o tamanho). */
+export async function uploadDocumentFileAction(
+  prev: EditorState,
+  form: FormData,
+): Promise<EditorState> {
+  const id = text(form, 'id');
+  const version = Number(text(form, 'fileVersion'));
+  const file = form.get('file');
+  if (!(file instanceof File) || file.size === 0) {
+    return {
+      error: 'fileRequired',
+      fields: { file: 'fileRequired' },
+      attempt: (prev.attempt ?? 0) + 1,
+    };
+  }
+  if (file.size > DOCUMENT_MAX_MB * 1024 * 1024) {
+    return {
+      error: 'fileTooLarge',
+      fields: { file: 'fileTooLarge' },
+      attempt: (prev.attempt ?? 0) + 1,
+    };
+  }
+  try {
+    await (await authedApi()).cms.documents.uploadFile(id, version, file, file.name);
+  } catch (e) {
+    return { ...apiErrorState(e), attempt: (prev.attempt ?? 0) + 1 };
+  }
+  redirect(`/documentos/${id}?ficheiro=1`);
 }
 
 // ───────────────────────── Mudanças de estado ─────────────────────────

@@ -132,12 +132,13 @@ const documentDetail = (d) => ({
   ...d,
   updatedAt: day(0),
   author,
+  // O documento 1 tem o PDF da versão 2 (download no site).
   versions: [1, 2].map((version) => ({
     version,
     changeNote: `[DEMO] Alterações da versão ${version}`,
-    hasFile: false,
-    mimeType: null,
-    sizeBytes: null,
+    hasFile: d.slug === 'e2e-documento-1' && version === 2,
+    mimeType: d.slug === 'e2e-documento-1' && version === 2 ? 'application/pdf' : null,
+    sizeBytes: d.slug === 'e2e-documento-1' && version === 2 ? 1_258_291 : null,
     createdAt: day(10 - version),
   })),
 });
@@ -204,7 +205,7 @@ const CMS_PERMISSION = {
   documents: 'document:create',
 };
 
-function handleCms(method, pathname, searchParams, headers, body) {
+function handleCms(method, pathname, searchParams, headers, body, raw) {
   const kind = new RegExp('^/api/v1/cms/(proposals|posts|documents)').exec(pathname)?.[1];
   if (!kind) return undefined;
   const error = (status, code) => ({
@@ -217,7 +218,8 @@ function handleCms(method, pathname, searchParams, headers, body) {
     return error(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
   }
   // Criar, ver, editar, mudar estado: CMS em memória (e2e/mock-cms.mjs).
-  if (!(method === 'GET' && CMS_PATH.test(pathname))) return handleCmsItem(method, pathname, body);
+  if (!(method === 'GET' && CMS_PATH.test(pathname)))
+    return handleCmsItem(method, pathname, body, raw);
   const status = searchParams.get('status');
   const items = [...createdItems(kind), ...cmsLists[kind]()].filter(
     (i) => !status || i.status === status,
@@ -265,13 +267,15 @@ function handle(pathname, searchParams) {
   return undefined;
 }
 
-async function readJson(req) {
+/** Corpo do pedido: JSON (quando o é) e os bytes em bruto (ficheiros multipart). */
+async function readBody(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString() || '{}');
+    return { json: JSON.parse(raw.toString() || '{}'), raw };
   } catch {
-    return {};
+    return { json: {}, raw };
   }
 }
 
@@ -282,11 +286,11 @@ createServer(async (req, res) => {
   res.setHeader('x-request-id', 'e2e');
 
   // Autenticação (Supabase Auth simulado), conta (/api/v1/me*) e CMS (/api/v1/cms/*).
-  const payload = await readJson(req);
+  const { json: payload, raw } = await readBody(req);
   const auth =
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??
-    handleCms(method, pathname, searchParams, req.headers, payload);
+    handleCms(method, pathname, searchParams, req.headers, payload, raw);
   if (auth) {
     res.statusCode = auth.status;
     res.end(auth.body === null ? undefined : JSON.stringify(auth.body));

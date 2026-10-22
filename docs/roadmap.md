@@ -15,13 +15,13 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.5  | Autenticação e RBAC: registo, login, MFA, sessões, dispositivos, revogação remota                | Testes de permissões para os 11 papéis                           |
 | ✅ 1.6  | Web: homepage, navegação, i18n, SEO, acessibilidade                                              | Lighthouse ≥ 90; axe sem erros                                   |
 | ✅ 1.6b | Idiomas: seletor em dois grupos, tradução automática (Google) com cache e limite, base do Kriolu | Testes E2E de idiomas; aviso e `noindex` nas páginas automáticas |
-| 1.7     | CMS básico no admin + Propostas, Notícias e Documentos                                           | Criar → publicar → ver, nas três entidades                       |
+| ✅ 1.7  | CMS básico no admin + Propostas, Notícias e Documentos                                           | Criar → publicar → ver, nas três entidades                       |
 | ✅ 1.7a | Web: páginas públicas de propostas (filtros), media e documentos                                 | E2E com axe; HTML cru nunca interpretado                         |
 | ✅ 1.7b | Login na web com MFA (TOTP), recuperação de password, perfil e sessões                           | Papel administrativo sem MFA é obrigado a ativá-lo; E2E          |
 | ✅ 1.7c | API do CMS: criar, editar, rever e publicar, com versões e auditoria                             | Testes de permissões e de estados                                |
 | ✅ 1.7d | Painel (`apps/admin`): porta com sessão, MFA e permissões; início e listas com filtros           | E2E da porta (MFA, sem acesso) e das listas; axe                 |
 | ✅ 1.7e | Painel: criar e editar propostas, notícias e documentos; rever, publicar e arquivar              | Criar → publicar → ver, nas três entidades                       |
-| 1.7f    | Ficheiros dos documentos: carregar e descarregar (Supabase Storage via API, URL assinado)        | Ficheiro carregado no painel e descarregado no site              |
+| ✅ 1.7f | Ficheiros dos documentos: carregar e descarregar (Supabase Storage via API, URL assinado)        | Ficheiro carregado no painel e descarregado no site              |
 | 1.8     | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
 | 1.9     | Shell mobile: tabs, login, homepage, propostas, deep links base                                  | Corre num telemóvel real                                         |
 | 1.10    | Shell desktop: sidebar, command palette, login, propostas                                        | Instalador Windows gerado                                        |

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiClientError, createApiClient } from './index';
+import { ApiClientError, createApiClient, documentFileUrl } from './index';
 
 const STATS = { proposals: 8, documents: 10, news: 7, municipalities: 22 };
 
@@ -86,6 +86,37 @@ describe('tradução automática', () => {
     await api.proposals.list({ limit: 2 });
     expect(fetch.mock.calls[0]?.[0]).toBe(
       'http://x/api/v1/proposals?limit=2&locale=pt-PT&translate=fr',
+    );
+  });
+});
+
+describe('ficheiros dos documentos', () => {
+  it('carregar: multipart (sem Content-Type JSON) e erro da API convertido', async () => {
+    const fetch = fakeFetch(400, {
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'x',
+        details: [{ path: 'file', issue: 'not_pdf' }],
+        requestId: 'r',
+      },
+    });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    const error = await api.cms.documents
+      .uploadFile('00000000-0000-4000-8000-000000000001', 2, new Blob(['x']), 'a.pdf')
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiClientError);
+    expect((error as ApiClientError).details).toEqual([{ path: 'file', issue: 'not_pdf' }]);
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe(
+      'http://x/api/v1/cms/documents/00000000-0000-4000-8000-000000000001/versions/2/file',
+    );
+    expect(init?.body).toBeInstanceOf(FormData);
+    expect((init?.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+
+  it('endereço público de download', () => {
+    expect(documentFileUrl('https://api.republica.cv/', 'plano-2026', 3, 'pt-PT')).toBe(
+      'https://api.republica.cv/api/v1/documents/plano-2026/versions/3/file?locale=pt-PT',
     );
   });
 });

@@ -102,6 +102,29 @@ O email "recuperar password" leva o utilizador de volta ao site. O Supabase só 
    - `https://republica.cv/auth/callback` (produção; pode ficar já)
 4. **Save**.
 
+## Passo 8 — Armazenamento de ficheiros (PDFs dos documentos)
+
+Os PDFs ficam num espaço **privado**: ninguém os abre diretamente. A API entrega-os só quando o documento está publicado, através de ligações temporárias (5 minutos).
+
+1. No painel: **Storage → New bucket**.
+   - Nome: `republica-private`
+   - **Public bucket: desligado** (privado).
+   - **Create bucket**.
+2. **Storage → S3 Configuration** (ou **Project Settings → Storage**):
+   - confirmar que **S3 protocol connection** está ligado;
+   - copiar o **Endpoint** e a **Region**.
+3. Na mesma página, **New access key** → descrição `republica-api` → **Create**. Copiar o **Access key ID** e o **Secret access key** (o segredo só aparece uma vez).
+4. No `.env.local`, preencher (sem aspas):
+
+```
+S3_ENDPOINT=<Endpoint copiado>
+S3_REGION=<Region copiada>
+S3_ACCESS_KEY_ID=<Access key ID>
+S3_SECRET_ACCESS_KEY=<Secret access key>
+```
+
+A chave secreta é só do servidor (API): nunca vai para o site, o painel ou as apps.
+
 ## Resumo do que deve ficar preenchido
 
 ```env

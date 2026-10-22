@@ -4,6 +4,10 @@ const booleanFromEnv = z
   .enum(['true', 'false', '1', '0'])
   .transform((v) => v === 'true' || v === '1');
 
+/** Variáveis vazias no .env.local contam como ausentes. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
 const envSchema = z.object({
   APP_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
   HOST: z.string().default('0.0.0.0'),
@@ -27,6 +31,18 @@ const envSchema = z.object({
   GOOGLE_TRANSLATE_API_KEY: z.string().min(1).optional(),
   /** Máximo de caracteres enviados ao tradutor por dia (controlo de custos). */
   TRANSLATE_DAILY_CHAR_LIMIT: z.coerce.number().int().nonnegative().default(200_000),
+  /** Storage pelo protocolo S3 (ADR-002). Sem estas variáveis, os ficheiros ficam indisponíveis. */
+  S3_ENDPOINT: optional(z.url({ protocol: /^https?$/ })),
+  S3_REGION: optional(z.string().min(1)),
+  S3_ACCESS_KEY_ID: optional(z.string().min(1)),
+  S3_SECRET_ACCESS_KEY: optional(z.string().min(1)),
+  S3_BUCKET_PRIVATE: optional(z.string().min(3)),
+  /** Tamanho máximo de um ficheiro de documento (bytes). */
+  DOCUMENT_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(20 * 1024 * 1024),
 });
 
 export interface AppConfig {
@@ -40,6 +56,15 @@ export interface AppConfig {
   rateLimit: { max: number; timeWindow: string };
   trustProxy: boolean;
   translation: { googleApiKey: string | null; dailyCharLimit: number };
+  /** null quando o storage não está configurado. */
+  storage: {
+    endpoint: string;
+    region: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    privateBucket: string;
+  } | null;
+  documentMaxBytes: number;
 }
 
 /** Lê e valida a configuração. Falha no arranque com uma mensagem clara se faltar algo. */
@@ -66,5 +91,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       googleApiKey: e.GOOGLE_TRANSLATE_API_KEY ?? null,
       dailyCharLimit: e.TRANSLATE_DAILY_CHAR_LIMIT,
     },
+    storage:
+      e.S3_ENDPOINT && e.S3_REGION && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY
+        ? {
+            endpoint: e.S3_ENDPOINT,
+            region: e.S3_REGION,
+            accessKeyId: e.S3_ACCESS_KEY_ID,
+            secretAccessKey: e.S3_SECRET_ACCESS_KEY,
+            privateBucket: e.S3_BUCKET_PRIVATE ?? 'republica-private',
+          }
+        : null,
+    documentMaxBytes: e.DOCUMENT_MAX_BYTES,
   };
 }

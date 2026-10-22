@@ -14,10 +14,13 @@ import {
   proposalDetailSchema,
   proposalListQuerySchema,
   proposalSummarySchema,
+  publicDocumentFileParamsSchema,
   slugParamsSchema,
   territorySchema,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import { z } from 'zod';
+import { FILE_LINK_TTL_SECONDS, type FileStore } from '../../storage/file-store.ts';
 import { afterCursor, paginate } from '../../lib/cursor.ts';
 import { TRANSLATED_FIELDS, translateItems, translateOne } from '../../translation/apply.ts';
 import type { TranslationService } from '../../translation/service.ts';
@@ -46,7 +49,8 @@ const errors = { 400: apiErrorSchema, 404: apiErrorSchema, 429: apiErrorSchema }
 export const contentRoutes: FastifyPluginAsyncZod<{
   db: Database;
   translation: TranslationService;
-}> = async (app, { db, translation }) => {
+  fileStore: FileStore | null;
+}> = async (app, { db, translation, fileStore }) => {
   // ── Território (ilhas e concelhos) ──
   app.get(
     '/territory',
@@ -285,6 +289,42 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         TRANSLATED_FIELDS.documentDetail,
         query.translate,
       );
+    },
+  );
+
+  // ── Ficheiro de um documento publicado (ligação temporária) ──
+  app.get(
+    '/documents/:slug/versions/:version/file',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['documentos'],
+        summary: 'Descarregar o PDF de uma versão de um documento publicado (redireciona)',
+        params: publicDocumentFileParamsSchema,
+        querystring: localeQuerySchema,
+        response: { 302: z.null(), ...errors, 503: apiErrorSchema },
+      },
+    },
+    async ({ params, query }, reply) => {
+      if (!fileStore) throw new ApiHttpError('SERVICE_UNAVAILABLE');
+      // Só documentos visíveis ao público; versões antigas também (histórico).
+      const version = await db.documentVersion.findFirst({
+        where: {
+          version: params.version,
+          fileKey: { not: null },
+          document: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        },
+        select: { fileKey: true },
+      });
+      if (!version?.fileKey) throw new ApiHttpError('NOT_FOUND');
+      const url = await fileStore.signedDownloadUrl(
+        version.fileKey,
+        `${params.slug}-v${params.version}.pdf`,
+        FILE_LINK_TTL_SECONDS,
+      );
+      // A ligação assinada expira: nunca em cache.
+      reply.header('cache-control', 'no-store');
+      return reply.redirect(url, 302);
     },
   );
 };

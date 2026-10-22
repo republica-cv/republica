@@ -271,7 +271,9 @@
       "speech": "Speeches",
       "electoral": "Electoral documents",
       "transparency": "Transparency"
-    }
+    },
+    "download": "Download PDF",
+    "downloadVersion": "Download the PDF of version {n} ({size})"
   },
   "auth": {
     "fields": {
@@ -560,7 +562,26 @@
         "notFound": "This content no longer exists or you do not have access to it.",
         "unavailable": "Could not complete. Please try again.",
         "noChanges": "There are no changes to save.",
-        "invalidTransition": "This status change is not possible from the current status."
+        "invalidTransition": "This status change is not possible from the current status.",
+        "fileRequired": "Choose a PDF file.",
+        "fileTooLarge": "The file is too large.",
+        "notPdf": "The file is not a valid PDF.",
+        "fileLocked": "Published document: the file of this version can no longer change. Create a new version.",
+        "storageUnavailable": "File storage is not configured or is unavailable."
+      },
+      "files": {
+        "title": "Files (PDF)",
+        "version": "Version {n}",
+        "noFile": "No file",
+        "size": "PDF · {size}",
+        "download": "Download",
+        "downloadLabel": "Download the PDF of version {n}",
+        "upload": "Upload the PDF of version {n}",
+        "replace": "Replace the PDF of version {n}",
+        "uploading": "Uploading…",
+        "label": "PDF file (maximum {max} MB)",
+        "done": "File uploaded.",
+        "lockedHint": "Published document: to change the file, create a new version."
       }
     }
   }

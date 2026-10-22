@@ -13,7 +13,8 @@ import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
 import { slugify } from './cms/slug.ts';
 import { ApiHttpError } from './lib/errors.ts';
-import { buildTestApp } from './test-helpers.ts';
+import { createMemoryFileStore } from './storage/file-store.ts';
+import { buildTestApp, testConfig } from './test-helpers.ts';
 
 const rootEnv = join(import.meta.dirname, '..', '..', '..', '.env.local');
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
@@ -29,6 +30,7 @@ describe('slugify', () => {
 describe.skipIf(!databaseUrl)('CMS (integração)', () => {
   let db: Database;
   let app: App;
+  const files = createMemoryFileStore();
   const principals = new Map<string, Principal>();
   const created = { proposals: [] as string[], posts: [] as string[], documents: [] as string[] };
   const tag = `teste-cms-${Date.now()}`;
@@ -94,7 +96,12 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       aal: 'aal1',
       roles: [{ role: 'LOCAL_COORDINATOR', scopeMunicipalityId: praia.id }],
     });
-    app = await buildTestApp({ db, auth: fakeAuth });
+    app = await buildTestApp({
+      db,
+      auth: fakeAuth,
+      fileStore: files,
+      config: testConfig({ documentMaxBytes: 4096 }),
+    });
   });
 
   afterAll(async () => {
@@ -328,6 +335,127 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       expect(v2.status).toBe(201);
       expect(v2.body.currentVersion).toBe(2);
       expect(v2.body.versions.map((v: { version: number }) => v.version)).toEqual([2, 1]);
+    });
+  });
+
+  describe('ficheiros dos documentos', () => {
+    /** Pedido multipart com um único ficheiro (como o painel envia). */
+    async function upload(who: string, url: string, content: Buffer, name = 'doc.pdf') {
+      const boundary = `----republica${Date.now()}`;
+      const body = Buffer.concat([
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: application/pdf\r\n\r\n`,
+        ),
+        content,
+        Buffer.from(`\r\n--${boundary}--\r\n`),
+      ]);
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1${url}`,
+        headers: {
+          authorization: `Bearer ${who}`,
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+        },
+        payload: body,
+      });
+      return { status: res.statusCode, body: res.json() };
+    }
+
+    const PDF = Buffer.from('%PDF-1.7\n[DEMO] ficheiro de teste\n%%EOF\n');
+    let id: string;
+    let slug: string;
+
+    beforeAll(async () => {
+      const res = await call('editor', 'POST', '/cms/documents', {
+        title: `Ficheiro ${tag}`,
+        category: 'report',
+        description: '[DEMO] Documento com ficheiro.',
+      });
+      ({ id, slug } = res.body);
+      created.documents.push(id);
+    });
+
+    it('recusa o que não é PDF (pelo conteúdo, não pelo nome)', async () => {
+      const res = await upload(
+        'editor',
+        `/cms/documents/${id}/versions/1/file`,
+        Buffer.from('<html>'),
+      );
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path: 'file', issue: 'not_pdf' }]);
+    });
+
+    it('recusa ficheiros acima do limite', async () => {
+      const big = Buffer.concat([PDF, Buffer.alloc(5000, 32)]);
+      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, big);
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path: 'file', issue: 'too_large' }]);
+    });
+
+    it('sem permissão: 403 (o ficheiro nem chega a ser lido)', async () => {
+      const res = await upload('membro', `/cms/documents/${id}/versions/1/file`, PDF);
+      expect(res.status).toBe(403);
+    });
+
+    it('carrega o PDF: tamanho, impressão digital e auditoria', async () => {
+      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, PDF);
+      expect(res.status).toBe(200);
+      expect(res.body.versions[0]).toMatchObject({
+        version: 1,
+        hasFile: true,
+        mimeType: 'application/pdf',
+        sizeBytes: PDF.length,
+      });
+      const v = await db.documentVersion.findFirstOrThrow({
+        where: { documentId: id, version: 1 },
+      });
+      expect(v.checksum).toMatch(/^[0-9a-f]{64}$/);
+      expect(files.files.has(v.fileKey ?? '')).toBe(true);
+      expect(
+        await db.auditLog.count({ where: { entityId: id, action: 'document.file_upload' } }),
+      ).toBe(1);
+      // A chave interna do storage nunca sai da API.
+      expect(JSON.stringify(res.body)).not.toContain('documents/');
+    });
+
+    it('o painel obtém uma ligação temporária', async () => {
+      const res = await call('editor', 'GET', `/cms/documents/${id}/versions/1/file`);
+      expect(res.status).toBe(200);
+      expect(res.body.expiresInSeconds).toBe(300);
+      expect(res.body.url).toContain(`filename=${slug}-v1.pdf`);
+    });
+
+    it('público: 404 antes de publicar; depois, redireciona para a ligação temporária', async () => {
+      const before = await app.inject(`/api/v1/documents/${slug}/versions/1/file`);
+      expect(before.statusCode).toBe(404);
+
+      await call('editor', 'POST', `/cms/documents/${id}/transition`, {
+        to: 'in_review',
+        version: 1,
+      });
+      const pub = await call('editor', 'POST', `/cms/documents/${id}/transition`, {
+        to: 'published',
+        version: 1,
+      });
+      expect(pub.body.status).toBe('published');
+
+      const after = await app.inject(`/api/v1/documents/${slug}/versions/1/file`);
+      expect(after.statusCode).toBe(302);
+      expect(after.headers.location).toMatch(/^https:\/\/ficheiros\.test\//);
+      expect(after.headers['cache-control']).toBe('no-store');
+    });
+
+    it('publicado: o ficheiro da versão não muda (cria-se uma versão nova)', async () => {
+      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, PDF);
+      expect(res.status).toBe(409);
+      expect(res.body.error.details).toEqual([{ path: 'file', issue: 'locked' }]);
+    });
+
+    it('sem storage configurado: 503', async () => {
+      const noStorage = await buildTestApp({ db, auth: fakeAuth, fileStore: null });
+      const res = await noStorage.inject(`/api/v1/documents/${slug}/versions/1/file`);
+      expect(res.statusCode).toBe(503);
+      await noStorage.close();
     });
   });
 });

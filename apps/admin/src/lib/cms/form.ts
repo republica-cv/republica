@@ -186,6 +186,17 @@ export function zodFieldErrors(error: z.ZodError, values: Record<string, unknown
   return fields;
 }
 
+/** Motivos de recusa de um ficheiro (API) → chaves de `admin.editor.errors`. */
+const FILE_ISSUES: Record<string, string> = {
+  required: 'fileRequired',
+  too_large: 'fileTooLarge',
+  not_pdf: 'notPdf',
+  locked: 'fileLocked',
+};
+
+/** Tamanho máximo de um PDF (o mesmo limite da API por defeito). */
+export const DOCUMENT_MAX_MB = 20;
+
 /** Erro da API → erro geral e/ou erros por campo. */
 export function apiErrorState(error: unknown): EditorState {
   if (!(error instanceof ApiClientError)) return { error: 'unavailable' };
@@ -194,6 +205,11 @@ export function apiErrorState(error: unknown): EditorState {
     const path = d.path.replace(/^body\./, '');
     if (!path) continue;
     if (path === 'version') return { error: 'conflict' };
+    if (path === 'file') {
+      // Ficheiros: mensagem própria por motivo (tipo, tamanho, versão já publicada).
+      const key = FILE_ISSUES[d.issue] ?? 'invalid';
+      return { error: key, fields: { file: key } };
+    }
     if (d.issue === 'required_for_publication') fields[path] = 'required_for_publication';
     else if (d.issue === 'taken' || d.issue === 'locked') fields[path] = d.issue;
     else if (d.issue.startsWith('invalid_transition')) return { error: 'invalidTransition' };
@@ -213,6 +229,8 @@ export function apiErrorState(error: unknown): EditorState {
       return { error: 'mfa' };
     case 'NOT_FOUND':
       return { error: 'notFound' };
+    case 'SERVICE_UNAVAILABLE':
+      return { error: 'storageUnavailable' };
     case 'VALIDATION_ERROR':
       return error.details.some((d) => d.issue === 'no_changes')
         ? { error: 'noChanges' }

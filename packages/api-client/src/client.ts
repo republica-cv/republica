@@ -8,6 +8,7 @@ import {
   cmsProposalSummarySchema,
   documentDetailSchema,
   documentSummarySchema,
+  fileLinkSchema,
   meSchema,
   pageSchema,
   platformStatsSchema,
@@ -97,7 +98,9 @@ export function createApiClient(options: ApiClientOptions) {
     if (options.deviceId) headers['X-Device-Id'] = options.deviceId;
     const token = await options.getAccessToken?.();
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+    // Ficheiros vão em multipart (o fetch define o boundary); o resto em JSON.
+    const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData;
+    if (init.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
 
     let res: Response;
     try {
@@ -105,7 +108,9 @@ export function createApiClient(options: ApiClientOptions) {
         ...options.requestInit,
         method: init.method ?? 'GET',
         headers,
-        ...(init.body !== undefined && { body: JSON.stringify(init.body) }),
+        ...(init.body !== undefined && {
+          body: isForm ? (init.body as FormData) : JSON.stringify(init.body),
+        }),
       });
     } catch {
       throw new ApiClientError('NETWORK_ERROR', 0);
@@ -221,6 +226,22 @@ export function createApiClient(options: ApiClientOptions) {
             method: 'PATCH',
             body,
           }),
+        /** Carregar o PDF de uma versão (a API verifica o conteúdo e o tamanho). */
+        uploadFile: (id: string, version: number, file: Blob, filename: string) => {
+          const form = new FormData();
+          form.append('file', file, filename);
+          return request(
+            cmsDocument,
+            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/file`,
+            { method: 'POST', body: form },
+          );
+        },
+        /** Ligação temporária para descarregar (qualquer estado). */
+        fileLink: (id: string, version: number) =>
+          request(
+            fileLinkSchema,
+            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/file`,
+          ),
         newVersion: (id: string, version: number, changeNote: string) =>
           request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}/versions`, {
             method: 'POST',
@@ -251,6 +272,20 @@ export function createApiClient(options: ApiClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/**
+ * Endereço público para descarregar o PDF de um documento publicado (a API
+ * redireciona para uma ligação temporária). Usado diretamente em links.
+ */
+export function documentFileUrl(
+  baseUrl: string,
+  slug: string,
+  version: number,
+  locale?: string,
+): string {
+  const q = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/documents/${encodeURIComponent(slug)}/versions/${version}/file${q}`;
+}
 
 /** Filtros das listas do CMS. */
 export interface CmsListQuery<S extends string> {

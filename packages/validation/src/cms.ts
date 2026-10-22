@@ -238,3 +238,25 @@ export const cmsDocumentSchema = documentDetailSchema.extend({
 export type CmsDocument = z.infer<typeof cmsDocumentSchema>;
 
 export const cmsIdParamsSchema = z.object({ id: idSchema });
+
+// ───────────────────────── Ficheiros dos documentos ─────────────────────────
+
+/** Tipos aceites nos ficheiros de documentos (verificados pelo conteúdo, na API). */
+export const DOCUMENT_FILE_TYPES = ['application/pdf'] as const;
+
+export const documentVersionParamsSchema = z.object({
+  id: idSchema,
+  version: z.coerce.number().int().min(1).max(10_000),
+});
+
+export const publicDocumentFileParamsSchema = z.object({
+  slug: slugSchema,
+  version: z.coerce.number().int().min(1).max(10_000),
+});
+
+/** Ligação temporária (assinada) para descarregar um ficheiro privado. */
+export const fileLinkSchema = z.object({
+  url: z.url({ protocol: /^https?$/ }),
+  expiresInSeconds: z.number().int().positive(),
+});
+export type FileLink = z.infer<typeof fileLinkSchema>;

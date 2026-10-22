@@ -1,1 +1,7 @@
-export { ApiClientError, createApiClient, type ApiClient, type ApiClientOptions } from './client';
+export {
+  ApiClientError,
+  createApiClient,
+  documentFileUrl,
+  type ApiClient,
+  type ApiClientOptions,
+} from './client';
