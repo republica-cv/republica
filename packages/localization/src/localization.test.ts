@@ -2,7 +2,7 @@ import { API_ERROR_CODES, PROPOSAL_STATUSES } from '@republica/validation';
 import { describe, expect, it } from 'vitest';
 import en from '../messages/en.json' with { type: 'json' };
 import ptPT from '../messages/pt-PT.json' with { type: 'json' };
-import { getMessages, UI_LOCALES } from './index';
+import { formatFileSize, getMessages, UI_LOCALES } from './index';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -49,5 +49,14 @@ describe('mensagens', () => {
 
   it('idioma desconhecido cai no idioma base', () => {
     expect(getMessages('de')).toBe(getMessages('pt-PT'));
+  });
+});
+
+describe('formatFileSize', () => {
+  it('kB abaixo de 1 MB (nunca "0"), MB com uma casa, no idioma de quem lê', () => {
+    expect(formatFileSize(39, 'pt-PT')).toBe('1 kB');
+    expect(formatFileSize(38 * 1024, 'en')).toBe('38 kB');
+    expect(formatFileSize(1_258_291, 'pt-PT')).toBe('1,2 MB');
+    expect(formatFileSize(1_258_291, 'en')).toBe('1.2 MB');
   });
 });

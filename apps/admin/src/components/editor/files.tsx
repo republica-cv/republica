@@ -1,6 +1,7 @@
 import type { CmsDocument } from '@republica/validation';
 import { Download, FileText } from 'lucide-react';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { formatFileSize } from '@republica/localization';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { UploadFileForm } from './upload-file-form';
 
 /**
@@ -9,13 +10,10 @@ import { UploadFileForm } from './upload-file-form';
  */
 export async function FilesPanel({ document: d }: { document: CmsDocument & { version: number } }) {
   const t = await getTranslations('admin.editor.files');
-  const format = await getFormatter();
+  const locale = await getLocale();
   const current = d.versions.find((v) => v.version === d.currentVersion);
   const locked = Boolean(current?.hasFile && d.publishedAt);
-  const size = (bytes: number | null) =>
-    bytes === null
-      ? ''
-      : format.number(bytes / (1024 * 1024), { maximumFractionDigits: 1 }) + ' MB';
+  const size = (bytes: number | null) => (bytes === null ? '' : formatFileSize(bytes, locale));
 
   return (
     <section
