@@ -9,7 +9,7 @@ import {
   newDocumentVersionAction,
   updateDocumentAction,
 } from '@/lib/cms/actions';
-import type { EditorState } from '@/lib/cms/form';
+import { DOCUMENT_MAX_MB, type EditorState } from '@/lib/cms/form';
 import { EditorError, SaveBar, Section, useEditor } from './shared';
 
 type Doc = CmsDocument & { version: number };
@@ -82,6 +82,21 @@ export function DocumentForm({
           error={tagsError}
         />
       </Section>
+      {!d && (
+        // Novo documento: o PDF pode ser escolhido já (fica na versão 1).
+        <Section id="sec-ficheiro" title={t('admin.editor.files.title')}>
+          <TextField
+            name="file"
+            id="ficheiro-novo"
+            type="file"
+            accept="application/pdf,.pdf"
+            label={t('admin.editor.files.label', { max: DOCUMENT_MAX_MB })}
+            hint={t('admin.editor.files.optionalHint')}
+            className="py-2 file:mr-3 file:rounded-md file:border-0 file:bg-canvas-subtle file:px-3 file:py-1 file:text-body-sm file:text-fg"
+            error={error('file')}
+          />
+        </Section>
+      )}
       <SaveBar
         mode={d ? 'edit' : 'create'}
         slug={value('slug', d?.slug)}

@@ -38,6 +38,7 @@ export default async function EditDocumentPage({
             version={document.version}
             permissions={me?.permissions ?? []}
           />
+          <FilesPanel document={document} />
           <section
             aria-labelledby="sec-versao"
             className="flex flex-col gap-3 rounded-lg border border-line bg-card p-5"
@@ -47,7 +48,6 @@ export default async function EditDocumentPage({
             </h2>
             <NewVersionForm document={document} />
           </section>
-          <FilesPanel document={document} />
         </>
       }
     >

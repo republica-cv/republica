@@ -581,7 +581,8 @@
         "uploading": "Uploading…",
         "label": "PDF file (maximum {max} MB)",
         "done": "File uploaded.",
-        "lockedHint": "Published document: to change the file, create a new version."
+        "lockedHint": "Published document: to change the file, create a new version.",
+        "optionalHint": "Optional: you can also upload the PDF later, on the document page."
       }
     }
   }

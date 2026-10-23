@@ -149,13 +149,38 @@ export async function createDocumentAction(
     ...(note && { changeNote: note }),
   });
   if (!v.ok) return failed(prev, form, { error: 'form', fields: v.fields });
+
+  // PDF opcional, escolhido logo na criação. Verificado antes de criar o documento,
+  // para um ficheiro inválido não deixar um rascunho a meio (a API volta a verificar).
+  const file = form.get('file');
+  const pdf = file instanceof File && file.size > 0 ? file : null;
+  if (pdf) {
+    const problem =
+      pdf.size > DOCUMENT_MAX_MB * 1024 * 1024
+        ? 'fileTooLarge'
+        : (await pdf.slice(0, 5).text()) !== '%PDF-'
+          ? 'notPdf'
+          : null;
+    if (problem) return failed(prev, form, { error: problem, fields: { file: problem } });
+  }
+
+  const api = (await authedApi()).cms.documents;
   let id: string;
   try {
-    id = (await (await authedApi()).cms.documents.create(v.data)).id;
+    id = (await api.create(v.data)).id;
   } catch (e) {
     return failed(prev, form, apiErrorState(e));
   }
-  redirect(`/documentos/${id}?criado=1`);
+  let target = `/documentos/${id}?criado=1`;
+  if (pdf) {
+    try {
+      await api.uploadFile(id, 1, pdf, pdf.name);
+    } catch (e) {
+      // O documento já existe: abre-se o editor com o erro, para tentar de novo.
+      target += `&erro=${apiErrorState(e).error ?? 'unavailable'}`;
+    }
+  }
+  redirect(target);
 }
 
 export async function updateDocumentAction(
