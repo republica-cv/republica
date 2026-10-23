@@ -232,6 +232,39 @@ test.describe('notícias e documentos', () => {
     await expect(files.getByRole('button', { name: /PDF da versão 1/ })).toHaveCount(0);
   });
 
+  test('novo documento: escolher o PDF logo na criação', async ({ page }, info) => {
+    await signInAsEditor(page, '/documentos/nova');
+    const title = unique(info, 'PDF na criação');
+    await page.getByLabel('Título', { exact: true }).fill(title);
+    await page.getByLabel('Categoria').selectOption('program');
+    const input = page.getByLabel(/Ficheiro PDF/);
+    await expect(input).toHaveAccessibleDescription(/Opcional/);
+
+    // Falso PDF: recusado antes de criar (não fica um rascunho a meio).
+    await input.setInputFiles({
+      name: 'falso.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('<html>não</html>'),
+    });
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page.getByLabel(/Ficheiro PDF/)).toHaveAccessibleDescription(
+      /O ficheiro não é um PDF válido\./,
+    );
+    await expect(page).toHaveURL(/\/documentos\/nova$/);
+    await expect(page.getByLabel('Título', { exact: true })).toHaveValue(title);
+
+    await page.getByLabel(/Ficheiro PDF/).setInputFiles({
+      name: 'programa.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\n[DEMO]\n%%EOF\n'),
+    });
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/documentos\/[0-9a-f-]+\?criado=1$/);
+    const files = page.getByRole('region', { name: 'Ficheiros (PDF)' });
+    await expect(files.getByText('PDF · 1 kB')).toBeVisible();
+    await expect(files.getByRole('link', { name: 'Descarregar o PDF da versão 1' })).toBeVisible();
+  });
+
   test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {
     await signInAsEditor(page, '/documentos/nova');
     const title = unique(info, 'Na lista');

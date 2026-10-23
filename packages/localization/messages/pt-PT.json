@@ -581,7 +581,8 @@
         "uploading": "A carregar…",
         "label": "Ficheiro PDF (máximo {max} MB)",
         "done": "Ficheiro carregado.",
-        "lockedHint": "Documento publicado: para mudar o ficheiro, crie uma nova versão."
+        "lockedHint": "Documento publicado: para mudar o ficheiro, crie uma nova versão.",
+        "optionalHint": "Opcional: também pode carregar o PDF depois, na página do documento."
       }
     }
   }
