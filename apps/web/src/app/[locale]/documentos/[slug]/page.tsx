@@ -1,4 +1,5 @@
 import { ApiClientError, documentFileUrl } from '@republica/api-client';
+import { formatFileSize } from '@republica/localization';
 import { buttonVariants, Card, ErrorState } from '@republica/ui';
 import { Download, FileClock } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -8,7 +9,7 @@ import { cache } from 'react';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
-import { formatDate, formatNumber } from '@/lib/format';
+import { formatDate } from '@/lib/format';
 import { pageAlternates } from '@/lib/seo';
 
 export const revalidate = 60;
@@ -59,8 +60,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
   // A API só entrega ficheiros de documentos publicados, por ligação temporária.
   const fileUrl = (version: number) =>
     documentFileUrl(config.publicApiUrl, d.slug, version, d.locale);
-  const megabytes = (bytes: number) =>
-    `${formatNumber(Math.max(0.1, Math.round(bytes / 104857.6) / 10), locale)} MB`;
+  const fileSize = (bytes: number) => formatFileSize(bytes, locale);
 
   return (
     <PageShell>
@@ -82,7 +82,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
           <Download aria-hidden />
           {t('documentsPage.download')}
           {current.sizeBytes !== null && (
-            <span className="font-normal">({megabytes(current.sizeBytes)})</span>
+            <span className="font-normal">({fileSize(current.sizeBytes)})</span>
           )}
         </a>
       ) : (
@@ -121,7 +121,7 @@ export default async function DocumentPage({ params }: PageProps<'/[locale]/docu
                     <Download aria-hidden className="size-4" />
                     {t('documentsPage.downloadVersion', {
                       n: v.version,
-                      size: v.sizeBytes === null ? 'PDF' : megabytes(v.sizeBytes),
+                      size: v.sizeBytes === null ? 'PDF' : fileSize(v.sizeBytes),
                     })}
                   </a>
                 )}

@@ -52,3 +52,4 @@ export {
   type MachineLocale,
 } from './machine';
 export { PREPARED_LOCALES, translationCoverage, type PreparedLocale } from './prepared';
+export { formatFileSize } from './format';

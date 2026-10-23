@@ -177,6 +177,7 @@ test.describe('notícias e documentos', () => {
     await signInAsEditor(page, '/documentos/nova');
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Com PDF'));
     await page.getByLabel('Categoria').selectOption('report');
+    await page.getByLabel('Descrição').fill('[DEMO] Documento com PDF.');
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
     await expect(page).toHaveURL(/criado=1/);
 
@@ -207,7 +208,8 @@ test.describe('notícias e documentos', () => {
     });
     await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
     await expect(statusMessage(page)).toHaveText('Ficheiro carregado.');
-    await expect(files.getByText(/^PDF · /)).toBeVisible();
+    // Ficheiro pequeno: mostra kB (nunca "0 MB").
+    await expect(files.getByText('PDF · 1 kB')).toBeVisible();
     await expect(files.getByRole('button', { name: 'Substituir o PDF da versão 1' })).toBeVisible();
 
     // Descarregar: o painel pede a ligação temporária e redireciona.
@@ -218,6 +220,16 @@ test.describe('notícias e documentos', () => {
     expect(res.status()).toBe(303);
     expect(res.headers().location).toMatch(/^https:\/\/ficheiros\.test\/.+-v1\.pdf$/);
     await expectNoA11yViolations(page);
+
+    // Depois de publicado, o ficheiro da versão fica fechado (só com uma versão nova).
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(page.locator('[data-status="in_review"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page.locator('[data-status="published"]')).toBeVisible();
+    await expect(
+      files.getByText('Documento publicado: para mudar o ficheiro, crie uma nova versão.'),
+    ).toBeVisible();
+    await expect(files.getByRole('button', { name: /PDF da versão 1/ })).toHaveCount(0);
   });
 
   test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {
