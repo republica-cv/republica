@@ -585,5 +585,18 @@
         "optionalHint": "Opcional: também pode carregar o PDF depois, na página do documento."
       }
     }
+  },
+  "pwa": {
+    "offlinePage": {
+      "title": "Está sem ligação",
+      "body": "Esta página ainda não foi guardada neste dispositivo. As páginas que já abriu continuam disponíveis sem rede.",
+      "retry": "Tentar novamente",
+      "home": "Ir para o início"
+    },
+    "online": "Ligação restabelecida.",
+    "update": {
+      "available": "Há uma versão nova da REPÚBLICA.",
+      "action": "Atualizar"
+    }
   }
 }

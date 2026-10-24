@@ -585,5 +585,18 @@
         "optionalHint": "Optional: you can also upload the PDF later, on the document page."
       }
     }
+  },
+  "pwa": {
+    "offlinePage": {
+      "title": "You are offline",
+      "body": "This page has not been saved on this device yet. Pages you have already opened remain available offline.",
+      "retry": "Try again",
+      "home": "Go to the home page"
+    },
+    "online": "Connection restored.",
+    "update": {
+      "available": "A new version of REPÚBLICA is available.",
+      "action": "Update"
+    }
   }
 }
