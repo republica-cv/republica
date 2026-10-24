@@ -30,16 +30,16 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 
 ### Pendentes registados durante a Fase 1
 
-| Origem | Pendente                                                                                    | Quando                         |
-| ------ | ------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)                 | Quando as contas existirem     |
-| 1.6    | LCP em telemóvel (Lighthouse CI, rede 4G simulada): 3,4 s vs meta 2,5 s. Desempenho ≥ 90    | Entrega 1.8 (PWA e desempenho) |
-| 1.6    | Rever a tradução inglesa (rascunho)                                                         | Antes do lançamento            |
-| 1.6b   | Chave da Google Cloud Translation API (`GOOGLE_TRANSLATE_API_KEY`), restrita a essa API     | Antes do staging (1.12)        |
-| 1.7b   | Registo público de contas (com Turnstile) e confirmação de email                            | Fase 2 (fluxo de membros)      |
-| 1.7b   | Limite de tentativas de login por IP + email no nosso lado (o Supabase vê o IP do servidor) | Antes do lançamento            |
-| 1.7b   | Códigos de recuperação do MFA e desativar/trocar o fator                                    | Antes do lançamento            |
-| 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                            | Antes do lançamento            |
+| Origem | Pendente                                                                                                                                                                                                                                                                         | Quando                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)                                                                                                                                                                                                      | Quando as contas existirem |
+| 1.6    | LCP em telemóvel (Lighthouse CI, 4G simulada): ~3,6 s vs meta 2,5 s; desempenho 0,89 (TBT já < 100 ms). O título é desenhado cedo; o atraso vem do arranque do React/Next antes do 1.º desenho. Próximo passo: medir com dados reais (Web Vitals) e avaliar menos JS no 1.º ecrã | Antes do lançamento        |
+| 1.6    | Rever a tradução inglesa (rascunho)                                                                                                                                                                                                                                              | Antes do lançamento        |
+| 1.6b   | Chave da Google Cloud Translation API (`GOOGLE_TRANSLATE_API_KEY`), restrita a essa API                                                                                                                                                                                          | Antes do staging (1.12)    |
+| 1.7b   | Registo público de contas (com Turnstile) e confirmação de email                                                                                                                                                                                                                 | Fase 2 (fluxo de membros)  |
+| 1.7b   | Limite de tentativas de login por IP + email no nosso lado (o Supabase vê o IP do servidor)                                                                                                                                                                                      | Antes do lançamento        |
+| 1.7b   | Códigos de recuperação do MFA e desativar/trocar o fator                                                                                                                                                                                                                         | Antes do lançamento        |
+| 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                                                                                                                                                                                                                 | Antes do lançamento        |
 
 ## Fase 2 — Participação
 
