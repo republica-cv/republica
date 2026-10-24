@@ -1,3 +1,5 @@
+import { AUTH_CLIENT_NAMESPACES } from '@/components/auth/auth-card';
+import { ClientMessages } from '@/i18n/client-messages';
 import { buttonVariants } from '@republica/ui';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AuthCard, privateMetadata } from '@/components/auth/auth-card';
@@ -42,7 +44,9 @@ export default async function VerifyPage({
         </form>
       }
     >
-      <VerifyForm next={next} />
+      <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
+        <VerifyForm next={next} />
+      </ClientMessages>
     </AuthCard>
   );
 }

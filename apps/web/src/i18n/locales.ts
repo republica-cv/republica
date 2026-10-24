@@ -6,7 +6,7 @@ import {
   MACHINE_HTML_LANG,
   MACHINE_LOCALES,
   UI_LOCALES,
-} from '@republica/localization';
+} from '@republica/localization/locales';
 
 /**
  * Dois grupos de idiomas (docs/localization.md):

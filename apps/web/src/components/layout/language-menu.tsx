@@ -5,7 +5,7 @@ import {
   MACHINE_LOCALE_NAMES,
   type MachineLocale,
   type UiLocale,
-} from '@republica/localization';
+} from '@republica/localization/locales';
 import { cn } from '@republica/ui';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';

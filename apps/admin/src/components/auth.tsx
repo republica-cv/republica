@@ -1,7 +1,7 @@
 'use client';
 
 import { FormMessage, SubmitButton, TextField } from '@republica/ui';
-import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation';
+import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation/constants';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import {

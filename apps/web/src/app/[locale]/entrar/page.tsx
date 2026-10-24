@@ -1,3 +1,5 @@
+import { AUTH_CLIENT_NAMESPACES } from '@/components/auth/auth-card';
+import { ClientMessages } from '@/i18n/client-messages';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AuthCard, privateMetadata } from '@/components/auth/auth-card';
 import { FormMessage } from '@/components/auth/fields';
@@ -42,7 +44,9 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
         <FormMessage tone="success">{t('passwordChanged')}</FormMessage>
       )}
       {searchParam(query, 'link') && <FormMessage tone="error">{t('linkInvalid')}</FormMessage>}
-      <SignInForm next={next} />
+      <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
+        <SignInForm next={next} />
+      </ClientMessages>
     </AuthCard>
   );
 }

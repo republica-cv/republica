@@ -37,6 +37,8 @@ Nenhuma tradução é inventada para publicação. As traduções são feitas ou
 - Datas, números e moedas com `Intl`, nunca formatados à mão.
 - As chaves vivem em `packages/localization/messages/<idioma>.json`, agrupadas por área (`nav`, `home`, `proposals`…).
 - Uma chave em falta ou com variáveis diferentes entre idiomas faz o CI falhar.
+- **Navegador leve.** Componentes `'use client'` importam de `@republica/localization/locales` e `@republica/validation/constants` (só constantes), nunca dos índices: esses trazem todas as traduções, o analisador ICU e o Zod para o JavaScript da página.
+- **Traduções no navegador:** só os namespaces globais (`GLOBAL_CLIENT_NAMESPACES`) e os que a página pede (`<ClientMessages namespaces={…}>`, `apps/web/src/i18n/client-messages.tsx`). Um componente cliente novo com um namespace novo tem de o acrescentar aí.
 
 ## Por plataforma
 

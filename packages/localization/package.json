@@ -6,6 +6,7 @@
   "description": "Textos da interface por idioma (ICU MessageFormat) e utilitários de localização.",
   "exports": {
     ".": "./src/index.ts",
+    "./locales": "./src/locales.ts",
     "./messages/*.json": "./messages/*.json"
   },
   "scripts": {
