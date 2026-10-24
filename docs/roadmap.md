@@ -22,7 +22,7 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.7d | Painel (`apps/admin`): porta com sessão, MFA e permissões; início e listas com filtros           | E2E da porta (MFA, sem acesso) e das listas; axe                 |
 | ✅ 1.7e | Painel: criar e editar propostas, notícias e documentos; rever, publicar e arquivar              | Criar → publicar → ver, nas três entidades                       |
 | ✅ 1.7f | Ficheiros dos documentos: carregar e descarregar (Supabase Storage via API, URL assinado)        | Ficheiro carregado no painel e descarregado no site              |
-| 1.8     | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
+| ✅ 1.8  | PWA: manifest, service worker, fallback offline, indicador online/offline                        | Instalável; conteúdo guardado abre sem rede                      |
 | 1.9     | Shell mobile: tabs, login, homepage, propostas, deep links base                                  | Corre num telemóvel real                                         |
 | 1.10    | Shell desktop: sidebar, command palette, login, propostas                                        | Instalador Windows gerado                                        |
 | 1.11    | Sincronização inicial: preferências e itens guardados                                            | Guardar na web → aparece no mobile                               |
@@ -30,16 +30,16 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 
 ### Pendentes registados durante a Fase 1
 
-| Origem | Pendente                                                                                    | Quando                         |
-| ------ | ------------------------------------------------------------------------------------------- | ------------------------------ |
-| 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)                 | Quando as contas existirem     |
-| 1.6    | LCP em telemóvel (Lighthouse CI, rede 4G simulada): 3,4 s vs meta 2,5 s. Desempenho ≥ 90    | Entrega 1.8 (PWA e desempenho) |
-| 1.6    | Rever a tradução inglesa (rascunho)                                                         | Antes do lançamento            |
-| 1.6b   | Chave da Google Cloud Translation API (`GOOGLE_TRANSLATE_API_KEY`), restrita a essa API     | Antes do staging (1.12)        |
-| 1.7b   | Registo público de contas (com Turnstile) e confirmação de email                            | Fase 2 (fluxo de membros)      |
-| 1.7b   | Limite de tentativas de login por IP + email no nosso lado (o Supabase vê o IP do servidor) | Antes do lançamento            |
-| 1.7b   | Códigos de recuperação do MFA e desativar/trocar o fator                                    | Antes do lançamento            |
-| 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                            | Antes do lançamento            |
+| Origem | Pendente                                                                                                                                                                                                                                                                         | Quando                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1.5    | Login com Google (credenciais Google Cloud) e Apple (conta Apple Developer)                                                                                                                                                                                                      | Quando as contas existirem |
+| 1.6    | LCP em telemóvel (Lighthouse CI, 4G simulada): ~3,6 s vs meta 2,5 s; desempenho 0,89 (TBT já < 100 ms). O título é desenhado cedo; o atraso vem do arranque do React/Next antes do 1.º desenho. Próximo passo: medir com dados reais (Web Vitals) e avaliar menos JS no 1.º ecrã | Antes do lançamento        |
+| 1.6    | Rever a tradução inglesa (rascunho)                                                                                                                                                                                                                                              | Antes do lançamento        |
+| 1.6b   | Chave da Google Cloud Translation API (`GOOGLE_TRANSLATE_API_KEY`), restrita a essa API                                                                                                                                                                                          | Antes do staging (1.12)    |
+| 1.7b   | Registo público de contas (com Turnstile) e confirmação de email                                                                                                                                                                                                                 | Fase 2 (fluxo de membros)  |
+| 1.7b   | Limite de tentativas de login por IP + email no nosso lado (o Supabase vê o IP do servidor)                                                                                                                                                                                      | Antes do lançamento        |
+| 1.7b   | Códigos de recuperação do MFA e desativar/trocar o fator                                                                                                                                                                                                                         | Antes do lançamento        |
+| 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                                                                                                                                                                                                                 | Antes do lançamento        |
 
 ## Fase 2 — Participação
 

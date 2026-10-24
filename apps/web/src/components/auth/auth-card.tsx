@@ -2,6 +2,9 @@ import { Card } from '@republica/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+/** Traduções dos formulários de autenticação (componentes do navegador). */
+export const AUTH_CLIENT_NAMESPACES = ['auth', 'mfaSetup'];
+
 /** Páginas de conta nunca são indexadas nem guardadas em caches partilhadas. */
 export const privateMetadata = (title: string): Metadata => ({
   title,

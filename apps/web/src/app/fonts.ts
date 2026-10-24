@@ -10,6 +10,8 @@ export const sora = localFont({
   weight: '100 800',
   variable: '--font-sora',
   display: 'swap',
+  // Títulos de secção, abaixo do primeiro ecrã: não compete com o título do hero (LCP).
+  preload: false,
 });
 
 export const inter = localFont({

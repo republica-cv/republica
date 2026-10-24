@@ -1,3 +1,5 @@
+import { AUTH_CLIENT_NAMESPACES } from '@/components/auth/auth-card';
+import { ClientMessages } from '@/i18n/client-messages';
 import { buttonVariants, ErrorState } from '@republica/ui';
 import { ShieldCheck } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -59,7 +61,9 @@ export default async function SecurityPage({
           {me.mfa.required && (
             <p className="rounded-md bg-caution/10 p-3 text-body-sm text-fg">{t('required')}</p>
           )}
-          <MfaEnroll />
+          <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
+            <MfaEnroll />
+          </ClientMessages>
         </>
       )}
     </AuthCard>

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { DEFAULT_LOCALE, LOCALES, MACHINE_LOCALES } from './constants';
+
+export { DEFAULT_LOCALE, LOCALES, MACHINE_LOCALES };
+export type { Locale, MachineLocale } from './constants';
 
 /** Identificadores: UUID em todas as entidades (docs/database.md). */
 export const idSchema = z.uuid();
@@ -12,11 +16,8 @@ export const slugSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export type Slug = z.infer<typeof slugSchema>;
 
-/** Idiomas suportados (docs/localization.md). `pt-PT` é o idioma base. */
-export const LOCALES = ['pt-PT', 'pt-BR', 'kea', 'en', 'fr', 'es'] as const;
-export const DEFAULT_LOCALE = 'pt-PT' satisfies (typeof LOCALES)[number];
+/** Schemas dos idiomas (as listas vivem em ./constants, sem Zod). */
 export const localeSchema = z.enum(LOCALES);
-export type Locale = z.infer<typeof localeSchema>;
 
 /** Paginação por cursor (docs/api.md). */
 export const PAGE_LIMIT_DEFAULT = 20;
@@ -32,13 +33,7 @@ export const VISIBILITIES = ['public', 'members', 'restricted', 'private'] as co
 export const visibilitySchema = z.enum(VISIBILITIES);
 export type Visibility = z.infer<typeof visibilitySchema>;
 
-/**
- * Idiomas por tradução AUTOMÁTICA (Google), a partir do português. Não são idiomas de
- * conteúdo: nunca são indexados e levam sempre aviso (docs/localization.md).
- */
-export const MACHINE_LOCALES = ['fr', 'es', 'de', 'it', 'nl', 'ru', 'ar', 'zh'] as const;
 export const machineLocaleSchema = z.enum(MACHINE_LOCALES);
-export type MachineLocale = z.infer<typeof machineLocaleSchema>;
 
 /** Estado de uma tradução automática devolvida pela API. */
 export const machineTranslationSchema = z.object({

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation';
+import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation/constants';
 
 /** Traduz uma chave de erro de `auth.errors.*` (com os limites da password). */
 export function useAuthError() {

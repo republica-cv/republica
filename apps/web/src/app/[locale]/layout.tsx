@@ -1,7 +1,7 @@
 import { HTML_LANG, isMachineLocale } from '@republica/localization';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
@@ -11,6 +11,7 @@ import { Sidebar } from '@/components/layout/sidebar';
 import { Topbar } from '@/components/layout/topbar';
 import { htmlLang, UI_LOCALES } from '@/i18n/locales';
 import { getPathname } from '@/i18n/navigation';
+import { ClientMessages } from '@/i18n/client-messages';
 import { routing } from '@/i18n/routing';
 import { config, isProduction } from '@/lib/config';
 import { cormorant, inter, sora } from '../fonts';
@@ -83,7 +84,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         >
           {t('a11y.skipToContent')}
         </a>
-        <NextIntlClientProvider>
+        <ClientMessages>
           <PwaProvider>
             <Sidebar />
             <div className="flex min-h-dvh flex-col desktop:pl-64">
@@ -106,7 +107,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             </div>
             <BottomNav />
           </PwaProvider>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );

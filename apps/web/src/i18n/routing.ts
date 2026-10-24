@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE } from '@republica/localization';
+import { DEFAULT_LOCALE } from '@republica/localization/locales';
 import { defineRouting } from 'next-intl/routing';
 import { ALL_LOCALES } from './locales';
 

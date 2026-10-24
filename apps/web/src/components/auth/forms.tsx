@@ -1,6 +1,6 @@
 'use client';
 
-import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation';
+import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation/constants';
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import {

@@ -1,55 +1,6 @@
 import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
 import { printAST } from '@formatjs/icu-messageformat-parser/printer.js';
-import { MACHINE_LOCALES, type MachineLocale } from '@republica/validation';
-
-/**
- * Idiomas por TRADUÇÃO AUTOMÁTICA (Google Cloud Translation), a partir do português.
- * Nunca indexados e sempre com aviso (docs/localization.md). A versão oficial é a portuguesa.
- * A lista vive em @republica/validation (contratos partilhados com a API).
- */
-export { MACHINE_LOCALES, type MachineLocale };
-
-export function isMachineLocale(value: string): value is MachineLocale {
-  return (MACHINE_LOCALES as readonly string[]).includes(value);
-}
-
-/** Código do idioma na API do Google. */
-export const GOOGLE_LANGUAGE_CODE: Record<MachineLocale, string> = {
-  fr: 'fr',
-  es: 'es',
-  de: 'de',
-  it: 'it',
-  nl: 'nl',
-  ru: 'ru',
-  ar: 'ar',
-  zh: 'zh-CN',
-};
-
-/** Tag BCP 47 para `<html lang>` (leitores de ecrã, hifenização). */
-export const MACHINE_HTML_LANG: Record<MachineLocale, string> = {
-  fr: 'fr',
-  es: 'es',
-  de: 'de',
-  it: 'it',
-  nl: 'nl',
-  ru: 'ru',
-  ar: 'ar',
-  zh: 'zh-Hans',
-};
-
-export const MACHINE_LOCALE_NAMES: Record<MachineLocale, string> = {
-  fr: 'Français',
-  es: 'Español',
-  de: 'Deutsch',
-  it: 'Italiano',
-  nl: 'Nederlands',
-  ru: 'Русский',
-  ar: 'العربية',
-  zh: '中文（简体）',
-};
-
-/** Termos que nunca se traduzem. */
-export const PROTECTED_TERMS = ['REPÚBLICA'] as const;
+import { PROTECTED_TERMS } from './locales';
 
 // ───────────────────────── Envio ao tradutor ─────────────────────────
 

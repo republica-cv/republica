@@ -1,3 +1,5 @@
+import { AUTH_CLIENT_NAMESPACES } from '@/components/auth/auth-card';
+import { ClientMessages } from '@/i18n/client-messages';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AuthCard, privateMetadata } from '@/components/auth/auth-card';
 import { NewPasswordForm } from '@/components/auth/forms';
@@ -26,7 +28,9 @@ export default async function NewPasswordPage({
   const t = await getTranslations('auth.newPassword');
   return (
     <AuthCard title={t('title')} intro={t('intro')}>
-      <NewPasswordForm />
+      <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
+        <NewPasswordForm />
+      </ClientMessages>
     </AuthCard>
   );
 }

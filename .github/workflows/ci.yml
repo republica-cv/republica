@@ -126,6 +126,8 @@ jobs:
             .lighthouseci
           retention-days: 7
           if-no-files-found: ignore
+          # .lighthouseci é uma pasta oculta: sem isto, o relatório do Lighthouse não era guardado.
+          include-hidden-files: true
 
   api-image:
     name: Imagem Docker da API

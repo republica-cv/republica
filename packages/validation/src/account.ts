@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PASSWORD_MAX, PASSWORD_MIN } from './constants';
 import { idSchema, localeSchema, slugSchema } from './common';
 import { roleSchema } from './roles';
 
@@ -93,9 +94,7 @@ export const idParamsSchema = z.object({ id: idSchema });
 /** Espaços e maiúsculas normalizados ANTES de validar (teclados móveis acrescentam espaços). */
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
-/** Password nova: 10 a 72 caracteres (limite do bcrypt). Sem regras de composição (NIST 800-63B). */
-export const PASSWORD_MIN = 10;
-export const PASSWORD_MAX = 72;
+/** Password nova: limites em ./constants (NIST 800-63B, limite do bcrypt). */
 export const newPasswordSchema = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
 
 export const signInSchema = z.object({
