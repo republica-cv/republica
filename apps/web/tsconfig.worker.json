@@ -1,0 +1,11 @@
+{
+  "extends": "@republica/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "WebWorker"],
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["src/sw"]
+}

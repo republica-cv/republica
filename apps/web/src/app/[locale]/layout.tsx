@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { Footer } from '@/components/layout/footer';
 import { MachineTranslationBanner } from '@/components/layout/machine-banner';
+import { ConnectionStatus, PwaProvider } from '@/components/pwa/pwa';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Topbar } from '@/components/layout/topbar';
 import { htmlLang, UI_LOCALES } from '@/i18n/locales';
@@ -35,6 +36,9 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     title: { default: t('meta.defaultTitle'), template: t('meta.titleTemplate', { title: '%s' }) },
     description: t('meta.description'),
     applicationName: t('meta.siteName'),
+    // PWA: ícone e título no ecrã principal do iPhone (o manifest cobre os restantes).
+    icons: { apple: '/icons/apple-touch-icon.png' },
+    appleWebApp: { capable: true, title: t('meta.siteName'), statusBarStyle: 'default' },
     alternates: {
       canonical: getPathname({ href: '/', locale }),
       languages: Object.fromEntries(
@@ -80,25 +84,28 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           {t('a11y.skipToContent')}
         </a>
         <NextIntlClientProvider>
-          <Sidebar />
-          <div className="flex min-h-dvh flex-col desktop:pl-64">
-            {!isProduction && (
-              <p className="bg-caution/10 px-4 py-2 text-center text-caption text-caution">
-                {t('demo.banner')}
-              </p>
-            )}
-            {isMachineLocale(locale) && <MachineTranslationBanner locale={locale} />}
-            <Topbar />
-            <main
-              id="conteudo"
-              tabIndex={-1}
-              className="flex-1 pb-bottom-nav focus:outline-none desktop:pb-0"
-            >
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <BottomNav />
+          <PwaProvider>
+            <Sidebar />
+            <div className="flex min-h-dvh flex-col desktop:pl-64">
+              {!isProduction && (
+                <p className="bg-caution/10 px-4 py-2 text-center text-caption text-caution">
+                  {t('demo.banner')}
+                </p>
+              )}
+              {isMachineLocale(locale) && <MachineTranslationBanner locale={locale} />}
+              <ConnectionStatus />
+              <Topbar />
+              <main
+                id="conteudo"
+                tabIndex={-1}
+                className="flex-1 pb-bottom-nav focus:outline-none desktop:pb-0"
+              >
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <BottomNav />
+          </PwaProvider>
         </NextIntlClientProvider>
       </body>
     </html>

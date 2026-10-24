@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSerwist } from '@serwist/turbopack';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +15,9 @@ if (existsSync(rootEnv)) {
   const parsed = parseEnv(readFileSync(rootEnv, 'utf8'));
   for (const key of WEB_ENV) process.env[key] ??= parsed[key] || undefined;
 }
+
+/** Páginas com dados pessoais: nunca guardadas para uso offline. */
+const PERSONAL_PAGES = ['entrar', 'perfil', 'conta', 'recuperar-password'];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -31,6 +35,19 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
     return [
+      // Páginas com dados pessoais (com ou sem prefixo de idioma): marca explícita para o
+      // service worker nunca as guardar no dispositivo (src/sw/sw.ts).
+      ...PERSONAL_PAGES.flatMap((page) =>
+        [`/${page}/:path*`, `/:locale/${page}/:path*`].map((source) => ({
+          source,
+          headers: [{ key: 'X-Republica-Personal', value: '1' }],
+        })),
+      ),
+      {
+        // O service worker tem de ser sempre verificado (versões novas chegam logo).
+        source: '/serwist/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }],
+      },
       {
         source: '/:path*',
         headers: [
@@ -48,4 +65,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+// PWA (Serwist, docs/pwa.md) + i18n.
+export default withSerwist(withNextIntl(nextConfig));
