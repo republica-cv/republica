@@ -40,7 +40,8 @@
     "overrides": {
       "mysql2": ">=3.23.1",
       "deepmerge-ts": ">=8.0.0",
-      "esbuild": ">=0.28.1"
+      "esbuild": ">=0.28.1",
+      "zod": "^4.6.6"
     }
   }
 }
