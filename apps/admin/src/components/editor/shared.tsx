@@ -58,11 +58,14 @@ export function SaveBar({
   slug,
   slugLocked,
   error,
+  busy = false,
 }: {
   mode: 'create' | 'edit';
   slug: string;
   slugLocked: boolean;
   error: (field: string) => string | undefined;
+  /** Ocupado fora da ação do formulário (ex.: envio direto do PDF). */
+  busy?: boolean;
 }) {
   const t = useTranslations('admin.editor');
   return (
@@ -96,6 +99,7 @@ export function SaveBar({
         <SubmitButton
           label={mode === 'create' ? t('create') : t('save')}
           pending={mode === 'create' ? t('creating') : t('saving')}
+          busy={busy}
         />
       </div>
     </div>

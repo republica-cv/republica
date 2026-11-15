@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -15,8 +17,29 @@ import type { AppConfig } from '../config/env.ts';
 /** Validade das ligações de download (curta: a ligação não deve circular). */
 export const FILE_LINK_TTL_SECONDS = 300;
 
+/** O que a API verifica num ficheiro carregado diretamente (sem confiar no cliente). */
+export interface StoredFileInfo {
+  sizeBytes: number;
+  /** Conteúdo começa por "%PDF-". */
+  isPdf: boolean;
+  /** SHA-256 em hex; null quando o ficheiro excede o limite (nem chega a ser lido). */
+  checksum: string | null;
+}
+
 export interface FileStore {
   put(key: string, body: Uint8Array, contentType: string): Promise<void>;
+  /**
+   * Ligação temporária para o navegador enviar o ficheiro diretamente (PUT). O tipo e o
+   * tamanho ficam assinados: um envio com outro tamanho é recusado pelo storage.
+   */
+  signedUploadUrl(
+    key: string,
+    contentType: string,
+    sizeBytes: number,
+    ttlSeconds: number,
+  ): Promise<string>;
+  /** Tamanho, tipo pelo conteúdo e SHA-256 (em streaming). null se o ficheiro não existir. */
+  inspect(key: string, maxBytes: number): Promise<StoredFileInfo | null>;
   /** Ligação temporária para descarregar, com o nome de ficheiro indicado. */
   signedDownloadUrl(key: string, filename: string, ttlSeconds: number): Promise<string>;
   delete(key: string): Promise<void>;
@@ -45,6 +68,32 @@ export function createS3FileStore(storage: NonNullable<AppConfig['storage']>): F
         new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType }),
       );
     },
+    signedUploadUrl(key, contentType, sizeBytes, ttlSeconds) {
+      return getSignedUrl(
+        client,
+        new PutObjectCommand({
+          Bucket,
+          Key: key,
+          ContentType: contentType,
+          ContentLength: sizeBytes,
+        }),
+        { expiresIn: ttlSeconds },
+      );
+    },
+    async inspect(key, maxBytes) {
+      let sizeBytes: number;
+      try {
+        sizeBytes =
+          (await client.send(new HeadObjectCommand({ Bucket, Key: key }))).ContentLength ?? 0;
+      } catch (error) {
+        const e = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+        if (e.name === 'NotFound' || e.$metadata?.httpStatusCode === 404) return null;
+        throw error;
+      }
+      if (sizeBytes > maxBytes) return { sizeBytes, isPdf: false, checksum: null };
+      const { Body } = await client.send(new GetObjectCommand({ Bucket, Key: key }));
+      return fingerprint(sizeBytes, Body as AsyncIterable<Uint8Array>);
+    },
     signedDownloadUrl(key, filename, ttlSeconds) {
       return getSignedUrl(
         client,
@@ -63,6 +112,21 @@ export function createS3FileStore(storage: NonNullable<AppConfig['storage']>): F
   };
 }
 
+/** Lê o conteúdo uma vez: SHA-256 de tudo e os primeiros bytes para reconhecer o PDF. */
+async function fingerprint(
+  sizeBytes: number,
+  chunks: AsyncIterable<Uint8Array> | Iterable<Uint8Array>,
+): Promise<StoredFileInfo> {
+  const hash = createHash('sha256');
+  let head = Buffer.alloc(0);
+  for await (const chunk of chunks) {
+    hash.update(chunk);
+    if (head.length < 5)
+      head = Buffer.concat([head, Buffer.from(chunk.subarray(0, 5 - head.length))]);
+  }
+  return { sizeBytes, isPdf: isPdf(head), checksum: hash.digest('hex') };
+}
+
 /** Armazenamento em memória (testes). */
 export function createMemoryFileStore() {
   const files = new Map<string, { body: Uint8Array; contentType: string }>();
@@ -70,6 +134,16 @@ export function createMemoryFileStore() {
     files,
     async put(key, body, contentType) {
       files.set(key, { body, contentType });
+    },
+    async signedUploadUrl(key, contentType, sizeBytes, ttlSeconds) {
+      return `https://ficheiros.test/upload/${encodeURIComponent(key)}?size=${sizeBytes}&expires=${ttlSeconds}`;
+    },
+    async inspect(key, maxBytes) {
+      const file = files.get(key);
+      if (!file) return null;
+      const sizeBytes = file.body.length;
+      if (sizeBytes > maxBytes) return { sizeBytes, isPdf: false, checksum: null };
+      return fingerprint(sizeBytes, [file.body]);
     },
     async signedDownloadUrl(key, filename, ttlSeconds) {
       if (!files.has(key)) throw new Error(`ficheiro inexistente: ${key}`);

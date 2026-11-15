@@ -3,13 +3,15 @@
 import { DOCUMENT_CATEGORIES, type CmsDocument } from '@republica/validation';
 import { SelectField, SubmitButton, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useState, type FormEvent } from 'react';
 import {
   createDocumentAction,
   newDocumentVersionAction,
   updateDocumentAction,
 } from '@/lib/cms/actions';
-import { DOCUMENT_MAX_MB, type EditorState } from '@/lib/cms/form';
+import { DOCUMENT_MAX_MB, fileError, pdfProblem, type EditorState } from '@/lib/cms/form';
+import { uploadPdfDirect } from './direct-upload';
 import { EditorError, SaveBar, Section, useEditor } from './shared';
 
 type Doc = CmsDocument & { version: number };
@@ -28,7 +30,45 @@ export function DocumentForm({
     d ? updateDocumentAction : createDocumentAction,
     {} as EditorState,
   );
-  const { error, value, general } = useEditor(state, initialFields);
+  const router = useRouter();
+  // Erros do caminho com PDF (tratado no navegador, fora da ação do formulário).
+  const [direct, setDirect] = useState<EditorState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { error, value, general } = useEditor(direct ?? state, initialFields);
+
+  /**
+   * Novo documento com PDF (com JavaScript): verifica o PDF, cria o documento sem o
+   * ficheiro e envia-o diretamente para o storage. Sem PDF, ou a editar, segue a ação
+   * normal do formulário (que também funciona sem JavaScript).
+   */
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    if (d) return;
+    const form = event.currentTarget;
+    const file = (form.elements.namedItem('file') as HTMLInputElement | null)?.files?.[0];
+    if (!file || file.size === 0) return;
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    const problem = await pdfProblem(file);
+    if (problem) {
+      setDirect(fileError(problem));
+      setBusy(false);
+      return;
+    }
+    const data = new FormData(form);
+    data.delete('file');
+    data.set('pdf', '1');
+    const result = await createDocumentAction(state, data);
+    if (!result.created) {
+      setDirect(result);
+      setBusy(false);
+      return;
+    }
+    // O documento já existe: abre-se o editor, com o erro do PDF se o envio falhar.
+    const failed = await uploadPdfDirect(result.created, 1, file);
+    const erro = failed?.error ? `&erro=${failed.error}` : '';
+    router.push(`/documentos/${result.created}?criado=1${erro}`);
+  }
   // Erros de uma etiqueta concreta ("tags.2") mostram-se no campo único das etiquetas.
   const tagsError =
     error('tags') ??
@@ -37,7 +77,13 @@ export function DocumentForm({
       : undefined);
 
   return (
-    <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+    <form
+      key={state.attempt ?? 0}
+      action={formAction}
+      onSubmit={onSubmit}
+      noValidate
+      className="flex flex-col gap-6"
+    >
       {d && (
         <>
           <input type="hidden" name="id" value={d.id} />
@@ -102,6 +148,7 @@ export function DocumentForm({
         slug={value('slug', d?.slug)}
         slugLocked={Boolean(d?.publishedAt)}
         error={error}
+        busy={busy}
       />
     </form>
   );

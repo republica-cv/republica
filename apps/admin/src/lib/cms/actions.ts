@@ -19,7 +19,9 @@ import {
   changedFields,
   DOCUMENT_MAX_MB,
   documentFromForm,
+  fileError,
   formValues,
+  pdfProblem,
   postFromForm,
   proposalFromForm,
   text,
@@ -152,16 +154,13 @@ export async function createDocumentAction(
 
   // PDF opcional, escolhido logo na criação. Verificado antes de criar o documento,
   // para um ficheiro inválido não deixar um rascunho a meio (a API volta a verificar).
+  // Com JavaScript, o navegador tira o ficheiro do pedido (pdf=1) e envia-o diretamente
+  // para o storage depois de o documento existir; sem JavaScript, vem neste pedido.
   const file = form.get('file');
   const pdf = file instanceof File && file.size > 0 ? file : null;
   if (pdf) {
-    const problem =
-      pdf.size > DOCUMENT_MAX_MB * 1024 * 1024
-        ? 'fileTooLarge'
-        : (await pdf.slice(0, 5).text()) !== '%PDF-'
-          ? 'notPdf'
-          : null;
-    if (problem) return failed(prev, form, { error: problem, fields: { file: problem } });
+    const problem = await pdfProblem(pdf);
+    if (problem) return failed(prev, form, fileError(problem));
   }
 
   const api = (await authedApi()).cms.documents;
@@ -171,6 +170,7 @@ export async function createDocumentAction(
   } catch (e) {
     return failed(prev, form, apiErrorState(e));
   }
+  if (!pdf && text(form, 'pdf') === '1') return { created: id };
   let target = `/documentos/${id}?criado=1`;
   if (pdf) {
     try {
@@ -226,7 +226,11 @@ export async function newDocumentVersionAction(
   redirect(`/documentos/${id}?versao=1`);
 }
 
-/** Carregar o PDF de uma versão (a API verifica que é mesmo um PDF e o tamanho). */
+/**
+ * Carregar o PDF de uma versão pelo servidor do painel (sem JavaScript). Com JavaScript,
+ * o navegador envia diretamente para o storage (prepare/complete abaixo): o servidor do
+ * painel aceita pedidos pequenos (na Vercel, até 4,5 MB).
+ */
 export async function uploadDocumentFileAction(
   prev: EditorState,
   form: FormData,
@@ -234,26 +238,43 @@ export async function uploadDocumentFileAction(
   const id = text(form, 'id');
   const version = Number(text(form, 'fileVersion'));
   const file = form.get('file');
-  if (!(file instanceof File) || file.size === 0) {
-    return {
-      error: 'fileRequired',
-      fields: { file: 'fileRequired' },
-      attempt: (prev.attempt ?? 0) + 1,
-    };
-  }
-  if (file.size > DOCUMENT_MAX_MB * 1024 * 1024) {
-    return {
-      error: 'fileTooLarge',
-      fields: { file: 'fileTooLarge' },
-      attempt: (prev.attempt ?? 0) + 1,
-    };
-  }
+  const attempt = (prev.attempt ?? 0) + 1;
+  if (!(file instanceof File) || file.size === 0) return { ...fileError('fileRequired'), attempt };
+  if (file.size > DOCUMENT_MAX_MB * 1024 * 1024) return { ...fileError('fileTooLarge'), attempt };
   try {
     await (await authedApi()).cms.documents.uploadFile(id, version, file, file.name);
   } catch (e) {
     return { ...apiErrorState(e), attempt: (prev.attempt ?? 0) + 1 };
   }
   redirect(`/documentos/${id}?ficheiro=1`);
+}
+
+/** Envio direto, passo 1: a API autoriza (permissões, estado, tamanho) e assina o envio. */
+export async function prepareDocumentUploadAction(
+  id: string,
+  version: number,
+  sizeBytes: number,
+): Promise<{ ok: true; url: string; uploadId: string; contentType: string } | EditorState> {
+  try {
+    const t = await (await authedApi()).cms.documents.uploadTicket(id, version, sizeBytes);
+    return { ok: true, url: t.url, uploadId: t.uploadId, contentType: t.contentType };
+  } catch (e) {
+    return apiErrorState(e);
+  }
+}
+
+/** Envio direto, passo 3: a API verifica o ficheiro guardado e regista-o na versão. */
+export async function completeDocumentUploadAction(
+  id: string,
+  version: number,
+  uploadId: string,
+): Promise<{ ok: true } | EditorState> {
+  try {
+    await (await authedApi()).cms.documents.completeUpload(id, version, uploadId);
+    return { ok: true };
+  } catch (e) {
+    return apiErrorState(e);
+  }
 }
 
 // ───────────────────────── Mudanças de estado ─────────────────────────

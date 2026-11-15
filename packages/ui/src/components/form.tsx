@@ -166,12 +166,19 @@ export function SelectField({
 export function SubmitButton({
   label,
   pending,
+  busy = false,
   ...button
-}: { label: string; pending: string } & Omit<ButtonProps, 'type' | 'loading' | 'children'>) {
+}: {
+  label: string;
+  pending: string;
+  /** Ocupado por trabalho fora da ação do formulário (ex.: envio direto de um ficheiro). */
+  busy?: boolean;
+} & Omit<ButtonProps, 'type' | 'loading' | 'children'>) {
   const status = useFormStatus();
+  const loading = status.pending || busy;
   return (
-    <Button type="submit" loading={status.pending} {...button}>
-      {status.pending ? pending : label}
+    <Button type="submit" loading={loading} {...button}>
+      {loading ? pending : label}
     </Button>
   );
 }

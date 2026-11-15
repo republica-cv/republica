@@ -34,7 +34,9 @@ const nextConfig: NextConfig = {
   ],
   poweredByHeader: false,
   experimental: {
-    // PDFs dos documentos (até 20 MB, verificados na API) + margem do multipart.
+    // Só o envio de PDF sem JavaScript passa pelo servidor do painel (até 20 MB + margem do
+    // multipart). Com JavaScript, o PDF vai diretamente para o storage: na Vercel, o
+    // servidor aceita no máximo 4,5 MB por pedido, seja qual for este limite.
     serverActions: { bodySizeLimit: '21mb' },
   },
   reactStrictMode: true,

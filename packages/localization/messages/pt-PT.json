@@ -567,6 +567,7 @@
         "fileTooLarge": "O ficheiro é demasiado grande.",
         "notPdf": "O ficheiro não é um PDF válido.",
         "fileLocked": "Documento publicado: o ficheiro desta versão já não pode mudar. Crie uma nova versão.",
+        "uploadFailed": "O envio do ficheiro não chegou ao fim. Verifique a ligação e tente de novo.",
         "storageUnavailable": "O armazenamento de ficheiros não está configurado ou está indisponível."
       },
       "files": {

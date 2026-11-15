@@ -2,12 +2,18 @@
 
 import { SubmitButton, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useState, type FormEvent } from 'react';
 import { uploadDocumentFileAction } from '@/lib/cms/actions';
-import { DOCUMENT_MAX_MB, type EditorState } from '@/lib/cms/form';
+import { DOCUMENT_MAX_MB, fileError, type EditorState } from '@/lib/cms/form';
+import { uploadPdfDirect } from './direct-upload';
 import { EditorError, useEditor } from './shared';
 
-/** Carregar (ou substituir, antes de publicar) o PDF da versão em vigor. */
+/**
+ * Carregar (ou substituir, antes de publicar) o PDF da versão em vigor. Com JavaScript,
+ * o ficheiro vai diretamente para o storage (sem limite do servidor do painel); sem
+ * JavaScript, o formulário envia-o pela ação do servidor.
+ */
 export function UploadFileForm({
   id,
   version,
@@ -18,12 +24,39 @@ export function UploadFileForm({
   replace: boolean;
 }) {
   const t = useTranslations('admin.editor.files');
+  const router = useRouter();
   const [state, action] = useActionState(uploadDocumentFileAction, {} as EditorState);
-  const { error, general } = useEditor(state);
+  const [direct, setDirect] = useState<EditorState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { error, general } = useEditor(direct ?? state);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const input = event.currentTarget.elements.namedItem('file') as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (!file || file.size === 0) {
+      setDirect(fileError('fileRequired'));
+      return;
+    }
+    setBusy(true);
+    const problem = await uploadPdfDirect(id, version, file);
+    if (problem) {
+      setDirect(problem);
+      setBusy(false);
+      return;
+    }
+    setDirect(null);
+    router.push(`/documentos/${id}?ficheiro=1`);
+    router.refresh();
+    setBusy(false);
+  }
+
   return (
     <form
       key={state.attempt ?? 0}
       action={action}
+      onSubmit={onSubmit}
       encType="multipart/form-data"
       noValidate
       className="flex flex-col gap-3"
@@ -46,6 +79,7 @@ export function UploadFileForm({
           variant="secondary"
           label={replace ? t('replace', { n: version }) : t('upload', { n: version })}
           pending={t('uploading')}
+          busy={busy}
         />
       </div>
     </form>

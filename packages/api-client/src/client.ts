@@ -8,6 +8,7 @@ import {
   cmsProposalSummarySchema,
   documentDetailSchema,
   documentSummarySchema,
+  documentUploadTicketSchema,
   fileLinkSchema,
   meSchema,
   pageSchema,
@@ -236,6 +237,23 @@ export function createApiClient(options: ApiClientOptions) {
             { method: 'POST', body: form },
           );
         },
+        /**
+         * Envio direto (o PDF vai do navegador para o storage): autorização com o
+         * tamanho; depois PUT para `url`; depois `completeUpload` com o `uploadId`.
+         */
+        uploadTicket: (id: string, version: number, sizeBytes: number) =>
+          request(
+            documentUploadTicketSchema,
+            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/upload`,
+            { method: 'POST', body: { sizeBytes } },
+          ),
+        /** Confirmar o envio direto: a API verifica o ficheiro guardado e regista-o. */
+        completeUpload: (id: string, version: number, uploadId: string) =>
+          request(
+            cmsDocument,
+            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/upload/complete`,
+            { method: 'POST', body: { uploadId } },
+          ),
         /** Ligação temporária para descarregar (qualquer estado). */
         fileLink: (id: string, version: number) =>
           request(

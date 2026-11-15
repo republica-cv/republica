@@ -567,6 +567,7 @@
         "fileTooLarge": "The file is too large.",
         "notPdf": "The file is not a valid PDF.",
         "fileLocked": "Published document: the file of this version can no longer change. Create a new version.",
+        "uploadFailed": "The file upload did not finish. Check your connection and try again.",
         "storageUnavailable": "File storage is not configured or is unavailable."
       },
       "files": {
