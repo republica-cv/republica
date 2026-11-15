@@ -32,6 +32,21 @@ const CONTENT_TRANSITIONS = {
 };
 const PUBLIC = ['public', 'in_consultation', 'approved', 'implementation', 'completed'];
 
+/**
+ * Storage simulado do envio direto (o navegador faz PUT para a API simulada, como faria
+ * para o Supabase Storage). A base é definida pela API simulada (porta em uso).
+ */
+let storageBase = 'http://localhost:4100';
+export const setStorageBase = (url) => {
+  storageBase = url;
+};
+const uploads = new Map();
+/** PUT do navegador: guarda os bytes de um envio autorizado (caminho = documento/versão/uploadId). */
+export function receiveUpload(path, bytes) {
+  uploads.set(path, bytes);
+}
+const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
+
 /** Itens criados durante os testes (os mais recentes primeiro nas listas). */
 const store = { proposals: new Map(), posts: new Map(), documents: new Map() };
 export const createdItems = (kind) => [...store[kind].values()].reverse();
@@ -177,10 +192,11 @@ function transition(kind, item, body) {
 }
 
 const ITEM_PATH = new RegExp(
-  '^/api/v1/cms/(proposals|posts|documents)(?:/([0-9a-f-]{36}))?(/transition|/versions(?:/\\d+/file)?)?' +
+  '^/api/v1/cms/(proposals|posts|documents)(?:/([0-9a-f-]{36}))?(/transition|/versions(?:/\\d+/(?:file|upload(?:/complete)?))?)?' +
     '$',
 );
 const FILE_PATH = new RegExp('/versions/(\\d+)/file' + '$');
+const UPLOAD_PATH = new RegExp('/versions/(\\d+)/upload(/complete)?' + '$');
 
 /** Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada). */
 export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0)) {
@@ -193,6 +209,39 @@ export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0)) {
   if (method === 'GET' && !action) return { status: 200, body: item };
   if (method === 'PATCH' && !action) return update(kind, item, body);
   if (method === 'POST' && action === '/transition') return transition(kind, item, body);
+  const upload = UPLOAD_PATH.exec(pathname);
+  if (upload && kind === 'documents' && method === 'POST') {
+    const v = item.versions.find((x) => x.version === Number(upload[1]));
+    if (!v) return fail(404, 'NOT_FOUND');
+    if (v.hasFile && item.publishedAt) {
+      return fail(409, 'CONFLICT', [{ path: 'file', issue: 'locked' }]);
+    }
+    if (!upload[2]) {
+      // Autorização: como a API real, recusa logo o que excede o limite.
+      if (body.sizeBytes > DOCUMENT_MAX_BYTES) {
+        return fail(400, 'VALIDATION_ERROR', [{ path: 'file', issue: 'too_large' }]);
+      }
+      const uploadId = randomUUID();
+      return {
+        status: 200,
+        body: {
+          uploadId,
+          url: `${storageBase}/__storage/${item.id}/${v.version}/${uploadId}`,
+          contentType: 'application/pdf',
+          expiresInSeconds: 300,
+        },
+      };
+    }
+    // Confirmação: verifica o que o navegador enviou (pelo conteúdo).
+    const bytes = uploads.get(`${item.id}/${v.version}/${body.uploadId}`);
+    if (!bytes) return fail(400, 'VALIDATION_ERROR', [{ path: 'file', issue: 'upload_missing' }]);
+    if (!bytes.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+      return fail(400, 'VALIDATION_ERROR', [{ path: 'file', issue: 'not_pdf' }]);
+    }
+    Object.assign(v, { hasFile: true, mimeType: 'application/pdf', sizeBytes: bytes.length });
+    item.updatedAt = now();
+    return { status: 200, body: item };
+  }
   const file = FILE_PATH.exec(pathname);
   if (file && kind === 'documents') {
     const v = item.versions.find((x) => x.version === Number(file[1]));

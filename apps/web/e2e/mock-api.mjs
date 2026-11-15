@@ -6,9 +6,10 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { handleAuth, handleMe, permissionsOf, sessionOf } from './mock-auth.mjs';
-import { createdItems, handleCmsItem } from './mock-cms.mjs';
+import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
+setStorageBase(`http://localhost:${PORT}`);
 const NOTE = 'Texto de demonstração para testes E2E.';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const day = (n) => new Date(Date.UTC(2026, 9, 10 - n)).toISOString();
@@ -287,6 +288,18 @@ createServer(async (req, res) => {
 
   // Autenticação (Supabase Auth simulado), conta (/api/v1/me*) e CMS (/api/v1/cms/*).
   const { json: payload, raw } = await readBody(req);
+
+  // Storage simulado do envio direto: o navegador do painel faz PUT de outra origem
+  // (CORS aberto, como o Supabase Storage nas ligações assinadas).
+  if (pathname.startsWith('/__storage/')) {
+    res.setHeader('access-control-allow-origin', '*');
+    res.setHeader('access-control-allow-methods', 'PUT, OPTIONS');
+    res.setHeader('access-control-allow-headers', 'content-type');
+    if (method === 'PUT') receiveUpload(pathname.slice('/__storage/'.length), raw);
+    res.statusCode = method === 'PUT' || method === 'OPTIONS' ? 200 : 405;
+    res.end();
+    return;
+  }
   const auth =
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??

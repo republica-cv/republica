@@ -16,6 +16,8 @@ export interface EditorState {
   values?: Record<string, string> | undefined;
   /** Muda a cada envio com erro: remonta o formulário com os valores enviados. */
   attempt?: number | undefined;
+  /** Documento criado à espera do PDF, que o navegador envia diretamente para o storage. */
+  created?: string | undefined;
 }
 
 export const INDICATOR_ROWS = 5;
@@ -192,10 +194,23 @@ const FILE_ISSUES: Record<string, string> = {
   too_large: 'fileTooLarge',
   not_pdf: 'notPdf',
   locked: 'fileLocked',
+  upload_missing: 'uploadFailed',
 };
 
 /** Tamanho máximo de um PDF (o mesmo limite da API por defeito). */
 export const DOCUMENT_MAX_MB = 20;
+
+/**
+ * Verificação local de um PDF (tamanho e assinatura "%PDF-"), antes de qualquer envio.
+ * Só poupa idas à rede: a API volta a verificar o ficheiro guardado.
+ */
+export async function pdfProblem(file: Blob): Promise<'fileTooLarge' | 'notPdf' | null> {
+  if (file.size > DOCUMENT_MAX_MB * 1024 * 1024) return 'fileTooLarge';
+  return (await file.slice(0, 5).text()) === '%PDF-' ? null : 'notPdf';
+}
+
+/** Estado de erro de um ficheiro: no campo e no topo do formulário. */
+export const fileError = (key: string): EditorState => ({ error: key, fields: { file: key } });
 
 /** Erro da API → erro geral e/ou erros por campo. */
 export function apiErrorState(error: unknown): EditorState {

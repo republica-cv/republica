@@ -206,7 +206,12 @@ test.describe('notícias e documentos', () => {
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.7\n[DEMO]\n%%EOF\n'),
     });
+    // O PDF vai diretamente do navegador para o storage (não passa pelo servidor do painel).
+    const directPut = page.waitForRequest(
+      (r) => r.method() === 'PUT' && r.url().includes('/__storage/'),
+    );
     await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
+    await directPut;
     await expect(statusMessage(page)).toHaveText('Ficheiro carregado.');
     // Ficheiro pequeno: mostra kB (nunca "0 MB").
     await expect(files.getByText('PDF · 1 kB')).toBeVisible();
@@ -258,11 +263,40 @@ test.describe('notícias e documentos', () => {
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.7\n[DEMO]\n%%EOF\n'),
     });
+    const directPut = page.waitForRequest(
+      (r) => r.method() === 'PUT' && r.url().includes('/__storage/'),
+    );
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await directPut;
     await expect(page).toHaveURL(/\/documentos\/[0-9a-f-]+\?criado=1$/);
     const files = page.getByRole('region', { name: 'Ficheiros (PDF)' });
     await expect(files.getByText('PDF · 1 kB')).toBeVisible();
     await expect(files.getByRole('link', { name: 'Descarregar o PDF da versão 1' })).toBeVisible();
+  });
+
+  test('envio direto interrompido: erro claro e nenhum ficheiro registado', async ({
+    page,
+  }, info) => {
+    await signInAsEditor(page, '/documentos/nova');
+    await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Envio falhado'));
+    await page.getByLabel('Categoria').selectOption('report');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/criado=1/);
+
+    // A ligação ao storage cai a meio do envio.
+    await page.route('**/__storage/**', (route) => route.abort('connectionreset'));
+    const files = page.getByRole('region', { name: 'Ficheiros (PDF)' });
+    await files.getByLabel(/Ficheiro PDF/).setInputFiles({
+      name: 'relatorio.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7\n[DEMO]\n%%EOF\n'),
+    });
+    await files.getByRole('button', { name: 'Carregar o PDF da versão 1' }).click();
+    await expect(files.getByLabel(/Ficheiro PDF/)).toHaveAccessibleDescription(
+      'O envio do ficheiro não chegou ao fim. Verifique a ligação e tente de novo.',
+    );
+    await expect(files.getByText('Sem ficheiro')).toBeVisible();
+    await expectNoA11yViolations(page);
   });
 
   test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {

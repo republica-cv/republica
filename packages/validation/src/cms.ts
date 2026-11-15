@@ -260,3 +260,23 @@ export const fileLinkSchema = z.object({
   expiresInSeconds: z.number().int().positive(),
 });
 export type FileLink = z.infer<typeof fileLinkSchema>;
+
+/**
+ * Carregamento direto (o ficheiro vai do navegador para o storage, sem passar pelo
+ * servidor da web): 1) pedir autorização com o tamanho; 2) enviar com PUT para `url`,
+ * com o `contentType` indicado e exatamente esse tamanho; 3) confirmar com o `uploadId`.
+ */
+export const documentUploadRequestSchema = z.object({
+  sizeBytes: z.number().int().positive(),
+});
+
+export const documentUploadTicketSchema = z.object({
+  /** Identificador opaco do envio (a chave interna do storage nunca sai da API). */
+  uploadId: z.uuid(),
+  url: z.url({ protocol: /^https?$/ }),
+  contentType: z.enum(DOCUMENT_FILE_TYPES),
+  expiresInSeconds: z.number().int().positive(),
+});
+export type DocumentUploadTicket = z.infer<typeof documentUploadTicketSchema>;
+
+export const documentUploadCompleteSchema = z.object({ uploadId: z.uuid() });

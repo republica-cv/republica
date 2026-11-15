@@ -156,7 +156,13 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   const isDemo = config.appEnv !== 'production';
   await app.register(cmsProposalRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsPostRoutes, { prefix: '/api/v1', db, isDemo });
-  await app.register(cmsDocumentRoutes, { prefix: '/api/v1', db, isDemo, fileStore });
+  await app.register(cmsDocumentRoutes, {
+    prefix: '/api/v1',
+    db,
+    isDemo,
+    fileStore,
+    documentMaxBytes: config.documentMaxBytes,
+  });
 
   return app;
 }

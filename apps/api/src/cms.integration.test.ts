@@ -4,6 +4,7 @@
  * testa-se o RBAC, as transições e as versões sem depender de códigos TOTP.
  * Tudo o que os testes criam é apagado no fim (a auditoria, append-only, fica).
  */
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Principal } from '@republica/auth';
@@ -456,6 +457,120 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       const res = await noStorage.inject(`/api/v1/documents/${slug}/versions/1/file`);
       expect(res.statusCode).toBe(503);
       await noStorage.close();
+    });
+  });
+
+  describe('envio direto do PDF (navegador → storage)', () => {
+    const PDF = Buffer.from('%PDF-1.7\n[DEMO] envio direto\n%%EOF\n');
+    let id: string;
+    let otherId: string;
+
+    /** O que o navegador faz: PUT para a ligação assinada (aqui, o storage em memória). */
+    const browserPut = (url: string, bytes: Buffer) =>
+      files.put(
+        decodeURIComponent(new URL(url).pathname.replace('/upload/', '')),
+        bytes,
+        'application/pdf',
+      );
+    const ticket = (who: string, docId: string, sizeBytes: number) =>
+      call(who, 'POST', `/cms/documents/${docId}/versions/1/upload`, { sizeBytes });
+    const complete = (who: string, docId: string, uploadId: string) =>
+      call(who, 'POST', `/cms/documents/${docId}/versions/1/upload/complete`, { uploadId });
+    const fileKeyOf = async (docId: string) =>
+      (await db.documentVersion.findFirstOrThrow({ where: { documentId: docId, version: 1 } }))
+        .fileKey;
+
+    beforeAll(async () => {
+      const make = async (title: string) => {
+        const res = await call('editor', 'POST', '/cms/documents', {
+          title: `${title} ${tag}`,
+          category: 'report',
+        });
+        created.documents.push(res.body.id);
+        return res.body.id as string;
+      };
+      id = await make('Envio direto');
+      otherId = await make('Outro documento');
+    });
+
+    it('autorização: sem permissão 403; acima do limite recusada antes do envio', async () => {
+      expect((await ticket('membro', id, PDF.length)).status).toBe(403);
+      const big = await ticket('editor', id, 5000);
+      expect(big.status).toBe(400);
+      expect(big.body.error.details).toEqual([{ path: 'file', issue: 'too_large' }]);
+    });
+
+    it('fluxo completo: autorizar → enviar → confirmar (tamanho, impressão digital, auditoria)', async () => {
+      const t = await ticket('editor', id, PDF.length);
+      expect(t.status).toBe(200);
+      expect(t.body).toMatchObject({ contentType: 'application/pdf', expiresInSeconds: 300 });
+      // A chave interna do storage nunca sai da API (só o uploadId opaco).
+      expect(JSON.stringify({ ...t.body, url: undefined })).not.toContain('documents/');
+
+      await browserPut(t.body.url, PDF);
+      const res = await complete('editor', id, t.body.uploadId);
+      expect(res.status).toBe(200);
+      expect(res.body.versions[0]).toMatchObject({
+        version: 1,
+        hasFile: true,
+        mimeType: 'application/pdf',
+        sizeBytes: PDF.length,
+      });
+      const v = await db.documentVersion.findFirstOrThrow({
+        where: { documentId: id, version: 1 },
+      });
+      expect(v.checksum).toBe(createHash('sha256').update(PDF).digest('hex'));
+      expect(
+        await db.auditLog.count({ where: { entityId: id, action: 'document.file_upload' } }),
+      ).toBe(1);
+
+      // Confirmar outra vez (duplo clique): sem efeito nem auditoria repetida.
+      expect((await complete('editor', id, t.body.uploadId)).status).toBe(200);
+      expect(
+        await db.auditLog.count({ where: { entityId: id, action: 'document.file_upload' } }),
+      ).toBe(1);
+    });
+
+    it('substituir: o ficheiro anterior é apagado do storage', async () => {
+      const before = await fileKeyOf(id);
+      const t = await ticket('editor', id, PDF.length);
+      await browserPut(t.body.url, PDF);
+      expect((await complete('editor', id, t.body.uploadId)).status).toBe(200);
+      const after = await fileKeyOf(id);
+      expect(after).not.toBe(before);
+      expect(files.files.has(before ?? '')).toBe(false);
+      expect(files.files.has(after ?? '')).toBe(true);
+    });
+
+    it('confirmar sem ter enviado: upload_missing', async () => {
+      const t = await ticket('editor', otherId, PDF.length);
+      const res = await complete('editor', otherId, t.body.uploadId);
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path: 'file', issue: 'upload_missing' }]);
+    });
+
+    it('o uploadId só vale para o documento autorizado', async () => {
+      const t = await ticket('editor', id, PDF.length);
+      await browserPut(t.body.url, PDF);
+      const res = await complete('editor', otherId, t.body.uploadId);
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path: 'file', issue: 'upload_missing' }]);
+    });
+
+    it('conteúdo que não é PDF ou maior do que o limite: recusado e apagado', async () => {
+      for (const [bytes, issue] of [
+        [Buffer.from('<html>não</html>'), 'not_pdf'],
+        [Buffer.concat([PDF, Buffer.alloc(5000, 32)]), 'too_large'],
+      ] as const) {
+        const t = await ticket('editor', otherId, PDF.length);
+        await browserPut(t.body.url, bytes);
+        const key = decodeURIComponent(new URL(t.body.url).pathname.replace('/upload/', ''));
+        const res = await complete('editor', otherId, t.body.uploadId);
+        expect(res.status).toBe(400);
+        expect(res.body.error.details).toEqual([{ path: 'file', issue }]);
+        expect(files.files.has(key)).toBe(false);
+      }
+      expect(await fileKeyOf(otherId)).toBeNull();
     });
   });
 });

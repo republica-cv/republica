@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import type { Principal } from '@republica/auth';
 import type { Database, Prisma } from '@republica/database';
 import {
   apiErrorSchema,
@@ -11,11 +12,15 @@ import {
   documentCreateSchema,
   documentNewVersionSchema,
   documentUpdateSchema,
+  documentUploadCompleteSchema,
+  documentUploadRequestSchema,
+  documentUploadTicketSchema,
   documentVersionParamsSchema,
   fileLinkSchema,
   pageSchema,
   type CmsDocument,
 } from '@republica/validation';
+import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { assertPublishable, createEditorialPolicy } from '../../../cms/policy.ts';
@@ -67,11 +72,15 @@ const refSelect = {
 /** Resposta do CMS: o detalhe público + estado, visibilidade e versão de edição. */
 const cmsDocumentWithVersionSchema = cmsDocumentSchema.extend({ version: z.number().int() });
 
+/** Validade da autorização de envio direto (o envio começa logo a seguir). */
+const UPLOAD_TTL_SECONDS = 300;
+
 export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
   db: Database;
   isDemo: boolean;
   fileStore: FileStore | null;
-}> = async (app, { db, isDemo, fileStore }) => {
+  documentMaxBytes: number;
+}> = async (app, { db, isDemo, fileStore, documentMaxBytes }) => {
   async function load(id: string): Promise<CmsDocument & { version: number }> {
     const row = await db.document.findUniqueOrThrow({ where: { id }, select: cmsSelect });
     return {
@@ -371,6 +380,66 @@ export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
     return v;
   }
 
+  /** Quem pode mudar o ficheiro desta versão (antes de ler ou aceitar qualquer ficheiro). */
+  async function writableVersion(p: Principal, id: string, versionNumber: number) {
+    const row = await findRef(id);
+    policy.assertCanEdit(p, row);
+    const version = await findVersion(row.id, versionNumber);
+    // Depois de publicado, o ficheiro de uma versão não muda: cria-se uma versão nova.
+    if (version.fileKey && row.publishedAt) {
+      throw new ApiHttpError('CONFLICT', [{ path: 'file', issue: 'locked' }]);
+    }
+    return { row, version };
+  }
+
+  /** Chave interna de um envio: presa ao documento e à versão (nunca sai da API). */
+  const uploadKey = (id: string, versionNumber: number, uploadId: string) =>
+    `documents/${id}/v${versionNumber}-${uploadId}.pdf`;
+
+  const fileIssue = (issue: string) =>
+    new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue }]);
+
+  /**
+   * Regista na versão um ficheiro já guardado (e verificado), com auditoria.
+   * Se a BD falhar, apaga o ficheiro novo; se correr bem, apaga o anterior.
+   */
+  async function attachFile(
+    request: FastifyRequest,
+    p: Principal,
+    store: FileStore,
+    target: { row: { id: string }; version: { id: string; fileKey: string | null } },
+    versionNumber: number,
+    file: { key: string; sizeBytes: number; checksum: string },
+  ) {
+    const { row, version } = target;
+    try {
+      await db.$transaction(async (tx) => {
+        await tx.documentVersion.update({
+          where: { id: version.id },
+          data: {
+            fileKey: file.key,
+            mimeType: 'application/pdf',
+            sizeBytes: BigInt(file.sizeBytes),
+            checksum: file.checksum,
+          },
+        });
+        await tx.document.update({ where: { id: row.id }, data: { updatedAt: new Date() } });
+        await audit(tx, request, p, 'document.file_upload', 'document', row.id, null, {
+          version: versionNumber,
+          sizeBytes: file.sizeBytes,
+          checksum: file.checksum,
+        });
+      });
+    } catch (error) {
+      // Sem registo na BD, o ficheiro carregado não fica órfão.
+      await store.delete(file.key).catch(() => undefined);
+      throw error;
+    }
+    if (version.fileKey && version.fileKey !== file.key) {
+      await store.delete(version.fileKey).catch(() => undefined);
+    }
+  }
+
   app.post(
     '/cms/documents/:id/versions/:version/file',
     {
@@ -387,58 +456,96 @@ export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
       const p = requirePrincipal(request);
       const store = needStorage();
       // Permissões e estado ANTES de ler o ficheiro.
-      const row = await findRef(request.params.id);
-      policy.assertCanEdit(p, row);
-      const version = await findVersion(row.id, request.params.version);
-      // Depois de publicado, o ficheiro de uma versão não muda: cria-se uma versão nova.
-      if (version.fileKey && row.publishedAt) {
-        throw new ApiHttpError('CONFLICT', [{ path: 'file', issue: 'locked' }]);
-      }
+      const target = await writableVersion(p, request.params.id, request.params.version);
 
       const part = await request.file();
-      if (!part) throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'required' }]);
+      if (!part) throw fileIssue('required');
       let bytes: Buffer;
       try {
         bytes = await part.toBuffer();
       } catch (error) {
         if ((error as { code?: string }).code === 'FST_REQ_FILE_TOO_LARGE') {
-          throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'too_large' }]);
+          throw fileIssue('too_large');
         }
         throw error;
       }
       // O tipo verifica-se pelo conteúdo: o nome e o tipo enviados não contam.
-      if (!isPdf(bytes)) {
-        throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue: 'not_pdf' }]);
-      }
+      if (!isPdf(bytes)) throw fileIssue('not_pdf');
 
-      const key = `documents/${row.id}/v${request.params.version}-${randomUUID()}.pdf`;
+      const key = uploadKey(target.row.id, request.params.version, randomUUID());
       const checksum = createHash('sha256').update(bytes).digest('hex');
       await store.put(key, bytes, 'application/pdf');
-      try {
-        await db.$transaction(async (tx) => {
-          await tx.documentVersion.update({
-            where: { id: version.id },
-            data: {
-              fileKey: key,
-              mimeType: 'application/pdf',
-              sizeBytes: BigInt(bytes.length),
-              checksum,
-            },
-          });
-          await tx.document.update({ where: { id: row.id }, data: { updatedAt: new Date() } });
-          await audit(tx, request, p, 'document.file_upload', 'document', row.id, null, {
-            version: request.params.version,
-            sizeBytes: bytes.length,
-            checksum,
-          });
-        });
-      } catch (error) {
-        // Sem registo na BD, o ficheiro carregado não fica órfão.
+      await attachFile(request, p, store, target, request.params.version, {
+        key,
+        sizeBytes: bytes.length,
+        checksum,
+      });
+      return load(target.row.id);
+    },
+  );
+
+  app.post(
+    '/cms/documents/:id/versions/:version/upload',
+    {
+      config: { access: { permission: 'document:create' } },
+      schema: {
+        tags: ['cms'],
+        summary: 'Autorizar o envio direto do PDF para o storage (ligação assinada, 5 min)',
+        params: documentVersionParamsSchema,
+        body: documentUploadRequestSchema,
+        response: { 200: documentUploadTicketSchema, ...errors, 503: apiErrorSchema },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const store = needStorage();
+      const { row } = await writableVersion(p, request.params.id, request.params.version);
+      const { sizeBytes } = request.body;
+      if (sizeBytes > documentMaxBytes) throw fileIssue('too_large');
+      const uploadId = randomUUID();
+      const key = uploadKey(row.id, request.params.version, uploadId);
+      return {
+        uploadId,
+        url: await store.signedUploadUrl(key, 'application/pdf', sizeBytes, UPLOAD_TTL_SECONDS),
+        contentType: 'application/pdf' as const,
+        expiresInSeconds: UPLOAD_TTL_SECONDS,
+      };
+    },
+  );
+
+  app.post(
+    '/cms/documents/:id/versions/:version/upload/complete',
+    {
+      config: { access: { permission: 'document:create' } },
+      schema: {
+        tags: ['cms'],
+        summary: 'Confirmar o envio direto: a API verifica o ficheiro e regista-o na versão',
+        params: documentVersionParamsSchema,
+        body: documentUploadCompleteSchema,
+        response: { 200: cmsDocumentWithVersionSchema, ...errors, 503: apiErrorSchema },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const store = needStorage();
+      const target = await writableVersion(p, request.params.id, request.params.version);
+      const key = uploadKey(target.row.id, request.params.version, request.body.uploadId);
+      // Confirmação repetida (ex.: duplo clique): já está registado.
+      if (target.version.fileKey === key) return load(target.row.id);
+
+      // O cliente não é de confiança: tamanho e tipo verificam-se no ficheiro guardado.
+      const info = await store.inspect(key, documentMaxBytes);
+      if (!info) throw fileIssue('upload_missing');
+      if (!info.checksum || !info.isPdf) {
         await store.delete(key).catch(() => undefined);
-        throw error;
+        throw fileIssue(info.checksum ? 'not_pdf' : 'too_large');
       }
-      if (version.fileKey) await store.delete(version.fileKey).catch(() => undefined);
-      return load(row.id);
+      await attachFile(request, p, store, target, request.params.version, {
+        key,
+        sizeBytes: info.sizeBytes,
+        checksum: info.checksum,
+      });
+      return load(target.row.id);
     },
   );
 
