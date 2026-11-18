@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@republica/design-system/theme.css';
+
+/* Classes usadas pelos componentes partilhados. */
+@source '../../../packages/ui/src';
+
+/* Fontes da marca incluídas na app (@fontsource, importadas em main.tsx): nunca da rede. */
+:root {
+  --font-heading: 'Sora Variable', 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: var(--font-body);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

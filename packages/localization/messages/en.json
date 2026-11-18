@@ -623,5 +623,19 @@
     "manageOnWeb": "Manage sessions and security on the website",
     "authUnavailable": "Sign-in is not available in this version of the app.",
     "forgotOnWeb": "Forgot your password? Recover it on the website."
+  },
+  "desktop": {
+    "palette": {
+      "title": "Go to",
+      "placeholder": "Type to search pages and proposals…",
+      "empty": "No results.",
+      "pages": "Pages",
+      "proposals": "Proposals",
+      "open": "Search and navigate",
+      "shortcut": "Ctrl+K"
+    },
+    "selectProposal": "Choose a proposal from the list to see the details.",
+    "openWeb": "Open the website",
+    "moreOnWeb": "The other sections are coming soon to the app. Meanwhile, they are on the website."
   }
 }

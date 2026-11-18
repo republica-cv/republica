@@ -1,0 +1,28 @@
+[package]
+name = "republica-desktop"
+version = "0.1.0"
+description = "REPÚBLICA — app de desktop (Tauri 2, ADR-005)"
+authors = ["REPÚBLICA"]
+license = "UNLICENSED"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+name = "republica_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "2.12.7", features = [] }
+# Ligações externas abrem no navegador do sistema (nunca dentro da app).
+tauri-plugin-opener = "2"
+
+[profile.release]
+# Instalador mais pequeno e sem informação de depuração.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
