@@ -623,5 +623,19 @@
     "manageOnWeb": "Gerir sessões e segurança no site",
     "authUnavailable": "O login não está disponível nesta versão da app.",
     "forgotOnWeb": "Esqueceu-se da password? Recupere-a no site."
+  },
+  "desktop": {
+    "palette": {
+      "title": "Ir para",
+      "placeholder": "Escreva para procurar páginas e propostas…",
+      "empty": "Sem resultados.",
+      "pages": "Páginas",
+      "proposals": "Propostas",
+      "open": "Procurar e navegar",
+      "shortcut": "Ctrl+K"
+    },
+    "selectProposal": "Escolha uma proposta da lista para ver o detalhe.",
+    "openWeb": "Abrir o site",
+    "moreOnWeb": "As outras secções chegam em breve à app. Entretanto, estão no site."
   }
 }

@@ -1,0 +1,95 @@
+import { cn } from '@republica/ui';
+import { Link } from '@tanstack/react-router';
+import { ExternalLink, FileText, House, Search, type LucideIcon } from 'lucide-react';
+import { useTranslations } from 'use-intl';
+import { config } from '@/lib/config';
+import { openExternal } from '@/lib/external';
+
+/** Secções já disponíveis na app de desktop (as restantes estão no site). */
+export const NAV: readonly {
+  key: 'home' | 'proposals';
+  to: '/' | '/propostas';
+  icon: LucideIcon;
+}[] = [
+  { key: 'home', to: '/', icon: House },
+  { key: 'proposals', to: '/propostas', icon: FileText },
+];
+
+const itemClass =
+  'flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-body-sm font-medium transition-colors duration-200 motion-reduce:transition-none';
+
+/** Sidebar navy persistente (ADR-011), com a paleta de comandos e a ligação ao site. */
+export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
+  const t = useTranslations();
+  return (
+    <aside className="flex w-64 shrink-0 flex-col gap-6 overflow-y-auto bg-sidebar px-4 py-6">
+      <Link to="/" className="flex items-center gap-3 rounded-md px-2">
+        <img src="/images/republica-symbol.svg" alt="" width={44} height={44} />
+        <span className="flex flex-col leading-none">
+          <span className="font-editorial text-h4 font-semibold tracking-[0.18em] text-sidebar-fg">
+            {t('meta.siteName')}
+          </span>
+          <span className="sr-only"> — {t('a11y.home')}</span>
+          <span
+            aria-hidden
+            className="mt-1 text-[0.5rem] font-semibold tracking-[0.14em] whitespace-nowrap text-sidebar-fg-muted uppercase"
+          >
+            {t('meta.tagline')}
+          </span>
+        </span>
+      </Link>
+
+      <button
+        type="button"
+        onClick={onOpenPalette}
+        className={cn(
+          itemClass,
+          'border border-white/15 text-sidebar-fg-muted hover:text-sidebar-fg',
+        )}
+      >
+        <Search aria-hidden className="size-4 shrink-0" />
+        <span className="flex-1">{t('desktop.palette.open')}</span>
+        <kbd className="rounded bg-white/10 px-1.5 text-caption">
+          {t('desktop.palette.shortcut')}
+        </kbd>
+      </button>
+
+      <nav aria-label={t('a11y.mainNavigation')} className="flex-1">
+        <ul className="flex flex-col gap-1">
+          {NAV.map(({ key, to, icon: Icon }) => (
+            <li key={key}>
+              <Link
+                to={to}
+                activeOptions={{ exact: to === '/' }}
+                className={cn(
+                  itemClass,
+                  'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg',
+                )}
+                activeProps={{
+                  'aria-current': 'page',
+                  className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
+                }}
+              >
+                <Icon aria-hidden className="size-5 shrink-0" />
+                {t(`nav.${key}`)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="rounded-lg border border-white/10 bg-white/5 p-4">
+        <p className="text-body-sm text-sidebar-fg-muted">{t('desktop.moreOnWeb')}</p>
+        <button
+          type="button"
+          onClick={() => void openExternal(config.webUrl)}
+          className="mt-3 inline-flex min-h-11 items-center gap-2 text-body-sm font-semibold text-sidebar-fg underline"
+        >
+          {t('desktop.openWeb')}
+          <ExternalLink aria-hidden className="size-4" />
+          <span className="sr-only">{t('a11y.externalLink')}</span>
+        </button>
+      </div>
+    </aside>
+  );
+}

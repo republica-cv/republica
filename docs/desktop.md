@@ -9,11 +9,29 @@ Decisão: [ADR-005](architecture-decisions/ADR-005-desktop-tauri-spa.md). App em
 | Base          | **Tauri 2**: backend Rust mínimo + WebView do sistema                                                                                                        |
 | Interface     | Vite + React + TypeScript (SPA, sem SSR)                                                                                                                     |
 | Routing       | TanStack Router                                                                                                                                              |
-| Componentes   | `packages/ui` + `packages/desktop-ui`                                                                                                                        |
+| Componentes   | `packages/ui` + componentes da app em `apps/desktop/src/components` (passam para `packages/desktop-ui` quando estabilizarem)                                 |
 | Lógica        | os mesmos packages partilhados da web e do mobile                                                                                                            |
 | Plugins Tauri | `sql` (SQLite), `notification`, `deep-link`, `updater`, `clipboard-manager`, `dialog`, `fs` (limitado), `global-shortcut`, `window-state`, `single-instance` |
 
 A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS e WebKitGTK no Linux. Por isso testam-se as três.
+
+## Estado (entrega 1.10a)
+
+- **Janela:** sidebar navy (Início, Propostas), paleta de comandos (`Ctrl+K`: páginas e propostas pelo título), "saltar para o conteúdo" e ligação ao site para as restantes secções.
+- **Início:** hero, propostas recentes e números reais da plataforma (sem a secção se a API falhar).
+- **Propostas:** lista à esquerda (por páginas) e detalhe à direita (secções, ficha, indicadores, fontes). O endereço é validado antes de qualquer pedido.
+- **Estados:** carregamento, erro, vazio e sem ligação ("Tentar novamente"). Aviso DEMO fora de produção.
+- **Marca:** tema claro/escuro do sistema, tokens e fontes (`@fontsource`, incluídas na app) iguais aos da web; traduções com `use-intl` (as mesmas mensagens).
+- **Rotas por hash** (`#/propostas/…`): a WebView serve só o `index.html`.
+- **Camada nativa mínima:** só a janela e o plugin `opener` (ligações `https` no navegador do sistema). CSP com `connect-src` limitado às APIs local, de staging e de produção.
+- **Login:** entrega 1.10b (tokens no Credential Manager do Windows / keychain).
+
+## Correr e compilar
+
+- **Pré-requisitos (uma vez):** Rust (`rustup`), Visual Studio Build Tools com C++ e WebView2 (já incluído no Windows 11).
+- **Desenvolvimento:** `pnpm --filter @republica/desktop tauri dev` (abre a janela; a API local na porta 4000).
+- **Instalador:** `pnpm --filter @republica/desktop tauri build` → `apps/desktop/src-tauri/target/release/bundle/` (`msi/` e `nsis/`). Endereços no build: `VITE_API_URL`, `VITE_WEB_URL`, `VITE_APP_ENV`.
+- **CI:** o workflow `desktop.yml` gera os instaladores Windows quando a app ou os packages mudam (artefacto `republica-desktop-windows`). Sem assinatura de código por enquanto: o Windows mostra o aviso "editor desconhecido".
 
 ## Experiência desktop
 

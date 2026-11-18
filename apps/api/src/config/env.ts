@@ -21,7 +21,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z
     .string()
     .default(
-      'http://localhost:3000,http://localhost:3001,tauri://localhost,http://tauri.localhost',
+      'http://localhost:3000,http://localhost:3001,http://localhost:1420,tauri://localhost,http://tauri.localhost',
     ),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   RATE_LIMIT_WINDOW: z.string().default('1 minute'),

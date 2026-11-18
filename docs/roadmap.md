@@ -26,7 +26,8 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.9a | Mobile: 5 tabs, tema da marca, traduções, Início e Propostas (lista e detalhe), deep links `republica://` | Corre num telemóvel real (Expo Go)                               |
 | ✅ 1.9b | Mobile: login com MFA e Perfil (tokens no armazenamento seguro)                                           | Login de ponta a ponta num telemóvel real                        |
 | 1.9c    | Mobile: links universais `https://republica.cv/…` (depois da staging e das contas Apple/Google)           | Uma ligação do site abre a app                                   |
-| 1.10    | Shell desktop: sidebar, command palette, login, propostas                                                 | Instalador Windows gerado                                        |
+| 1.10a   | Desktop (Tauri): sidebar, command palette, Início e Propostas (lista + detalhe)                           | Instalador Windows gerado                                        |
+| 1.10b   | Desktop: login com MFA (tokens no Credential Manager/keychain)                                            | Login de ponta a ponta na app instalada                          |
 | 1.11    | Sincronização inicial: preferências e itens guardados                                                     | Guardar na web → aparece no mobile                               |
 | 1.12    | Feature flags + pipelines GitHub Actions                                                                  | Merge bloqueado com testes a falhar                              |
 
