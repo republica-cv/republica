@@ -27,18 +27,67 @@ A API é sempre empacotada como **imagem Docker**, para correr igual em qualquer
 
 Domínio oficial: **`republica.cv`**. O registo e a gestão do DNS cabem ao movimento; a delegação para os fornecedores faz-se antes do primeiro deploy público.
 
-| Endereço                                           | Aponta para                                                                                           | Uso                                                                                                                                                                         |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `republica.cv` (+ `www` → redirect)                | Vercel                                                                                                | Web pública e PWA; Universal/App Links (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`)                                                          |
-| `admin.republica.cv`                               | Vercel                                                                                                | Painel administrativo                                                                                                                                                       |
-| `api.republica.cv`                                 | Railway                                                                                               | API `/api/v1`, `/health`, `/ready`                                                                                                                                          |
-| `auth.republica.cv`                                | Supabase (custom domain, add-on pago)                                                                 | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth                                                                                                                    |
-| `media.republica.cv`                               | Storage / CDN                                                                                         | Ficheiros públicos (documentos, imagens)                                                                                                                                    |
-| `vote.republica.cv`                                | Belenios, **alojamento isolado** (projeto Railway próprio ou VPS dedicado; sem acesso à BD principal) | Só a cabine e as páginas públicas de verificação da votação vinculativa (Fase 2B, [ADR-012](architecture-decisions/ADR-012-niveis-de-voto-belenios.md#reforços-2026-11-16)) |
-| `updates.republica.cv`                             | GitHub Releases ou estático                                                                           | Manifesto de atualizações do desktop                                                                                                                                        |
-| `staging.republica.cv`, `api.staging.republica.cv` | Vercel / Railway                                                                                      | Ambiente de staging                                                                                                                                                         |
+| Endereço                                                                         | Aponta para                                                                                           | Uso                                                                                                                                                                         |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `republica.cv` (+ `www` → redirect)                                              | Vercel                                                                                                | Web pública e PWA; Universal/App Links (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`)                                                          |
+| `admin.republica.cv`                                                             | Vercel                                                                                                | Painel administrativo                                                                                                                                                       |
+| `api.republica.cv`                                                               | Railway                                                                                               | API `/api/v1`, `/health`, `/ready`                                                                                                                                          |
+| `auth.republica.cv`                                                              | Supabase (custom domain, add-on pago)                                                                 | Opcional: esconde o URL `*.supabase.co` nos fluxos OAuth                                                                                                                    |
+| `media.republica.cv`                                                             | Storage / CDN                                                                                         | Ficheiros públicos (documentos, imagens)                                                                                                                                    |
+| `vote.republica.cv`                                                              | Belenios, **alojamento isolado** (projeto Railway próprio ou VPS dedicado; sem acesso à BD principal) | Só a cabine e as páginas públicas de verificação da votação vinculativa (Fase 2B, [ADR-012](architecture-decisions/ADR-012-niveis-de-voto-belenios.md#reforços-2026-11-16)) |
+| `updates.republica.cv`                                                           | GitHub Releases ou estático                                                                           | Manifesto de atualizações do desktop                                                                                                                                        |
+| `staging.republica.cv`, `admin.staging.republica.cv`, `api.staging.republica.cv` | Vercel / Vercel / Railway                                                                             | Ambiente de staging                                                                                                                                                         |
 
 Email: `@republica.cv` com SPF, DKIM e DMARC configurados para o fornecedor SMTP (Fase 2).
+
+## Staging
+
+Primeira versão online: dados **DEMO**, escondida do Google (`APP_ENV=staging` → `robots.txt` bloqueia e as páginas levam `noindex`). Usa o projeto Supabase de desenvolvimento; a produção terá um projeto próprio.
+
+| Serviço | Onde                                                            | Endereço                     | Publicação                                                                |
+| ------- | --------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| API     | Railway, serviço `api`, ambiente `staging` (região UE)          | `api.staging.republica.cv`   | `deploy-staging.yml` depois do CI verde no `main`                         |
+| Web     | Vercel, projeto `republica-web` (Root Directory `apps/web`)     | `staging.republica.cv`       | Integração Git da Vercel (cada merge no `main`; PRs com pré-visualização) |
+| Painel  | Vercel, projeto `republica-admin` (Root Directory `apps/admin`) | `admin.staging.republica.cv` | Integração Git da Vercel                                                  |
+
+**Configuração em código:** `railway.json` (imagem `apps/api/Dockerfile`, verificação de saúde em `/ready`, reinício automático) e `.github/workflows/deploy-staging.yml` (migrações → deploy da API → verificação de `/ready`).
+
+### Variáveis por serviço
+
+Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nunca passam pelo repositório nem pelo chat.
+
+| Variável                                                                                    | API | Web | Painel | Valor em staging                                                  |
+| ------------------------------------------------------------------------------------------- | :-: | :-: | :----: | ----------------------------------------------------------------- |
+| `APP_ENV`                                                                                   |  ✓  |  ✓  |   ✓    | `staging`                                                         |
+| `SUPABASE_URL`                                                                              |  ✓  |  ✓  |   ✓    | do `.env.local`                                                   |
+| `SUPABASE_PUBLISHABLE_KEY`                                                                  |     |  ✓  |   ✓    | do `.env.local`                                                   |
+| `DATABASE_URL`                                                                              |  ✓  |     |        | do `.env.local` (Transaction pooler)                              |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_PRIVATE` |  ✓  |     |        | do `.env.local`                                                   |
+| `GOOGLE_TRANSLATE_API_KEY`                                                                  |  ✓  |     |        | opcional (sem ela, os idiomas automáticos mostram o português)    |
+| `CORS_ORIGINS`                                                                              |  ✓  |     |        | `https://staging.republica.cv,https://admin.staging.republica.cv` |
+| `TRUST_PROXY`                                                                               |  ✓  |     |        | `true`                                                            |
+| `PUBLIC_WEB_URL`                                                                            |     |  ✓  |   ✓    | `https://staging.republica.cv`                                    |
+| `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    | `https://api.staging.republica.cv`                                |
+| `ADMIN_URL`                                                                                 |     |     |   ✓    | `https://admin.staging.republica.cv`                              |
+
+A porta da API vem do Railway (`PORT`). A secret key do Supabase não é usada por nenhum destes serviços.
+
+### GitHub
+
+- **Environment `staging`** (Settings → Environments), limitado à branch `main`, com os secrets `DIRECT_URL` (Session pooler, para as migrações) e `RAILWAY_TOKEN` (token do projeto, ambiente `staging`).
+- **Variável do repositório** `STAGING_DEPLOY=true`: liga o workflow. Sem ela, o deploy não corre.
+
+### DNS (Namecheap → Advanced DNS)
+
+Registos `CNAME` para `staging`, `admin.staging` e `api.staging`, com os destinos que a Vercel e o Railway indicam ao associar cada domínio. O HTTPS é emitido automaticamente por cada fornecedor.
+
+### Supabase
+
+Em Authentication → URL Configuration, acrescentar `https://staging.republica.cv/auth/callback` às Redirect URLs (recuperação de password).
+
+### Manter o projeto Supabase ativo
+
+O plano grátis pausa o projeto após 7 dias sem atividade. Um monitor externo de uptime a consultar `https://api.staging.republica.cv/ready` (que toca na base de dados) a cada poucos minutos mantém-no ativo e avisa se a staging cair.
 
 ## Pipeline (GitHub Actions)
 
