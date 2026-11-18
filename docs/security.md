@@ -24,6 +24,20 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 | Dependências | Dependabot, `pnpm audit`, CodeQL no CI                                                                                                                |
 | Backups      | Supabase diário + `pg_dump` externo semanal; teste de restauro trimestral                                                                             |
 
+### Exceções ao `pnpm audit`
+
+O CI falha com vulnerabilidades `high` ou `critical`. Uma exceção (`pnpm.auditConfig.ignoreGhsas` no `package.json`) só é aceite quando, ao mesmo tempo:
+
+- **não existe versão corrigida**;
+- o risco foi analisado e é desprezável no nosso uso;
+- fica registada aqui, com a data.
+
+O alerta continua aberto no GitHub. **A exceção sai assim que houver correção**, no mesmo PR que atualiza a dependência.
+
+| Aviso                                                                    | Pacote                      | Desde      | Porque é aceitável                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------ | --------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) | `picomatch` ≤ 4.0.7 (ReDoS) | 2026-11-18 | Sem versão corrigida. Chega por ferramentas de desenvolvimento (lint, Vite) e pelo `@parcel/watcher` do `next-intl`, que observa ficheiros. Os padrões vêm sempre da nossa configuração, nunca de quem usa o site, por isso um atacante não consegue enviar o padrão malicioso que o ataque exige |
+
 ## Supabase: cuidados específicos
 
 - **RLS ativo em todas as tabelas, sem políticas para `anon` ou `authenticated`.** Os clientes não acedem às tabelas; só a API o faz, com credenciais de servidor. Mesmo que a publishable key seja extraída de uma app, não dá acesso a dados.
