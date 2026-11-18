@@ -1,5 +1,4 @@
 import { ApiClientError, documentFileUrl } from '@republica/api-client';
-import { formatFileSize } from '@republica/localization';
 import { buttonVariants, Card, ErrorState } from '@republica/ui';
 import { Download, FileClock } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -9,7 +8,7 @@ import { cache } from 'react';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatFileSize } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
 
 export const revalidate = 60;

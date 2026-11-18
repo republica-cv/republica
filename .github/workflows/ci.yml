@@ -38,6 +38,13 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+      # A app móvel não tem "build" no turbo: confirma-se que o Metro a empacota
+      # (pacotes partilhados, traduções, fontes) como iria para o telemóvel.
+      - name: App móvel (pacote Android)
+        run: pnpm --filter @republica/mobile exec expo export --platform android --output-dir "$RUNNER_TEMP/mobile-export"
+        env:
+          EXPO_PUBLIC_API_URL: https://api.teste.invalid
+
   secrets:
     name: Deteção de segredos (gitleaks)
     runs-on: ubuntu-latest

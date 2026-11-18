@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { load } from '@/lib/api';
 import { revokeOtherSessionsAction, revokeSessionAction, signOutAction } from '@/lib/auth/actions';
 import { authedApi, requireMe } from '@/lib/auth/server';
-import { formatDate } from '@/lib/format';
+import { formatDate } from '@republica/localization/format';
 import { describeUserAgent } from '@/lib/user-agent';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/perfil'>) {

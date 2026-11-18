@@ -2,7 +2,7 @@ import type { PlatformStats } from '@republica/validation';
 import { FileText, FolderOpen, MapPin, Newspaper } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { Loaded } from '@/lib/api';
-import { formatNumber } from '@/lib/format';
+import { formatNumber } from '@republica/localization/format';
 
 /**
  * Contagens REAIS vindas da API (especificação §56: nunca números inventados).

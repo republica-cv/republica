@@ -3,7 +3,7 @@ import { StatusBadge } from '@republica/ui';
 import { FileText, MapPin } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatMoney } from '@republica/localization/format';
 
 /** Etiquetas partilhadas (setor e categoria têm fallback "Outro"). */
 export async function contentLabels() {

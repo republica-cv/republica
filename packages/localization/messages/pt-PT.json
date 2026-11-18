@@ -599,5 +599,23 @@
       "available": "Há uma versão nova da REPÚBLICA.",
       "action": "Atualizar"
     }
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Início",
+      "proposals": "Propostas",
+      "agora": "Ágora",
+      "search": "Pesquisa",
+      "profile": "Perfil"
+    },
+    "offline": "Sem ligação à internet. Ligue-se e tente de novo.",
+    "comingSoon": {
+      "title": "Disponível em breve",
+      "agora": "A Ágora chega em breve à app: debates, ideias e sondagens.",
+      "search": "A pesquisa em propostas, notícias e documentos chega em breve à app.",
+      "profile": "Em breve pode entrar na sua conta pela app. Entretanto, use o site."
+    },
+    "proposalNotFound": "Esta proposta não existe ou deixou de estar pública.",
+    "loadMore": "A carregar mais propostas…"
   }
 }

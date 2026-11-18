@@ -42,14 +42,14 @@ Nenhuma tradução é inventada para publicação. As traduções são feitas ou
 
 ## Por plataforma
 
-| Plataforma   | Biblioteca                                                                                |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| Web e admin  | `next-intl`; o idioma vai no URL (`/en/propostas`) para SEO, com `hreflang`               |
-| Desktop      | `i18next` + `react-i18next`                                                               |
-| Mobile       | `i18next` + `expo-localization`                                                           |
-| API          | Mensagens de erro e emails no idioma de `Accept-Language` ou da preferência do utilizador |
-| Notificações | Geradas no servidor no idioma do destinatário                                             |
-| IA           | Responde no idioma da pergunta; as citações mantêm o idioma original do documento         |
+| Plataforma   | Biblioteca                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Web e admin  | `next-intl`; o idioma vai no URL (`/en/propostas`) para SEO, com `hreflang`                                        |
+| Desktop      | `i18next` + `react-i18next`                                                                                        |
+| Mobile       | `use-intl` (o núcleo do `next-intl`: as mesmas mensagens ICU e o mesmo comportamento da web) + `expo-localization` |
+| API          | Mensagens de erro e emails no idioma de `Accept-Language` ou da preferência do utilizador                          |
+| Notificações | Geradas no servidor no idioma do destinatário                                                                      |
+| IA           | Responde no idioma da pergunta; as citações mantêm o idioma original do documento                                  |
 
 A preferência de idioma é sincronizada entre dispositivos ([synchronization.md](synchronization.md)).
 

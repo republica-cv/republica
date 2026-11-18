@@ -599,5 +599,23 @@
       "available": "A new version of REPÚBLICA is available.",
       "action": "Update"
     }
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Home",
+      "proposals": "Proposals",
+      "agora": "Agora",
+      "search": "Search",
+      "profile": "Profile"
+    },
+    "offline": "No internet connection. Connect and try again.",
+    "comingSoon": {
+      "title": "Coming soon",
+      "agora": "The Agora is coming soon to the app: debates, ideas and polls.",
+      "search": "Search across proposals, news and documents is coming soon to the app.",
+      "profile": "You will soon be able to sign in from the app. Meanwhile, please use the website."
+    },
+    "proposalNotFound": "This proposal does not exist or is no longer public.",
+    "loadMore": "Loading more proposals…"
   }
 }
