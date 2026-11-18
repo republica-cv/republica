@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./gateway": "./src/gateway.ts",
     "./supabase": "./src/supabase.ts",
-    "./ssr": "./src/ssr.ts"
+    "./ssr": "./src/ssr.ts",
+    "./native": "./src/native.ts"
   },
   "scripts": {
     "lint": "eslint .",

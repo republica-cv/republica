@@ -105,7 +105,12 @@ export function createSupabaseAuthGateway(client: SupabaseClient): AuthGateway {
         }
         const { data, error } = await auth.mfa.enroll({ factorType: 'totp' });
         if (error) return fail(error);
-        return ok({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret });
+        return ok({
+          factorId: data.id,
+          qrCode: data.totp.qr_code,
+          secret: data.totp.secret,
+          uri: data.totp.uri,
+        });
       }),
 
     verifyTotp: (factorId, code) =>
