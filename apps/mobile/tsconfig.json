@@ -1,8 +1,5 @@
 {
-  "extends": [
-    "@republica/config/tsconfig/base.json",
-    "expo/tsconfig.base"
-  ],
+  "extends": ["@republica/config/tsconfig/base.json", "expo/tsconfig.base"],
   "compilerOptions": {
     "strict": true,
     "noEmit": true,
@@ -10,14 +7,8 @@
     "declarationMap": false,
     "sourceMap": false,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     }
   },
-  "include": [
-    "src",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
-  ]
+  "include": ["src", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

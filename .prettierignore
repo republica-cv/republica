@@ -10,3 +10,6 @@ packages/design-system/src/generated/
 packages/database/src/generated/
 packages/database/prisma/migrations/
 .lighthouseci/
+
+# Gerado pelo Expo a cada arranque.
+apps/mobile/expo-env.d.ts
