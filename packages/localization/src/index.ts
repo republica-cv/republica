@@ -25,4 +25,4 @@ export {
   translatableTexts,
 } from './machine';
 export { PREPARED_LOCALES, translationCoverage, type PreparedLocale } from './prepared';
-export { formatFileSize } from './format';
+export { formatDate, formatFileSize, formatMoney, formatNumber } from './format';

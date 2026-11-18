@@ -1,6 +1,6 @@
 import type { CmsDocument } from '@republica/validation';
 import { Download, FileText } from 'lucide-react';
-import { formatFileSize } from '@republica/localization';
+import { formatFileSize } from '@republica/localization/format';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { UploadFileForm } from './upload-file-form';
 

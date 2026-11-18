@@ -1,4 +1,36 @@
 /**
+ * Formatação no idioma de quem lê, sempre com Intl (nunca à mão — docs/localization.md).
+ * Sem dependências: segura para servidor, navegador e apps nativas
+ * (`@republica/localization/format`).
+ */
+
+/** Data curta ("12 out. 2026"), no fuso de Cabo Verde. */
+export function formatDate(iso: string | null, locale: string): string | null {
+  if (!iso) return null;
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Atlantic/Cape_Verde',
+  }).format(new Date(iso));
+}
+
+export function formatNumber(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale).format(value);
+}
+
+/** Valor monetário compacto ("1,2 M CVE"); null quando não há valor. */
+export function formatMoney(value: string | null, currency: string, locale: string): string | null {
+  if (value === null) return null;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(Number(value));
+}
+
+/**
  * Tamanho de um ficheiro, no idioma de quem lê (Intl, unidades localizadas):
  * menos de 1 MB em kB (mínimo 1 kB), a partir daí em MB com uma casa decimal.
  */

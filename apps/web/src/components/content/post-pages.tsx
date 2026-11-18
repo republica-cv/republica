@@ -8,7 +8,7 @@ import { cache } from 'react';
 import { redirect } from '@/i18n/navigation';
 import { load, serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
-import { formatDate } from '@/lib/format';
+import { formatDate } from '@republica/localization/format';
 import { jsonLd } from '@/lib/json-ld';
 import { pageAlternates, searchParam } from '@/lib/seo';
 import { contentLabels, PostItem, postPath } from './items';

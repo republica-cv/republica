@@ -8,7 +8,7 @@ import { cache } from 'react';
 import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { serverApi } from '@/lib/api';
-import { formatDate, formatMoney, formatNumber } from '@/lib/format';
+import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
 
 export const revalidate = 60;

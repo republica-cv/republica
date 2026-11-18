@@ -4,14 +4,31 @@ Decisão: [ADR-006](architecture-decisions/ADR-006-mobile-expo.md). App em `apps
 
 ## Stack
 
-| Área              | Tecnologia                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Base              | Expo (SDK estável mais recente), Expo Router (rotas por ficheiro, deep links automáticos)                                      |
-| Lógica partilhada | `packages/api`, `validation`, `auth`, `offline`, `localization`, `feature-flags`                                               |
-| UI                | `packages/mobile-ui` + tokens de `design-system`                                                                               |
-| Armazenamento     | `expo-sqlite` (dados), `expo-secure-store` (tokens)                                                                            |
-| Notificações      | `expo-notifications` + Expo Push Service                                                                                       |
-| Outros            | `expo-local-authentication` (biometria opcional), `expo-calendar`, `expo-sharing`, `expo-document-picker`, `expo-image-picker` |
+| Área              | Tecnologia                                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base              | Expo SDK 58 (React Native 0.88, React 19.3), Expo Router (rotas por ficheiro em `src/app`, deep links automáticos)                                             |
+| Lógica partilhada | `api-client` (com TanStack Query), `validation`, `localization` (mensagens e formatação), `design-system` (tokens); depois `auth`, `offline`, `feature-flags`  |
+| UI                | Tokens de `design-system`; componentes em `apps/mobile/src/components` (passam para `packages/mobile-ui` quando estabilizarem ou houver um segundo consumidor) |
+| Armazenamento     | `expo-sqlite` (dados), `expo-secure-store` (tokens)                                                                                                            |
+| Notificações      | `expo-notifications` + Expo Push Service                                                                                                                       |
+| Outros            | `expo-local-authentication` (biometria opcional), `expo-calendar`, `expo-sharing`, `expo-document-picker`, `expo-image-picker`                                 |
+
+## Estado (entrega 1.9a)
+
+- **Tabs:** Início (hero, propostas recentes, números reais da plataforma) · Propostas (lista paginada e detalhe) · Ágora, Pesquisa e Perfil ("disponível em breve").
+- **Estados:** a carregar, erro, vazio e **sem ligação** (com "Tentar novamente"); puxar para atualizar; os dados voltam a ser pedidos quando a rede regressa.
+- **Tema:** claro e escuro conforme o sistema, com as cores, fontes (Sora, Inter, Cormorant, incluídas na app) e espaçamentos da marca. O texto acompanha o tamanho de letra do sistema.
+- **Idioma:** como na web, um telemóvel em inglês abre em inglês; qualquer outra língua abre em português.
+- **Aviso DEMO** fora de produção (`EXPO_PUBLIC_APP_ENV` ≠ `production`).
+- **Fontes das propostas:** só ligações `http(s)` abrem no navegador (nunca outros esquemas).
+
+## Correr no telemóvel (Expo Go)
+
+1. Instalar a app **Expo Go** (App Store ou Play Store). O telemóvel e o computador têm de estar na mesma rede Wi-Fi.
+2. Arrancar a API: `pnpm --filter @republica/api dev` (porta 4000, aceita ligações da rede local).
+3. Arrancar a app: `pnpm --filter @republica/mobile start` e ler o código QR com a câmara (iOS) ou com o Expo Go (Android).
+
+Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000. Para outra API (outra porta, ou a staging), definir `EXPO_PUBLIC_API_URL` em `apps/mobile/.env.local`. Na primeira vez, o Windows pode pedir para permitir o Node.js na rede privada.
 
 ## Navegação
 
@@ -49,4 +66,6 @@ As rotas são as mesmas da web (`/propostas/<slug>`), definidas em `packages/dee
 
 ## Testes
 
-Unitários (Jest + React Native Testing Library) e E2E com **Maestro** (mais leve que Detox; avaliar na Fase 2).
+Unitários com Jest (`jest-expo`) + React Native Testing Library, com as traduções reais (`pnpm --filter @republica/mobile test`). O CI também confirma que o Metro empacota a app. E2E com **Maestro** (mais leve que Detox; avaliar na Fase 2).
+
+Nota: o `jest-expo` localiza os mocks nativos pelo caminho na pilha de chamadas, o que falha em pastas com parênteses (ex.: `ARK7ZION (ESCRITORIO)`). Por isso o `jest.setup.js` faz mock explícito de `expo-constants` e `expo-localization`.

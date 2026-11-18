@@ -2,7 +2,14 @@ import { API_ERROR_CODES, PROPOSAL_STATUSES } from '@republica/validation';
 import { describe, expect, it } from 'vitest';
 import en from '../messages/en.json' with { type: 'json' };
 import ptPT from '../messages/pt-PT.json' with { type: 'json' };
-import { formatFileSize, getMessages, UI_LOCALES } from './index';
+import {
+  formatDate,
+  formatFileSize,
+  formatMoney,
+  formatNumber,
+  getMessages,
+  UI_LOCALES,
+} from './index';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -58,5 +65,19 @@ describe('formatFileSize', () => {
     expect(formatFileSize(38 * 1024, 'en')).toBe('38 kB');
     expect(formatFileSize(1_258_291, 'pt-PT')).toBe('1,2 MB');
     expect(formatFileSize(1_258_291, 'en')).toBe('1.2 MB');
+  });
+});
+
+describe('formatDate, formatNumber, formatMoney', () => {
+  it('datas no fuso de Cabo Verde (meia-noite UTC ainda é o dia anterior na Praia)', () => {
+    expect(formatDate('2026-03-01T00:30:00Z', 'en')).toBe('Feb 28, 2026');
+    expect(formatDate(null, 'pt-PT')).toBeNull();
+  });
+
+  it('números e valores no idioma de quem lê; sem valor, sem texto', () => {
+    expect(formatNumber(1234567, 'en')).toBe('1,234,567');
+    // O Intl separa a moeda com um espaço não separável.
+    expect(formatMoney('1500000', 'CVE', 'en')).toMatch(/^CVE\s1\.5M$/);
+    expect(formatMoney(null, 'CVE', 'pt-PT')).toBeNull();
   });
 });
