@@ -24,7 +24,7 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | ✅ 1.7f | Ficheiros dos documentos: carregar e descarregar (Supabase Storage via API, URL assinado)                 | Ficheiro carregado no painel e descarregado no site              |
 | ✅ 1.8  | PWA: manifest, service worker, fallback offline, indicador online/offline                                 | Instalável; conteúdo guardado abre sem rede                      |
 | ✅ 1.9a | Mobile: 5 tabs, tema da marca, traduções, Início e Propostas (lista e detalhe), deep links `republica://` | Corre num telemóvel real (Expo Go)                               |
-| 1.9b    | Mobile: login com MFA e Perfil (tokens no armazenamento seguro)                                           | Login de ponta a ponta num telemóvel real                        |
+| ✅ 1.9b | Mobile: login com MFA e Perfil (tokens no armazenamento seguro)                                           | Login de ponta a ponta num telemóvel real                        |
 | 1.9c    | Mobile: links universais `https://republica.cv/…` (depois da staging e das contas Apple/Google)           | Uma ligação do site abre a app                                   |
 | 1.10    | Shell desktop: sidebar, command palette, login, propostas                                                 | Instalador Windows gerado                                        |
 | 1.11    | Sincronização inicial: preferências e itens guardados                                                     | Guardar na web → aparece no mobile                               |
