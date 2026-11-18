@@ -10,7 +10,7 @@ export function ComingSoon({
   message,
 }: {
   icon: LucideIcon;
-  message: 'agora' | 'search' | 'profile';
+  message: 'agora' | 'search';
 }) {
   const t = useTranslations('mobile.comingSoon');
   const { colors } = useTheme();

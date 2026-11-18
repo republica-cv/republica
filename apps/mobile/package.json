@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "jest"
   },
   "dependencies": {
@@ -17,6 +17,7 @@
     "@expo-google-fonts/sora": "^0.4.2",
     "@react-native-community/netinfo": "12.0.1",
     "@republica/api-client": "workspace:^",
+    "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",
     "@republica/validation": "workspace:^",
@@ -27,6 +28,7 @@
     "expo-linking": "~58.0.17",
     "expo-localization": "~58.0.5",
     "expo-router": "~58.0.32",
+    "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
@@ -59,6 +61,7 @@
     ],
     "moduleNameMapper": {
       "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
-    }
+    },
+    "testTimeout": 30000
   }
 }

@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from '@/i18n';
+import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -63,13 +64,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <I18nProvider>
-          <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors['bg-primary'] },
-            }}
-          />
+          <SessionProvider>
+            <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors['bg-primary'] },
+              }}
+            />
+          </SessionProvider>
         </I18nProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

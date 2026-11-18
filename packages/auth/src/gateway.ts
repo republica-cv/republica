@@ -40,6 +40,8 @@ export interface TotpEnrollment {
   qrCode: string;
   /** Segredo para introdução manual na aplicação autenticadora. */
   secret: string;
+  /** Endereço otpauth:// (no telemóvel, abre diretamente a aplicação autenticadora). */
+  uri: string;
 }
 
 export interface AuthGateway {

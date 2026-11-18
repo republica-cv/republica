@@ -22,6 +22,16 @@ Decisão: [ADR-006](architecture-decisions/ADR-006-mobile-expo.md). App em `apps
 - **Aviso DEMO** fora de produção (`EXPO_PUBLIC_APP_ENV` ≠ `production`).
 - **Fontes das propostas:** só ligações `http(s)` abrem no navegador (nunca outros esquemas).
 
+## Sessão (entrega 1.9b)
+
+- **Fluxo igual ao da web:** email e password → código da aplicação autenticadora (se a conta tiver MFA) → ativação obrigatória do MFA (se o papel o exigir) → Perfil. Validação local com os mesmos esquemas da API; erros com as mensagens `auth.errors.*`.
+- **Fornecedor atrás do adaptador** (ADR-004): `@republica/auth/native` cria a `AuthGateway`; a app nunca chama o Supabase diretamente e só usa a chave publicável.
+- **Tokens no Keychain/Keystore** (`expo-secure-store`), só neste dispositivo e com o telemóvel desbloqueado (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); a sessão é guardada em partes, por causa do limite de tamanho por valor.
+- **Renovação do token só com a app em primeiro plano.** Se a sessão terminar noutro lado (revogada no site), a app volta ao ecrã de entrada e apaga da memória os dados da conta.
+- **Ativação do MFA no telemóvel:** o botão abre a aplicação autenticadora (`otpauth://`), e a chave também pode ser introduzida à mão.
+- **Perfil:** nome, concelho, papéis, estado do MFA e "Terminar sessão". A gestão de sessões e a recuperação de password fazem-se no site.
+- **Configuração:** `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` vêm do `.env.local` da raiz em desenvolvimento (`app.config.ts` lê só estas duas) ou de `EXPO_PUBLIC_SUPABASE_URL`/`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` nas builds.
+
 ## Correr no telemóvel (Expo Go)
 
 1. Instalar a app **Expo Go** (App Store ou Play Store). O telemóvel e o computador têm de estar na mesma rede Wi-Fi.

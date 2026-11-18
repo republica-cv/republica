@@ -1,0 +1,12 @@
+{
+  "extends": "@republica/config/tsconfig/node.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["app.config.ts"]
+}

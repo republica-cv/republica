@@ -612,10 +612,16 @@
     "comingSoon": {
       "title": "Coming soon",
       "agora": "The Agora is coming soon to the app: debates, ideas and polls.",
-      "search": "Search across proposals, news and documents is coming soon to the app.",
-      "profile": "You will soon be able to sign in from the app. Meanwhile, please use the website."
+      "search": "Search across proposals, news and documents is coming soon to the app."
     },
     "proposalNotFound": "This proposal does not exist or is no longer public.",
-    "loadMore": "Loading more proposals…"
+    "loadMore": "Loading more proposals…",
+    "enroll": {
+      "step1": "1. Tap the button to add REPÚBLICA to your authenticator app. If it does not open, enter the key manually.",
+      "openApp": "Open in the authenticator app"
+    },
+    "manageOnWeb": "Manage sessions and security on the website",
+    "authUnavailable": "Sign-in is not available in this version of the app.",
+    "forgotOnWeb": "Forgot your password? Recover it on the website."
   }
 }

@@ -3,11 +3,19 @@ import type { UiLocale } from '@republica/localization/locales';
 import { useMemo } from 'react';
 import { useLocale } from 'use-intl';
 import { config } from './config';
+import { useSession } from './session';
 
-/** Cliente da API no idioma da interface (conteúdo e mensagens de erro). */
+/**
+ * Cliente da API no idioma da interface, com o token da sessão quando existe
+ * (a API decide sempre o que cada pedido pode ver ou fazer).
+ */
 export function useApi() {
   const locale = useLocale() as UiLocale;
-  return useMemo(() => createApiClient({ baseUrl: config.apiUrl, locale }), [locale]);
+  const { getAccessToken } = useSession();
+  return useMemo(
+    () => createApiClient({ baseUrl: config.apiUrl, locale, getAccessToken }),
+    [locale, getAccessToken],
+  );
 }
 
 /** O pedido falhou por falta de rede (e não por um erro da API). */
