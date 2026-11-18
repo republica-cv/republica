@@ -1,0 +1,71 @@
+name: Deploy staging
+
+# Depois do CI verde no main: migrações → API (Railway) → verificação.
+# A web e o painel são publicados pela integração Git da Vercel (cada merge no main).
+# Desligado até existir o ambiente: variável do repositório STAGING_DEPLOY=true
+# e secrets no environment "staging" do GitHub (docs/deployment.md#staging).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: Migrações e API (Railway)
+    # Só um push ao main deste repositório (um fork com uma branch "main" não dispara
+    # o deploy nem chega aos secrets).
+    if: >-
+      vars.STAGING_DEPLOY == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: https://api.staging.republica.cv/health
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # O commit que passou no CI (não o mais recente do main).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Antes da API nova: as migrações são compatíveis com a versão anterior (expand → contract).
+      - name: Migrações (prisma migrate deploy)
+        run: pnpm db:deploy
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+
+      - name: Deploy da API
+        run: npx -y @railway/cli@5.75.0 up --ci --service api --environment staging
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+      - name: Verificação (a API responde e chega à base de dados)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS https://api.staging.republica.cv/ready; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::A API de staging não ficou pronta em 5 minutos."
+          exit 1
