@@ -89,7 +89,7 @@ O cursor é a hora do servidor tirada **antes** das leituras: o que mudar durant
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /auth/register` | Público. `{ email, displayName, locale, acceptTerms: true, captchaToken }` → **sempre** `202 { status: "check_email" }`, exista ou não a conta. CAPTCHA inválido: `400` em `captchaToken`. Sem Turnstile, SMTP ou chave do fornecedor (staging/produção): `503` |
 
-Limites: 5 pedidos por hora por IP (`429`) e 3 emails por hora por endereço (acima disso, a mesma resposta sem enviar nada). A ligação do email abre `/auth/confirmar` na web, onde se escolhe a password.
+Limites: 5 pedidos por hora por IP (`429`) e 3 emails por hora por endereço (acima disso, a mesma resposta sem enviar nada). A ligação do email abre `/confirmar-email` na web: a conta só é confirmada quando a pessoa carrega no botão (os antivírus de email que abrem ligações não gastam o token), e a seguir escolhe a password.
 
 ## Feature flags (entrega 1.12)
 

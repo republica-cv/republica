@@ -38,8 +38,8 @@ describe.skipIf(!configured)('registo (integração)', () => {
     });
   const tokenOf = (message: EmailMessage | undefined) =>
     new URL(
-      /https?:\/\/\S+token_hash\S+/.exec(message?.text ?? '')?.[0] ?? 'http://x',
-    ).searchParams.get('token_hash');
+      /https?:\/\/\S+confirmar-email\S+/.exec(message?.text ?? '')?.[0] ?? 'http://x',
+    ).searchParams.get('token');
   /** Como a web fará na ligação do email (verifyOtp com o token_hash). */
   const verify = (tokenHash: string) =>
     fetch(`${url}/auth/v1/verify`, {

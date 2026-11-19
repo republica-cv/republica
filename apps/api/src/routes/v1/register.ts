@@ -155,10 +155,10 @@ export const registerRoutes: FastifyPluginAsyncZod<{
         throw error;
       }
 
-      const link = new URL('/auth/confirmar', publicWebUrl);
-      link.searchParams.set('token_hash', result.tokenHash);
-      link.searchParams.set('type', 'signup');
-      if (locale === 'en') link.searchParams.set('locale', 'en');
+      // A página só confirma quando a pessoa carrega no botão: os antivírus de email que
+      // abrem as ligações não gastam o token (que só serve uma vez).
+      const link = new URL(`${publicWebUrl}${localePath}/confirmar-email`);
+      link.searchParams.set('token', result.tokenHash);
       await send(confirmSignupEmail(locale, address, link.toString()));
       return done();
 

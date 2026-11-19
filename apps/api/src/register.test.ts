@@ -107,9 +107,7 @@ describe('POST /api/v1/auth/register', () => {
     const [message] = sent;
     expect(message?.to).toBe('ana@exemplo.cv');
     expect(message?.subject).toBe('Confirme o seu email na REPÚBLICA');
-    expect(message?.text).toContain(
-      'https://republica.test/auth/confirmar?token_hash=tok123&type=signup',
-    );
+    expect(message?.text).toContain('https://republica.test/confirmar-email?token=tok123');
     // Nada escrito no formulário entra no email (nem escapado).
     expect(`${message?.text}${message?.html}`).not.toMatch(/Ana|script/);
   });
@@ -121,7 +119,7 @@ describe('POST /api/v1/auth/register', () => {
     expect(writes).toEqual([]);
     expect(sent[0]?.subject).toBe('Já tem conta na REPÚBLICA');
     expect(sent[0]?.text).toContain('https://republica.test/recuperar-password');
-    expect(sent[0]?.text).not.toContain('token_hash');
+    expect(sent[0]?.text).not.toContain('confirmar-email');
   });
 
   it('em inglês: emails e ligações em inglês', async () => {
@@ -129,6 +127,9 @@ describe('POST /api/v1/auth/register', () => {
     await register(await app(), { ...body, locale: 'en' });
     expect(sent[0]?.subject).toBe('You already have a REPÚBLICA account');
     expect(sent[0]?.text).toContain('https://republica.test/en/entrar');
+    outcome = { kind: 'created', userId: 'u2', tokenHash: 'tok456' };
+    await register(await app(), { ...body, email: 'outra@x.cv', locale: 'en' });
+    expect(sent[1]?.text).toContain('https://republica.test/en/confirmar-email?token=tok456');
   });
 
   it('CAPTCHA inválido ou em falta: 400 no campo, sem criar nada', async () => {

@@ -29,7 +29,7 @@ Opção 3.
   5. Envia o email de confirmação **pelo nosso fornecedor (SMTP)**.
 - **A resposta é sempre a mesma** (`202 check_email`), exista ou não uma conta. Se já existir uma conta confirmada, o email diz-o e aponta para entrar ou recuperar a password. Nunca envia outra ligação de confirmação.
 - **Nenhum dado do formulário entra no email** (nem o nome). O registo não serve para enviar mensagens a terceiros.
-- A ligação do email abre a web (`/auth/confirmar`). A web confirma o email (`verifyOtp`) e pede a password. **Só quem controla a caixa de correio escolhe a password.**
+- A ligação do email abre a web (`/confirmar-email`). A confirmação (`verifyOtp`) só acontece quando a pessoa carrega no botão: os antivírus de email que abrem as ligações automaticamente não gastam o token, que só serve uma vez. A seguir, a web pede a password. **Só quem controla a caixa de correio escolhe a password.**
 - Pedir de novo com uma conta ainda por confirmar gera uma ligação nova, e a anterior deixa de valer.
 - Se a BD falhar depois de criar a conta no fornecedor, a conta é apagada no fornecedor (não ficam contas sem perfil).
 - **O registo público direto no Supabase fica desligado** (_Authentication → Sign In / Providers → Allow new users to sign up_). Sem isto, a chave pública permitiria contornar o Turnstile e os limites.
