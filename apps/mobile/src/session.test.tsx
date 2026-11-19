@@ -2,9 +2,11 @@ import type { AuthResult, MfaStatus } from '@republica/auth/gateway';
 import type { NativeAuthGateway } from '@republica/auth/native';
 import { describe, expect, it, jest } from '@jest/globals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { SignInForm, VerifyForm } from '@/components/auth-forms';
+import { SavedList, SaveButton } from '@/components/saved';
+import { SavedProvider } from '@/lib/saved';
 import { secureStorage } from '@/lib/secure-storage';
 import { SessionProvider, useSession } from '@/lib/session';
 import { renderWithIntl } from '@/test-utils';
@@ -67,6 +69,11 @@ async function renderSession(gateway: NativeAuthGateway) {
   );
 }
 
+jest.mock('expo-router', () => ({
+  Link: ({ children }: { children: unknown }) => children,
+  useRouter: () => ({ push: jest.fn() }),
+}));
+
 describe('armazenamento seguro', () => {
   it('guarda sessões grandes em partes (limite do SecureStore) e apaga tudo ao sair', async () => {
     const big = 'x'.repeat(5000);
@@ -124,5 +131,68 @@ describe('login', () => {
     await fireEvent.changeText(screen.getByLabelText('Código de 6 dígitos'), '123 456');
     await fireEvent.press(screen.getByRole('button', { name: 'Verificar' }));
     expect(gateway.verifyTotp).toHaveBeenLastCalledWith('f0', '123456');
+  });
+});
+
+describe('guardados', () => {
+  const PROPOSAL_ID = '00000000-0000-4000-8000-0000000000aa';
+  const target = {
+    targetType: 'proposal' as const,
+    targetId: PROPOSAL_ID,
+    title: '[DEMO] Água para todos',
+    slug: 'agua-para-todos',
+  };
+
+  it('Guardar marca logo, envia à API e aparece na lista com o estado da sincronização', async () => {
+    const calls: string[] = [];
+    const respond = (body: unknown, status = 200) => ({
+      ok: status < 400,
+      status,
+      headers: { get: () => null },
+      json: async () => body,
+    });
+    globalThis.fetch = jest.fn(async (input: unknown, init?: { method?: string }) => {
+      const url = new URL(String(input));
+      calls.push(`${init?.method ?? 'GET'} ${url.pathname}`);
+      if (url.pathname.startsWith('/api/v1/me/saved/')) {
+        return respond({ ...target, savedAt: '2026-11-19T10:00:00.000Z' });
+      }
+      if (url.pathname === '/api/v1/sync/changes') {
+        return respond({
+          cursor: '2026-11-19T10:00:01.000Z',
+          preferences: null,
+          saved: { upserts: [], deletes: [] },
+        });
+      }
+      return respond(
+        { error: { code: 'NOT_FOUND', message: 'x', details: [], requestId: 't' } },
+        404,
+      );
+    }) as unknown as typeof fetch;
+
+    const gateway = fakeGateway({
+      getAccessToken: async () => 'token',
+      mfaStatus: async () => ok(aal('aal2', 'aal2')),
+    });
+    await renderWithIntl(
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionProvider
+          gateway={gateway}
+          fetchMe={async () => ({ mfa: { required: false, aal: 'aal2' } })}
+        >
+          <SavedProvider>
+            <SaveButton item={target} />
+            <SavedList />
+          </SavedProvider>
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText(/Ainda não guardou nada/)).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByRole('button', { name: 'Guardado' })).toBeTruthy();
+    expect(await screen.findByText('[DEMO] Água para todos')).toBeTruthy();
+    await waitFor(() => expect(calls).toContain(`PUT /api/v1/me/saved/proposal/${PROPOSAL_ID}`));
+    expect(await screen.findByText('Sincronizado')).toBeTruthy();
   });
 });

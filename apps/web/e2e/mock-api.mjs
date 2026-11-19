@@ -268,6 +268,54 @@ function handle(pathname, searchParams) {
   return undefined;
 }
 
+/**
+ * Itens guardados (como a API real: só conteúdo conhecido e público; guardar e retirar
+ * idempotentes), por utilizador. Só propostas, que é o que os E2E guardam.
+ */
+const savedByUser = new Map();
+const SAVED_PATH = new RegExp(
+  '^/api/v1/me/saved(?:/(proposal|post|document)/([0-9a-f-]{36}))?' + '$',
+);
+function handleSaved(method, pathname, headers) {
+  const m = SAVED_PATH.exec(pathname);
+  if (!m) return undefined;
+  const current = sessionOf(headers);
+  if (!current)
+    return {
+      status: 401,
+      body: { error: { code: 'UNAUTHORIZED', message: 'x', details: [], requestId: 'e2e' } },
+    };
+  const mine = savedByUser.get(current.user.email) ?? new Map();
+  savedByUser.set(current.user.email, mine);
+  const [, targetType, targetId] = m;
+  if (method === 'GET' && !targetType)
+    return { status: 200, body: { data: [...mine.values()].reverse() } };
+  if (!targetType) return undefined;
+  if (method === 'PUT') {
+    const p = proposals.find((x) => x.id === targetId);
+    if (targetType !== 'proposal' || !p) {
+      return {
+        status: 404,
+        body: { error: { code: 'NOT_FOUND', message: 'x', details: [], requestId: 'e2e' } },
+      };
+    }
+    const item = {
+      targetType,
+      targetId,
+      title: p.title,
+      slug: p.slug,
+      savedAt: new Date().toISOString(),
+    };
+    mine.set(targetId, item);
+    return { status: 200, body: item };
+  }
+  if (method === 'DELETE') {
+    mine.delete(targetId);
+    return { status: 204, body: null };
+  }
+  return undefined;
+}
+
 /** Corpo do pedido: JSON (quando o é) e os bytes em bruto (ficheiros multipart). */
 async function readBody(req) {
   const chunks = [];
@@ -302,6 +350,7 @@ createServer(async (req, res) => {
   }
   const auth =
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
+    handleSaved(method, pathname, req.headers) ??
     handleMe(method, pathname, req.headers) ??
     handleCms(method, pathname, searchParams, req.headers, payload, raw);
   if (auth) {

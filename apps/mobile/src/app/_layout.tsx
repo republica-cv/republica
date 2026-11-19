@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from '@/i18n';
+import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/theme';
 
@@ -65,13 +66,15 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <I18nProvider>
           <SessionProvider>
-            <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors['bg-primary'] },
-              }}
-            />
+            <SavedProvider>
+              <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors['bg-primary'] },
+                }}
+              />
+            </SavedProvider>
           </SessionProvider>
         </I18nProvider>
       </QueryClientProvider>

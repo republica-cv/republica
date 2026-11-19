@@ -13,6 +13,19 @@ jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: nu
 // nativos pelo caminho na pilha de chamadas, que falha em pastas com parênteses.)
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'pt-PT' }] }));
 
+// SQLite (kv-store dos guardados) simulado em memória.
+jest.mock('expo-sqlite/kv-store', () => {
+  const data = new Map();
+  return {
+    __esModule: true,
+    default: {
+      getItem: async (key) => data.get(key) ?? null,
+      setItem: async (key, value) => void data.set(key, value),
+      removeItem: async (key) => void data.delete(key),
+    },
+  };
+});
+
 // Keychain/Keystore simulado em memória (o limite de tamanho por valor é verificado).
 jest.mock('expo-secure-store', () => {
   const store = new Map();

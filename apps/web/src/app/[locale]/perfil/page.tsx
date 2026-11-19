@@ -23,6 +23,8 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
   const t = await getTranslations('account');
   const api = await authedApi(locale);
   const sessions = await load(async () => (await api.me.sessions.list()).data);
+  const saved = await load(async () => (await api.me.saved.list()).data);
+  const ts = await getTranslations('saved');
   const mfaOn = me.mfa.aal === 'aal2';
   const others = sessions.ok ? sessions.data.filter((s) => !s.current).length : 0;
 
@@ -139,6 +141,37 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
                 {t('sessions.revokeOthers')}
               </Button>
             </form>
+          )}
+        </section>
+      </Card>
+
+      <Card className="p-5">
+        <section aria-labelledby="sec-guardados" className="flex flex-col gap-3">
+          <h2 id="sec-guardados" className="font-heading text-h5 text-fg">
+            {ts('title')}
+          </h2>
+          {!saved.ok ? (
+            <ErrorState message={ts('unavailable')} />
+          ) : saved.data.length === 0 ? (
+            <p className="text-body-sm text-fg-muted">{ts('empty')}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {saved.data.map((item) => (
+                <li key={`${item.targetType}:${item.targetId}`} className="text-body-sm">
+                  {item.targetType === 'proposal' ? (
+                    <Link href={`/propostas/${item.slug}`} className="text-link underline">
+                      {item.title}
+                    </Link>
+                  ) : item.targetType === 'document' ? (
+                    <Link href={`/documentos/${item.slug}`} className="text-link underline">
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </Card>

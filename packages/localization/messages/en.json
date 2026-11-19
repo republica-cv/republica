@@ -637,5 +637,20 @@
     "selectProposal": "Choose a proposal from the list to see the details.",
     "openWeb": "Open the website",
     "moreOnWeb": "The other sections are coming soon to the app. Meanwhile, they are on the website."
+  },
+  "saved": {
+    "save": "Save",
+    "saved": "Saved",
+    "title": "Saved",
+    "empty": "You have not saved anything yet. Use \"Save\" on a proposal to find it here, on all your devices.",
+    "signInToSave": "Sign in to save.",
+    "unavailable": "Could not load your saved items.",
+    "status": {
+      "idle": "Synced",
+      "syncing": "Syncing…",
+      "pending": "{count, plural, one {# action to send} other {# actions to send}}",
+      "offline": "Offline: {count, plural, =0 {no pending actions} one {# pending action} other {# pending actions}}",
+      "error": "Sync error. Tap to try again."
+    }
   }
 }
