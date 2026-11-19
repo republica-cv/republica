@@ -1,9 +1,18 @@
 import { cn } from '@republica/ui';
 import { Link } from '@tanstack/react-router';
-import { ExternalLink, FileText, House, Search, type LucideIcon } from 'lucide-react';
+import {
+  ExternalLink,
+  FileText,
+  House,
+  LogIn,
+  Search,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { config } from '@/lib/config';
 import { openExternal } from '@/lib/external';
+import { useSession } from '@/lib/session';
 
 /** Secções já disponíveis na app de desktop (as restantes estão no site). */
 export const NAV: readonly {
@@ -21,6 +30,12 @@ const itemClass =
 /** Sidebar navy persistente (ADR-011), com a paleta de comandos e a ligação ao site. */
 export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const t = useTranslations();
+  const { status } = useSession();
+  // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.
+  const account =
+    status === 'signedIn'
+      ? { to: '/perfil' as const, label: t('nav.profile'), icon: UserRound }
+      : { to: '/entrar' as const, label: t('auth.signIn.title'), icon: LogIn };
   return (
     <aside className="flex w-64 shrink-0 flex-col gap-6 overflow-y-auto bg-sidebar px-4 py-6">
       <Link to="/" className="flex items-center gap-3 rounded-md px-2">
@@ -77,6 +92,20 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
           ))}
         </ul>
       </nav>
+
+      {status !== 'unavailable' && (
+        <Link
+          to={account.to}
+          className={cn(itemClass, 'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg')}
+          activeProps={{
+            'aria-current': 'page',
+            className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
+          }}
+        >
+          <account.icon aria-hidden className="size-5 shrink-0" />
+          {account.label}
+        </Link>
+      )}
 
       <div className="rounded-lg border border-white/10 bg-white/5 p-4">
         <p className="text-body-sm text-sidebar-fg-muted">{t('desktop.moreOnWeb')}</p>

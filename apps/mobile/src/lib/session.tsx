@@ -1,10 +1,6 @@
-import type {
-  AuthErrorCode,
-  AuthGateway,
-  AuthResult,
-  TotpEnrollment,
-} from '@republica/auth/gateway';
+import type { AuthErrorCode, AuthResult, TotpEnrollment } from '@republica/auth/gateway';
 import { createNativeAuthGateway, type NativeAuthGateway } from '@republica/auth/native';
+import { resolveSessionStatus, type SessionStatus } from '@republica/auth/session';
 import { createApiClient } from '@republica/api-client';
 import type { Me } from '@republica/validation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,22 +19,10 @@ import { secureStorage } from './secure-storage';
 
 /**
  * Sessão da app (ADR-004): o fornecedor fica atrás da AuthGateway; os tokens vivem no
- * Keychain/Keystore. O fluxo é o da web: login → código do segundo fator (se a conta o
- * tiver) → ativação obrigatória do MFA (se o papel o exigir) → sessão aberta.
+ * Keychain/Keystore. Estados e fluxo partilhados com a desktop (@republica/auth/session).
  * Quem decide o acesso é sempre a API.
  */
-export type SessionStatus =
-  | 'loading'
-  /** Esta versão da app não tem o login configurado. */
-  | 'unavailable'
-  | 'signedOut'
-  /** Falta o código da aplicação autenticadora. */
-  | 'needsCode'
-  /** O papel exige verificação em dois passos e ainda não está ativa. */
-  | 'needsEnroll'
-  | 'signedIn'
-  /** Não foi possível confirmar a sessão (ex.: sem rede). */
-  | 'error';
+export type { SessionStatus };
 
 type Outcome = AuthErrorCode | null;
 
@@ -51,21 +35,6 @@ export interface Session {
   confirmEnroll(factorId: string, code: string): Promise<Outcome>;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
-}
-
-/** Estado da sessão a partir do fornecedor e do /me (papéis que exigem MFA). */
-export async function resolveStatus(
-  gateway: AuthGateway,
-  fetchMe: (token: string) => Promise<Pick<Me, 'mfa'> | null>,
-): Promise<SessionStatus> {
-  const token = await gateway.getAccessToken();
-  if (!token) return 'signedOut';
-  const mfa = await gateway.mfaStatus();
-  if (!mfa.ok) return mfa.error === 'NO_SESSION' ? 'signedOut' : 'error';
-  if (mfa.data.current === 'aal1' && mfa.data.next === 'aal2') return 'needsCode';
-  const me = await fetchMe(token);
-  if (me?.mfa.required && mfa.data.factors.length === 0) return 'needsEnroll';
-  return 'signedIn';
 }
 
 const defaultGateway: NativeAuthGateway | null =
@@ -102,7 +71,7 @@ export function SessionProvider({
 
   const refresh = useCallback(async () => {
     if (!gateway) return;
-    setStatus(await resolveStatus(gateway, fetchMe));
+    setStatus(await resolveSessionStatus(gateway, fetchMe));
   }, [gateway, fetchMe]);
 
   /** Sem sessão: nada da conta fica em memória. */
@@ -113,7 +82,7 @@ export function SessionProvider({
 
   useEffect(() => {
     if (!gateway) return;
-    void resolveStatus(gateway, fetchMe).then(setStatus);
+    void resolveSessionStatus(gateway, fetchMe).then(setStatus);
     const stop = gateway.onSignedOut(forget);
     gateway.setForeground(AppState.currentState === 'active');
     const sub = AppState.addEventListener('change', (s) => gateway.setForeground(s === 'active'));

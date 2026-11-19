@@ -15,7 +15,7 @@ Decisão: [ADR-005](architecture-decisions/ADR-005-desktop-tauri-spa.md). App em
 
 A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS e WebKitGTK no Linux. Por isso testam-se as três.
 
-## Estado (entrega 1.10a)
+## Estado (entregas 1.10a e 1.10b)
 
 - **Janela:** sidebar navy (Início, Propostas), paleta de comandos (`Ctrl+K`: páginas e propostas pelo título), "saltar para o conteúdo" e ligação ao site para as restantes secções.
 - **Início:** hero, propostas recentes e números reais da plataforma (sem a secção se a API falhar).
@@ -24,13 +24,15 @@ A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS 
 - **Marca:** tema claro/escuro do sistema, tokens e fontes (`@fontsource`, incluídas na app) iguais aos da web; traduções com `use-intl` (as mesmas mensagens).
 - **Rotas por hash** (`#/propostas/…`): a WebView serve só o `index.html`.
 - **Camada nativa mínima:** só a janela e o plugin `opener` (ligações `https` no navegador do sistema). CSP com `connect-src` limitado às APIs local, de staging e de produção.
-- **Login:** entrega 1.10b (tokens no Credential Manager do Windows / keychain).
+- **Login (1.10b):** o fluxo da web e do mobile (estados partilhados em `@republica/auth/session`): email e password → código TOTP → ativação obrigatória do MFA (código QR, lido com o telemóvel) → Perfil. Sidebar com "Entrar" ou "Perfil".
+- **Tokens no cofre do sistema** (Gestor de Credenciais do Windows, Keychain, Secret Service) através de três comandos Rust (`src-tauri/src/secure_store.rs`). Só aceitam chaves da sessão (`sb-…`) e valores pequenos, e só a janela principal os pode usar (permissões declaradas em `build.rs` e concedidas na capability). A sessão vai em partes (`@republica/auth/chunked-storage`). Fora do Tauri (só `vite dev` no navegador), a sessão fica na memória do separador, nunca no `localStorage`.
+- **CSP gerada por build** (`scripts/tauri-config.mjs`): o `connect-src` tem só a API e o Supabase dessa build, a partir das variáveis de ambiente (nenhum domínio escrito no código). Use `pnpm tauri:dev` e `pnpm tauri:build`.
 
 ## Correr e compilar
 
 - **Pré-requisitos (uma vez):** Rust (`rustup`), Visual Studio Build Tools com C++ e WebView2 (já incluído no Windows 11).
-- **Desenvolvimento:** `pnpm --filter @republica/desktop tauri dev` (abre a janela; a API local na porta 4000).
-- **Instalador:** `pnpm --filter @republica/desktop tauri build` → `apps/desktop/src-tauri/target/release/bundle/` (`msi/` e `nsis/`). Endereços no build: `VITE_API_URL`, `VITE_WEB_URL`, `VITE_APP_ENV`.
+- **Desenvolvimento:** `pnpm --filter @republica/desktop tauri:dev` (abre a janela; a API local na porta 4000).
+- **Instalador:** `pnpm --filter @republica/desktop tauri:build` → `apps/desktop/src-tauri/target/release/bundle/` (`msi/` e `nsis/`). Endereços no build: `VITE_API_URL`, `VITE_WEB_URL`, `VITE_APP_ENV`, `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (em desenvolvimento, as duas últimas vêm do `.env.local` da raiz). No CI, as do Supabase vêm das variáveis do repositório `STAGING_SUPABASE_URL` e `STAGING_SUPABASE_PUBLISHABLE_KEY`.
 - **CI:** o workflow `desktop.yml` gera os instaladores Windows quando a app ou os packages mudam (artefacto `republica-desktop-windows`). Sem assinatura de código por enquanto: o Windows mostra o aviso "editor desconhecido".
 
 ## Experiência desktop

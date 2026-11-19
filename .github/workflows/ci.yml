@@ -63,7 +63,8 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
 
       - name: Analisar o repositório
-        run: ./gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
+        # --verbose mostra ficheiro, linha e regra de cada ocorrência; --redact esconde o valor.
+        run: ./gitleaks git . --config .gitleaks.toml --redact --verbose --no-banner --exit-code 1
 
   web:
     name: Web e admin (E2E + Lighthouse)

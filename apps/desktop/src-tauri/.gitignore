@@ -2,3 +2,6 @@
 # will have compiled files and executables
 /target/
 /gen/schemas
+
+# CSP gerada por build (scripts/tauri-config.mjs)
+/tauri.generated.conf.json

@@ -19,6 +19,16 @@ tauri = { version = "2.12.7", features = [] }
 # Ligações externas abrem no navegador do sistema (nunca dentro da app).
 tauri-plugin-opener = "2"
 
+# Cofre do sistema para a sessão (src/secure_store.rs).
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6", features = ["linux-native-sync-persistent", "crypto-rust"] }
+
 [profile.release]
 # Instalador mais pequeno e sem informação de depuração.
 codegen-units = 1
