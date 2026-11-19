@@ -102,6 +102,16 @@ O email "recuperar password" leva o utilizador de volta ao site. O Supabase só 
    - `https://republica.cv/auth/callback` (produção; pode ficar já)
 4. **Save**.
 
+## Passo 7b — Desligar o registo direto (contas só pela API)
+
+As contas novas são criadas pela API, com CAPTCHA e limites ([ADR-016](architecture-decisions/ADR-016-registo-de-contas.md)). Com o registo direto ligado, qualquer pessoa podia criar contas com a chave pública e contornar essas proteções.
+
+1. No painel: **Authentication → Sign In / Providers**.
+2. Desligar **Allow new users to sign up**.
+3. **Save changes**.
+
+O login, a recuperação de password e o registo pela API continuam a funcionar.
+
 ## Passo 8 — Armazenamento de ficheiros (PDFs dos documentos)
 
 Os PDFs ficam num espaço **privado**: ninguém os abre diretamente. A API entrega-os só quando o documento está publicado, através de ligações temporárias (5 minutos).

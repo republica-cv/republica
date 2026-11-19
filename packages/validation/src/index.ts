@@ -8,3 +8,4 @@ export * from './roles';
 export * from './cms';
 export * from './sync';
 export * from './feature-flags';
+export * from './registration';

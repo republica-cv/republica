@@ -66,11 +66,15 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `GOOGLE_TRANSLATE_API_KEY`                                                                  |  ✓  |     |        | opcional (sem ela, os idiomas automáticos mostram o português)    |
 | `CORS_ORIGINS`                                                                              |  ✓  |     |        | `https://staging.republica.cv,https://admin.staging.republica.cv` |
 | `TRUST_PROXY`                                                                               |  ✓  |     |        | `true`                                                            |
-| `PUBLIC_WEB_URL`                                                                            |     |  ✓  |   ✓    | `https://staging.republica.cv`                                    |
+| `PUBLIC_WEB_URL`                                                                            |  ✓  |  ✓  |   ✓    | `https://staging.republica.cv`                                    |
+| `SUPABASE_SECRET_KEY`                                                                       |  ✓  |     |        | do `.env.local` (registo de contas, ADR-016)                      |
+| `TURNSTILE_SECRET_KEY`                                                                      |  ✓  |     |        | do painel da Cloudflare (sem ela, o registo responde 503)         |
+| `TURNSTILE_SITE_KEY`                                                                        |     |  ✓  |        | do painel da Cloudflare (pública)                                 |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        | do fornecedor de email (sem eles, o registo responde 503)         |
 | `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    | `https://api.staging.republica.cv`                                |
 | `ADMIN_URL`                                                                                 |     |     |   ✓    | `https://admin.staging.republica.cv`                              |
 
-A porta da API vem do Railway (`PORT`). A secret key do Supabase não é usada por nenhum destes serviços.
+A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na API (nunca na web nem no painel).
 
 ### GitHub
 
