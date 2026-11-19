@@ -124,9 +124,15 @@ export function SignInForm() {
       {config.webUrl && (
         <TextLink label={tm('forgotOnWeb')} url={`${config.webUrl}/recuperar-password`} />
       )}
-      <Body size="body-sm" muted>
-        {t('signIn.registration')}
-      </Body>
+      {/* O registo faz-se na web (Turnstile, ADR-016); depois entra-se aqui. */}
+      {config.webUrl && (
+        <View style={{ gap: space[1] }}>
+          <Body size="body-sm" muted>
+            {t('signIn.noAccount')}
+          </Body>
+          <TextLink label={t('signIn.createAccount')} url={`${config.webUrl}/criar-conta`} />
+        </View>
+      )}
     </FormScreen>
   );
 }

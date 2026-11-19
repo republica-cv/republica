@@ -42,6 +42,7 @@ function fakeGateway(overrides: Partial<NativeAuthGateway> = {}) {
     }),
     requestPasswordReset: jest.fn(async () => ok(undefined)),
     exchangeCode: jest.fn(async () => ok(undefined)),
+    confirmEmail: jest.fn(async () => ok(undefined)),
     updatePassword: jest.fn(async () => ok(undefined)),
     onSignedOut: () => () => undefined,
     setForeground: () => undefined,

@@ -36,10 +36,21 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
           >
             {t('forgot')}
           </Link>
-          <p className="text-caption text-fg-muted">{t('registration')}</p>
+          <p className="text-body-sm text-fg-muted">
+            {t('noAccount')}{' '}
+            <Link
+              href="/criar-conta"
+              className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-2"
+            >
+              {t('createAccount')}
+            </Link>
+          </p>
         </>
       }
     >
+      {searchParam(query, 'criada') && (
+        <FormMessage tone="success">{t('accountCreated')}</FormMessage>
+      )}
       {searchParam(query, 'alterada') && (
         <FormMessage tone="success">{t('passwordChanged')}</FormMessage>
       )}

@@ -5,7 +5,14 @@
  */
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { handleAuth, handleMe, permissionsOf, sessionOf } from './mock-auth.mjs';
+import {
+  handleAuth,
+  handleMe,
+  handleRegister,
+  lastEmail,
+  permissionsOf,
+  sessionOf,
+} from './mock-auth.mjs';
 import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
 import { handleFlags } from './mock-flags.mjs';
 
@@ -349,7 +356,24 @@ createServer(async (req, res) => {
     res.end();
     return;
   }
+  // Registo: o navegador chama a API diretamente (CORS aberto aqui, como a API real faz
+  // para as origens da web).
+  if (pathname === '/api/v1/auth/register') {
+    res.setHeader('access-control-allow-origin', '*');
+    res.setHeader('access-control-allow-methods', 'POST, OPTIONS');
+    res.setHeader('access-control-allow-headers', 'content-type, accept-language');
+    if (method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+  }
+  if (method === 'GET' && pathname === '/__e2e/outbox') {
+    res.end(JSON.stringify(lastEmail(searchParams.get('to') ?? '')));
+    return;
+  }
   const auth =
+    handleRegister(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
     handleFlags(method, pathname, req.headers, payload) ??

@@ -133,6 +133,12 @@ export function createSupabaseAuthGateway(client: SupabaseClient): AuthGateway {
         return error ? fail(error) : ok(undefined);
       }),
 
+    confirmEmail: (token) =>
+      guard(async () => {
+        const { error } = await auth.verifyOtp({ token_hash: token, type: 'signup' });
+        return error ? fail(error) : ok(undefined);
+      }),
+
     updatePassword: (password) =>
       guard(async () => {
         const { error } = await auth.updateUser({ password });

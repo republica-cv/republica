@@ -24,9 +24,11 @@ import {
   syncChangesSchema,
   adminFlagSchema,
   flagsResponseSchema,
+  registerResponseSchema,
   type ApiErrorCode,
   type Platform,
   type UpdateFlag,
+  type Register,
   type SavedTargetType,
   type UpdatePreferences,
   type ContentStatus,
@@ -315,6 +317,12 @@ export function createApiClient(options: ApiClientOptions) {
     sync: {
       changes: (since?: string) =>
         request(syncChangesSchema, '/sync/changes', { query: { since } }),
+    },
+
+    /** Registo público (ADR-016): resposta sempre igual, exista ou não a conta. */
+    auth: {
+      register: (body: Register) =>
+        request(registerResponseSchema, '/auth/register', { method: 'POST', body }),
     },
 
     /** Feature flags para quem pede (com ou sem sessão), docs/feature-flags.md. */

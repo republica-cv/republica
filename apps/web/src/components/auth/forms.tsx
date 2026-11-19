@@ -4,6 +4,7 @@ import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation/constants';
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import {
+  confirmEmailAction,
   requestPasswordResetAction,
   signInAction,
   updatePasswordAction,
@@ -100,13 +101,15 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function NewPasswordForm() {
+/** Nova password (recuperação) ou a primeira password de uma conta acabada de confirmar. */
+export function NewPasswordForm({ newAccount = false }: { newAccount?: boolean }) {
   const t = useTranslations('auth');
   const error = useAuthError();
   const [state, action] = useActionState(updatePasswordAction, initial);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <Hidden />
+      {newAccount && <input type="hidden" name="nova" value="1" />}
       {state.error && <FormMessage tone="error">{error(state.error) ?? ''}</FormMessage>}
       <TextField
         name="password"
@@ -129,6 +132,25 @@ export function NewPasswordForm() {
         error={error(state.fields?.confirm)}
       />
       <SubmitButton label={t('newPassword.submit')} pending={t('newPassword.pending')} />
+    </form>
+  );
+}
+
+/** Confirmar o email (botão: nada acontece só por abrir a ligação). */
+export function ConfirmEmailForm({ token }: { token: string }) {
+  const t = useTranslations('auth');
+  const error = useAuthError();
+  const [state, action] = useActionState(confirmEmailAction, initial);
+  return (
+    <form action={action} className="flex flex-col gap-4" noValidate>
+      <Hidden />
+      <input type="hidden" name="token" value={token} />
+      {state.error === 'invalid' ? (
+        <FormMessage tone="error">{t('confirmEmail.invalid')}</FormMessage>
+      ) : (
+        state.error && <FormMessage tone="error">{error(state.error) ?? ''}</FormMessage>
+      )}
+      <SubmitButton label={t('confirmEmail.submit')} pending={t('confirmEmail.pending')} />
     </form>
   );
 }

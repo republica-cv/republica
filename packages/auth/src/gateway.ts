@@ -61,5 +61,10 @@ export interface AuthGateway {
   requestPasswordReset(email: string, redirectTo: string): Promise<AuthResult>;
   /** Troca o código do email de recuperação por uma sessão. */
   exchangeCode(code: string): Promise<AuthResult>;
+  /**
+   * Confirma o email de uma conta nova com o token da ligação (ADR-016) e abre a sessão,
+   * para a pessoa escolher a password. O token só serve uma vez.
+   */
+  confirmEmail(token: string): Promise<AuthResult>;
   updatePassword(password: string): Promise<AuthResult>;
 }
