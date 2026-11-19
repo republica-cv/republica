@@ -17,7 +17,7 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 **Garantias implementadas e testadas:**
 
-- **Política de acesso obrigatória:** cada rota declara `config.access` (`public` ou `{ permission }`); uma rota sem política **impede o arranque**. Rotas com permissão são recusadas com 401 até a autenticação existir (entrega 1.5).
+- **Política de acesso obrigatória:** cada rota declara `config.access`: `public`, `optional` (pública, mas identifica quem pede se houver token válido; um token inválido conta como anónimo), `authenticated` ou `{ permission }`. Uma rota sem política **impede o arranque**.
 - **Formato de erro único** (`VALIDATION_ERROR` com o caminho do campo, `NOT_FOUND`, `RATE_LIMITED`…), mensagem em pt-PT ou en, sem stack traces nem SQL.
 - **`x-request-id`** gerado no servidor em todas as respostas (ids enviados pelo cliente são ignorados).
 - **Segurança HTTP:** Helmet (HSTS 2 anos, `nosniff`…), CORS só para origens configuradas, rate limit (100 pedidos/min por IP por defeito), logs sem `Authorization` nem cookies.

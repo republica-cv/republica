@@ -70,15 +70,27 @@ export function authorize(
   return { allowed: false, reason: wouldBeAllowedWithMfa ? 'MFA_REQUIRED' : 'FORBIDDEN' };
 }
 
-/** Permissões efetivas nesta sessão (para o cliente adaptar a UI). Ignora âmbitos. */
-export function effectivePermissions(principal: Principal): Permission[] {
-  const result = new Set<Permission>();
+/**
+ * Papéis que contam nesta sessão: os administrativos só com MFA, e os de âmbito só com
+ * âmbito definido (falha fechada). Usado nas permissões efetivas e nas feature flags.
+ */
+export function activeRoles(principal: Principal): Role[] {
+  const result = new Set<Role>();
   for (const grant of principal.roles) {
     if (requiresMfa(grant.role) && principal.aal !== 'aal2') continue;
     if (SCOPED_ROLES.includes(grant.role) && !grant.scopeRegionId && !grant.scopeMunicipalityId) {
       continue;
     }
-    for (const p of ROLE_PERMISSIONS[grant.role]) result.add(p);
+    result.add(grant.role);
+  }
+  return [...result];
+}
+
+/** Permissões efetivas nesta sessão (para o cliente adaptar a UI). Ignora âmbitos. */
+export function effectivePermissions(principal: Principal): Permission[] {
+  const result = new Set<Permission>();
+  for (const role of activeRoles(principal)) {
+    for (const p of ROLE_PERMISSIONS[role]) result.add(p);
   }
   return [...result].sort();
 }

@@ -401,7 +401,8 @@
       "proposals": "Propostas",
       "posts": "Notícias e artigos",
       "documents": "Documentos",
-      "viewSite": "Ver o site público"
+      "viewSite": "Ver o site público",
+      "flags": "Funcionalidades"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -584,6 +585,53 @@
         "done": "Ficheiro carregado.",
         "lockedHint": "Documento publicado: para mudar o ficheiro, crie uma nova versão.",
         "optionalHint": "Opcional: também pode carregar o PDF depois, na página do documento."
+      }
+    },
+    "flags": {
+      "title": "Funcionalidades",
+      "intro": "Ligar e desligar funcionalidades sem publicar uma nova versão das apps. As alterações chegam às apps em poucos minutos e ficam no registo de auditoria. Desligar uma funcionalidade só a esconde: as permissões continuam a ser verificadas na API.",
+      "noPermission": "A sua conta não tem permissão para gerir funcionalidades.",
+      "error": "Não foi possível carregar as funcionalidades. Tente novamente.",
+      "empty": "Ainda não há funcionalidades configuráveis.",
+      "on": "Ligada",
+      "off": "Desligada",
+      "updated": "Alterada a {date}",
+      "appliesTo": "Para quem:",
+      "everyone": "todas as pessoas, em todas as plataformas.",
+      "percentageValue": "{value} % das pessoas com sessão",
+      "enabled": "Ligar esta funcionalidade",
+      "enabledHint": "Desligada, não aparece a ninguém, sejam quais forem as regras.",
+      "rules": "Regras",
+      "rulesHint": "Todas as regras têm de se cumprir. Um grupo sem nada marcado não limita.",
+      "environments": "Ambientes",
+      "platforms": "Plataformas",
+      "roles": "Papéis (só com sessão iniciada)",
+      "percentage": "Percentagem de pessoas com sessão",
+      "percentageHint": "De 0 a 100. Vazio = todas. A mesma pessoa fica sempre do mesmo lado.",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "saved": "Alteração guardada.",
+      "environment": {
+        "development": "Desenvolvimento",
+        "test": "Testes",
+        "staging": "Staging",
+        "production": "Produção"
+      },
+      "platform": {
+        "web": "Web",
+        "pwa": "App instalada (PWA)",
+        "ios": "iOS",
+        "android": "Android",
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "errors": {
+        "invalid": "Regras inválidas. Verifique os valores (a percentagem vai de 0 a 100).",
+        "forbidden": "A sua conta não tem permissão para esta ação.",
+        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
+        "notFound": "Esta funcionalidade já não existe.",
+        "unavailable": "Não foi possível guardar. Tente novamente."
       }
     }
   },

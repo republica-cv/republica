@@ -33,6 +33,7 @@
     "@republica/auth": "workspace:^",
     "@republica/config": "workspace:^",
     "@republica/database": "workspace:^",
+    "@republica/feature-flags": "workspace:^",
     "@republica/localization": "workspace:^",
     "@republica/validation": "workspace:^",
     "tsup": "^9.0.0",

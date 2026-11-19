@@ -8,11 +8,13 @@ import { ApiHttpError } from '../lib/errors.ts';
  * Uma rota sem política impede o arranque da API (regra: nunca criar endpoints sem autorização).
  *
  * - `'public'`: leitura pública, sem sessão.
+ * - `'optional'`: pública, mas identifica quem pede se houver um token válido (ex.: flags
+ *   com regras por papel). Um token inválido conta como anónimo, nunca dá erro.
  * - `'authenticated'`: qualquer sessão válida.
  * - `{ permission }`: sessão válida + permissão RBAC (com MFA para papéis administrativos).
  *   Verificações por recurso (ex.: âmbito territorial) fazem-se na rota com `authorize()`.
  */
-export type AccessPolicy = 'public' | 'authenticated' | { permission: Permission };
+export type AccessPolicy = 'public' | 'optional' | 'authenticated' | { permission: Permission };
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -55,10 +57,19 @@ export function registerAccessPolicy(app: FastifyInstance, auth: AuthService) {
     if (access === undefined || access === 'public') return;
 
     const deviceHeader = request.headers['x-device-id'];
-    const principal = await auth.authenticate(request.headers.authorization, {
-      userAgent: request.headers['user-agent'],
-      deviceId: typeof deviceHeader === 'string' ? deviceHeader : undefined,
-    });
+    const authenticate = () =>
+      auth.authenticate(request.headers.authorization, {
+        userAgent: request.headers['user-agent'],
+        deviceId: typeof deviceHeader === 'string' ? deviceHeader : undefined,
+      });
+
+    if (access === 'optional') {
+      if (!request.headers.authorization) return;
+      request.principal = await authenticate().catch(() => null);
+      return;
+    }
+
+    const principal = await authenticate();
     request.principal = principal;
 
     if (access === 'authenticated') return;

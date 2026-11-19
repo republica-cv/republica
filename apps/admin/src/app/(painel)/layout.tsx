@@ -8,6 +8,7 @@ import { signOutAction } from '@/lib/auth/actions';
 import { PATH_HEADER, safeNext } from '@/lib/auth/paths';
 import { requireEditor } from '@/lib/auth/server';
 import { config } from '@/lib/config';
+import { canManageFlags } from '@/lib/flags/access';
 
 /** Todas as páginas do painel passam pela porta (sessão, MFA, permissões editoriais). */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
@@ -24,7 +25,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             {t('meta.title')}
           </p>
         </div>
-        <AdminNav />
+        <AdminNav showFlags={canManageFlags(me)} />
         <div className="mt-auto hidden flex-col gap-2 desktop:flex">
           <a
             href={config.webUrl}

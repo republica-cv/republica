@@ -104,7 +104,7 @@ PR / push
 
 Pipelines separados por área (`web`, `api`, `mobile`, `desktop`, `packages`, `infrastructure`), disparados por filtros de caminho.
 
-**Regra:** a branch `main` está protegida. Sem merge com checks críticos a falhar.
+**Regra:** sem merge no `main` com checks a falhar. O job **CI verde** junta todos os resultados; a proteção aplica-se com `scripts/github/protect-main.sh` (ver [contributing.md](contributing.md#proteção-do-main)). Em repositório privado exige GitHub Pro.
 
 ## Migrações de base de dados
 
@@ -125,7 +125,7 @@ Pipelines separados por área (`web`, `api`, `mobile`, `desktop`, `packages`, `i
 | Mobile     | EAS Update anterior                               |
 | Desktop    | Manifesto de update aponta para a versão anterior |
 
-- Funcionalidades novas atrás de **feature flags**, desligáveis sem deploy.
+- Funcionalidades novas atrás de **feature flags**, desligáveis sem deploy ([feature-flags.md](feature-flags.md)).
 
 ## Distribuição de apps
 

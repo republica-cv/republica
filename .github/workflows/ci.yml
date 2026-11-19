@@ -164,3 +164,24 @@ jobs:
       - name: Logs do contentor
         if: always()
         run: docker logs api || true
+
+  # Um só check para a proteção do main (scripts/github/protect-main.sh): fica vermelho
+  # se qualquer job falhar, for cancelado ou não correr. Novos jobs entram em `needs`.
+  ci-ok:
+    name: CI verde
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [check, secrets, web, api-image]
+    if: always()
+    steps:
+      - name: Todos os jobs passaram
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then
+              echo "::error::Há jobs que não passaram ($RESULTS): merge bloqueado."
+              exit 1
+            fi
+          done

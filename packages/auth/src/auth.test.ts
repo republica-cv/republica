@@ -1,6 +1,7 @@
 import { ROLES, ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
 import { describe, expect, it } from 'vitest';
 import {
+  activeRoles,
   ALL_PERMISSIONS,
   authorize,
   effectivePermissions,
@@ -145,5 +146,13 @@ describe('effectivePermissions', () => {
   it('não devolve duplicados e vem ordenado', () => {
     const perms = effectivePermissions(principal(['USER', 'MEMBER', 'VOLUNTEER']));
     expect(perms).toEqual([...new Set(perms)].sort());
+  });
+});
+
+describe('activeRoles', () => {
+  it('papéis administrativos só contam com MFA; de âmbito só com âmbito', () => {
+    expect(activeRoles(principal(['ADMIN', 'MEMBER']))).toEqual(['MEMBER']);
+    expect(activeRoles(principal(['ADMIN', 'MEMBER'], 'aal2'))).toEqual(['ADMIN', 'MEMBER']);
+    expect(activeRoles(principal([{ role: 'LOCAL_COORDINATOR' }]))).toEqual([]);
   });
 });

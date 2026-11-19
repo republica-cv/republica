@@ -22,7 +22,11 @@ import {
   preferencesSchema,
   savedItemSchema,
   syncChangesSchema,
+  adminFlagSchema,
+  flagsResponseSchema,
   type ApiErrorCode,
+  type Platform,
+  type UpdateFlag,
   type SavedTargetType,
   type UpdatePreferences,
   type ContentStatus,
@@ -311,6 +315,21 @@ export function createApiClient(options: ApiClientOptions) {
     sync: {
       changes: (since?: string) =>
         request(syncChangesSchema, '/sync/changes', { query: { since } }),
+    },
+
+    /** Feature flags para quem pede (com ou sem sessão), docs/feature-flags.md. */
+    flags: (platform?: Platform) => request(flagsResponseSchema, '/flags', { query: { platform } }),
+
+    /** Gestão (permissão feature_flag:manage). */
+    admin: {
+      flags: {
+        list: () => request(z.object({ data: z.array(adminFlagSchema) }), '/admin/flags'),
+        update: (key: string, body: UpdateFlag) =>
+          request(adminFlagSchema, `/admin/flags/${encodeURIComponent(key)}`, {
+            method: 'PATCH',
+            body,
+          }),
+      },
     },
   };
 }

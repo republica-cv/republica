@@ -7,3 +7,4 @@ export * from './proposal';
 export * from './roles';
 export * from './cms';
 export * from './sync';
+export * from './feature-flags';

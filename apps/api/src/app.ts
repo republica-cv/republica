@@ -22,6 +22,7 @@ import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
 import { healthRoutes } from './routes/health.ts';
 import { contentRoutes } from './routes/v1/content.ts';
+import { flagRoutes } from './routes/v1/flags.ts';
 import { i18nRoutes } from './routes/v1/i18n.ts';
 import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
@@ -154,6 +155,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   await app.register(syncRoutes, { prefix: '/api/v1', db });
+  await app.register(flagRoutes, { prefix: '/api/v1', db, environment: config.appEnv });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';
   await app.register(cmsProposalRoutes, { prefix: '/api/v1', db, isDemo });
