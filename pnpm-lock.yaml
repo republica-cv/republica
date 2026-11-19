@@ -186,6 +186,9 @@ importers:
       '@republica/database':
         specifier: workspace:^
         version: link:../../packages/database
+      '@republica/feature-flags':
+        specifier: workspace:^
+        version: link:../../packages/feature-flags
       '@republica/localization':
         specifier: workspace:^
         version: link:../../packages/localization
@@ -574,6 +577,16 @@ importers:
         version: 4.23.15
 
   packages/design-system:
+    devDependencies:
+      '@republica/config':
+        specifier: workspace:^
+        version: link:../config
+
+  packages/feature-flags:
+    dependencies:
+      '@republica/validation':
+        specifier: workspace:^
+        version: link:../validation
     devDependencies:
       '@republica/config':
         specifier: workspace:^

@@ -18,7 +18,15 @@
 | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | A regra acima é cumprida **por processo**: o GitHub não a impõe em repositórios privados sem Pro | Ativar a proteção do `main`: merge só por PR, CI obrigatório verde, sem push direto, histórico linear |
 
-Ao ativar o Pro: _Settings → Branches → Add rule_ para `main` (ou pedir ao agente para configurar via `gh api`), com os checks obrigatórios **Formatação, lint, typecheck e testes**, **Deteção de segredos (gitleaks)** e **Imagem Docker da API**.
+O CI tem um job final, **CI verde**, que só passa se todos os outros passarem (verificações e testes, gitleaks, E2E + Lighthouse, imagem Docker da API). É o único check obrigatório: um job novo entra no `needs` desse job e fica logo coberto.
+
+Ao ativar o Pro, correr uma vez (com a conta dona do repositório):
+
+```bash
+scripts/github/protect-main.sh
+```
+
+O script põe o merge só por squash (com a branch apagada depois) e protege o `main`: PR obrigatório com **CI verde** e atualizado com o `main`, sem push direto nem force-push, histórico linear e sem exceção para administradores. Sem Pro, o GitHub recusa a proteção (403) e o script diz isso.
 
 ### Automatismos do repositório
 

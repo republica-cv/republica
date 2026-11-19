@@ -6,6 +6,7 @@ export {
   type Permission,
 } from './permissions';
 export {
+  activeRoles,
   authorize,
   effectivePermissions,
   needsMfa,

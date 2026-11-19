@@ -1,13 +1,13 @@
 'use client';
 
 import { cn } from '@republica/ui';
-import { FileText, FolderOpen, House, Newspaper, type LucideIcon } from 'lucide-react';
+import { FileText, FolderOpen, House, Newspaper, ToggleRight, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Item {
-  key: 'dashboard' | 'proposals' | 'posts' | 'documents';
+  key: 'dashboard' | 'proposals' | 'posts' | 'documents' | 'flags';
   href: string;
   icon: LucideIcon;
 }
@@ -18,18 +18,21 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'posts', href: '/noticias', icon: Newspaper },
   { key: 'documents', href: '/documentos', icon: FolderOpen },
 ];
+/** Só para quem gere funcionalidades (feature_flag:manage). */
+const FLAGS_ITEM: Item = { key: 'flags', href: '/funcionalidades', icon: ToggleRight };
 
 const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
 /** Navegação do painel: vertical no computador; em linhas (todas visíveis) no telemóvel. */
-export function AdminNav() {
+export function AdminNav({ showFlags = false }: { showFlags?: boolean }) {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();
+  const items = showFlags ? [...ADMIN_NAV, FLAGS_ITEM] : ADMIN_NAV;
   return (
     <nav aria-label={t('label')}>
       <ul className="flex flex-wrap gap-1 desktop:flex-col">
-        {ADMIN_NAV.map(({ key, href, icon: Icon }) => {
+        {items.map(({ key, href, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <li key={key} className="shrink-0">

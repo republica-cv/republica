@@ -161,6 +161,11 @@ describe('política de acesso', () => {
     registerAccessPolicy(app, fakeAuth);
     app.get('/publica', { config: { access: 'public' } }, async () => 'ok');
     app.get(
+      '/opcional',
+      { config: { access: 'optional' } },
+      async (req) => req.principal?.userId ?? 'anonimo',
+    );
+    app.get(
       '/sessao',
       { config: { access: 'authenticated' } },
       async (req) => req.principal?.userId,
@@ -186,6 +191,16 @@ describe('política de acesso', () => {
     const res = await app.inject({ url: '/publica', headers: as('token-invalido') });
     expect(res.statusCode).toBe(200);
     expect(authCalls).toBe(0);
+  });
+
+  it('"optional": identifica com token válido; sem token ou inválido é anónimo', async () => {
+    const app = await policyApp();
+    authCalls = 0;
+    expect((await app.inject('/opcional')).body).toBe('anonimo');
+    expect(authCalls).toBe(0);
+    const invalid = await app.inject({ url: '/opcional', headers: as('token-invalido') });
+    expect([invalid.statusCode, invalid.body]).toEqual([200, 'anonimo']);
+    expect((await app.inject({ url: '/opcional', headers: as('user') })).body).toBe('u-user');
   });
 
   it('sem sessão: 401', async () => {

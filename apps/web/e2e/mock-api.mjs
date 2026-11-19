@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { handleAuth, handleMe, permissionsOf, sessionOf } from './mock-auth.mjs';
 import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
+import { handleFlags } from './mock-flags.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -351,6 +352,7 @@ createServer(async (req, res) => {
   const auth =
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
+    handleFlags(method, pathname, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??
     handleCms(method, pathname, searchParams, req.headers, payload, raw);
   if (auth) {

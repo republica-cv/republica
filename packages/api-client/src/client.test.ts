@@ -120,3 +120,28 @@ describe('ficheiros dos documentos', () => {
     );
   });
 });
+
+describe('feature flags', () => {
+  it('pede as flags com a plataforma e devolve chave → ligada', async () => {
+    const fetch = fakeFetch(200, { flags: { agora: false, 'pwa.install-prompt': true } });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.flags('ios')).toEqual({ flags: { agora: false, 'pwa.install-prompt': true } });
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/flags?platform=ios');
+  });
+
+  it('gestão: PATCH com a chave codificada', async () => {
+    const flag = {
+      key: 'agora',
+      description: 'Ágora',
+      enabled: true,
+      rules: { environments: ['staging'] },
+      updatedAt: '2026-11-19T12:00:00.000Z',
+    };
+    const fetch = fakeFetch(200, flag);
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.admin.flags.update('agora', { enabled: true })).toEqual(flag);
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe('http://x/api/v1/admin/flags/agora');
+    expect([init?.method, init?.body]).toEqual(['PATCH', '{"enabled":true}']);
+  });
+});

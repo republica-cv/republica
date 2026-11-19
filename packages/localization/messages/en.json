@@ -401,7 +401,8 @@
       "proposals": "Proposals",
       "posts": "News and articles",
       "documents": "Documents",
-      "viewSite": "View the public site"
+      "viewSite": "View the public site",
+      "flags": "Features"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -584,6 +585,53 @@
         "done": "File uploaded.",
         "lockedHint": "Published document: to change the file, create a new version.",
         "optionalHint": "Optional: you can also upload the PDF later, on the document page."
+      }
+    },
+    "flags": {
+      "title": "Features",
+      "intro": "Turn features on and off without releasing a new version of the apps. Changes reach the apps within a few minutes and are recorded in the audit log. Turning a feature off only hides it: permissions are still checked by the API.",
+      "noPermission": "Your account is not allowed to manage features.",
+      "error": "The features could not be loaded. Please try again.",
+      "empty": "There are no configurable features yet.",
+      "on": "On",
+      "off": "Off",
+      "updated": "Changed on {date}",
+      "appliesTo": "Who:",
+      "everyone": "everyone, on every platform.",
+      "percentageValue": "{value}% of signed-in people",
+      "enabled": "Turn this feature on",
+      "enabledHint": "When off, nobody sees it, whatever the rules.",
+      "rules": "Rules",
+      "rulesHint": "All rules must match. A group with nothing ticked does not restrict.",
+      "environments": "Environments",
+      "platforms": "Platforms",
+      "roles": "Roles (signed in only)",
+      "percentage": "Percentage of signed-in people",
+      "percentageHint": "From 0 to 100. Empty = everyone. The same person always lands on the same side.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Change saved.",
+      "environment": {
+        "development": "Development",
+        "test": "Test",
+        "staging": "Staging",
+        "production": "Production"
+      },
+      "platform": {
+        "web": "Web",
+        "pwa": "Installed app (PWA)",
+        "ios": "iOS",
+        "android": "Android",
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "errors": {
+        "invalid": "Invalid rules. Check the values (percentage goes from 0 to 100).",
+        "forbidden": "Your account is not allowed to do this.",
+        "mfa": "This action requires two-step verification. Please sign in again.",
+        "notFound": "This feature no longer exists.",
+        "unavailable": "Could not save. Please try again."
       }
     }
   },

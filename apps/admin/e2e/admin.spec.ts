@@ -127,3 +127,53 @@ test.describe('painel', () => {
     await expect(page).toHaveURL(/\/entrar$/);
   });
 });
+
+test.describe('funcionalidades (feature flags)', () => {
+  test('editor: sem o item no menu e sem permissão na página', async ({ page }) => {
+    await signInAsEditor(page, '/funcionalidades');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Funcionalidades');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      'A sua conta não tem permissão para gerir funcionalidades.',
+    );
+    const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
+    await expect(nav.getByRole('link', { name: 'Funcionalidades' })).toHaveCount(0);
+  });
+
+  test('administrador com MFA: liga só em staging; percentagem inválida não se grava', async ({
+    page,
+  }) => {
+    await page.goto('/funcionalidades');
+    await signIn(page, 'admin@e2e.test');
+    await page.getByLabel('Código de 6 dígitos').fill('123456');
+    await page.getByRole('button', { name: 'Verificar' }).click();
+    await expect(page).toHaveURL(/\/funcionalidades$/);
+    const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
+    await expect(nav.getByRole('link', { name: 'Funcionalidades' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    const agora = page.getByRole('region', { name: 'Ágora (Fase 2)' });
+    await expect(agora.getByText('Desligada', { exact: true })).toBeVisible();
+    await expect(agora).toContainText('Para quem: todas as pessoas, em todas as plataformas.');
+    await expectNoA11yViolations(page);
+
+    await agora.getByLabel('Ligar esta funcionalidade').check();
+    await agora.getByText('Regras', { exact: true }).click();
+    await agora.getByLabel('Staging').check();
+    await expectNoA11yViolations(page);
+
+    // Percentagem fora do intervalo: erro, nada gravado e o que se marcou fica.
+    await agora.getByLabel('Percentagem de pessoas com sessão').fill('150');
+    await agora.getByRole('button', { name: 'Guardar' }).click();
+    await expect(agora.getByRole('alert')).toContainText('Regras inválidas');
+    await expect(agora.getByText('Desligada', { exact: true })).toBeVisible();
+    await expect(agora.getByLabel('Staging')).toBeChecked();
+
+    await agora.getByLabel('Percentagem de pessoas com sessão').fill('');
+    await agora.getByRole('button', { name: 'Guardar' }).click();
+    await expect(agora.getByRole('status')).toHaveText('Alteração guardada.');
+    await expect(agora.getByText('Ligada', { exact: true })).toBeVisible();
+    await expect(agora).toContainText('Para quem: Staging');
+  });
+});

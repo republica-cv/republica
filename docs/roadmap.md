@@ -43,6 +43,7 @@ No fim de cada fase corre-se a verificação da secção 61 da [especificação]
 | 1.7b   | Limite de tentativas de login por IP + email no nosso lado (o Supabase vê o IP do servidor)                                                                                                                                                                                      | Antes do lançamento        |
 | 1.7b   | Códigos de recuperação do MFA e desativar/trocar o fator                                                                                                                                                                                                                         | Antes do lançamento        |
 | 1.6    | Substituir imagens temporárias (`public/images/temp/CREDITS.md`)                                                                                                                                                                                                                 | Antes do lançamento        |
+| 1.12   | Proteção do `main` (merge só com **CI verde**): correr `scripts/github/protect-main.sh`. Exige GitHub Pro em repositório privado                                                                                                                                                 | Quando houver GitHub Pro   |
 
 ## Fase 2 — Participação
 

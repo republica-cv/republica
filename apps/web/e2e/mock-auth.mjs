@@ -6,7 +6,8 @@
  * Contas (password "e2e-password-123", código TOTP válido "123456"):
  * - membro@e2e.test: sem MFA;
  * - editor@e2e.test: papel EDITOR com segundo fator já ativo;
- * - admin.novo@e2e.test: papel ADMIN sem segundo fator (cada login recomeça sem fator).
+ * - admin.novo@e2e.test: papel ADMIN sem segundo fator (cada login recomeça sem fator);
+ * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags).
  */
 import { randomUUID } from 'node:crypto';
 
@@ -20,13 +21,20 @@ const users = new Map(
     { email: 'membro@e2e.test', name: '[DEMO] Membro E2E', role: 'MEMBER', mfaRequired: false },
     { email: 'editor@e2e.test', name: '[DEMO] Editor E2E', role: 'EDITOR', mfaRequired: true },
     { email: 'admin.novo@e2e.test', name: '[DEMO] Admin E2E', role: 'ADMIN', mfaRequired: true },
+    {
+      email: 'admin@e2e.test',
+      name: '[DEMO] Admin MFA E2E',
+      role: 'ADMIN',
+      mfaRequired: true,
+      hasFactor: true,
+    },
   ].map((u, i) => [
     u.email,
     {
       ...u,
       id: `00000000-0000-4000-9000-${String(300 + i).padStart(12, '0')}`,
       factors:
-        u.role === 'EDITOR'
+        u.role === 'EDITOR' || u.hasFactor
           ? [
               {
                 id: randomUUID(),
@@ -134,7 +142,7 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
         return fail(400, 'invalid_credentials', 'Invalid login credentials');
       }
       // A conta "nova" recomeça sempre sem segundo fator (testes repetíveis).
-      if (user.role === 'ADMIN') user.factors = [];
+      if (user.role === 'ADMIN' && !user.hasFactor) user.factors = [];
       return { status: 200, body: startSession(user.email, headers['user-agent'] ?? null) };
     }
     if (grant === 'refresh_token') {
@@ -230,7 +238,10 @@ const EDITORIAL = [
 export function permissionsOf(user, session) {
   const self = ['self:read', 'self:sessions', 'self:update'];
   if (user.role === 'MEMBER') return [...self, 'proposal:create'];
-  return session.aal === 'aal2' ? [...self, ...EDITORIAL] : self;
+  if (session.aal !== 'aal2') return self;
+  return user.role === 'ADMIN'
+    ? [...self, ...EDITORIAL, 'feature_flag:manage']
+    : [...self, ...EDITORIAL];
 }
 
 /** Rotas /api/v1/me* da API, com a mesma regra da real: token + sessão ativa. */

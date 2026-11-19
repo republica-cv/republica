@@ -44,6 +44,7 @@ Toda a infraestrutura pode ser migrada para um VPS próprio ([ADR-002](docs/arch
 | [api.md](docs/api.md)                                                               | Convenções da API `/api/v1`                                        |
 | [security.md](docs/security.md)                                                     | Segurança e threat model                                           |
 | [synchronization.md](docs/synchronization.md)                                       | Sincronização entre dispositivos e offline                         |
+| [feature-flags.md](docs/feature-flags.md)                                           | Ligar e desligar funcionalidades sem nova versão                   |
 | [design-system.md](docs/design-system.md)                                           | Tokens, tipografia, componentes                                    |
 | [mobile.md](docs/mobile.md) · [desktop.md](docs/desktop.md) · [pwa.md](docs/pwa.md) | Plataformas                                                        |
 | [ai.md](docs/ai.md)                                                                 | Assistente da República (RAG)                                      |
