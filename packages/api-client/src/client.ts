@@ -19,7 +19,12 @@ import {
   proposalDetailSchema,
   proposalSummarySchema,
   territorySchema,
+  preferencesSchema,
+  savedItemSchema,
+  syncChangesSchema,
   type ApiErrorCode,
+  type SavedTargetType,
+  type UpdatePreferences,
   type ContentStatus,
   type DocumentCreate,
   type DocumentUpdate,
@@ -285,6 +290,27 @@ export function createApiClient(options: ApiClientOptions) {
             method: 'POST',
           }),
       },
+      /** Preferências: só os campos enviados (vence a alteração mais recente). */
+      updatePreferences: (body: UpdatePreferences) =>
+        request(preferencesSchema, '/me/preferences', { method: 'PATCH', body }),
+      /** Itens guardados (conjunto: guardar e retirar são idempotentes). */
+      saved: {
+        list: () => request(z.object({ data: z.array(savedItemSchema) }), '/me/saved'),
+        save: (targetType: SavedTargetType, targetId: string) =>
+          request(savedItemSchema, `/me/saved/${targetType}/${encodeURIComponent(targetId)}`, {
+            method: 'PUT',
+          }),
+        remove: (targetType: SavedTargetType, targetId: string) =>
+          request(z.null(), `/me/saved/${targetType}/${encodeURIComponent(targetId)}`, {
+            method: 'DELETE',
+          }),
+      },
+    },
+
+    /** Alterações desde o cursor (pull incremental, docs/synchronization.md). */
+    sync: {
+      changes: (since?: string) =>
+        request(syncChangesSchema, '/sync/changes', { query: { since } }),
     },
   };
 }

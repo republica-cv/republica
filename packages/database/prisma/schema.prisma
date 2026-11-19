@@ -557,11 +557,16 @@ model SavedItem {
   offline    Boolean         @default(false)
   createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Retirado: fica como marca para os outros dispositivos o retirarem também
+  /// (pull incremental, docs/synchronization.md). Guardar de novo limpa a marca.
+  deletedAt  DateTime?       @map("deleted_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, targetType, targetId])
   @@index([targetType, targetId])
+  /// Alterações desde o cursor (GET /sync/changes).
+  @@index([userId, updatedAt])
   @@map("saved_items")
 }
 

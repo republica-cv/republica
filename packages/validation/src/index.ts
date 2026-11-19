@@ -6,3 +6,4 @@ export * from './errors';
 export * from './proposal';
 export * from './roles';
 export * from './cms';
+export * from './sync';
