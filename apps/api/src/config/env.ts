@@ -37,6 +37,18 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: optional(z.string().min(1)),
   S3_SECRET_ACCESS_KEY: optional(z.string().min(1)),
   S3_BUCKET_PRIVATE: optional(z.string().min(3)),
+  /** Chave secreta do Supabase (só no servidor): criar contas no registo (ADR-016). */
+  SUPABASE_SECRET_KEY: optional(z.string().min(20)),
+  /** Turnstile (Cloudflare) no registo. Sem ela, só fora de staging/produção se aceita sem CAPTCHA. */
+  TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
+  /** Envio de email (SMTP). Sem servidor, em desenvolvimento os emails vão para o log. */
+  SMTP_HOST: optional(z.string().min(1)),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_USER: optional(z.string().min(1)),
+  SMTP_PASSWORD: optional(z.string().min(1)),
+  EMAIL_FROM: z.string().min(3).default('REPÚBLICA <no-reply@republica.cv>'),
+  /** Site público: ligações nos emails (confirmar conta, entrar). */
+  PUBLIC_WEB_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3000'),
   /** Tamanho máximo de um ficheiro de documento (bytes). */
   DOCUMENT_MAX_BYTES: z.coerce
     .number()
@@ -65,6 +77,14 @@ export interface AppConfig {
     privateBucket: string;
   } | null;
   documentMaxBytes: number;
+  /** Supabase Auth (administração, só no servidor). null sem a chave secreta. */
+  supabaseAdmin: { url: string; secretKey: string } | null;
+  /** Segredo do Turnstile; null = sem verificação (só permitido fora de staging/produção). */
+  turnstileSecret: string | null;
+  /** null = sem SMTP (em desenvolvimento, os emails vão para o log). */
+  smtp: { host: string; port: number; user: string | null; password: string | null } | null;
+  emailFrom: string;
+  publicWebUrl: string;
 }
 
 /** Lê e valida a configuração. Falha no arranque com uma mensagem clara se faltar algo. */
@@ -102,5 +122,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
           }
         : null,
     documentMaxBytes: e.DOCUMENT_MAX_BYTES,
+    supabaseAdmin: e.SUPABASE_SECRET_KEY
+      ? { url: e.SUPABASE_URL.replace(/\/$/, ''), secretKey: e.SUPABASE_SECRET_KEY }
+      : null,
+    turnstileSecret: e.TURNSTILE_SECRET_KEY ?? null,
+    smtp: e.SMTP_HOST
+      ? {
+          host: e.SMTP_HOST,
+          port: e.SMTP_PORT,
+          user: e.SMTP_USER ?? null,
+          password: e.SMTP_PASSWORD ?? null,
+        }
+      : null,
+    emailFrom: e.EMAIL_FROM,
+    publicWebUrl: e.PUBLIC_WEB_URL.replace(/\/$/, ''),
   };
 }

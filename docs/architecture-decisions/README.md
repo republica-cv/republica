@@ -19,6 +19,7 @@ Cada decisão arquitetónica importante fica registada aqui. Um ADR **aceite** p
 | [ADR-013](ADR-013-verificacao-identidade-kyc.md)       | Verificação de identidade por documento + selfie                                                                                      | Aceite                  |
 | [ADR-014](ADR-014-typescript-6.md)                     | Fixar TypeScript 6.0 (não 7)                                                                                                          | Aceite                  |
 | [ADR-015](ADR-015-traducao-automatica.md)              | Idiomas em dois grupos: tradução nossa + automática (Google)                                                                          | Aceite                  |
+| [ADR-016](ADR-016-registo-de-contas.md)                | Registo pela API (Turnstile, limites) com a password escolhida depois de confirmar o email                                            | Aceite                  |
 
 **Estados:** Proposto → Aceite → (Substituído por ADR-XXX | Obsoleto).
 

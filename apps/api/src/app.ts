@@ -13,10 +13,13 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
+import { createSupabaseAccountProvider, type AccountProvider } from './auth/accounts.ts';
+import { createTurnstileVerifier, noCaptcha, type CaptchaVerifier } from './auth/captcha.ts';
 import { createAuthService, type AuthService } from './auth/service.ts';
 import { createSupabaseSessionStore, type AuthSessionStore } from './auth/sessions.ts';
 import { createTokenVerifier } from './auth/token.ts';
 import type { AppConfig } from './config/env.ts';
+import { createLogSender, createSmtpSender, type EmailSender } from './email/sender.ts';
 import { ApiHttpError } from './lib/errors.ts';
 import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
@@ -28,6 +31,7 @@ import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
 import { createS3FileStore, type FileStore } from './storage/file-store.ts';
 import { createTranslationService, type TranslationService } from './translation/service.ts';
@@ -47,6 +51,12 @@ export interface AppDependencies {
   translation?: TranslationService;
   /** Ficheiros privados (por defeito: S3 se configurado; senão, indisponível). */
   fileStore?: FileStore | null;
+  /** Contas no registo (por defeito: Supabase Admin, se houver chave secreta). */
+  accounts?: AccountProvider | null;
+  /** CAPTCHA do registo (por defeito: Turnstile; sem chave, só fora de staging/produção). */
+  captcha?: CaptchaVerifier | null;
+  /** Email (por defeito: SMTP; sem SMTP, log em desenvolvimento e indisponível no resto). */
+  email?: EmailSender | null;
 }
 
 export async function buildApp({ config, db, checkDatabase, ...deps }: AppDependencies) {
@@ -155,6 +165,34 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   await app.register(syncRoutes, { prefix: '/api/v1', db });
+  // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
+  const strict = config.appEnv === 'staging' || config.appEnv === 'production';
+  await app.register(registerRoutes, {
+    prefix: '/api/v1',
+    db,
+    accounts:
+      deps.accounts !== undefined
+        ? deps.accounts
+        : config.supabaseAdmin && createSupabaseAccountProvider(config.supabaseAdmin),
+    captcha:
+      deps.captcha !== undefined
+        ? deps.captcha
+        : config.turnstileSecret
+          ? createTurnstileVerifier({ secret: config.turnstileSecret })
+          : strict
+            ? null
+            : noCaptcha,
+    email:
+      deps.email !== undefined
+        ? deps.email
+        : config.smtp
+          ? createSmtpSender({ ...config.smtp, from: config.emailFrom })
+          : config.appEnv === 'development'
+            ? createLogSender(app.log)
+            : null,
+    publicWebUrl: config.publicWebUrl,
+    throttle: createEmailThrottle(),
+  });
   await app.register(flagRoutes, { prefix: '/api/v1', db, environment: config.appEnv });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';

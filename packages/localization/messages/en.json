@@ -700,5 +700,26 @@
       "offline": "Offline: {count, plural, =0 {no pending actions} one {# pending action} other {# pending actions}}",
       "error": "Sync error. Tap to try again."
     }
+  },
+  "emails": {
+    "signature": "The REPÚBLICA team",
+    "footer": "You received this email because this address was entered on republica.cv. Please do not reply: this mailbox is not monitored.",
+    "confirmSignup": {
+      "subject": "Confirm your email for REPÚBLICA",
+      "greeting": "Hello,",
+      "body": "We received a request to create a REPÚBLICA account with this email. To continue, confirm your email and choose your password.",
+      "action": "Confirm email",
+      "expiry": "The link can only be used once and expires after a while. If it expires, create the account again with the same email to get a new one.",
+      "ignore": "If this was not you, ignore this email: without confirmation, the account is not activated."
+    },
+    "accountExists": {
+      "subject": "You already have a REPÚBLICA account",
+      "greeting": "Hello,",
+      "body": "We received a request to create a REPÚBLICA account with this email, but an account already exists for it.",
+      "signIn": "Sign in to REPÚBLICA",
+      "forgot": "If you do not remember your password, you can set a new one:",
+      "forgotAction": "Reset password",
+      "ignore": "If this was not you, there is nothing to do: your account remains protected."
+    }
   }
 }

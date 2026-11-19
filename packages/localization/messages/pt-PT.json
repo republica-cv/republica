@@ -700,5 +700,26 @@
       "offline": "Offline: {count, plural, =0 {sem ações pendentes} one {# ação pendente} other {# ações pendentes}}",
       "error": "Erro na sincronização. Tocar para tentar de novo."
     }
+  },
+  "emails": {
+    "signature": "Equipa REPÚBLICA",
+    "footer": "Recebeu este email porque este endereço foi indicado em republica.cv. Não responda: esta caixa não é lida.",
+    "confirmSignup": {
+      "subject": "Confirme o seu email na REPÚBLICA",
+      "greeting": "Olá,",
+      "body": "Recebemos um pedido para criar uma conta na REPÚBLICA com este email. Para continuar, confirme o email e escolha a sua password.",
+      "action": "Confirmar o email",
+      "expiry": "A ligação só pode ser usada uma vez e expira ao fim de algum tempo. Se expirar, volte a criar a conta com o mesmo email para receber uma nova.",
+      "ignore": "Se não foi você, ignore este email: sem confirmação, a conta não fica ativa."
+    },
+    "accountExists": {
+      "subject": "Já tem conta na REPÚBLICA",
+      "greeting": "Olá,",
+      "body": "Recebemos um pedido para criar uma conta na REPÚBLICA com este email, mas já existe uma conta com ele.",
+      "signIn": "Entrar na REPÚBLICA",
+      "forgot": "Se não se lembra da password, pode definir uma nova:",
+      "forgotAction": "Recuperar a password",
+      "ignore": "Se não foi você, não precisa de fazer nada: a sua conta continua protegida."
+    }
   }
 }
