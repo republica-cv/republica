@@ -59,13 +59,16 @@ mod tests {
     #[test]
     #[ignore]
     fn guarda_le_e_apaga_no_cofre_do_sistema() {
-        let key = "sb-teste-integracao.0".to_string();
-        secure_set(key.clone(), "valor de teste".into()).unwrap();
-        assert_eq!(secure_get(key.clone()).unwrap().as_deref(), Some("valor de teste"));
-        secure_delete(key.clone()).unwrap();
-        assert_eq!(secure_get(key.clone()).unwrap(), None);
+        let entry_name = "sb-teste-integracao.0".to_string();
+        secure_set(entry_name.clone(), "valor de teste".into()).unwrap();
+        assert_eq!(
+            secure_get(entry_name.clone()).unwrap().as_deref(),
+            Some("valor de teste")
+        );
+        secure_delete(entry_name.clone()).unwrap();
+        assert_eq!(secure_get(entry_name.clone()).unwrap(), None);
         // Apagar o que não existe não é erro.
-        secure_delete(key).unwrap();
+        secure_delete(entry_name).unwrap();
     }
 
     #[test]

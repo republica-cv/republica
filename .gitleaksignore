@@ -1,0 +1,5 @@
+# Falsos positivos confirmados (gitleaks). Cada linha é a impressão digital de UMA ocorrência.
+
+# Teste do cofre: "key" era o NOME de uma entrada de teste ("sb-teste-integracao.0"),
+# não um segredo. Corrigido no commit seguinte (variável entry_name); fica no histórico da branch.
+32eeac486297e65a38a1c485dca6ebb7a838c3e8:apps/desktop/src-tauri/src/secure_store.rs:generic-api-key:62
