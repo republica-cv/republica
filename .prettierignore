@@ -13,3 +13,8 @@ packages/database/prisma/migrations/
 
 # Gerado pelo Expo a cada arranque.
 apps/mobile/expo-env.d.ts
+
+# Gerados pelo Tauri e pelo Rust (fora do git).
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/tauri.generated.conf.json

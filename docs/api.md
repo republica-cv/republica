@@ -69,6 +69,20 @@ Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem 
 - Cada edição de proposta guarda uma versão completa em `proposal_versions`. Todas as escritas ficam em `audit_logs`, na mesma transação.
 - Fora de produção, o conteúdo criado fica marcado como DEMO.
 
+## Sincronização (entrega 1.11a, ADR-007)
+
+Só o próprio utilizador vê e altera os seus dados (`self:read` / `self:update`).
+
+| Rota                                     | Função                                                                                                                                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PATCH /me/preferences`                  | Altera só os campos enviados (`locale`, `theme`, `reducedMotion`, `fontScale` 0,8–2). Guarda a hora do servidor por campo: em conflito entre dispositivos, vence a alteração mais recente |
+| `GET /me/saved`                          | Itens guardados que continuam públicos, com título e slug                                                                                                                                 |
+| `PUT /me/saved/:targetType/:targetId`    | Guarda uma proposta, notícia/artigo ou documento **público** (idempotente). Rascunhos e conteúdos privados: `404`, sem revelar que existem                                                |
+| `DELETE /me/saved/:targetType/:targetId` | Retira (idempotente, `204`). Fica uma marca (`deleted_at`) para os outros dispositivos o retirarem também                                                                                 |
+| `GET /sync/changes?since=<cursor>`       | Sem `since`: estado completo. Com `since`: só o que mudou (`preferences` ou `null`; `saved.upserts` e `saved.deletes`, incluindo itens que deixaram de ser públicos) e o novo `cursor`    |
+
+O cursor é a hora do servidor tirada **antes** das leituras: o que mudar durante o pedido chega no seguinte.
+
 ## Recursos
 
 ```text

@@ -2,6 +2,11 @@
 
 Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Implementação em `packages/offline`.
 
+## Estado
+
+- **1.11a (API):** preferências por campo, itens guardados (guardar/retirar idempotentes, com marca de retirado) e `GET /sync/changes` ([api.md](api.md#sincronização-entrega-111a-adr-007)). Cliente em `@republica/api-client` (`me.updatePreferences`, `me.saved`, `sync.changes`).
+- **1.11b (apps):** botão "Guardar", lista de guardados e fila offline (`packages/offline`) na web e no mobile.
+
 ## Modelo
 
 - **O servidor é a autoridade.** Os clientes guardam cópias locais e uma fila de operações pendentes.

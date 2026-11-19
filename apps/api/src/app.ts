@@ -27,6 +27,7 @@ import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { syncRoutes } from './routes/v1/sync.ts';
 import { createS3FileStore, type FileStore } from './storage/file-store.ts';
 import { createTranslationService, type TranslationService } from './translation/service.ts';
 import { createPrismaTranslationStore } from './translation/store.ts';
@@ -152,6 +153,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(contentRoutes, { prefix: '/api/v1', db, translation, fileStore });
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
+  await app.register(syncRoutes, { prefix: '/api/v1', db });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';
   await app.register(cmsProposalRoutes, { prefix: '/api/v1', db, isDemo });
