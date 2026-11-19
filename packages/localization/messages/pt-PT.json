@@ -637,5 +637,20 @@
     "selectProposal": "Escolha uma proposta da lista para ver o detalhe.",
     "openWeb": "Abrir o site",
     "moreOnWeb": "As outras secções chegam em breve à app. Entretanto, estão no site."
+  },
+  "saved": {
+    "save": "Guardar",
+    "saved": "Guardado",
+    "title": "Guardados",
+    "empty": "Ainda não guardou nada. Use \"Guardar\" numa proposta para a encontrar aqui, em todos os seus dispositivos.",
+    "signInToSave": "Entre na sua conta para guardar.",
+    "unavailable": "Não foi possível carregar os guardados.",
+    "status": {
+      "idle": "Sincronizado",
+      "syncing": "A sincronizar…",
+      "pending": "{count, plural, one {# ação por enviar} other {# ações por enviar}}",
+      "offline": "Offline: {count, plural, =0 {sem ações pendentes} one {# ação pendente} other {# ações pendentes}}",
+      "error": "Erro na sincronização. Tocar para tentar de novo."
+    }
   }
 }

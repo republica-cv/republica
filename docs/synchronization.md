@@ -5,7 +5,11 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
 ## Estado
 
 - **1.11a (API):** preferências por campo, itens guardados (guardar/retirar idempotentes, com marca de retirado) e `GET /sync/changes` ([api.md](api.md#sincronização-entrega-111a-adr-007)). Cliente em `@republica/api-client` (`me.updatePreferences`, `me.saved`, `sync.changes`).
-- **1.11b (apps):** botão "Guardar", lista de guardados e fila offline (`packages/offline`) na web e no mobile.
+- **1.11b (apps):**
+  - `@republica/offline` (`createSavedSync`): cópia local, fila de ações (junta ações seguidas sobre o mesmo item; sem rede ou com erro do servidor, repete com espera exponencial com variação até 1 h; uma recusa 4xx desfaz no ecrã) e pull incremental que não desfaz ações ainda na fila. Sem dependências de plataforma.
+  - **Mobile:** cópia em SQLite (`expo-sqlite/kv-store`); sincroniza ao entrar, ao voltar ao primeiro plano e quando a rede regressa; botão "Guardar" no detalhe da proposta e lista "Guardados" no Perfil, com o estado da sincronização sempre visível. **Sair apaga tudo do dispositivo** (também ao arrancar sem sessão).
+  - **Web:** sempre ligada, sem fila: botão "Guardar" (as páginas são estáticas; o estado vem de uma server action com a sessão do pedido) e "Guardados" no Perfil.
+  - **Desktop:** fica para uma entrega seguinte (mesmo `@republica/offline`, com armazenamento próprio).
 
 ## Modelo
 

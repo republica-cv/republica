@@ -1,0 +1,22 @@
+{
+  "name": "@republica/offline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sincronização entre dispositivos e fila offline (ADR-007): estado local, fila idempotente e pull incremental. Sem dependências de plataforma.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@republica/api-client": "workspace:^",
+    "@republica/validation": "workspace:^"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

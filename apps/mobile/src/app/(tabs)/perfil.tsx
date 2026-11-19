@@ -10,6 +10,7 @@ import { Body, Heading } from '@/components/text';
 import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { useSession } from '@/lib/session';
+import { SavedList } from '@/components/saved';
 import { radius, space, useTheme } from '@/theme';
 
 /** Perfil: entrar (com segundo fator) ou, com sessão, os dados da conta. */
@@ -66,7 +67,10 @@ function Account() {
       {me.isError ? (
         <ErrorState error={me.error} onRetry={() => void me.refetch()} />
       ) : (
-        <AccountDetails me={me.data} />
+        <>
+          <AccountDetails me={me.data} />
+          <SavedList />
+        </>
       )}
       <Button label={t('signOut')} variant="secondary" onPress={() => void session.signOut()} />
     </ScrollView>

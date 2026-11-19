@@ -7,6 +7,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { SaveButton } from '@/components/content/save-button';
+import { ClientMessages } from '@/i18n/client-messages';
 import { serverApi } from '@/lib/api';
 import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
@@ -91,6 +93,9 @@ export default async function ProposalPage({ params }: PageProps<'/[locale]/prop
             </time>
           )}
         </p>
+        <ClientMessages namespaces={['saved']}>
+          <SaveButton targetType="proposal" targetId={p.id} />
+        </ClientMessages>
       </PageHeader>
 
       <div className="grid gap-6 desktop:grid-cols-3">
