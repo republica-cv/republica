@@ -9,7 +9,9 @@
     "./gateway": "./src/gateway.ts",
     "./supabase": "./src/supabase.ts",
     "./ssr": "./src/ssr.ts",
-    "./native": "./src/native.ts"
+    "./native": "./src/native.ts",
+    "./session": "./src/session.ts",
+    "./chunked-storage": "./src/chunked-storage.ts"
   },
   "scripts": {
     "lint": "eslint .",

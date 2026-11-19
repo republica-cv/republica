@@ -1,3 +1,5 @@
+import type { AuthResult, MfaStatus } from '@republica/auth/gateway';
+import type { NativeAuthGateway } from '@republica/auth/native';
 import type { ProposalSummary } from '@republica/validation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
@@ -5,6 +7,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectLocale, I18nProvider } from './i18n';
+import { SessionProvider } from './lib/session';
 import { createAppRouter } from './router';
 
 const proposal: ProposalSummary = {
@@ -38,14 +41,54 @@ function mockApi() {
   });
 }
 
-async function renderApp(path = '/') {
+const ok = <T,>(data: T): AuthResult<T> => ({ ok: true, data });
+
+/** Fornecedor simulado: um utilizador com MFA, password "certa" e código "123456". */
+function fakeGateway() {
+  let token: string | null = null;
+  let level: 'aal1' | 'aal2' = 'aal1';
+  const mfa = (): MfaStatus => ({
+    current: level,
+    next: 'aal2',
+    factors: [{ id: 'f0', createdAt: '2026-01-01' }],
+  });
+  const gateway: NativeAuthGateway = {
+    signInWithPassword: vi.fn(async (_email: string, password: string) => {
+      if (password !== 'certa') return { ok: false, error: 'INVALID_CREDENTIALS' } as const;
+      token = 'token';
+      return ok(undefined);
+    }),
+    signOut: vi.fn(async () => {
+      token = null;
+      level = 'aal1';
+    }),
+    getAccessToken: vi.fn(async () => token),
+    mfaStatus: vi.fn(async () => ok(mfa())),
+    enrollTotp: vi.fn(async () => ({ ok: false, error: 'UNAVAILABLE' }) as const),
+    verifyTotp: vi.fn(async (_factorId: string, code: string) => {
+      if (code !== '123456') return { ok: false, error: 'INVALID_CODE' } as const;
+      level = 'aal2';
+      return ok(undefined);
+    }),
+    requestPasswordReset: vi.fn(async () => ok(undefined)),
+    exchangeCode: vi.fn(async () => ok(undefined)),
+    updatePassword: vi.fn(async () => ok(undefined)),
+    onSignedOut: () => () => undefined,
+    setForeground: () => undefined,
+  };
+  return gateway;
+}
+
+async function renderApp(path = '/', gateway = fakeGateway()) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <I18nProvider locale="pt-PT">
-        <RouterProvider router={router} />
+        <SessionProvider gateway={gateway} fetchMe={async () => ({ mfa: { required: false } })}>
+          <RouterProvider router={router} />
+        </SessionProvider>
       </I18nProvider>
     </QueryClientProvider>,
   );
@@ -104,5 +147,50 @@ describe('janela da app', () => {
       await screen.findByText('Esta proposta não existe ou deixou de estar pública.'),
     ).toBeTruthy();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('NAO_VALIDO'))).toBe(false);
+  });
+});
+
+describe('login', () => {
+  it('sem sessão, a sidebar oferece "Entrar"; o perfil leva ao login', async () => {
+    const router = await renderApp('/perfil');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    const nav = await screen.findByRole('link', { name: 'Entrar' });
+    expect(nav.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('valida o email antes de qualquer pedido; credenciais erradas com mensagem nossa', async () => {
+    const gateway = fakeGateway();
+    await renderApp('/entrar', gateway);
+    await userEvent.type(await screen.findByLabelText('Email'), 'nao-e-email');
+    await userEvent.type(screen.getByLabelText('Password'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Indique um email válido.')).toBeTruthy();
+    expect(gateway.signInWithPassword).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByLabelText('Email'));
+    await userEvent.type(screen.getByLabelText('Email'), 'demo@republica.cv');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Email ou password incorretos.')).toBeTruthy();
+  });
+
+  it('password certa → código; código errado recusado; código certo abre o Perfil', async () => {
+    const gateway = fakeGateway();
+    const router = await renderApp('/entrar', gateway);
+    await userEvent.type(await screen.findByLabelText('Email'), ' Demo@Republica.cv ');
+    await userEvent.type(screen.getByLabelText('Password'), 'certa');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(gateway.signInWithPassword).toHaveBeenCalledWith('demo@republica.cv', 'certa');
+
+    const code = await screen.findByLabelText('Código de 6 dígitos');
+    await userEvent.type(code, '654321');
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar' }));
+    expect(await screen.findByText(/Código incorreto/)).toBeTruthy();
+
+    await userEvent.clear(code);
+    await userEvent.type(code, '123 456');
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar' }));
+    expect(gateway.verifyTotp).toHaveBeenLastCalledWith('f0', '123456');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/perfil'));
+    expect(await screen.findByRole('link', { name: 'Perfil' })).toBeTruthy();
   });
 });

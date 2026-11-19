@@ -213,6 +213,9 @@ importers:
       '@republica/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
+      '@republica/auth':
+        specifier: workspace:^
+        version: link:../../packages/auth
       '@republica/design-system':
         specifier: workspace:^
         version: link:../../packages/design-system

@@ -49,11 +49,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Compilar a app e gerar os instaladores (MSI e NSIS)
-        run: pnpm --filter @republica/desktop tauri build
+        run: pnpm --filter @republica/desktop tauri:build
         env:
           VITE_API_URL: https://api.staging.republica.cv
           VITE_WEB_URL: https://staging.republica.cv
           VITE_APP_ENV: staging
+          # Variáveis do repositório (públicas); sem elas, o login fica indisponível nesta build.
+          VITE_SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.STAGING_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Instaladores
         uses: actions/upload-artifact@v7

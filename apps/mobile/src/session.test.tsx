@@ -6,7 +6,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { SignInForm, VerifyForm } from '@/components/auth-forms';
 import { secureStorage } from '@/lib/secure-storage';
-import { resolveStatus, SessionProvider, useSession } from '@/lib/session';
+import { SessionProvider, useSession } from '@/lib/session';
 import { renderWithIntl } from '@/test-utils';
 
 const ok = <T,>(data: T): AuthResult<T> => ({ ok: true, data });
@@ -81,39 +81,6 @@ describe('armazenamento seguro', () => {
     // Nenhuma parte fica para trás no Keychain/Keystore.
     const store = (SecureStore as unknown as { __store: Map<string, string> }).__store;
     expect([...store.keys()].filter((k) => k.startsWith('sb-teste'))).toEqual([]);
-  });
-});
-
-describe('estado da sessão', () => {
-  const me = (required: boolean) => async () => ({ mfa: { required, aal: 'aal1' as const } });
-
-  it('sem token: fora da sessão', async () => {
-    expect(await resolveStatus(fakeGateway(), me(false))).toBe('signedOut');
-  });
-
-  it('com segundo fator por verificar: pede o código', async () => {
-    const g = fakeGateway({ getAccessToken: async () => 't' });
-    expect(await resolveStatus(g, me(false))).toBe('needsCode');
-  });
-
-  it('papel que exige MFA e sem fator: ativação obrigatória', async () => {
-    const g = fakeGateway({
-      getAccessToken: async () => 't',
-      mfaStatus: async () => ok(aal('aal1', 'aal1', 0)),
-    });
-    expect(await resolveStatus(g, me(true))).toBe('needsEnroll');
-    expect(await resolveStatus(g, me(false))).toBe('signedIn');
-  });
-
-  it('sessão terminada no fornecedor: fora; sem rede: erro (nunca "entrou")', async () => {
-    const t = { getAccessToken: async () => 't' };
-    const gone = fakeGateway({ ...t, mfaStatus: async () => ({ ok: false, error: 'NO_SESSION' }) });
-    const offline = fakeGateway({
-      ...t,
-      mfaStatus: async () => ({ ok: false, error: 'UNAVAILABLE' }),
-    });
-    expect(await resolveStatus(gone, me(false))).toBe('signedOut');
-    expect(await resolveStatus(offline, me(false))).toBe('error');
   });
 });
 

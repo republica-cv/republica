@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { CommandPalette, usePaletteShortcut } from '@/components/command-palette';
 import { Sidebar } from '@/components/sidebar';
+import { ProfilePage, SignInPage } from '@/pages/account';
 import { HomePage } from '@/pages/home';
 import { ProposalPage, ProposalsLayout, SelectProposal } from '@/pages/proposals';
 
@@ -58,8 +59,21 @@ const proposalRoute = createRoute({
   component: ProposalPage,
 });
 
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/entrar',
+  component: SignInPage,
+});
+const profileRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/perfil',
+  component: ProfilePage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
+  signInRoute,
+  profileRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 
