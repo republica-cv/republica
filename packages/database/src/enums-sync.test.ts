@@ -1,6 +1,7 @@
 import {
   CONTENT_STATUSES,
   DOCUMENT_CATEGORIES,
+  MEMBERSHIP_STATUSES,
   POST_TYPES,
   PROPOSAL_PRIORITIES,
   PROPOSAL_STATUSES,
@@ -10,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ContentStatus,
   DocumentCategory,
+  MembershipStatus,
   PostType,
   ProposalPriority,
   ProposalStatus,
@@ -24,6 +26,7 @@ describe.each([
   ['PostType', POST_TYPES, PostType],
   ['DocumentCategory', DOCUMENT_CATEGORIES, DocumentCategory],
   ['Visibility', VISIBILITIES, Visibility],
+  ['MembershipStatus', MEMBERSHIP_STATUSES, MembershipStatus],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());
