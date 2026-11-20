@@ -930,7 +930,8 @@
       "title": "Membership",
       "none": "You are not a member yet.",
       "join": "Become a member",
-      "open": "See membership"
+      "open": "See membership",
+      "loading": "Loading membership…"
     }
   }
 }

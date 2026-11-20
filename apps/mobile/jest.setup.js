@@ -1,6 +1,7 @@
 /* global jest */
 // Testes: API fictícia (nunca a real) e rede simulada.
 process.env.EXPO_PUBLIC_API_URL = 'https://api.teste.invalid';
+process.env.EXPO_PUBLIC_WEB_URL = 'https://teste.invalid';
 
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock.js'),
