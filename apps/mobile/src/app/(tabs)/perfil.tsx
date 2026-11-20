@@ -10,6 +10,7 @@ import { Body, Heading } from '@/components/text';
 import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { useSession } from '@/lib/session';
+import { MembershipCard } from '@/components/membership';
 import { SavedList } from '@/components/saved';
 import { radius, space, useTheme } from '@/theme';
 
@@ -69,6 +70,7 @@ function Account() {
       ) : (
         <>
           <AccountDetails me={me.data} />
+          <MembershipCard />
           <SavedList />
         </>
       )}
