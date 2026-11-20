@@ -7,6 +7,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { EndorseButton } from '@/components/content/endorse-button';
 import { SaveButton } from '@/components/content/save-button';
 import { ClientMessages } from '@/i18n/client-messages';
 import { serverApi } from '@/lib/api';
@@ -93,8 +94,11 @@ export default async function ProposalPage({ params }: PageProps<'/[locale]/prop
             </time>
           )}
         </p>
-        <ClientMessages namespaces={['saved']}>
-          <SaveButton targetType="proposal" targetId={p.id} />
+        <ClientMessages namespaces={['saved', 'endorsements']}>
+          <div className="flex flex-wrap items-start gap-3">
+            <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
+            <SaveButton targetType="proposal" targetId={p.id} />
+          </div>
         </ClientMessages>
       </PageHeader>
 

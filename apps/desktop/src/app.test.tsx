@@ -25,6 +25,7 @@ const proposal: ProposalSummary = {
   timelineMonths: 6,
   publishedAt: '2026-10-01T10:00:00Z',
   isDemo: true,
+  supportCount: 3,
 };
 
 /** API simulada: lista de propostas e números da plataforma. */

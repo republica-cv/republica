@@ -933,5 +933,13 @@
       "open": "See membership",
       "loading": "Loading membership…"
     }
+  },
+  "endorsements": {
+    "endorse": "Support",
+    "endorsed": "Supported",
+    "count": "{count, plural, =0 {No support yet} one {# supporter} other {# supporters}}",
+    "signInToEndorse": "Sign in to support.",
+    "note": "Only the count is public: nobody sees who supported.",
+    "error": "Your support could not be recorded. Please try again."
   }
 }

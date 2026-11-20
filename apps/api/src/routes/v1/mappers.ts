@@ -53,6 +53,8 @@ export const proposalSummarySelect = {
   publishedAt: true,
   isDemo: true,
   municipality: { select: { id: true, slug: true, name: true } },
+  // Só a contagem de apoios é pública (quem apoiou não sai daqui).
+  _count: { select: { endorsements: true } },
 } as const satisfies Prisma.ProposalSelect;
 
 export const proposalDetailSelect = {
@@ -89,6 +91,7 @@ export function toProposalSummary(p: ProposalSummaryRow): ProposalSummary {
     timelineMonths: p.timelineMonths,
     publishedAt: iso(p.publishedAt),
     isDemo: p.isDemo,
+    supportCount: p._count.endorsements,
   };
 }
 

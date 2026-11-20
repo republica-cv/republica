@@ -10,3 +10,4 @@ export * from './sync';
 export * from './feature-flags';
 export * from './registration';
 export * from './membership';
+export * from './endorsement';

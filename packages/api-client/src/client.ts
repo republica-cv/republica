@@ -25,6 +25,7 @@ import {
   adminFlagSchema,
   flagsResponseSchema,
   registerResponseSchema,
+  endorsementStateSchema,
   adminMembershipPageSchema,
   adminMembershipSchema,
   membershipSchema,
@@ -307,6 +308,30 @@ export function createApiClient(options: ApiClientOptions) {
       /** Preferências: só os campos enviados (vence a alteração mais recente). */
       updatePreferences: (body: UpdatePreferences) =>
         request(preferencesSchema, '/me/preferences', { method: 'PATCH', body }),
+      /** Apoios (nível 1 de voto, 2.3): só a contagem é pública. */
+      endorsements: {
+        get: (proposalId: string) =>
+          request(
+            endorsementStateSchema,
+            `/me/endorsements/proposals/${encodeURIComponent(proposalId)}`,
+          ),
+        endorse: (proposalId: string) =>
+          request(
+            endorsementStateSchema,
+            `/me/endorsements/proposals/${encodeURIComponent(proposalId)}`,
+            {
+              method: 'PUT',
+            },
+          ),
+        withdraw: (proposalId: string) =>
+          request(
+            endorsementStateSchema,
+            `/me/endorsements/proposals/${encodeURIComponent(proposalId)}`,
+            {
+              method: 'DELETE',
+            },
+          ),
+      },
       /** Ser membro (2.2): pedir, ver o estado, cancelar e o acolhimento. */
       membership: {
         get: () => request(myMembershipSchema, '/me/membership'),

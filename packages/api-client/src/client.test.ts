@@ -197,3 +197,14 @@ describe('membros', () => {
     );
   });
 });
+
+describe('apoios', () => {
+  it('apoiar e retirar na rota da proposta, com o estado validado', async () => {
+    const id = '00000000-0000-4000-8000-0000000000aa';
+    const fetch = fakeFetch(200, { endorsed: true, supportCount: 4 });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.me.endorsements.endorse(id)).toEqual({ endorsed: true, supportCount: 4 });
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect([url, init?.method]).toEqual([`http://x/api/v1/me/endorsements/proposals/${id}`, 'PUT']);
+  });
+});
