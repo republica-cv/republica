@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 import { useSectorLabel, StatusBadge } from '@/components/proposal-card';
+import { EndorseButton } from '@/components/endorse';
 import { SaveButton } from '@/components/saved';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Body, Editorial, Heading } from '@/components/text';
@@ -79,6 +80,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
     >
       <Stack.Screen options={{ title: sector(p.sector) }} />
       <StatusBadge status={p.status} />
+      <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
       <SaveButton item={{ targetType: 'proposal', targetId: p.id, title: p.title, slug: p.slug }} />
       <Editorial>{p.title}</Editorial>
       <Body size="body-lg" muted>
