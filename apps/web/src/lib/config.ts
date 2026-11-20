@@ -17,6 +17,8 @@ export const config = {
   /** Supabase Auth (só no servidor Next: os tokens ficam em cookies httpOnly). */
   supabaseUrl: (process.env.SUPABASE_URL ?? '').replace(/\/$/, ''),
   supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? '',
+  /** Turnstile (Cloudflare), chave pública do registo. Vazia: sem CAPTCHA (só fora de staging/produção). */
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
   /** Segundos de cache das páginas públicas (ISR). */
   revalidateSeconds: 60,
 } as const;

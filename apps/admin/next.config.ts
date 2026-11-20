@@ -18,7 +18,11 @@ const ADMIN_ENV = [
 const rootEnv = join(import.meta.dirname, '..', '..', '.env.local');
 if (existsSync(rootEnv)) {
   const parsed = parseEnv(readFileSync(rootEnv, 'utf8'));
-  for (const key of ADMIN_ENV) process.env[key] ??= parsed[key] || undefined;
+  for (const key of ADMIN_ENV) {
+    // Só valores preenchidos: atribuir `undefined` a process.env grava o texto "undefined".
+    const value = parsed[key];
+    if (value && process.env[key] === undefined) process.env[key] = value;
+  }
 }
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

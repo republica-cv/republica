@@ -111,6 +111,30 @@ export async function signOutAction(form: FormData) {
   redirect({ href: '/', locale });
 }
 
+// ───────────────────────── Conta nova (ADR-016) ─────────────────────────
+
+/**
+ * Confirma o email com o token da ligação (só quando a pessoa carrega no botão: os
+ * antivírus de email que abrem ligações não gastam o token). Abre a sessão e segue para
+ * a escolha da password.
+ */
+export async function confirmEmailAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const token = text(form, 'token').trim();
+  if (!token || token.length > 512) return { error: 'invalid' };
+  const result = await (await getAuth()).confirmEmail(token);
+  if (!result.ok) {
+    return {
+      error:
+        result.error === 'RATE_LIMITED' || result.error === 'UNAVAILABLE'
+          ? result.error
+          : 'invalid',
+    };
+  }
+  (await cookies()).set(SESSION_HINT_COOKIE, '1', SESSION_HINT_OPTIONS);
+  return redirect({ href: '/conta/nova-password?nova=1', locale });
+}
+
 // ───────────────────────── Recuperar password ─────────────────────────
 
 export async function requestPasswordResetAction(_: FormState, form: FormData): Promise<FormState> {
@@ -150,7 +174,8 @@ export async function updatePasswordAction(_: FormState, form: FormData): Promis
   if (!result.ok) return { error: result.error };
   // Nova entrada com a nova password (e segundo fator, se existir).
   await endSession();
-  return redirect({ href: '/entrar?alterada=1', locale });
+  const created = text(form, 'nova') === '1';
+  return redirect({ href: created ? '/entrar?criada=1' : '/entrar?alterada=1', locale });
 }
 
 // ───────────────────────── MFA ─────────────────────────

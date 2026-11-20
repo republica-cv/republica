@@ -145,3 +145,24 @@ describe('feature flags', () => {
     expect([init?.method, init?.body]).toEqual(['PATCH', '{"enabled":true}']);
   });
 });
+
+describe('registo', () => {
+  it('POST /auth/register com o corpo e a resposta validada', async () => {
+    const fetch = fakeFetch(202, { status: 'check_email' });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    const body = {
+      email: 'ana@exemplo.cv',
+      displayName: 'Ana',
+      locale: 'pt-PT' as const,
+      acceptTerms: true as const,
+      captchaToken: 'tok',
+    };
+    expect(await api.auth.register(body)).toEqual({ status: 'check_email' });
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect([url, init?.method, init?.body]).toEqual([
+      'http://x/api/v1/auth/register',
+      'POST',
+      JSON.stringify(body),
+    ]);
+  });
+});

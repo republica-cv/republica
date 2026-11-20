@@ -9,15 +9,32 @@ import { parseEnv } from 'node:util';
  * Desenvolvimento: lê do .env.local da raiz SÓ as variáveis públicas de que a web
  * precisa (nunca a secret key nem a base de dados). Staging/produção: variáveis do Vercel.
  */
-const WEB_ENV = ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'PUBLIC_WEB_URL', 'PUBLIC_API_URL'];
+const WEB_ENV = [
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+  'PUBLIC_WEB_URL',
+  'PUBLIC_API_URL',
+  'TURNSTILE_SITE_KEY',
+];
 const rootEnv = join(import.meta.dirname, '..', '..', '.env.local');
 if (existsSync(rootEnv)) {
   const parsed = parseEnv(readFileSync(rootEnv, 'utf8'));
-  for (const key of WEB_ENV) process.env[key] ??= parsed[key] || undefined;
+  for (const key of WEB_ENV) {
+    // Só valores preenchidos: atribuir `undefined` a process.env grava o texto "undefined".
+    const value = parsed[key];
+    if (value && process.env[key] === undefined) process.env[key] = value;
+  }
 }
 
 /** Páginas com dados pessoais: nunca guardadas para uso offline. */
-const PERSONAL_PAGES = ['entrar', 'perfil', 'conta', 'recuperar-password'];
+const PERSONAL_PAGES = [
+  'entrar',
+  'perfil',
+  'conta',
+  'recuperar-password',
+  'criar-conta',
+  'confirmar-email',
+];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 

@@ -281,7 +281,8 @@
       "password": "Password",
       "newPassword": "New password",
       "confirmPassword": "Repeat the new password",
-      "code": "6-digit code"
+      "code": "6-digit code",
+      "displayName": "Display name"
     },
     "signIn": {
       "title": "Sign in",
@@ -289,9 +290,33 @@
       "submit": "Sign in",
       "pending": "Signing in…",
       "forgot": "Forgot your password?",
-      "registration": "Registration for new accounts opens soon.",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create account",
       "passwordChanged": "Password changed. Sign in with your new password.",
-      "linkInvalid": "The link has expired or was already used. Request a new one."
+      "linkInvalid": "The link has expired or was already used. Request a new one.",
+      "accountCreated": "Account created. Sign in with your email and the password you chose."
+    },
+    "register": {
+      "title": "Create account",
+      "intro": "With an account you can save content and, soon, take part. You choose your password after confirming your email.",
+      "displayNameHint": "This is the name shown on your profile. You can change it later.",
+      "terms": "I have read and accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+      "termsNote": "Provisional texts, under legal review. They open in a new window.",
+      "captcha": "Abuse protection check",
+      "submit": "Create account",
+      "pending": "Creating…",
+      "sentTitle": "Check your email",
+      "sent": "We sent a link to {email}. Open it to confirm your email and choose your password. If you cannot find it within a few minutes, check your spam folder.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "confirmEmail": {
+      "title": "Confirm your email",
+      "intro": "Press the button to confirm your email. Next, you choose your account password.",
+      "submit": "Confirm email",
+      "pending": "Confirming…",
+      "invalid": "The link has expired or was already used. Create the account again with the same email to get a new one.",
+      "again": "Create account"
     },
     "verify": {
       "title": "Two-step verification",
@@ -313,7 +338,9 @@
       "intro": "Choose a new password for your account.",
       "hint": "At least {min} characters. An easy-to-remember phrase is a good option.",
       "submit": "Save password",
-      "pending": "Saving…"
+      "pending": "Saving…",
+      "newAccountTitle": "Choose your password",
+      "newAccountIntro": "Email confirmed. All that is left is to choose your account password."
     },
     "errors": {
       "INVALID_CREDENTIALS": "Incorrect email or password.",
@@ -330,7 +357,11 @@
       "passwordTooShort": "The password needs at least {min} characters.",
       "passwordTooLong": "The password can have at most {max} characters.",
       "mismatch": "The passwords do not match.",
-      "codeFormat": "The code has 6 digits."
+      "codeFormat": "The code has 6 digits.",
+      "termsRequired": "To create an account, accept the terms and the privacy policy.",
+      "displayNameInvalid": "Enter a name with 2 to 120 characters.",
+      "captcha": "We could not confirm you are not a robot. Please try again.",
+      "captchaRequired": "Wait for the abuse protection check and try again."
     }
   },
   "account": {
@@ -720,6 +751,54 @@
       "forgot": "If you do not remember your password, you can set a new one:",
       "forgotAction": "Reset password",
       "ignore": "If this was not you, there is nothing to do: your account remains protected."
+    }
+  },
+  "legal": {
+    "provisional": "Provisional text (DEMO), under legal review. This is not the final version and may change before launch.",
+    "version": "Version {version}",
+    "terms": {
+      "title": "Terms of use",
+      "intro": "REPÚBLICA is a civic platform under development.",
+      "account": {
+        "title": "Your account",
+        "body": "One account per person. Keep your password safe. You can see and end open sessions on your profile."
+      },
+      "conduct": {
+        "title": "Taking part",
+        "body": "The participation rules (comments, debates and moderation) are published here before those features open."
+      },
+      "demo": {
+        "title": "Demonstration content",
+        "body": "During development, some content is fictional and marked DEMO."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "When these terms change, we will ask you to accept the new version."
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "What personal data REPÚBLICA processes today, and why.",
+      "controller": {
+        "title": "Data controller",
+        "body": "To be defined: the entity responsible for REPÚBLICA and the contact for privacy matters."
+      },
+      "data": {
+        "title": "What data we process",
+        "body": "Display name and email; preferences (language, theme and accessibility); content you save; sessions and devices (browser or system type and last use), to protect your account; and the record of your consents (which version you accepted and when)."
+      },
+      "purposes": {
+        "title": "Why",
+        "body": "To create and protect your account, sync preferences and saved items across your devices, and prevent abuse such as mass account creation."
+      },
+      "processors": {
+        "title": "Who helps us process the data",
+        "body": "Authentication and database: Supabase. Abuse protection at sign-up: Cloudflare Turnstile. Hosting: Railway and Vercel. Email delivery: to be defined."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can request access, correction, deletion and portability of your data. The contact for these requests will be given here."
+      }
     }
   }
 }

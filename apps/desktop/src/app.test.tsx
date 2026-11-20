@@ -72,6 +72,7 @@ function fakeGateway() {
     }),
     requestPasswordReset: vi.fn(async () => ok(undefined)),
     exchangeCode: vi.fn(async () => ok(undefined)),
+    confirmEmail: vi.fn(async () => ok(undefined)),
     updatePassword: vi.fn(async () => ok(undefined)),
     onSignedOut: () => () => undefined,
     setForeground: () => undefined,

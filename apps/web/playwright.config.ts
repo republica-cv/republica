@@ -46,6 +46,8 @@ export default defineConfig({
         API_INTERNAL_URL: `http://localhost:${API_PORT}`,
         APP_ENV: 'test',
         PUBLIC_WEB_URL: `http://localhost:${WEB_PORT}`,
+        // O registo chama a API a partir do navegador (ADR-016).
+        PUBLIC_API_URL: `http://localhost:${API_PORT}`,
         // Supabase Auth simulado pela mesma API de testes (e2e/mock-auth.mjs).
         SUPABASE_URL: `http://localhost:${API_PORT}`,
         SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',

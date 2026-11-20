@@ -281,7 +281,8 @@
       "password": "Password",
       "newPassword": "Nova password",
       "confirmPassword": "Repetir a nova password",
-      "code": "Código de 6 dígitos"
+      "code": "Código de 6 dígitos",
+      "displayName": "Nome de apresentação"
     },
     "signIn": {
       "title": "Entrar",
@@ -289,9 +290,33 @@
       "submit": "Entrar",
       "pending": "A entrar…",
       "forgot": "Esqueceu-se da password?",
-      "registration": "O registo de novas contas abre em breve.",
+      "noAccount": "Ainda não tem conta?",
+      "createAccount": "Criar conta",
       "passwordChanged": "Password alterada. Entre com a nova password.",
-      "linkInvalid": "A ligação expirou ou já foi usada. Peça uma nova."
+      "linkInvalid": "A ligação expirou ou já foi usada. Peça uma nova.",
+      "accountCreated": "Conta criada. Entre com o seu email e a password que escolheu."
+    },
+    "register": {
+      "title": "Criar conta",
+      "intro": "Com uma conta pode guardar conteúdos e, em breve, participar. A password escolhe-se depois de confirmar o email.",
+      "displayNameHint": "É o nome que aparece no seu perfil. Pode mudá-lo depois.",
+      "terms": "Li e aceito os <terms>Termos de utilização</terms> e a <privacy>Política de privacidade</privacy>.",
+      "termsNote": "Textos provisórios, em revisão jurídica. Abrem noutra janela.",
+      "captcha": "Verificação contra abusos",
+      "submit": "Criar conta",
+      "pending": "A criar…",
+      "sentTitle": "Veja o seu email",
+      "sent": "Enviámos uma ligação para {email}. Abra-a para confirmar o email e escolher a password. Se não a encontrar dentro de minutos, veja a pasta de spam.",
+      "haveAccount": "Já tem conta?",
+      "signIn": "Entrar"
+    },
+    "confirmEmail": {
+      "title": "Confirmar o email",
+      "intro": "Carregue no botão para confirmar o seu email. A seguir, escolhe a password da conta.",
+      "submit": "Confirmar o email",
+      "pending": "A confirmar…",
+      "invalid": "A ligação expirou ou já foi usada. Crie a conta outra vez com o mesmo email para receber uma nova.",
+      "again": "Criar conta"
     },
     "verify": {
       "title": "Verificação em dois passos",
@@ -313,7 +338,9 @@
       "intro": "Escolha uma password nova para a sua conta.",
       "hint": "Pelo menos {min} caracteres. Uma frase fácil de lembrar é uma boa opção.",
       "submit": "Guardar password",
-      "pending": "A guardar…"
+      "pending": "A guardar…",
+      "newAccountTitle": "Escolha a sua password",
+      "newAccountIntro": "Email confirmado. Falta escolher a password da sua conta."
     },
     "errors": {
       "INVALID_CREDENTIALS": "Email ou password incorretos.",
@@ -330,7 +357,11 @@
       "passwordTooShort": "A password precisa de pelo menos {min} caracteres.",
       "passwordTooLong": "A password pode ter no máximo {max} caracteres.",
       "mismatch": "As passwords não coincidem.",
-      "codeFormat": "O código tem 6 dígitos."
+      "codeFormat": "O código tem 6 dígitos.",
+      "termsRequired": "Para criar conta, aceite os termos e a política de privacidade.",
+      "displayNameInvalid": "Indique um nome com 2 a 120 caracteres.",
+      "captcha": "Não foi possível confirmar que não é um robô. Tente de novo.",
+      "captchaRequired": "Aguarde pela verificação contra abusos e tente de novo."
     }
   },
   "account": {
@@ -720,6 +751,54 @@
       "forgot": "Se não se lembra da password, pode definir uma nova:",
       "forgotAction": "Recuperar a password",
       "ignore": "Se não foi você, não precisa de fazer nada: a sua conta continua protegida."
+    }
+  },
+  "legal": {
+    "provisional": "Texto provisório (DEMO), em revisão jurídica. Não é a versão final e pode mudar antes do lançamento.",
+    "version": "Versão {version}",
+    "terms": {
+      "title": "Termos de utilização",
+      "intro": "A REPÚBLICA é uma plataforma cívica em desenvolvimento.",
+      "account": {
+        "title": "A sua conta",
+        "body": "Uma conta por pessoa. Mantenha a password segura. Pode ver e terminar as sessões abertas no seu perfil."
+      },
+      "conduct": {
+        "title": "Participação",
+        "body": "As regras de participação (comentários, debates e moderação) são publicadas aqui antes de essas funcionalidades abrirem."
+      },
+      "demo": {
+        "title": "Conteúdos de demonstração",
+        "body": "Durante o desenvolvimento, alguns conteúdos são fictícios e estão marcados DEMO."
+      },
+      "changes": {
+        "title": "Alterações",
+        "body": "Quando estes termos mudarem, pedimos-lhe que aceite a nova versão."
+      }
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "intro": "Que dados pessoais a REPÚBLICA trata hoje, e para quê.",
+      "controller": {
+        "title": "Responsável pelo tratamento",
+        "body": "A definir: a entidade responsável pela REPÚBLICA e o contacto para questões de privacidade."
+      },
+      "data": {
+        "title": "Que dados tratamos",
+        "body": "Nome de apresentação e email; preferências (idioma, tema e acessibilidade); conteúdos que guarda; sessões e dispositivos (tipo de navegador ou sistema e última utilização), para proteger a conta; e o registo dos consentimentos (que versão aceitou e quando)."
+      },
+      "purposes": {
+        "title": "Para quê",
+        "body": "Criar e proteger a sua conta, sincronizar preferências e guardados entre os seus dispositivos e prevenir abusos, como contas criadas em massa."
+      },
+      "processors": {
+        "title": "Quem nos ajuda a tratar os dados",
+        "body": "Autenticação e base de dados: Supabase. Proteção contra abusos no registo: Cloudflare Turnstile. Alojamento: Railway e Vercel. Envio de email: a definir."
+      },
+      "rights": {
+        "title": "Os seus direitos",
+        "body": "Pode pedir acesso, correção, eliminação e portabilidade dos seus dados. O contacto para estes pedidos será indicado aqui."
+      }
     }
   }
 }

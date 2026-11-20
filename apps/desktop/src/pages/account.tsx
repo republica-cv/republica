@@ -130,7 +130,17 @@ function SignInForm() {
       >
         {tm('forgotOnWeb')}
       </button>
-      <p className="text-caption text-fg-muted">{t('signIn.registration')}</p>
+      {/* O registo faz-se na web (Turnstile, ADR-016); depois entra-se aqui. */}
+      <p className="text-body-sm text-fg-muted">
+        {t('signIn.noAccount')}{' '}
+        <button
+          type="button"
+          className={linkButton}
+          onClick={() => void openExternal(`${config.webUrl}/criar-conta`)}
+        >
+          {t('signIn.createAccount')}
+        </button>
+      </p>
     </AuthCard>
   );
 }

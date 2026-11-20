@@ -8,6 +8,10 @@
  * - editor@e2e.test: papel EDITOR com segundo fator já ativo;
  * - admin.novo@e2e.test: papel ADMIN sem segundo fator (cada login recomeça sem fator);
  * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags).
+ *
+ * Registo (ADR-016): POST /api/v1/auth/register cria uma conta por confirmar e põe o
+ * "email" numa caixa de saída simulada (GET /__e2e/outbox?to=…); a ligação confirma-se
+ * com POST /auth/v1/verify e a conta passa a entrar com a password que escolheu.
  */
 import { randomUUID } from 'node:crypto';
 
@@ -48,6 +52,39 @@ const users = new Map(
     },
   ]),
 );
+
+/** Contas por confirmar: token → { email, name }. Emails "enviados": endereço → [mensagens]. */
+const pending = new Map();
+const outbox = new Map();
+
+/** Registo como a API real: resposta sempre igual; email de confirmação ou "já tem conta". */
+export function handleRegister(method, pathname, body) {
+  if (pathname !== '/api/v1/auth/register' || method !== 'POST') return undefined;
+  const email = String(body.email ?? '')
+    .trim()
+    .toLowerCase();
+  const name = String(body.displayName ?? '').trim();
+  if (!/^\S+@\S+\.\S+$/.test(email) || name.length < 2 || body.acceptTerms !== true) {
+    return {
+      status: 400,
+      body: { error: { code: 'VALIDATION_ERROR', message: 'x', details: [], requestId: 'e2e' } },
+    };
+  }
+  const sent = outbox.get(email) ?? [];
+  outbox.set(email, sent);
+  if (users.has(email)) {
+    sent.push({ kind: 'exists' });
+  } else {
+    for (const [token, entry] of pending) if (entry.email === email) pending.delete(token);
+    const token = randomUUID();
+    pending.set(token, { email, name });
+    sent.push({ kind: 'confirm', token });
+  }
+  return { status: 202, body: { status: 'check_email' } };
+}
+
+/** Último email "enviado" para um endereço (só nos testes). */
+export const lastEmail = (to) => outbox.get(String(to).toLowerCase())?.at(-1) ?? null;
 
 /** Sessões: id → { email, aal, userAgent, revoked }. Tokens de refresh → id. */
 const sessions = new Map();
@@ -138,7 +175,7 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
     const grant = searchParams.get('grant_type');
     if (grant === 'password') {
       const user = users.get(String(body.email ?? '').toLowerCase());
-      if (!user || body.password !== E2E_PASSWORD) {
+      if (!user || body.password !== (user.password ?? E2E_PASSWORD)) {
         return fail(400, 'invalid_credentials', 'Invalid login credentials');
       }
       // A conta "nova" recomeça sempre sem segundo fator (testes repetíveis).
@@ -158,6 +195,23 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
 
   if (method === 'POST' && path === '/recover') return { status: 200, body: {} };
 
+  // Confirmação do email de uma conta nova (verifyOtp com o token da ligação).
+  if (method === 'POST' && path === '/verify') {
+    const entry = body.type === 'signup' && pending.get(body.token_hash);
+    if (!entry) return fail(403, 'otp_expired', 'Email link is invalid or has expired');
+    pending.delete(body.token_hash);
+    users.set(entry.email, {
+      email: entry.email,
+      name: entry.name,
+      role: 'USER',
+      mfaRequired: false,
+      registered: true,
+      id: randomUUID(),
+      factors: [],
+    });
+    return { status: 200, body: startSession(entry.email, headers['user-agent'] ?? null) };
+  }
+
   const current = sessionOf(headers);
   if (!current) return fail(401, 'session_not_found', 'Session not found');
   const { user } = current;
@@ -167,6 +221,8 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
     if (typeof body.password === 'string' && body.password.length < 10) {
       return fail(422, 'weak_password');
     }
+    // Só as contas criadas nos testes guardam a password (as do seed usam a comum).
+    if (user.registered && typeof body.password === 'string') user.password = body.password;
     return { status: 200, body: publicUser(user) };
   }
   if (method === 'POST' && path === '/logout') {
