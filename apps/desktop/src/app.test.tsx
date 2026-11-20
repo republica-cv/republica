@@ -35,6 +35,22 @@ function mockApi() {
     const json = (body: unknown) =>
       new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
     if (url.pathname === '/api/v1/proposals') return json({ data: [proposal], nextCursor: null });
+    if (url.pathname === `/api/v1/proposals/${proposal.slug}`) {
+      return json({
+        ...proposal,
+        problem: 'Problema.',
+        diagnosis: '',
+        objective: '',
+        solution: 'Solução.',
+        beneficiaries: '',
+        fundingSource: null,
+        indicators: [],
+        sources: [],
+        version: 1,
+        updatedAt: '2026-10-01T10:00:00Z',
+        author: { displayName: null },
+      });
+    }
     if (url.pathname === '/api/v1/stats') {
       return json({ proposals: 1, documents: 2, news: 3, municipalities: 22 });
     }
@@ -149,6 +165,16 @@ describe('janela da app', () => {
       await screen.findByText('Esta proposta não existe ou deixou de estar pública.'),
     ).toBeTruthy();
     expect(fetch.mock.calls.some(([url]) => String(url).includes('NAO_VALIDO'))).toBe(false);
+  });
+});
+
+describe('apoios', () => {
+  it('sem sessão: a contagem pública e "Apoiar" leva a entrar', async () => {
+    const router = await renderApp(`/propostas/${proposal.slug}`);
+    expect(await screen.findByRole('heading', { level: 1, name: proposal.title })).toBeTruthy();
+    expect(screen.getAllByText('3 apoios').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('link', { name: /Apoiar/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
   });
 });
 

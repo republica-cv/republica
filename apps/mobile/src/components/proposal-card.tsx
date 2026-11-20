@@ -39,6 +39,7 @@ export function StatusBadge({ status }: { status: string }) {
  */
 export function ProposalCard({ proposal: p }: { proposal: ProposalSummary }) {
   const t = useTranslations('home.proposals');
+  const te = useTranslations('endorsements');
   const locale = useLocale();
   const sector = useSectorLabel();
   const { colors } = useTheme();
@@ -83,6 +84,9 @@ export function ProposalCard({ proposal: p }: { proposal: ProposalSummary }) {
               {t('deadline', { months: p.timelineMonths })}
             </Body>
           )}
+          <Body size="caption" muted>
+            {te('count', { count: p.supportCount })}
+          </Body>
         </View>
       </Pressable>
     </Link>

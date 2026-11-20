@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useParams } from '@tanstack/react-router';
 import { useLocale, useTranslations } from 'use-intl';
 import { DemoBanner, LoadError, ProposalMeta, useSectorLabel } from '@/components/content';
+import { EndorseButton } from '@/components/endorse';
 import { useApi } from '@/lib/api';
 import { openExternal } from '@/lib/external';
 
@@ -147,6 +148,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
         <h1 className="font-editorial text-h2 leading-tight font-semibold text-fg">{p.title}</h1>
         <p className="text-body-lg text-fg-muted">{p.summary}</p>
         <ProposalMeta proposal={p} />
+        <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
       </header>
       <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div className="flex flex-col gap-6">
