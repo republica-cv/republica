@@ -77,7 +77,7 @@ test.describe('ser membro', () => {
 
     // O perfil mostra o estado.
     await page.goto('/perfil');
-    await expect(page.getByRole('region', { name: 'Membro' })).toContainText('Pendente');
+    await expect(page.getByRole('region', { name: 'Adesão' })).toContainText('Pendente');
 
     // Aprovado: acolhimento guardado no servidor.
     await request.post(`${API}/__e2e/membership/approve`, { data: { email } });
