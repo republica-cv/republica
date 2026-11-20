@@ -6,18 +6,18 @@ import { getTranslations } from 'next-intl/server';
 import { AuthCard } from '@/components/auth-card';
 import { signOutAction } from '@/lib/auth/actions';
 import { signInPath } from '@/lib/auth/paths';
-import { getMe, hasEditorialAccess } from '@/lib/auth/server';
+import { getMe, hasPanelAccess } from '@/lib/auth/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.noAccess');
   return { title: t('title') };
 }
 
-/** Conta válida mas sem permissões editoriais (ex.: membro). */
+/** Conta válida mas sem permissões do painel (ex.: membro). */
 export default async function NoAccessPage() {
   const me = await getMe();
   if (!me) redirect(signInPath('/'));
-  if (hasEditorialAccess(me)) redirect('/');
+  if (hasPanelAccess(me)) redirect('/');
   const t = await getTranslations('admin');
   return (
     <AuthCard title={t('noAccess.title')}>

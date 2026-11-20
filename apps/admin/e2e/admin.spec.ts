@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 /**
  * Contas do Supabase Auth simulado (apps/web/e2e/mock-auth.mjs), password comum,
@@ -175,5 +175,80 @@ test.describe('funcionalidades (feature flags)', () => {
     await expect(agora.getByRole('status')).toHaveText('Alteração guardada.');
     await expect(agora.getByText('Ligada', { exact: true })).toBeVisible();
     await expect(agora).toContainText('Para quem: Staging');
+  });
+});
+
+test.describe('membros', () => {
+  const API = 'http://localhost:4100';
+
+  /** Pedido pendente de uma conta nova (registo e pedido pela API simulada). */
+  async function pendingRequest(request: APIRequestContext, name: string) {
+    const email = `pedido-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@e2e.test`;
+    await request.post(`${API}/api/v1/auth/register`, {
+      data: { email, displayName: name, locale: 'pt-PT', acceptTerms: true },
+    });
+    const { token } = await (await request.get(`${API}/__e2e/outbox?to=${email}`)).json();
+    const session = await (
+      await request.post(`${API}/auth/v1/verify`, { data: { type: 'signup', token_hash: token } })
+    ).json();
+    const res = await request.post(`${API}/api/v1/me/membership`, {
+      headers: { authorization: `Bearer ${session.access_token}` },
+      data: { municipality: 'praia', acceptPrinciples: true, consentData: true },
+    });
+    expect(res.status()).toBe(201);
+  }
+
+  test('editor: sem o item no menu e sem permissão na página', async ({ page }) => {
+    await signInAsEditor(page, '/membros');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Membros');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      'A sua conta não tem permissão para esta ação.',
+    );
+    const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
+    await expect(nav.getByRole('link', { name: 'Membros' })).toHaveCount(0);
+  });
+
+  test('administrador com MFA: aprova um pedido e recusa outro com motivo', async ({
+    page,
+    request,
+  }) => {
+    const suffix = `${test.info().project.name}-${Date.now()}`;
+    const approveName = `[DEMO] Aprovar ${suffix}`;
+    const rejectName = `[DEMO] Recusar ${suffix}`;
+    await pendingRequest(request, approveName);
+    await pendingRequest(request, rejectName);
+
+    await page.goto('/membros');
+    await signIn(page, 'admin@e2e.test');
+    await page.getByLabel('Código de 6 dígitos').fill('123456');
+    await page.getByRole('button', { name: 'Verificar' }).click();
+    await expect(page).toHaveURL(/\/membros$/);
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navegação do painel' })
+        .getByRole('link', { name: 'Membros' }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expectNoA11yViolations(page);
+
+    const approve = page.getByRole('article', { name: approveName });
+    await expect(approve).toContainText('Praia');
+    await approve.getByRole('button', { name: 'Aprovar' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
+      'Pedido aprovado. A pessoa passou a ter o papel de membro.',
+    );
+    await expect(page.getByRole('article', { name: approveName })).toHaveCount(0);
+
+    const reject = page.getByRole('article', { name: rejectName });
+    await reject.locator('summary').click();
+    await reject.getByLabel(/Motivo da recusa/).fill('[DEMO] Motivo de teste');
+    await reject.getByRole('button', { name: 'Confirmar a recusa' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText('Pedido recusado.');
+
+    await page.getByRole('link', { name: 'Aprovado', exact: true }).click();
+    await expect(page.getByRole('article', { name: approveName })).toBeVisible();
+    await page.getByRole('link', { name: 'Recusado', exact: true }).click();
+    await expect(page.getByRole('article', { name: rejectName })).toContainText(
+      '[DEMO] Motivo de teste',
+    );
   });
 });

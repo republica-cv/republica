@@ -1,13 +1,22 @@
 'use client';
 
 import { cn } from '@republica/ui';
-import { FileText, FolderOpen, House, Newspaper, ToggleRight, type LucideIcon } from 'lucide-react';
+import {
+  FileText,
+  FolderOpen,
+  House,
+  Newspaper,
+  ToggleRight,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { canSee, type Section } from '@/lib/access';
 
 interface Item {
-  key: 'dashboard' | 'proposals' | 'posts' | 'documents' | 'flags';
+  key: 'dashboard' | Section;
   href: string;
   icon: LucideIcon;
 }
@@ -17,18 +26,23 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'proposals', href: '/propostas', icon: FileText },
   { key: 'posts', href: '/noticias', icon: Newspaper },
   { key: 'documents', href: '/documentos', icon: FolderOpen },
+  { key: 'members', href: '/membros', icon: UsersRound },
+  { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
-/** Só para quem gere funcionalidades (feature_flag:manage). */
-const FLAGS_ITEM: Item = { key: 'flags', href: '/funcionalidades', icon: ToggleRight };
 
 const isActive = (pathname: string, href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
-/** Navegação do painel: vertical no computador; em linhas (todas visíveis) no telemóvel. */
-export function AdminNav({ showFlags = false }: { showFlags?: boolean }) {
+/**
+ * Navegação do painel: vertical no computador; em linhas (todas visíveis) no telemóvel.
+ * Só as secções a que a conta tem acesso (a API volta a verificar cada pedido).
+ */
+export function AdminNav({ permissions }: { permissions: readonly string[] }) {
   const t = useTranslations('admin.nav');
   const pathname = usePathname();
-  const items = showFlags ? [...ADMIN_NAV, FLAGS_ITEM] : ADMIN_NAV;
+  const items = ADMIN_NAV.filter(
+    (item) => item.key === 'dashboard' || canSee(permissions, item.key),
+  );
   return (
     <nav aria-label={t('label')}>
       <ul className="flex flex-wrap gap-1 desktop:flex-col">

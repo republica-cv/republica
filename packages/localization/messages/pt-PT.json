@@ -433,14 +433,15 @@
       "posts": "Notícias e artigos",
       "documents": "Documentos",
       "viewSite": "Ver o site público",
-      "flags": "Funcionalidades"
+      "flags": "Funcionalidades",
+      "members": "Membros"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
     },
     "noAccess": {
       "title": "Sem acesso ao painel",
-      "body": "A sua conta não tem permissões editoriais. Se precisa de acesso, peça-o a um administrador."
+      "body": "A sua conta não tem permissões para o painel. Se precisa de acesso, peça-o a um administrador."
     },
     "user": {
       "signedInAs": "Sessão de {name}",
@@ -451,7 +452,10 @@
       "title": "Início",
       "greeting": "Olá, {name}",
       "intro": "Os conteúdos alterados mais recentemente.",
-      "seeAll": "Ver todos"
+      "seeAll": "Ver todos",
+      "pendingMembers": "{count, plural, =0 {Nenhum pedido pendente.} one {# pedido pendente.} other {# pedidos pendentes.}}",
+      "pendingMembersMany": "Mais de {count} pedidos pendentes.",
+      "seeRequests": "Ver os pedidos"
     },
     "list": {
       "filterLabel": "Filtrar a lista",
@@ -664,6 +668,33 @@
         "notFound": "Esta funcionalidade já não existe.",
         "unavailable": "Não foi possível guardar. Tente novamente."
       }
+    },
+    "members": {
+      "title": "Membros",
+      "intro": "Pedidos de adesão no seu âmbito. Ser membro é um dado sensível: não partilhe esta informação fora da plataforma.",
+      "filter": "Estado dos pedidos",
+      "empty": "Nenhum pedido neste estado.",
+      "error": "Não foi possível carregar os pedidos. Tente novamente.",
+      "requested": "Pedido a {date}",
+      "decided": "Decidido a {date}",
+      "diaspora": "Diáspora: {country}",
+      "noName": "Sem nome de apresentação",
+      "approve": "Aprovar",
+      "approving": "A aprovar…",
+      "reject": "Recusar",
+      "confirmReject": "Confirmar a recusa",
+      "rejecting": "A recusar…",
+      "note": "Motivo da recusa (opcional, visível para a pessoa)",
+      "approved": "Pedido aprovado. A pessoa passou a ter o papel de membro.",
+      "rejected": "Pedido recusado.",
+      "more": "Mais pedidos",
+      "errors": {
+        "notFound": "Este pedido já não existe ou está fora do seu âmbito.",
+        "conflict": "Este pedido já foi decidido.",
+        "forbidden": "A sua conta não tem permissão para esta ação.",
+        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
+        "unavailable": "Não foi possível concluir. Tente novamente."
+      }
     }
   },
   "pwa": {
@@ -799,6 +830,107 @@
         "title": "Os seus direitos",
         "body": "Pode pedir acesso, correção, eliminação e portabilidade dos seus dados. O contacto para estes pedidos será indicado aqui."
       }
+    }
+  },
+  "membership": {
+    "title": "Ser membro",
+    "intro": "Os membros participam na REPÚBLICA ligados ao seu concelho ou à diáspora. Cada pedido é revisto por quem coordena o território.",
+    "statuses": {
+      "pending": "Pendente",
+      "approved": "Aprovado",
+      "rejected": "Recusado",
+      "cancelled": "Cancelado"
+    },
+    "how": {
+      "title": "Como funciona",
+      "request": "Faz o pedido, indicando o seu concelho ou o país onde vive.",
+      "review": "Quem coordena o seu território revê o pedido.",
+      "welcome": "Depois de aprovado, faz um acolhimento curto, que pode continuar noutro dispositivo."
+    },
+    "benefits": {
+      "title": "Benefícios",
+      "body": "[DEMO] Texto a definir pela direção."
+    },
+    "principles": {
+      "title": "Princípios",
+      "body": "[DEMO] Texto a definir pela direção."
+    },
+    "version": "Versão {version}",
+    "data": {
+      "title": "Os seus dados",
+      "body": "Ser membro de um movimento político revela uma opinião política. Só você e quem revê o pedido o veem. Pode deixar de ser membro a qualquer momento."
+    },
+    "signedOut": "Para pedir, entre na sua conta.",
+    "signIn": "Entrar",
+    "createAccount": "Criar conta",
+    "form": {
+      "title": "Pedido de adesão",
+      "where": "Onde vive?",
+      "inCv": "Em Cabo Verde",
+      "diaspora": "Fora de Cabo Verde",
+      "municipality": "Concelho",
+      "chooseMunicipality": "Escolha o concelho",
+      "country": "País",
+      "chooseCountry": "Escolha o país",
+      "principles": "Li e aceito os princípios (versão {version}).",
+      "consent": "Autorizo a REPÚBLICA a tratar o dado sensível de que sou membro, só para gerir a minha adesão.",
+      "submit": "Enviar pedido",
+      "pending": "A enviar…"
+    },
+    "errors": {
+      "territory": "Escolha o concelho ou o país.",
+      "principlesRequired": "Aceite os princípios para continuar.",
+      "consentRequired": "Sem este consentimento não é possível ser membro.",
+      "conflict": "Já tem um pedido pendente ou já é membro.",
+      "unavailable": "Não foi possível concluir. Tente novamente."
+    },
+    "status": {
+      "pending": "Pedido enviado a {date}. Quem coordena o seu território vai revê-lo.",
+      "approved": "É membro desde {date}.",
+      "rejected": "O pedido de {date} não foi aprovado.",
+      "rejectedNote": "Motivo: {note}",
+      "again": "Pode fazer um novo pedido.",
+      "cancelled": "Deixou de ser membro ou cancelou o pedido. Pode pedir de novo quando quiser.",
+      "sent": "Pedido enviado."
+    },
+    "cancel": {
+      "pending": "Cancelar o pedido",
+      "member": "Deixar de ser membro",
+      "confirmPending": "O pedido deixa de ser revisto. Pode pedir de novo mais tarde.",
+      "confirmMember": "Perde o acesso de membro e o consentimento é retirado. Pode pedir de novo mais tarde.",
+      "confirm": "Sim, confirmar"
+    },
+    "onboarding": {
+      "title": "Acolhimento",
+      "intro": "Quatro passos curtos. O que fizer fica guardado e pode continuar noutro dispositivo.",
+      "progress": "{done} de {total} passos feitos",
+      "done": "Feito",
+      "markDone": "Marcar como feito",
+      "complete": "Acolhimento concluído.",
+      "welcome": {
+        "title": "Boas-vindas",
+        "body": "[DEMO] Mensagem de boas-vindas a definir pela direção."
+      },
+      "profile": {
+        "title": "O seu perfil",
+        "body": "Confirme o nome de apresentação e o concelho no seu perfil.",
+        "action": "Abrir o perfil"
+      },
+      "principles": {
+        "title": "Princípios",
+        "body": "Releia os princípios que aceitou ao pedir a adesão."
+      },
+      "explore": {
+        "title": "Explorar",
+        "body": "Veja as propostas em curso.",
+        "action": "Ver propostas"
+      }
+    },
+    "profileCard": {
+      "title": "Membro",
+      "none": "Ainda não é membro.",
+      "join": "Ser membro",
+      "open": "Ver a adesão"
     }
   }
 }

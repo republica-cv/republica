@@ -296,7 +296,7 @@ export function permissionsOf(user, session) {
   if (user.role === 'MEMBER') return [...self, 'proposal:create'];
   if (session.aal !== 'aal2') return self;
   return user.role === 'ADMIN'
-    ? [...self, ...EDITORIAL, 'feature_flag:manage']
+    ? [...self, ...EDITORIAL, 'feature_flag:manage', 'member:manage']
     : [...self, ...EDITORIAL];
 }
 

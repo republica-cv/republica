@@ -180,7 +180,7 @@ describe('membros', () => {
     const fetch = fakeFetch(201, membership);
     const api = createApiClient({ baseUrl: 'http://x', fetch });
     const body = {
-      diasporaCountry: 'PT',
+      diasporaCountry: 'PT' as const,
       acceptPrinciples: true as const,
       consentData: true as const,
     };

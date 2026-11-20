@@ -15,6 +15,7 @@ import {
 } from './mock-auth.mjs';
 import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
 import { handleFlags } from './mock-flags.mjs';
+import { handleMembership } from './mock-membership.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -375,6 +376,7 @@ createServer(async (req, res) => {
   const auth =
     handleRegister(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
+    handleMembership(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
     handleFlags(method, pathname, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??
