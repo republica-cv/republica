@@ -164,6 +164,7 @@ model User {
   documentEdits   DocumentVersion[]
   auditLogs       AuditLog[]
   membership      Membership?       @relation("Membership")
+  endorsements    Endorsement[]
   memberDecisions Membership[]      @relation("MembershipDecisions")
 
   @@map("users")
@@ -439,6 +440,8 @@ model Proposal {
   municipality Municipality?     @relation(fields: [municipalityId], references: [id], onDelete: SetNull)
   versions     ProposalVersion[]
 
+  endorsements Endorsement[]
+
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
   @@index([status, publishedAt])
@@ -711,4 +714,24 @@ model Membership {
   @@index([status, municipalityId])
   @@index([status, requestedAt])
   @@map("memberships")
+}
+
+// ───────────────────── Participação: apoios (entrega 2.3) ─────────────────────
+
+/// Apoio (nível 1 de voto, docs/voting.md): um por pessoa e por alvo; retirar apaga-o.
+/// Só a contagem é pública (quem apoiou é dado pessoal). O alvo é uma chave estrangeira
+/// por tipo (hoje só propostas; comentários e debates juntam-se com colunas próprias),
+/// exatamente um por linha (restrição na migração).
+model Endorsement {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  proposalId String?  @map("proposal_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proposal Proposal? @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, proposalId])
+  @@index([proposalId])
+  @@map("endorsements")
 }

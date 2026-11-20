@@ -27,6 +27,7 @@ const proposal: ProposalSummary = {
   timelineMonths: 1,
   publishedAt: '2026-10-01T10:00:00Z',
   isDemo: true,
+  supportCount: 3,
 };
 
 describe('idioma', () => {

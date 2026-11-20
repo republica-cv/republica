@@ -91,6 +91,18 @@ O cursor é a hora do servidor tirada **antes** das leituras: o que mudar durant
 
 Limites: 5 pedidos por hora por IP (`429`) e 3 emails por hora por endereço (acima disso, a mesma resposta sem enviar nada). A ligação do email abre `/confirmar-email` na web: a conta só é confirmada quando a pessoa carrega no botão (os antivírus de email que abrem ligações não gastam o token), e a seguir escolhe a password.
 
+## Apoios (entrega 2.3)
+
+Nível 1 de voto ([voting.md](voting.md#apoio)). Os resumos e detalhes públicos das propostas trazem `supportCount`; se apoiei ou não, só eu vejo.
+
+| Rota                                    | Função                                       |
+| --------------------------------------- | -------------------------------------------- |
+| `GET /me/endorsements/proposals/:id`    | `{ endorsed, supportCount }` para quem pede  |
+| `PUT /me/endorsements/proposals/:id`    | Apoiar (idempotente), devolve o estado novo  |
+| `DELETE /me/endorsements/proposals/:id` | Retirar (idempotente), devolve o estado novo |
+
+Só propostas públicas; as outras dão `404` (não se revela que existem). Não há lista de quem apoiou nem auditoria (o apoio é só da pessoa).
+
 ## Membros (entrega 2.2a)
 
 Ser membro revela uma opinião política (dado sensível): só a própria pessoa e quem aprova veem o pedido, com consentimento explícito (`consents.type = membership`). Tudo fica em `audit_logs`.

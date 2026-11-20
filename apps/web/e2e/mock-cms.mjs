@@ -98,6 +98,7 @@ function create(kind, body) {
       currency: body.currency ?? 'CVE',
       fundingSource: body.fundingSource ?? null,
       timelineMonths: body.timelineMonths ?? null,
+      supportCount: 0,
       indicators: body.indicators ?? [],
       sources: body.sources ?? [],
     };

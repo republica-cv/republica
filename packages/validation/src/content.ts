@@ -109,6 +109,8 @@ export const proposalSummarySchema = z.object({
   timelineMonths: z.number().int().nullable(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  /** Número de apoios (nível 1 de voto). Só a contagem é pública. */
+  supportCount: z.number().int().nonnegative(),
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });

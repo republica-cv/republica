@@ -933,5 +933,13 @@
       "open": "Ver a adesão",
       "loading": "A carregar a adesão…"
     }
+  },
+  "endorsements": {
+    "endorse": "Apoiar",
+    "endorsed": "Apoiada",
+    "count": "{count, plural, =0 {Sem apoios} one {# apoio} other {# apoios}}",
+    "signInToEndorse": "Entre na sua conta para apoiar.",
+    "note": "Só a contagem é pública: ninguém vê quem apoiou.",
+    "error": "Não foi possível registar o apoio. Tente de novo."
   }
 }

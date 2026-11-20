@@ -25,6 +25,7 @@ import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
 import { healthRoutes } from './routes/health.ts';
 import { contentRoutes } from './routes/v1/content.ts';
+import { endorsementRoutes } from './routes/v1/endorsements.ts';
 import { flagRoutes } from './routes/v1/flags.ts';
 import { i18nRoutes } from './routes/v1/i18n.ts';
 import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
@@ -167,6 +168,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   await app.register(syncRoutes, { prefix: '/api/v1', db });
   await app.register(membershipRoutes, { prefix: '/api/v1', db });
+  await app.register(endorsementRoutes, { prefix: '/api/v1', db });
   // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
   const strict = config.appEnv === 'staging' || config.appEnv === 'production';
   await app.register(registerRoutes, {

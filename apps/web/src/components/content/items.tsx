@@ -49,6 +49,7 @@ export async function ProposalItem({
         {p.timelineMonths !== null && (
           <span>{t('home.proposals.deadline', { months: p.timelineMonths })}</span>
         )}
+        <span>{t('endorsements.count', { count: p.supportCount })}</span>
       </p>
     </article>
   );

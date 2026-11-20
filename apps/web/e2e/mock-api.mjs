@@ -15,6 +15,7 @@ import {
 } from './mock-auth.mjs';
 import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
 import { handleFlags } from './mock-flags.mjs';
+import { handleEndorsements } from './mock-endorsements.mjs';
 import { handleMembership } from './mock-membership.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
@@ -81,6 +82,7 @@ const proposals = Array.from({ length: 14 }, (_, i) => {
     timelineMonths: 12 + i,
     publishedAt: day(i),
     isDemo: true,
+    supportCount: (i * 7) % 40,
   };
 });
 const proposalDetail = (p) => ({
@@ -376,6 +378,7 @@ createServer(async (req, res) => {
   const auth =
     handleRegister(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
+    handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
     handleFlags(method, pathname, req.headers, payload) ??
