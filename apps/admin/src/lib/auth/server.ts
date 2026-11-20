@@ -45,7 +45,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
 });
 
 /** Permissões que dão acesso ao painel. Só `proposal:create` (membros) não chega. */
-export const EDITORIAL_PERMISSIONS = [
+export const PANEL_PERMISSIONS = [
   'proposal:edit',
   'proposal:publish',
   'post:create',
@@ -54,26 +54,28 @@ export const EDITORIAL_PERMISSIONS = [
   'document:create',
   'document:edit',
   'document:publish',
+  // Gestão de membros (2.2): coordenadores locais entram só para aprovar pedidos.
+  'member:manage',
 ] as const;
 
-export const hasEditorialAccess = (me: Me) =>
-  me.permissions.some((p) => (EDITORIAL_PERMISSIONS as readonly string[]).includes(p));
+export const hasPanelAccess = (me: Me) =>
+  me.permissions.some((p) => (PANEL_PERMISSIONS as readonly string[]).includes(p));
 
 /**
  * Porta do painel. Por ordem:
  * 1. sem sessão → login;
  * 2. papel que exige MFA sem segundo fator → ativar MFA;
  * 3. segundo fator por verificar nesta sessão → código;
- * 4. sem permissões editoriais → "sem acesso".
+ * 4. sem permissões do painel (editoriais ou gestão de membros) → "sem acesso".
  * As permissões vêm da API (efetivas nesta sessão), nunca do token.
  */
-export async function requireEditor(returnTo: string): Promise<Me> {
+export async function requirePanelAccess(returnTo: string): Promise<Me> {
   const me = await getMe();
   if (!me) redirect(signInPath(returnTo));
   const status = await (await getAuth()).mfaStatus();
   if (!status.ok) redirect(signInPath(returnTo));
   if (me.mfa.required && status.data.factors.length === 0) redirect('/seguranca');
   if (status.data.current === 'aal1' && status.data.next === 'aal2') redirect(verifyPath(returnTo));
-  if (!hasEditorialAccess(me)) redirect('/sem-acesso');
+  if (!hasPanelAccess(me)) redirect('/sem-acesso');
   return me;
 }

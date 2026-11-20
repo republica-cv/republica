@@ -24,6 +24,8 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
   const api = await authedApi(locale);
   const sessions = await load(async () => (await api.me.sessions.list()).data);
   const saved = await load(async () => (await api.me.saved.list()).data);
+  const membership = await load(async () => (await api.me.membership.get()).membership);
+  const tm = await getTranslations('membership');
   const ts = await getTranslations('saved');
   const mfaOn = me.mfa.aal === 'aal2';
   const others = sessions.ok ? sessions.data.filter((s) => !s.current).length : 0;
@@ -52,6 +54,34 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
                 </li>
               ))}
             </ul>
+          </section>
+        </Card>
+
+        <Card className="p-5">
+          <section aria-labelledby="sec-membership" className="flex flex-col gap-3">
+            <h2 id="sec-membership" className="font-heading text-h5 text-fg">
+              {tm('profileCard.title')}
+            </h2>
+            {!membership.ok ? (
+              <ErrorState message={tm('errors.unavailable')} />
+            ) : (
+              <>
+                <p className="text-body-sm text-fg">
+                  {membership.data
+                    ? tm(`statuses.${membership.data.status}`)
+                    : tm('profileCard.none')}
+                </p>
+                <Link
+                  href="/participar/membro"
+                  className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
+                >
+                  {membership.data &&
+                  (membership.data.status === 'pending' || membership.data.status === 'approved')
+                    ? tm('profileCard.open')
+                    : tm('profileCard.join')}
+                </Link>
+              </>
+            )}
           </section>
         </Card>
 

@@ -433,14 +433,15 @@
       "posts": "News and articles",
       "documents": "Documents",
       "viewSite": "View the public site",
-      "flags": "Features"
+      "flags": "Features",
+      "members": "Members"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
     },
     "noAccess": {
       "title": "No access to the panel",
-      "body": "Your account has no editorial permissions. If you need access, ask an administrator."
+      "body": "Your account has no permissions for the panel. If you need access, ask an administrator."
     },
     "user": {
       "signedInAs": "Signed in as {name}",
@@ -451,7 +452,10 @@
       "title": "Home",
       "greeting": "Hello, {name}",
       "intro": "The most recently changed content.",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "pendingMembers": "{count, plural, =0 {No pending requests.} one {# pending request.} other {# pending requests.}}",
+      "pendingMembersMany": "More than {count} pending requests.",
+      "seeRequests": "See the requests"
     },
     "list": {
       "filterLabel": "Filter the list",
@@ -664,6 +668,33 @@
         "notFound": "This feature no longer exists.",
         "unavailable": "Could not save. Please try again."
       }
+    },
+    "members": {
+      "title": "Members",
+      "intro": "Membership requests within your scope. Membership is sensitive data: do not share it outside the platform.",
+      "filter": "Request status",
+      "empty": "No requests with this status.",
+      "error": "The requests could not be loaded. Please try again.",
+      "requested": "Requested on {date}",
+      "decided": "Decided on {date}",
+      "diaspora": "Diaspora: {country}",
+      "noName": "No display name",
+      "approve": "Approve",
+      "approving": "Approving…",
+      "reject": "Reject",
+      "confirmReject": "Confirm rejection",
+      "rejecting": "Rejecting…",
+      "note": "Reason for rejection (optional, shown to the person)",
+      "approved": "Request approved. The person now has the member role.",
+      "rejected": "Request rejected.",
+      "more": "More requests",
+      "errors": {
+        "notFound": "This request no longer exists or is outside your scope.",
+        "conflict": "This request has already been decided.",
+        "forbidden": "Your account is not allowed to do this.",
+        "mfa": "This action requires two-step verification. Please sign in again.",
+        "unavailable": "This could not be completed. Please try again."
+      }
     }
   },
   "pwa": {
@@ -799,6 +830,107 @@
         "title": "Your rights",
         "body": "You can request access, correction, deletion and portability of your data. The contact for these requests will be given here."
       }
+    }
+  },
+  "membership": {
+    "title": "Become a member",
+    "intro": "Members take part in REPÚBLICA through their municipality or the diaspora. Each request is reviewed by whoever coordinates that territory.",
+    "statuses": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "how": {
+      "title": "How it works",
+      "request": "You make the request, giving your municipality or the country where you live.",
+      "review": "Whoever coordinates your territory reviews the request.",
+      "welcome": "Once approved, you go through a short onboarding that you can continue on another device."
+    },
+    "benefits": {
+      "title": "Benefits",
+      "body": "[DEMO] Text to be defined by the leadership."
+    },
+    "principles": {
+      "title": "Principles",
+      "body": "[DEMO] Text to be defined by the leadership."
+    },
+    "version": "Version {version}",
+    "data": {
+      "title": "Your data",
+      "body": "Being a member of a political movement reveals a political opinion. Only you and whoever reviews the request can see it. You can stop being a member at any time."
+    },
+    "signedOut": "To make a request, sign in to your account.",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "form": {
+      "title": "Membership request",
+      "where": "Where do you live?",
+      "inCv": "In Cabo Verde",
+      "diaspora": "Outside Cabo Verde",
+      "municipality": "Municipality",
+      "chooseMunicipality": "Choose the municipality",
+      "country": "Country",
+      "chooseCountry": "Choose the country",
+      "principles": "I have read and accept the principles (version {version}).",
+      "consent": "I allow REPÚBLICA to process the sensitive fact that I am a member, only to manage my membership.",
+      "submit": "Send request",
+      "pending": "Sending…"
+    },
+    "errors": {
+      "territory": "Choose the municipality or the country.",
+      "principlesRequired": "Accept the principles to continue.",
+      "consentRequired": "Without this consent you cannot become a member.",
+      "conflict": "You already have a pending request or are already a member.",
+      "unavailable": "This could not be completed. Please try again."
+    },
+    "status": {
+      "pending": "Request sent on {date}. Whoever coordinates your territory will review it.",
+      "approved": "Member since {date}.",
+      "rejected": "The request of {date} was not approved.",
+      "rejectedNote": "Reason: {note}",
+      "again": "You can make a new request.",
+      "cancelled": "You stopped being a member or cancelled your request. You can apply again whenever you want.",
+      "sent": "Request sent."
+    },
+    "cancel": {
+      "pending": "Cancel the request",
+      "member": "Stop being a member",
+      "confirmPending": "The request will no longer be reviewed. You can apply again later.",
+      "confirmMember": "You lose member access and your consent is withdrawn. You can apply again later.",
+      "confirm": "Yes, confirm"
+    },
+    "onboarding": {
+      "title": "Onboarding",
+      "intro": "Four short steps. What you do is saved and you can continue on another device.",
+      "progress": "{done} of {total} steps done",
+      "done": "Done",
+      "markDone": "Mark as done",
+      "complete": "Onboarding complete.",
+      "welcome": {
+        "title": "Welcome",
+        "body": "[DEMO] Welcome message to be defined by the leadership."
+      },
+      "profile": {
+        "title": "Your profile",
+        "body": "Check your display name and municipality on your profile.",
+        "action": "Open profile"
+      },
+      "principles": {
+        "title": "Principles",
+        "body": "Read again the principles you accepted when applying."
+      },
+      "explore": {
+        "title": "Explore",
+        "body": "See the proposals under way.",
+        "action": "See proposals"
+      }
+    },
+    "profileCard": {
+      "title": "Membership",
+      "none": "You are not a member yet.",
+      "join": "Become a member",
+      "open": "See membership"
     }
   }
 }

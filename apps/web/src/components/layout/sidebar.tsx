@@ -16,7 +16,7 @@ export async function Sidebar() {
       <div className="rounded-lg border border-white/10 bg-white/5 p-4">
         <p className="text-body-sm text-sidebar-fg">{t('memberCta.text')}</p>
         <Button asChild size="sm" variant="secondary" className="mt-3 w-full text-sidebar-fg">
-          <Link href="/participar">{t('memberCta.action')}</Link>
+          <Link href="/participar/membro">{t('memberCta.action')}</Link>
         </Button>
       </div>
     </aside>

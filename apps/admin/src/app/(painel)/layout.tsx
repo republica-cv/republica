@@ -6,13 +6,12 @@ import type { ReactNode } from 'react';
 import { AdminNav } from '@/components/nav';
 import { signOutAction } from '@/lib/auth/actions';
 import { PATH_HEADER, safeNext } from '@/lib/auth/paths';
-import { requireEditor } from '@/lib/auth/server';
+import { requirePanelAccess } from '@/lib/auth/server';
 import { config } from '@/lib/config';
-import { canManageFlags } from '@/lib/flags/access';
 
-/** Todas as páginas do painel passam pela porta (sessão, MFA, permissões editoriais). */
+/** Todas as páginas do painel passam pela porta (sessão, MFA, permissões do painel). */
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const me = await requireEditor(safeNext((await headers()).get(PATH_HEADER)));
+  const me = await requirePanelAccess(safeNext((await headers()).get(PATH_HEADER)));
   const t = await getTranslations('admin');
   const name = me.profile.displayName ?? t('user.noName');
 
@@ -25,7 +24,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             {t('meta.title')}
           </p>
         </div>
-        <AdminNav showFlags={canManageFlags(me)} />
+        <AdminNav permissions={me.permissions} />
         <div className="mt-auto hidden flex-col gap-2 desktop:flex">
           <a
             href={config.webUrl}

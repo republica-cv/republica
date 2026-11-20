@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { FlagCard } from '@/components/flag-card';
 import { authedApi, getMe } from '@/lib/auth/server';
-import { canManageFlags } from '@/lib/flags/access';
+import { canSee } from '@/lib/access';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.flags');
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FlagsPage() {
   const t = await getTranslations('admin.flags');
   const me = await getMe();
-  const allowed = me !== null && canManageFlags(me);
+  const allowed = me !== null && canSee(me.permissions, 'flags');
   let flags: AdminFlag[] | null = null;
   if (allowed) {
     flags = await (
