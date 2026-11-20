@@ -166,3 +166,34 @@ describe('registo', () => {
     ]);
   });
 });
+
+describe('membros', () => {
+  it('pedido, decisão e acolhimento nas rotas certas', async () => {
+    const membership = {
+      status: 'pending',
+      territory: { municipality: null, diasporaCountry: 'PT' },
+      requestedAt: '2026-11-20T10:00:00.000Z',
+      decidedAt: null,
+      decisionNote: null,
+      onboarding: [],
+    };
+    const fetch = fakeFetch(201, membership);
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    const body = {
+      diasporaCountry: 'PT',
+      acceptPrinciples: true as const,
+      consentData: true as const,
+    };
+    expect(await api.me.membership.request(body)).toEqual(membership);
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/me/membership');
+
+    const list = fakeFetch(200, { data: [], nextCursor: null });
+    await createApiClient({ baseUrl: 'http://x', fetch: list }).admin.memberships.list({
+      status: 'approved',
+      limit: 10,
+    });
+    expect(list.mock.calls[0]?.[0]).toBe(
+      'http://x/api/v1/admin/memberships?status=approved&limit=10',
+    );
+  });
+});

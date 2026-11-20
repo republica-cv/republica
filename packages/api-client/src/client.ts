@@ -25,10 +25,18 @@ import {
   adminFlagSchema,
   flagsResponseSchema,
   registerResponseSchema,
+  adminMembershipPageSchema,
+  adminMembershipSchema,
+  membershipSchema,
+  myMembershipSchema,
   type ApiErrorCode,
   type Platform,
   type UpdateFlag,
   type Register,
+  type MembershipDecision,
+  type MembershipRequest,
+  type MembershipStatus,
+  type OnboardingStep,
   type SavedTargetType,
   type UpdatePreferences,
   type ContentStatus,
@@ -299,6 +307,18 @@ export function createApiClient(options: ApiClientOptions) {
       /** Preferências: só os campos enviados (vence a alteração mais recente). */
       updatePreferences: (body: UpdatePreferences) =>
         request(preferencesSchema, '/me/preferences', { method: 'PATCH', body }),
+      /** Ser membro (2.2): pedir, ver o estado, cancelar e o acolhimento. */
+      membership: {
+        get: () => request(myMembershipSchema, '/me/membership'),
+        request: (body: MembershipRequest) =>
+          request(membershipSchema, '/me/membership', { method: 'POST', body }),
+        cancel: () => request(z.null(), '/me/membership', { method: 'DELETE' }),
+        completeStep: (step: OnboardingStep) =>
+          request(membershipSchema, '/me/membership/onboarding', {
+            method: 'PATCH',
+            body: { step },
+          }),
+      },
       /** Itens guardados (conjunto: guardar e retirar são idempotentes). */
       saved: {
         list: () => request(z.object({ data: z.array(savedItemSchema) }), '/me/saved'),
@@ -330,6 +350,22 @@ export function createApiClient(options: ApiClientOptions) {
 
     /** Gestão (permissão feature_flag:manage). */
     admin: {
+      /** Pedidos de membro no âmbito de quem pede (permissão member:manage). */
+      memberships: {
+        list: (q: { status?: MembershipStatus; limit?: number; cursor?: string } = {}) =>
+          request(adminMembershipPageSchema, '/admin/memberships', {
+            query: { status: q.status, limit: q.limit, cursor: q.cursor },
+          }),
+        decide: (userId: string, body: MembershipDecision) =>
+          request(
+            adminMembershipSchema,
+            `/admin/memberships/${encodeURIComponent(userId)}/decision`,
+            {
+              method: 'POST',
+              body,
+            },
+          ),
+      },
       flags: {
         list: () => request(z.object({ data: z.array(adminFlagSchema) }), '/admin/flags'),
         update: (key: string, body: UpdateFlag) =>

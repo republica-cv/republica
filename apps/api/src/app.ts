@@ -31,6 +31,7 @@ import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
 import { createS3FileStore, type FileStore } from './storage/file-store.ts';
@@ -165,6 +166,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   await app.register(syncRoutes, { prefix: '/api/v1', db });
+  await app.register(membershipRoutes, { prefix: '/api/v1', db });
   // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
   const strict = config.appEnv === 'staging' || config.appEnv === 'production';
   await app.register(registerRoutes, {

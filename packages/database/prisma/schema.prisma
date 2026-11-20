@@ -163,6 +163,8 @@ model User {
   documents       Document[]
   documentEdits   DocumentVersion[]
   auditLogs       AuditLog[]
+  membership      Membership?       @relation("Membership")
+  memberDecisions Membership[]      @relation("MembershipDecisions")
 
   @@map("users")
 }
@@ -356,6 +358,7 @@ model Municipality {
   profiles      Profile[]
   proposals     Proposal[]
   userRoles     UserRole[]
+  memberships   Membership[]
 
   @@index([regionId])
   @@map("municipalities")
@@ -665,4 +668,47 @@ model MachineTranslationUsage {
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("machine_translation_usage")
+}
+
+// ───────────────────── Participação: membros (entrega 2.2) ─────────────────────
+
+enum MembershipStatus {
+  /// Pedido à espera de decisão.
+  pending
+  approved
+  rejected
+  /// Retirado pela própria pessoa (antes ou depois de aprovado).
+  cancelled
+
+  @@map("membership_status")
+}
+
+/// Ser membro (2.2). Um registo por pessoa com o estado atual; o histórico fica em
+/// audit_logs. Aprovar dá o papel MEMBER; cancelar retira-o. Dado sensível (opinião
+/// política): só a própria pessoa e quem aprova o veem, com consentimento `membership`.
+model Membership {
+  userId          String           @id @map("user_id") @db.Uuid
+  status          MembershipStatus @default(pending)
+  /// Concelho em Cabo Verde (decide quem pode aprovar) OU país da diáspora (ISO 3166-1
+  /// alfa-2). Exatamente um dos dois (restrição na migração).
+  municipalityId  String?          @map("municipality_id") @db.Uuid
+  diasporaCountry String?          @map("diaspora_country") @db.Char(2)
+  requestedAt     DateTime         @default(now()) @map("requested_at") @db.Timestamptz(3)
+  decidedAt       DateTime?        @map("decided_at") @db.Timestamptz(3)
+  decidedById     String?          @map("decided_by_id") @db.Uuid
+  /// Motivo de uma recusa, mostrado a quem pediu (opcional).
+  decisionNote    String?          @map("decision_note") @db.VarChar(500)
+  /// Passos do acolhimento já feitos: { "<passo>": "<data ISO>" } (retomável noutro dispositivo).
+  onboarding      Json             @default("{}")
+  isDemo          Boolean          @default(false) @map("is_demo")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation("Membership", fields: [userId], references: [id], onDelete: Cascade)
+  decidedBy    User?         @relation("MembershipDecisions", fields: [decidedById], references: [id], onDelete: SetNull)
+  municipality Municipality? @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+
+  @@index([status, municipalityId])
+  @@index([status, requestedAt])
+  @@map("memberships")
 }
