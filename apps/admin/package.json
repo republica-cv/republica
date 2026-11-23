@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.1",
     "@republica/config": "workspace:^",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.3.0",
