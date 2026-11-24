@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, paginationQuerySchema } from './common';
+import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { pageSchema } from './content';
 import {
   ADMIN_POLL_PHASES,
@@ -181,8 +181,8 @@ function scopeIssues(
   v: {
     audience?: 'everyone' | 'members' | undefined;
     scope?: ConsultationScope | undefined;
-    scopeRegionId?: string | null | undefined;
-    scopeMunicipalityId?: string | null | undefined;
+    scopeRegion?: string | null | undefined;
+    scopeMunicipality?: string | null | undefined;
   },
   ctx: z.RefinementCtx,
 ) {
@@ -190,11 +190,11 @@ function scopeIssues(
   if (v.scope !== 'national' && v.audience !== 'members') {
     ctx.addIssue({ code: 'custom', path: ['audience'], message: 'Só membros fora do nacional.' });
   }
-  if (v.scope === 'island' && !v.scopeRegionId) {
-    ctx.addIssue({ code: 'custom', path: ['scopeRegionId'], message: 'Indique a ilha.' });
+  if (v.scope === 'island' && !v.scopeRegion) {
+    ctx.addIssue({ code: 'custom', path: ['scopeRegion'], message: 'Indique a ilha.' });
   }
-  if (v.scope === 'municipality' && !v.scopeMunicipalityId) {
-    ctx.addIssue({ code: 'custom', path: ['scopeMunicipalityId'], message: 'Indique o concelho.' });
+  if (v.scope === 'municipality' && !v.scopeMunicipality) {
+    ctx.addIssue({ code: 'custom', path: ['scopeMunicipality'], message: 'Indique o concelho.' });
   }
 }
 
@@ -204,8 +204,10 @@ const consultationFields = {
   proposalId: idSchema.nullable().optional(),
   audience: pollAudienceSchema.default('everyone'),
   scope: consultationScopeSchema.default('national'),
-  scopeRegionId: idSchema.nullable().optional(),
-  scopeMunicipalityId: idSchema.nullable().optional(),
+  /** Ilha (slug), no âmbito `island`. */
+  scopeRegion: slugSchema.nullable().optional(),
+  /** Concelho (slug), no âmbito `municipality`. */
+  scopeMunicipality: slugSchema.nullable().optional(),
   resultsVisibility: pollResultsVisibilitySchema.default('after_close'),
   closesAt: z.iso.datetime({ offset: true }).nullable().optional(),
   questions: questionsSchema,
@@ -225,8 +227,8 @@ export const consultationUpdateSchema = z
     proposalId: idSchema.nullable(),
     audience: pollAudienceSchema,
     scope: consultationScopeSchema,
-    scopeRegionId: idSchema.nullable(),
-    scopeMunicipalityId: idSchema.nullable(),
+    scopeRegion: slugSchema.nullable(),
+    scopeMunicipality: slugSchema.nullable(),
     resultsVisibility: pollResultsVisibilitySchema,
     closesAt: z.iso.datetime({ offset: true }).nullable(),
     questions: questionsSchema,
@@ -242,8 +244,6 @@ export const adminConsultationSchema = consultationSchema
     status: pollStatusSchema,
     phase: z.enum(ADMIN_POLL_PHASES),
     proposal: z.object({ id: idSchema, slug: z.string(), title: z.string() }).nullable(),
-    scopeRegionId: idSchema.nullable(),
-    scopeMunicipalityId: idSchema.nullable(),
     closesAt: z.iso.datetime({ offset: true }).nullable(),
     publishedAt: z.iso.datetime({ offset: true }).nullable(),
     createdAt: z.iso.datetime({ offset: true }),
