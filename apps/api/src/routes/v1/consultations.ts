@@ -460,8 +460,6 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
         : null,
       audience: row.audience,
       scope: row.scope,
-      scopeRegionId: row.scopeRegionId,
-      scopeMunicipalityId: row.scopeMunicipalityId,
       territory: territoryOf(row),
       resultsVisibility: row.resultsVisibility,
       questions: row.questions,
@@ -480,27 +478,39 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
     return row;
   }
 
-  /** Proposta e território indicados têm de existir (erro junto ao campo). */
-  async function checkRefs(v: {
+  /**
+   * A proposta tem de existir; o território vem por slug (como o concelho das propostas) e
+   * passa a id. Devolve os ids (undefined: não enviado; null: retirado).
+   */
+  async function resolveRefs(v: {
     proposalId?: string | null | undefined;
-    scopeRegionId?: string | null | undefined;
-    scopeMunicipalityId?: string | null | undefined;
+    scopeRegion?: string | null | undefined;
+    scopeMunicipality?: string | null | undefined;
   }) {
     const issues: ErrorDetail[] = [];
     if (v.proposalId) {
       const found = await db.proposal.count({ where: { id: v.proposalId, deletedAt: null } });
       if (found === 0) issues.push({ path: 'body.proposalId', issue: 'invalid' });
     }
-    if (v.scopeRegionId && (await db.region.count({ where: { id: v.scopeRegionId } })) === 0) {
-      issues.push({ path: 'body.scopeRegionId', issue: 'invalid' });
-    }
-    if (
-      v.scopeMunicipalityId &&
-      (await db.municipality.count({ where: { id: v.scopeMunicipalityId } })) === 0
-    ) {
-      issues.push({ path: 'body.scopeMunicipalityId', issue: 'invalid' });
+    const region = v.scopeRegion
+      ? await db.region.findUnique({ where: { slug: v.scopeRegion }, select: { id: true } })
+      : null;
+    if (v.scopeRegion && !region) issues.push({ path: 'body.scopeRegion', issue: 'invalid' });
+    const municipality = v.scopeMunicipality
+      ? await db.municipality.findUnique({
+          where: { slug: v.scopeMunicipality },
+          select: { id: true },
+        })
+      : null;
+    if (v.scopeMunicipality && !municipality) {
+      issues.push({ path: 'body.scopeMunicipality', issue: 'invalid' });
     }
     if (issues.length > 0) throw new ApiHttpError('VALIDATION_ERROR', issues);
+    return {
+      scopeRegionId: v.scopeRegion === undefined ? undefined : (region?.id ?? null),
+      scopeMunicipalityId:
+        v.scopeMunicipality === undefined ? undefined : (municipality?.id ?? null),
+    };
   }
 
   /** Território coerente com o âmbito (o que não se aplica fica vazio). */
@@ -601,13 +611,21 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
     },
     async (request, reply) => {
       const p = requirePrincipal(request);
-      const { questions, description, closesAt, proposalId, ...fields } = request.body;
-      await checkRefs(request.body);
+      const {
+        questions,
+        description,
+        closesAt,
+        proposalId,
+        scopeRegion,
+        scopeMunicipality,
+        ...fields
+      } = request.body;
+      const refs = await resolveRefs({ proposalId, scopeRegion, scopeMunicipality });
       const id = await db.$transaction(async (tx) => {
         const row = await tx.consultation.create({
           data: {
             ...fields,
-            ...territoryFields(fields),
+            ...territoryFields({ scope: fields.scope, ...refs }),
             description: description || null,
             proposalId: proposalId ?? null,
             closesAt: closesAt ? new Date(closesAt) : null,
@@ -637,8 +655,13 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
       const p = requirePrincipal(request);
       const before = await load(request.params.id);
       if (before.status !== 'draft') throw conflict('locked');
-      const { questions, description, closesAt, ...fields } = request.body;
-      await checkRefs(fields);
+      const { questions, description, closesAt, scopeRegion, scopeMunicipality, ...fields } =
+        request.body;
+      const refs = await resolveRefs({
+        proposalId: fields.proposalId,
+        scopeRegion,
+        scopeMunicipality,
+      });
       // Âmbito e público avaliados no conjunto (o que não veio fica como estava).
       const audience = fields.audience ?? before.audience;
       const scope = fields.scope ?? before.scope;
@@ -647,11 +670,10 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
       }
       const territory = territoryFields({
         scope,
-        scopeRegionId:
-          fields.scopeRegionId !== undefined ? fields.scopeRegionId : before.scopeRegionId,
+        scopeRegionId: refs.scopeRegionId !== undefined ? refs.scopeRegionId : before.scopeRegionId,
         scopeMunicipalityId:
-          fields.scopeMunicipalityId !== undefined
-            ? fields.scopeMunicipalityId
+          refs.scopeMunicipalityId !== undefined
+            ? refs.scopeMunicipalityId
             : before.scopeMunicipalityId,
       });
       if (

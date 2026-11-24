@@ -44,7 +44,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
   const memberThere = randomUUID();
   const principals = new Map<string, Principal>();
   const created: string[] = [];
-  let municipalities: { id: string }[] = [];
+  let municipalities: { id: string; slug: string }[] = [];
   let proposal: { id: string; slug: string };
 
   const fakeAuth: AuthService = {
@@ -103,7 +103,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
   beforeAll(async () => {
     db = createPrismaClient(databaseUrl ?? '');
     municipalities = await db.municipality.findMany({
-      select: { id: true },
+      select: { id: true, slug: true },
       orderBy: { slug: 'asc' },
       take: 2,
     });
@@ -298,7 +298,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     const c = await open({
       audience: 'members',
       scope: 'municipality',
-      scopeMunicipalityId: municipalities[0]?.id,
+      scopeMunicipality: municipalities[0]?.slug,
     });
     const forPerson = (await call('pessoa', 'GET', `/consultations/${c.id}`)).body.me;
     expect(forPerson).toEqual({ participated: false, eligible: false, reason: 'members_only' });
