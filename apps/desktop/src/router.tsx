@@ -13,6 +13,7 @@ import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { HomePage } from '@/pages/home';
 import { NotificationsPage } from '@/pages/notifications';
+import { PollsPage } from '@/pages/polls';
 import { ProposalPage, ProposalsLayout, SelectProposal } from '@/pages/proposals';
 
 /** Janela da app: sidebar + conteúdo; a paleta (Ctrl+K) está sempre disponível. */
@@ -77,11 +78,18 @@ const notificationsRoute = createRoute({
   component: NotificationsPage,
 });
 
+const pollsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/sondagens',
+  component: PollsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
   profileRoute,
   notificationsRoute,
+  pollsRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 
