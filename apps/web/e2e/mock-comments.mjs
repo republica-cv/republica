@@ -5,6 +5,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
+import { pushNotification } from './mock-notifications.mjs';
 
 const comments = [];
 const reports = [];
@@ -103,6 +104,15 @@ export function handleComments(method, pathname, searchParams, headers, body, pr
       createdAt: new Date().toISOString(),
     };
     comments.push(comment);
+    // Como a API: quem escreveu o comentário original é notificado (nunca a si próprio).
+    const parent = comment.parentId && comments.find((c) => c.id === comment.parentId);
+    if (parent && parent.authorEmail !== user.email) {
+      pushNotification(parent.authorEmail, 'comment.reply', {
+        proposalSlug: proposal.slug,
+        proposalTitle: proposal.title,
+        actorName: user.name,
+      });
+    }
     return { status: 201, body: publicComment(comment, user.email) };
   }
   if (own && method === 'DELETE') {

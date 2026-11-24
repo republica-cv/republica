@@ -5,6 +5,7 @@ import { AccountLink } from './account-link';
 import { LanguageMenu } from './language-menu';
 import { Logo } from './logo';
 import { MobileMenu } from './mobile-menu';
+import { NotificationsBell } from './notifications-bell';
 
 /** Barra superior: pesquisa, idioma e entrada. Em ecrãs pequenos, logótipo e menu. */
 export async function Topbar() {
@@ -45,6 +46,7 @@ export async function Topbar() {
 
         <div className="ml-auto flex items-center gap-2 desktop:ml-4">
           <LanguageMenu />
+          <NotificationsBell />
           <AccountLink />
         </div>
       </div>

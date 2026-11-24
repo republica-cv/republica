@@ -24,3 +24,16 @@ export async function signIn(page: Page, email: string, password = E2E_PASSWORD)
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('main').getByRole('button', { name: 'Entrar' }).click();
 }
+
+/** Conta nova com o token da sessão (para agir pela API simulada sem passar pelo ecrã). */
+export async function apiAccount(request: APIRequestContext, name: string) {
+  const email = `api-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@e2e.test`;
+  await request.post(`${API}/api/v1/auth/register`, {
+    data: { email, displayName: name, locale: 'pt-PT', acceptTerms: true },
+  });
+  const { token } = await (await request.get(`${API}/__e2e/outbox?to=${email}`)).json();
+  const session = await (
+    await request.post(`${API}/auth/v1/verify`, { data: { type: 'signup', token_hash: token } })
+  ).json();
+  return { email, headers: { authorization: `Bearer ${session.access_token}` } };
+}
