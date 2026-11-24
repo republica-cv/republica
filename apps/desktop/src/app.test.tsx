@@ -250,3 +250,91 @@ describe('login', () => {
     expect(await screen.findByRole('link', { name: 'Perfil' })).toBeTruthy();
   });
 });
+
+/** Sessão já aberta (sem MFA pendente). */
+function signedInGateway() {
+  const gateway = fakeGateway();
+  gateway.getAccessToken = vi.fn(async () => 'token');
+  gateway.mfaStatus = vi.fn(async () =>
+    ok<MfaStatus>({ current: 'aal1', next: 'aal1', factors: [] }),
+  );
+  return gateway;
+}
+
+/** Notificações simuladas por cima da API base; devolve os pedidos para marcar como lidas. */
+function mockNotifications() {
+  const base = mockApi();
+  const reads: string[] = [];
+  const list = [
+    {
+      id: '00000000-0000-4000-8000-0000000000e1',
+      category: 'replies',
+      type: 'comment.reply',
+      data: { proposalSlug: proposal.slug, proposalTitle: 'Água para todos', actorName: 'Ana' },
+      readAt: null as string | null,
+      createdAt: '2026-11-20T10:00:00.000Z',
+    },
+    {
+      id: '00000000-0000-4000-8000-0000000000e2',
+      category: 'membership',
+      type: 'membership.approved',
+      data: {},
+      readAt: '2026-11-19T12:00:00.000Z' as string | null,
+      createdAt: '2026-11-19T10:00:00.000Z',
+    },
+  ];
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown) =>
+      new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+    if (url.pathname === '/api/v1/me/notifications') return json({ data: list, nextCursor: null });
+    if (url.pathname === '/api/v1/me/notifications/unread-count') {
+      return json({ count: list.filter((n) => !n.readAt).length });
+    }
+    if (url.pathname === '/api/v1/me/notifications/read') {
+      const body = String(init?.body);
+      reads.push(body);
+      const { ids, all } = JSON.parse(body) as { ids?: string[]; all?: boolean };
+      for (const n of list) if (all || ids?.includes(n.id)) n.readAt = '2026-11-21T10:00:00.000Z';
+      return new Response(null, { status: 204 });
+    }
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return { reads, list };
+}
+
+describe('notificações', () => {
+  it('sem sessão: não há sino e a página leva a entrar', async () => {
+    const router = await renderApp('/notificacoes');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+    expect(screen.queryByRole('link', { name: /Notificações/ })).toBeNull();
+  });
+
+  it('sidebar com as por ler; abrir marca como lida e leva à proposta', async () => {
+    const { reads, list } = mockNotifications();
+    const router = await renderApp('/notificacoes', signedInGateway());
+    const bell = await screen.findByRole('link', { name: 'Notificações: 1 por ler' });
+    expect(bell.getAttribute('aria-current')).toBe('page');
+    expect(
+      await screen.findByText('Ana respondeu ao seu comentário em «Água para todos».'),
+    ).toBeTruthy();
+    expect(screen.getByText('O seu pedido de adesão foi aprovado. Já é membro.')).toBeTruthy();
+
+    const [first] = screen.getAllByRole('button', { name: 'Abrir' });
+    if (!first) throw new Error('falta o botão');
+    await userEvent.click(first);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/propostas/agua-para-todos'));
+    expect(reads).toEqual([`{"ids":["${list[0]?.id}"]}`]);
+    expect(await screen.findByRole('link', { name: 'Notificações' })).toBeTruthy();
+  });
+
+  it('marcar todas como lidas', async () => {
+    const { reads } = mockNotifications();
+    await renderApp('/notificacoes', signedInGateway());
+    await userEvent.click(await screen.findByRole('button', { name: 'Marcar todas como lidas' }));
+    await waitFor(() => expect(reads).toEqual(['{"all":true}']));
+    expect(await screen.findByRole('link', { name: 'Notificações' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Marcar todas como lidas' })).toBeNull();
+  });
+});

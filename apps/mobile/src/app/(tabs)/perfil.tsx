@@ -11,6 +11,7 @@ import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { useSession } from '@/lib/session';
 import { MembershipCard } from '@/components/membership';
+import { NotificationsCard } from '@/components/notifications';
 import { SavedList } from '@/components/saved';
 import { radius, space, useTheme } from '@/theme';
 
@@ -70,6 +71,7 @@ function Account() {
       ) : (
         <>
           <AccountDetails me={me.data} />
+          <NotificationsCard />
           <MembershipCard />
           <SavedList />
         </>

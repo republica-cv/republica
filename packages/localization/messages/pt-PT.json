@@ -1129,6 +1129,7 @@
       "saved": "Preferências guardadas.",
       "locked": "Sempre ligada",
       "error": "Não foi possível guardar. Tente novamente."
-    }
+    },
+    "unreadCount": "{count, plural, =0 {Tudo lido.} one {# por ler} other {# por ler}}"
   }
 }
