@@ -105,6 +105,30 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Sondagens (entrega 2.6a)
+
+Nível 2 de voto ([voting.md](voting.md#sondagens-e-consultas)): pergunta rápida, **resultado indicativo, não vinculativo**. Escolha única ou múltipla (`maxChoices`), para todas as contas ou só para membros (`audience`).
+
+| Rota                                         | Função                                                                                                                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /polls?phase=open\|closed`              | Públicas (acesso `optional`), mais recentes primeiro, paginadas. Trazem `participants` (sempre) e `results` (só quando visíveis). Com sessão, `me: { participated, eligible }`     |
+| `GET /polls/:id`                             | Uma publicada; rascunhos dão `404`                                                                                                                                                 |
+| `POST /me/polls/:id/answer`                  | `poll:answer`. `{ optionIds }`. Uma vez por pessoa, sem a mudar. Recusas: `409` `already_answered` ou `closed`; `403` `members_only`; `400` `too_many` ou `invalid`. 30 por minuto |
+| `GET /admin/polls?phase=draft\|open\|closed` | `poll:manage` (administração e editores, com MFA). Mais recentes primeiro                                                                                                          |
+| `GET /admin/polls/:id`                       | Uma sondagem no painel                                                                                                                                                             |
+| `POST /admin/polls`                          | Criar em rascunho: `{ question, description?, audience, resultsVisibility, maxChoices, closesAt?, options }` (2 a 10 opções, sem repetidas)                                        |
+| `PATCH /admin/polls/:id`                     | Só rascunhos (publicada: `409` `locked`); `options` substitui a lista                                                                                                              |
+| `POST /admin/polls/:id/publish`              | Abre já. Exige `closesAt` entre 1 hora e 1 ano depois (`400` `required`, `too_soon`, `too_far`)                                                                                    |
+| `POST /admin/polls/:id/close`                | Fechar antes do prazo                                                                                                                                                              |
+| `DELETE /admin/polls/:id`                    | Só rascunhos                                                                                                                                                                       |
+
+- **Separação participação/resposta:** "participou" (`poll_participations`) e "o que respondeu" (`poll_answers`) ficam em tabelas sem ligação entre si, com a hora arredondada à hora (restrição na BD). Nenhuma rota, log ou auditoria junta as duas coisas.
+- **Fecho automático:** a sondagem está aberta até `closesAt` e fechada depois, pela hora do servidor, sem tarefas agendadas. Uma resposta que chegue depois (por exemplo, da fila offline) é recusada com `409` `closed`.
+- **Resultados:** por defeito (`after_close`) só depois de fechar; com `after_answer`, também para quem já respondeu. No painel, só depois de fechar: ninguém vê resultados parciais por ser administrador.
+- **Auditoria:** criar, editar, publicar, fechar e apagar ficam em `audit_logs`. Responder não fica.
+
+As sondagens aparecem nas apps só com a feature flag `polls` (ligada fora de produção até haver regras de participação publicadas).
+
 ## Comentários e moderação (entrega 2.4)
 
 Texto simples, público, com o nome de apresentação. Respostas de um só nível. Moderação humana: nenhuma decisão é automática e cada uma fica em `audit_logs`.

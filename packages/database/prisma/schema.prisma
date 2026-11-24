@@ -171,6 +171,8 @@ model User {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   memberDecisions         Membership[]             @relation("MembershipDecisions")
+  polls                   Poll[]                   @relation("PollAuthor")
+  pollParticipations      PollParticipation[]
 
   @@map("users")
 }
@@ -874,4 +876,116 @@ model NotificationPreference {
 
   @@id([userId, category])
   @@map("notification_preferences")
+}
+
+// ───────────────────── Participação: sondagens (entrega 2.6) ─────────────────────
+
+enum PollStatus {
+  /// Em preparação: só quem gere vê; edita-se e apaga-se.
+  draft
+  /// Publicada: aberta até `closesAt` e fechada depois (sozinha). Pergunta e opções fixas.
+  published
+
+  @@map("poll_status")
+}
+
+enum PollAudience {
+  /// Qualquer conta registada.
+  everyone
+  /// Só membros (papel MEMBER).
+  members
+
+  @@map("poll_audience")
+}
+
+enum PollResultsVisibility {
+  /// Só depois de fechar (por defeito: evita o efeito de manada).
+  after_close
+  /// Também para quem já respondeu, enquanto está aberta.
+  after_answer
+
+  @@map("poll_results_visibility")
+}
+
+/// Sondagem (nível 2 de voto, docs/voting.md): pergunta rápida, resultado indicativo.
+/// Fecha sozinha em `closesAt` (o estado aberto/fechado calcula-se pela hora, sem tarefas
+/// agendadas). Quem participou e o que respondeu ficam em tabelas sem ligação entre si.
+model Poll {
+  id                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question          String                @db.VarChar(200)
+  description       String?               @db.VarChar(1000)
+  status            PollStatus            @default(draft)
+  audience          PollAudience          @default(everyone)
+  resultsVisibility PollResultsVisibility @default(after_close) @map("results_visibility")
+  /// Máximo de opções por resposta (1 = escolha única).
+  maxChoices        Int                   @default(1) @map("max_choices") @db.SmallInt
+  /// Obrigatório para publicar (restrição na migração).
+  closesAt          DateTime?             @map("closes_at") @db.Timestamptz(3)
+  authorId          String?               @map("author_id") @db.Uuid
+  isDemo            Boolean               @default(false) @map("is_demo")
+  /// Abertura (quando foi publicada).
+  publishedAt       DateTime?             @map("published_at") @db.Timestamptz(3)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author         User?               @relation("PollAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  options        PollOption[]
+  participations PollParticipation[]
+  answers        PollAnswer[]
+
+  @@index([status, publishedAt])
+  @@index([status, updatedAt])
+  @@index([authorId])
+  @@map("polls")
+}
+
+model PollOption {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pollId    String   @map("poll_id") @db.Uuid
+  label     String   @db.VarChar(120)
+  sortOrder Int      @map("sort_order") @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  poll    Poll         @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  answers PollAnswer[]
+
+  @@unique([pollId, sortOrder])
+  /// Alvo da chave das respostas: a opção tem de ser da mesma sondagem.
+  @@unique([id, pollId])
+  @@map("poll_options")
+}
+
+/// Quem participou, nunca o quê: uma por pessoa e por sondagem. Hora arredondada à hora
+/// (restrição na migração). Apagar a conta deixa a linha sem pessoa, para a contagem bater
+/// certo com as respostas. Sem `updated_at`: não muda.
+model PollParticipation {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pollId    String   @map("poll_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  createdAt DateTime @default(dbgenerated("date_trunc('hour'::text, now())")) @map("created_at") @db.Timestamptz(3)
+
+  poll Poll  @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([pollId, userId])
+  @@index([userId])
+  @@map("poll_participations")
+}
+
+/// O que se respondeu, nunca quem: uma linha por opção escolhida, sem ligação à pessoa nem
+/// à participação. Hora arredondada à hora (restrição na migração). Sem `updated_at`.
+model PollAnswer {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pollId    String   @map("poll_id") @db.Uuid
+  optionId  String   @map("option_id") @db.Uuid
+  createdAt DateTime @default(dbgenerated("date_trunc('hour'::text, now())")) @map("created_at") @db.Timestamptz(3)
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  /// Pela opção E pela sondagem: uma resposta nunca aponta para a opção de outra sondagem.
+  option PollOption @relation(fields: [optionId, pollId], references: [id, pollId], onDelete: Cascade)
+
+  @@index([pollId, optionId])
+  @@index([optionId, pollId])
+  @@map("poll_answers")
 }

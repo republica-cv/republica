@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  pollAnswerSchema,
+  pollCreateSchema,
+  pollUpdateSchema,
   canTransitionProposal,
   localeSchema,
   paginationQuerySchema,
@@ -79,5 +82,34 @@ describe('transições de propostas', () => {
     for (const status of PROPOSAL_STATUSES) {
       expect(canTransitionProposal(status, 'archived')).toBe(status !== 'archived');
     }
+  });
+});
+
+describe('sondagens (2.6)', () => {
+  const base = { question: ' Pergunta? ', options: ['Sim', 'Não'] };
+
+  it('cria com valores por defeito: escolha única, resultados depois de fechar, para todos', () => {
+    expect(pollCreateSchema.parse(base)).toEqual({
+      question: 'Pergunta?',
+      options: ['Sim', 'Não'],
+      audience: 'everyone',
+      resultsVisibility: 'after_close',
+      maxChoices: 1,
+    });
+  });
+
+  it('recusa opções repetidas (sem distinguir maiúsculas), a menos de 2 e mais escolhas do que opções', () => {
+    expect(pollCreateSchema.safeParse({ ...base, options: ['Sim', ' sim'] }).success).toBe(false);
+    expect(pollCreateSchema.safeParse({ ...base, options: ['Sim'] }).success).toBe(false);
+    expect(pollCreateSchema.safeParse({ ...base, maxChoices: 3 }).success).toBe(false);
+    expect(pollUpdateSchema.safeParse({ maxChoices: 3, options: ['A', 'B'] }).success).toBe(false);
+    expect(pollUpdateSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('resposta: pelo menos uma opção, sem repetir', () => {
+    const id = '00000000-0000-4000-8000-000000000001';
+    expect(pollAnswerSchema.safeParse({ optionIds: [] }).success).toBe(false);
+    expect(pollAnswerSchema.safeParse({ optionIds: [id, id] }).success).toBe(false);
+    expect(pollAnswerSchema.safeParse({ optionIds: [id] }).success).toBe(true);
   });
 });
