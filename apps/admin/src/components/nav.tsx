@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   ToggleRight,
   UsersRound,
+  Vote,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -29,6 +30,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'documents', href: '/documentos', icon: FolderOpen },
   { key: 'members', href: '/membros', icon: UsersRound },
   { key: 'moderation', href: '/moderacao', icon: ShieldAlert },
+  { key: 'polls', href: '/sondagens', icon: Vote },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

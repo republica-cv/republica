@@ -437,7 +437,8 @@
       "viewSite": "View the public site",
       "flags": "Features",
       "members": "Members",
-      "moderation": "Moderation"
+      "moderation": "Moderation",
+      "polls": "Polls"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -607,7 +608,10 @@
         "notPdf": "The file is not a valid PDF.",
         "fileLocked": "Published document: the file of this version can no longer change. Create a new version.",
         "uploadFailed": "The file upload did not finish. Check your connection and try again.",
-        "storageUnavailable": "File storage is not configured or is unavailable."
+        "storageUnavailable": "File storage is not configured or is unavailable.",
+        "optionsCount": "Enter 2 to 10 options, one per line.",
+        "optionsRepeated": "Some options are repeated.",
+        "tooManyChoices": "Cannot be greater than the number of options."
       },
       "files": {
         "title": "Files (PDF)",
@@ -739,6 +743,77 @@
         "mfa": "This action requires two-step verification. Please sign in again.",
         "invalid": "Give a reason with at least 3 characters.",
         "unavailable": "This could not be completed. Please try again."
+      }
+    },
+    "polls": {
+      "title": "Polls",
+      "intro": "Quick questions with an indicative result. Once published, the question and options cannot change; results only appear after closing.",
+      "new": "New poll",
+      "filter": "Poll status",
+      "phases": {
+        "all": "All",
+        "draft": "Drafts",
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "empty": "There are no polls with this status.",
+      "error": "The polls could not be loaded. Please try again.",
+      "fields": {
+        "question": "Question",
+        "description": "Description (optional)",
+        "options": "Options",
+        "optionsHint": "One per line, 2 to 10.",
+        "maxChoices": "Maximum options per answer",
+        "maxChoicesHint": "1 = single choice.",
+        "audience": "Who can answer",
+        "resultsVisibility": "When results are shown",
+        "closesAt": "Closes at",
+        "closesAtHint": "Cabo Verde time. Between 1 hour and 1 year after publishing."
+      },
+      "audience": {
+        "everyone": "All accounts",
+        "members": "Members only"
+      },
+      "resultsVisibility": {
+        "after_close": "Only after closing (recommended)",
+        "after_answer": "Also to those who have answered"
+      },
+      "create": "Create draft",
+      "creating": "Creating…",
+      "save": "Save draft",
+      "saving": "Saving…",
+      "publish": "Publish",
+      "publishHint": "Opens now and closes by itself on the date set. After that, the question and options are fixed.",
+      "close": "Close now",
+      "closeHint": "Closes before the planned date. This is recorded in the audit log.",
+      "delete": "Delete draft",
+      "closesOn": "Closes on {date}",
+      "closedOn": "Closed on {date}",
+      "noClosesAt": "No closing date",
+      "locked": "Published: the question and options can no longer change.",
+      "resultsHidden": "Results will appear when the poll closes.",
+      "done": {
+        "created": "Draft created. You can keep editing.",
+        "saved": "Draft saved.",
+        "published": "Poll published.",
+        "closed": "Poll closed.",
+        "deleted": "Draft deleted."
+      },
+      "errors": {
+        "required": "Set the closing date before publishing.",
+        "too_soon": "The closing date must be at least 1 hour from now.",
+        "too_far": "The closing date cannot be more than 1 year away.",
+        "locked": "This poll has already been published: it cannot be edited or deleted.",
+        "closed": "The poll is already closed."
+      },
+      "sections": {
+        "question": "Question and options",
+        "rules": "Who answers and until when"
+      },
+      "phase": {
+        "draft": "Draft",
+        "open": "Open",
+        "closed": "Closed"
       }
     }
   },
@@ -1131,5 +1206,50 @@
       "error": "Could not save. Please try again."
     },
     "unreadCount": "{count, plural, =0 {All read.} one {# unread} other {# unread}}"
+  },
+  "polls": {
+    "title": "Polls",
+    "intro": "Quick questions to hear from the community. Each person answers once.",
+    "indicative": "Indicative result, not binding.",
+    "privacy": "Your participation and your answer are stored separately, with no link between them: nobody can see what each person answered.",
+    "phases": {
+      "label": "Poll status",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "openUntil": "Open until {date}",
+    "closedOn": "Closed on {date}",
+    "participants": "{count, plural, =0 {No participants yet} one {# participant} other {# participants}}",
+    "membersOnly": "Members only",
+    "chooseOne": "Choose one option.",
+    "chooseUpTo": "Choose up to {count} options.",
+    "submit": "Answer",
+    "submitting": "Sending…",
+    "signIn": "Sign in to answer",
+    "membersNote": "This poll is for members only.",
+    "becomeMember": "Find out how to become a member",
+    "answered": "You have answered this poll.",
+    "resultsLater": "Results will appear when the poll closes, on {date}.",
+    "thanks": "Thank you. Your answer has been recorded.",
+    "results": "Results",
+    "result": "{count, plural, =0 {no answers} one {# answer} other {# answers}} ({percent})",
+    "multipleNote": "Each person could choose up to {count} options: percentages may add up to more than 100%.",
+    "noParticipants": "Nobody took part in this poll.",
+    "empty": {
+      "open": "There are no open polls right now.",
+      "closed": "There are no closed polls yet."
+    },
+    "error": "The polls could not be loaded. Please try again later.",
+    "errors": {
+      "already_answered": "You had already answered this poll. Your first answer stands.",
+      "closed": "The poll closed before your answer arrived. Your answer was not counted.",
+      "members_only": "This poll is for members only.",
+      "too_many": "You chose more options than allowed.",
+      "invalid": "Choose at least one option.",
+      "unavailable": "Your answer could not be recorded. Please try again."
+    },
+    "all": "All polls",
+    "agoraNote": "While the Agora is not open yet, you can already answer polls.",
+    "agoraLink": "See the polls"
   }
 }

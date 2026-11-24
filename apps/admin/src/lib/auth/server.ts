@@ -58,6 +58,8 @@ export const PANEL_PERMISSIONS = [
   'member:manage',
   // Moderação (2.4): moderadores entram só para rever comentários.
   'comment:moderate',
+  // Sondagens (2.6).
+  'poll:manage',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>

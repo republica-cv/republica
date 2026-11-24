@@ -12,6 +12,7 @@ const initialFlags = () =>
       { key: 'agora', description: 'Ágora (Fase 2)', enabled: false },
       { key: 'pwa.install-prompt', description: 'Convite para instalar a PWA', enabled: true },
       { key: 'comments', description: 'Comentários nas propostas (2.4)', enabled: true },
+      { key: 'polls', description: 'Sondagens (2.6)', enabled: true },
     ].map((f) => [f.key, { ...f, rules: {}, updatedAt: '2026-11-01T00:00:00.000Z' }]),
   );
 const bySession = new Map();
