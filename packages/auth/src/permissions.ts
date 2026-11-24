@@ -24,6 +24,7 @@ export const PERMISSIONS = {
   'document:publish': 'Publicar documentos',
 
   // Participação e comunidade
+  'comment:create': 'Comentar e denunciar comentários',
   'comment:moderate': 'Moderar comentários e denúncias',
   'member:manage': 'Gerir adesões de membros',
   'volunteer:manage': 'Gerir voluntários e oportunidades',
@@ -48,6 +49,8 @@ export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 
 const SELF: Permission[] = ['self:read', 'self:update', 'self:sessions'];
+/** Participação de qualquer conta (2.4): comentar e denunciar. */
+const PARTICIPATION: Permission[] = ['comment:create'];
 const CONTENT_EDITORIAL: Permission[] = [
   'proposal:create',
   'proposal:edit',
@@ -73,12 +76,13 @@ const ADMINISTRATION = ALL_PERMISSIONS.filter((p) => !SEPARATED_DUTIES.includes(
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   SUPER_ADMIN: ADMINISTRATION,
   ADMIN: ADMINISTRATION.filter((p) => p !== 'role:assign'),
-  EDITOR: [...SELF, ...CONTENT_EDITORIAL],
-  MODERATOR: [...SELF, 'comment:moderate', 'user:read'],
-  ANALYST: [...SELF, 'analytics:read'],
-  FINANCE: [...SELF, 'finance:manage'],
+  EDITOR: [...SELF, ...PARTICIPATION, ...CONTENT_EDITORIAL],
+  MODERATOR: [...SELF, ...PARTICIPATION, 'comment:moderate', 'user:read'],
+  ANALYST: [...SELF, ...PARTICIPATION, 'analytics:read'],
+  FINANCE: [...SELF, ...PARTICIPATION, 'finance:manage'],
   REGIONAL_ADMIN: [
     ...SELF,
+    ...PARTICIPATION,
     'proposal:create',
     'proposal:edit',
     'proposal:read_unpublished',
@@ -86,13 +90,19 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     'volunteer:manage',
     'territory:manage',
   ],
-  LOCAL_COORDINATOR: [...SELF, 'proposal:create', 'member:manage', 'volunteer:manage'],
-  VOLUNTEER: [...SELF],
-  MEMBER: [...SELF, 'proposal:create'],
-  USER: [...SELF],
-  ELECTION_COMMISSION: [...SELF, 'election:manage'],
-  ELECTION_TRUSTEE: [...SELF, 'election:trustee'],
-  IDENTITY_REVIEWER: [...SELF, 'identity:review'],
+  LOCAL_COORDINATOR: [
+    ...SELF,
+    ...PARTICIPATION,
+    'proposal:create',
+    'member:manage',
+    'volunteer:manage',
+  ],
+  VOLUNTEER: [...SELF, ...PARTICIPATION],
+  MEMBER: [...SELF, ...PARTICIPATION, 'proposal:create'],
+  USER: [...SELF, ...PARTICIPATION],
+  ELECTION_COMMISSION: [...SELF, ...PARTICIPATION, 'election:manage'],
+  ELECTION_TRUSTEE: [...SELF, ...PARTICIPATION, 'election:trustee'],
+  IDENTITY_REVIEWER: [...SELF, ...PARTICIPATION, 'identity:review'],
 };
 
 /** Papéis cujas permissões são limitadas a uma ilha ou concelho (user_roles.scope_*). */

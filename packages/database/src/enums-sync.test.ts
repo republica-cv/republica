@@ -1,7 +1,10 @@
 import {
+  COMMENT_STATUSES,
   CONTENT_STATUSES,
   DOCUMENT_CATEGORIES,
   MEMBERSHIP_STATUSES,
+  REPORT_CATEGORIES,
+  REPORT_STATUSES,
   POST_TYPES,
   PROPOSAL_PRIORITIES,
   PROPOSAL_STATUSES,
@@ -9,9 +12,12 @@ import {
 } from '@republica/validation';
 import { describe, expect, it } from 'vitest';
 import {
+  CommentStatus,
   ContentStatus,
   DocumentCategory,
   MembershipStatus,
+  ReportCategory,
+  ReportStatus,
   PostType,
   ProposalPriority,
   ProposalStatus,
@@ -27,6 +33,9 @@ describe.each([
   ['DocumentCategory', DOCUMENT_CATEGORIES, DocumentCategory],
   ['Visibility', VISIBILITIES, Visibility],
   ['MembershipStatus', MEMBERSHIP_STATUSES, MembershipStatus],
+  ['CommentStatus', COMMENT_STATUSES, CommentStatus],
+  ['ReportCategory', REPORT_CATEGORIES, ReportCategory],
+  ['ReportStatus', REPORT_STATUSES, ReportStatus],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());

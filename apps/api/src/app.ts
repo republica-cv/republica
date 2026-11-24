@@ -24,6 +24,7 @@ import { ApiHttpError } from './lib/errors.ts';
 import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
 import { healthRoutes } from './routes/health.ts';
+import { commentRoutes } from './routes/v1/comments.ts';
 import { contentRoutes } from './routes/v1/content.ts';
 import { endorsementRoutes } from './routes/v1/endorsements.ts';
 import { flagRoutes } from './routes/v1/flags.ts';
@@ -32,6 +33,7 @@ import { cmsDocumentRoutes } from './routes/v1/cms/documents.ts';
 import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
+import { moderationRoutes } from './routes/v1/moderation.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -169,6 +171,8 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(syncRoutes, { prefix: '/api/v1', db });
   await app.register(membershipRoutes, { prefix: '/api/v1', db });
   await app.register(endorsementRoutes, { prefix: '/api/v1', db });
+  await app.register(commentRoutes, { prefix: '/api/v1', db });
+  await app.register(moderationRoutes, { prefix: '/api/v1', db });
   // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
   const strict = config.appEnv === 'staging' || config.appEnv === 'production';
   await app.register(registerRoutes, {
