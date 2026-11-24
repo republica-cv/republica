@@ -37,8 +37,17 @@ describe('catálogo', () => {
     }
   });
 
-  it('todos os papéis podem comentar e denunciar (participação)', () => {
-    for (const role of ROLES) expect(ROLE_PERMISSIONS[role]).toContain('comment:create');
+  it('todos os papéis podem comentar, denunciar e responder a sondagens (participação)', () => {
+    for (const role of ROLES) {
+      expect(ROLE_PERMISSIONS[role]).toEqual(
+        expect.arrayContaining(['comment:create', 'poll:answer']),
+      );
+    }
+  });
+
+  it('só a administração e os editores gerem sondagens', () => {
+    const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes('poll:manage'));
+    expect(managers.sort()).toEqual(['ADMIN', 'EDITOR', 'SUPER_ADMIN']);
   });
 
   it('todos os utilizadores podem gerir a própria conta', () => {

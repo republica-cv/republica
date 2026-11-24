@@ -13,3 +13,4 @@ export * from './membership';
 export * from './endorsement';
 export * from './comments';
 export * from './notifications';
+export * from './polls';

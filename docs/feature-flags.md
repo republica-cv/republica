@@ -64,9 +64,11 @@ As alterações chegam às apps **em poucos minutos**: até 60 s nas caches part
 
 ## Flags atuais
 
-| Chave                | Estado inicial | Para quê                         |
-| -------------------- | -------------- | -------------------------------- |
-| `pwa.install-prompt` | Ligada         | Convite para instalar a PWA      |
-| `agora`              | Desligada      | Ágora (Fase 2)                   |
-| `ai.assistant`       | Desligada      | Assistente da República (Fase 4) |
-| `voting.binding`     | Desligada      | Votação vinculativa (Fase 2B)    |
+| Chave                | Estado inicial          | Para quê                                                                     |
+| -------------------- | ----------------------- | ---------------------------------------------------------------------------- |
+| `pwa.install-prompt` | Ligada                  | Convite para instalar a PWA                                                  |
+| `agora`              | Desligada               | Ágora (Fase 2)                                                               |
+| `ai.assistant`       | Desligada               | Assistente da República (Fase 4)                                             |
+| `voting.binding`     | Desligada               | Votação vinculativa (Fase 2B)                                                |
+| `comments`           | Ligada fora de produção | Comentários nas propostas (2.4), até haver regras de participação publicadas |
+| `polls`              | Ligada fora de produção | Sondagens (2.6), idem                                                        |

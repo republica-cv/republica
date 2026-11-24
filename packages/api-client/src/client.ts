@@ -38,6 +38,14 @@ import {
   adminMembershipSchema,
   membershipSchema,
   myMembershipSchema,
+  adminPollPageSchema,
+  adminPollSchema,
+  pollPageSchema,
+  pollSchema,
+  type AdminPollListQuery,
+  type PollCreate,
+  type PollListQuery,
+  type PollUpdate,
   type ApiErrorCode,
   type Platform,
   type UpdateFlag,
@@ -195,6 +203,15 @@ export function createApiClient(options: ApiClientOptions) {
         request(commentPageSchema, `/proposals/${encodeURIComponent(slug)}/comments`, {
           query: { cursor: q.cursor, limit: q.limit },
         }),
+    },
+
+    /** Sondagens (2.6): públicas; com sessão dizem se já participei e se posso participar. */
+    polls: {
+      list: (q: Partial<PollListQuery> = {}) =>
+        request(pollPageSchema, '/polls', {
+          query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+        }),
+      get: (id: string) => request(pollSchema, `/polls/${encodeURIComponent(id)}`),
     },
 
     posts: {
@@ -356,6 +373,14 @@ export function createApiClient(options: ApiClientOptions) {
           request(reportReceivedSchema, '/me/reports', { method: 'POST', body }),
       },
       /** Apoios (nível 1 de voto, 2.3): só a contagem é pública. */
+      /** Responder a uma sondagem (uma vez; CONFLICT `already_answered` ou `closed`). */
+      polls: {
+        answer: (id: string, optionIds: string[]) =>
+          request(pollSchema, `/me/polls/${encodeURIComponent(id)}/answer`, {
+            method: 'POST',
+            body: { optionIds },
+          }),
+      },
       endorsements: {
         get: (proposalId: string) =>
           request(
@@ -476,6 +501,31 @@ export function createApiClient(options: ApiClientOptions) {
               body,
             },
           ),
+      },
+      /** Sondagens (permissão poll:manage): só rascunhos se editam ou apagam. */
+      polls: {
+        list: (q: Partial<AdminPollListQuery> = {}) =>
+          request(adminPollPageSchema, '/admin/polls', {
+            query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+          }),
+        get: (id: string) => request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}`),
+        create: (body: PollCreate) =>
+          request(adminPollSchema, '/admin/polls', { method: 'POST', body }),
+        update: (id: string, body: PollUpdate) =>
+          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        publish: (id: string) =>
+          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}/publish`, {
+            method: 'POST',
+          }),
+        close: (id: string) =>
+          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}/close`, {
+            method: 'POST',
+          }),
+        remove: (id: string) =>
+          request(z.null(), `/admin/polls/${encodeURIComponent(id)}`, { method: 'DELETE' }),
       },
       flags: {
         list: () => request(z.object({ data: z.array(adminFlagSchema) }), '/admin/flags'),

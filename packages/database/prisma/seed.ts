@@ -109,6 +109,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Sondagens (2.6): idem, até haver regras de participação publicadas.
+  {
+    key: 'polls',
+    description: 'Sondagens (2.6)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
 ];
 
 // ─────────────────────────── DEMO ───────────────────────────
@@ -266,6 +273,7 @@ async function seedDemo() {
   await db.savedItem.deleteMany({ where: { userId: { in: demoUserIds } } });
   await db.readingProgress.deleteMany({ where: { userId: { in: demoUserIds } } });
   await db.proposal.deleteMany({ where: { isDemo: true } });
+  await db.poll.deleteMany({ where: { isDemo: true } }); // opções, participações e respostas em cascata
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
   await db.device.deleteMany({ where: { isDemo: true } });
@@ -449,9 +457,69 @@ async function seedDemo() {
   }
 }
 
+/**
+ * Sondagens DEMO (2.6): perguntas neutras sobre a própria app, sem posições políticas.
+ * Uma aberta para todos, uma aberta só para membros e uma já fechada com respostas dos
+ * utilizadores DEMO (participação e resposta gravadas em separado, como na API).
+ */
+async function seedDemoPolls() {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const editor = demoId(2);
+  const polls = [
+    {
+      question: '[DEMO] Em que horário preferes participar em encontros online?',
+      options: ['Manhã', 'Tarde', 'Noite'],
+      publishedAt: new Date(now - 2 * day),
+      closesAt: new Date(now + 30 * day),
+    },
+    {
+      question: '[DEMO] Que formato preferes para as reuniões do teu núcleo?',
+      options: ['Presencial', 'Online', 'Misto'],
+      audience: 'members' as const,
+      resultsVisibility: 'after_answer' as const,
+      publishedAt: new Date(now - day),
+      closesAt: new Date(now + 14 * day),
+    },
+    {
+      question: '[DEMO] Que partes da app usas mais?',
+      options: ['Propostas', 'Notícias', 'Documentos', 'Agenda'],
+      maxChoices: 2,
+      publishedAt: new Date(now - 21 * day),
+      closesAt: new Date(now - 7 * day),
+      // Escolhas DEMO de cada utilizador DEMO (índices das opções).
+      answers: [[0, 1], [0], [2, 3], [0, 2], [1]],
+    },
+  ];
+  for (const { options, answers, ...poll } of polls) {
+    const created = await db.poll.create({
+      data: {
+        ...poll,
+        description: DEMO_NOTE,
+        status: 'published',
+        authorId: editor,
+        isDemo: true,
+        options: { create: options.map((label, sortOrder) => ({ label, sortOrder })) },
+      },
+      select: { id: true, options: { select: { id: true }, orderBy: { sortOrder: 'asc' } } },
+    });
+    if (!answers) continue;
+    await db.pollParticipation.createMany({
+      data: DEMO_USERS.slice(0, answers.length).map((u) => ({ pollId: created.id, userId: u.id })),
+    });
+    await db.pollAnswer.createMany({
+      data: answers.flat().map((index) => ({
+        pollId: created.id,
+        optionId: created.options[index]?.id ?? '',
+      })),
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
+  await seedDemoPolls();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -461,6 +529,7 @@ async function main() {
     propostasDemo: await db.proposal.count({ where: { isDemo: true } }),
     notíciasDemo: await db.post.count({ where: { isDemo: true } }),
     documentosDemo: await db.document.count({ where: { isDemo: true } }),
+    sondagensDemo: await db.poll.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);
