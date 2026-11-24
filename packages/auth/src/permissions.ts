@@ -28,6 +28,8 @@ export const PERMISSIONS = {
   'comment:moderate': 'Moderar comentários e denúncias',
   'poll:answer': 'Responder a sondagens',
   'poll:manage': 'Criar, publicar e fechar sondagens',
+  'consultation:answer': 'Responder a consultas',
+  'consultation:manage': 'Criar, publicar e fechar consultas e ver o relatório',
   'member:manage': 'Gerir adesões de membros',
   'volunteer:manage': 'Gerir voluntários e oportunidades',
   'territory:manage': 'Gerir núcleos locais e território',
@@ -51,8 +53,11 @@ export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 
 const SELF: Permission[] = ['self:read', 'self:update', 'self:sessions'];
-/** Participação de qualquer conta: comentar e denunciar (2.4), responder a sondagens (2.6). */
-const PARTICIPATION: Permission[] = ['comment:create', 'poll:answer'];
+/**
+ * Participação de qualquer conta: comentar e denunciar (2.4), responder a sondagens (2.6) e
+ * a consultas (2.7).
+ */
+const PARTICIPATION: Permission[] = ['comment:create', 'poll:answer', 'consultation:answer'];
 const CONTENT_EDITORIAL: Permission[] = [
   'proposal:create',
   'proposal:edit',
@@ -66,6 +71,7 @@ const CONTENT_EDITORIAL: Permission[] = [
   'document:edit',
   'document:publish',
   'poll:manage',
+  'consultation:manage',
 ];
 
 /**

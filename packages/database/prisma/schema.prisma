@@ -147,32 +147,34 @@ model User {
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  profile                 Profile?
-  preferences             UserPreferences?
-  roles                   UserRole[]               @relation("UserRoles")
-  grantedRoles            UserRole[]               @relation("UserRoleGrants")
-  devices                 Device[]
-  sessions                Session[]
-  consents                Consent[]
-  savedItems              SavedItem[]
-  readingProgress         ReadingProgress[]
-  syncOperations          SyncOperation[]
-  proposals               Proposal[]
-  proposalEdits           ProposalVersion[]
-  posts                   Post[]
-  documents               Document[]
-  documentEdits           DocumentVersion[]
-  auditLogs               AuditLog[]
-  membership              Membership?              @relation("Membership")
-  endorsements            Endorsement[]
-  comments                Comment[]                @relation("CommentAuthor")
-  reports                 Report[]                 @relation("ReportAuthor")
-  reportsResolved         Report[]                 @relation("ReportResolver")
-  notifications           Notification[]
-  notificationPreferences NotificationPreference[]
-  memberDecisions         Membership[]             @relation("MembershipDecisions")
-  polls                   Poll[]                   @relation("PollAuthor")
-  pollParticipations      PollParticipation[]
+  profile                    Profile?
+  preferences                UserPreferences?
+  roles                      UserRole[]                  @relation("UserRoles")
+  grantedRoles               UserRole[]                  @relation("UserRoleGrants")
+  devices                    Device[]
+  sessions                   Session[]
+  consents                   Consent[]
+  savedItems                 SavedItem[]
+  readingProgress            ReadingProgress[]
+  syncOperations             SyncOperation[]
+  proposals                  Proposal[]
+  proposalEdits              ProposalVersion[]
+  posts                      Post[]
+  documents                  Document[]
+  documentEdits              DocumentVersion[]
+  auditLogs                  AuditLog[]
+  membership                 Membership?                 @relation("Membership")
+  endorsements               Endorsement[]
+  comments                   Comment[]                   @relation("CommentAuthor")
+  reports                    Report[]                    @relation("ReportAuthor")
+  reportsResolved            Report[]                    @relation("ReportResolver")
+  notifications              Notification[]
+  notificationPreferences    NotificationPreference[]
+  memberDecisions            Membership[]                @relation("MembershipDecisions")
+  polls                      Poll[]                      @relation("PollAuthor")
+  pollParticipations         PollParticipation[]
+  consultations              Consultation[]              @relation("ConsultationAuthor")
+  consultationParticipations ConsultationParticipation[]
 
   @@map("users")
 }
@@ -348,6 +350,7 @@ model Region {
 
   municipalities Municipality[]
   userRoles      UserRole[]
+  consultations  Consultation[]
 
   @@map("regions")
 }
@@ -367,6 +370,7 @@ model Municipality {
   proposals     Proposal[]
   userRoles     UserRole[]
   memberships   Membership[]
+  consultations Consultation[]
 
   @@index([regionId])
   @@map("municipalities")
@@ -450,6 +454,8 @@ model Proposal {
   endorsements Endorsement[]
 
   comments Comment[]
+
+  consultations Consultation[]
 
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
@@ -988,4 +994,149 @@ model PollAnswer {
   @@index([pollId, optionId])
   @@index([optionId, pollId])
   @@map("poll_answers")
+}
+
+// ───────────────────── Participação: consultas (entrega 2.7) ─────────────────────
+
+enum ConsultationQuestionKind {
+  single_choice
+  multiple_choice
+  /// Escala de 1 a 5.
+  scale
+  /// Comentário livre (anónimo; só aparece no relatório para quem gere).
+  text
+
+  @@map("consultation_question_kind")
+}
+
+/// Âmbito territorial. Fora de `national`, só participam membros desse território
+/// (ilha, concelho ou diáspora da adesão aprovada).
+enum ConsultationScope {
+  national
+  island
+  municipality
+  diaspora
+
+  @@map("consultation_scope")
+}
+
+/// Consulta (nível 3 de voto, docs/voting.md): questionário sobre uma proposta, com
+/// resultado indicativo. Estado, público e visibilidade dos resultados como nas sondagens
+/// (os mesmos tipos). Participação e respostas sem ligação entre si.
+model Consultation {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title               String                @db.VarChar(200)
+  description         String?               @db.VarChar(4000)
+  /// Proposta em consulta (opcional).
+  proposalId          String?               @map("proposal_id") @db.Uuid
+  status              PollStatus            @default(draft)
+  audience            PollAudience          @default(everyone)
+  scope               ConsultationScope     @default(national)
+  scopeRegionId       String?               @map("scope_region_id") @db.Uuid
+  scopeMunicipalityId String?               @map("scope_municipality_id") @db.Uuid
+  resultsVisibility   PollResultsVisibility @default(after_close) @map("results_visibility")
+  closesAt            DateTime?             @map("closes_at") @db.Timestamptz(3)
+  authorId            String?               @map("author_id") @db.Uuid
+  isDemo              Boolean               @default(false) @map("is_demo")
+  publishedAt         DateTime?             @map("published_at") @db.Timestamptz(3)
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  proposal          Proposal?                   @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  scopeRegion       Region?                     @relation(fields: [scopeRegionId], references: [id], onDelete: Restrict)
+  scopeMunicipality Municipality?               @relation(fields: [scopeMunicipalityId], references: [id], onDelete: Restrict)
+  author            User?                       @relation("ConsultationAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  questions         ConsultationQuestion[]
+  participations    ConsultationParticipation[]
+  answers           ConsultationAnswer[]
+
+  @@index([status, publishedAt])
+  @@index([status, updatedAt])
+  @@index([proposalId])
+  @@index([authorId])
+  @@index([scopeRegionId])
+  @@index([scopeMunicipalityId])
+  @@map("consultations")
+}
+
+model ConsultationQuestion {
+  id             String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  consultationId String                   @map("consultation_id") @db.Uuid
+  kind           ConsultationQuestionKind
+  prompt         String                   @db.VarChar(300)
+  required       Boolean                  @default(true)
+  /// Escolha múltipla: máximo de opções.
+  maxChoices     Int                      @default(1) @map("max_choices") @db.SmallInt
+  /// Escala: textos dos extremos (1 e 5).
+  scaleMinLabel  String?                  @map("scale_min_label") @db.VarChar(60)
+  scaleMaxLabel  String?                  @map("scale_max_label") @db.VarChar(60)
+  sortOrder      Int                      @map("sort_order") @db.SmallInt
+  createdAt      DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  consultation Consultation         @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  options      ConsultationOption[]
+  answers      ConsultationAnswer[]
+
+  @@unique([consultationId, sortOrder])
+  /// Alvo da chave das respostas: a pergunta tem de ser da mesma consulta.
+  @@unique([id, consultationId])
+  @@map("consultation_questions")
+}
+
+model ConsultationOption {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  label      String   @db.VarChar(120)
+  sortOrder  Int      @map("sort_order") @db.SmallInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  question ConsultationQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answers  ConsultationAnswer[]
+
+  @@unique([questionId, sortOrder])
+  /// Alvo da chave das respostas: a opção tem de ser da mesma pergunta.
+  @@unique([id, questionId])
+  @@map("consultation_options")
+}
+
+/// Quem participou, nunca o quê (como nas sondagens): uma por pessoa e por consulta, hora
+/// arredondada à hora; apagar a conta deixa a linha sem pessoa.
+model ConsultationParticipation {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  consultationId String   @map("consultation_id") @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  createdAt      DateTime @default(dbgenerated("date_trunc('hour'::text, now())")) @map("created_at") @db.Timestamptz(3)
+
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([consultationId, userId])
+  @@index([userId])
+  @@map("consultation_participations")
+}
+
+/// O que se respondeu, nunca quem: uma linha por resposta a uma pergunta (opção escolhida,
+/// valor da escala ou comentário), sem ligação à pessoa, à participação nem às outras
+/// respostas da mesma pessoa. Hora arredondada à hora.
+model ConsultationAnswer {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  consultationId String   @map("consultation_id") @db.Uuid
+  questionId     String   @map("question_id") @db.Uuid
+  optionId       String?  @map("option_id") @db.Uuid
+  scaleValue     Int?     @map("scale_value") @db.SmallInt
+  text           String?  @db.VarChar(1000)
+  createdAt      DateTime @default(dbgenerated("date_trunc('hour'::text, now())")) @map("created_at") @db.Timestamptz(3)
+
+  consultation Consultation         @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  /// Pela pergunta E pela consulta: nunca a pergunta de outra consulta.
+  question     ConsultationQuestion @relation(fields: [questionId, consultationId], references: [id, consultationId], onDelete: Cascade)
+  /// Pela opção E pela pergunta: nunca a opção de outra pergunta.
+  option       ConsultationOption?  @relation(fields: [optionId, questionId], references: [id, questionId], onDelete: Cascade)
+
+  @@index([consultationId, questionId])
+  @@index([questionId, consultationId])
+  @@index([optionId, questionId])
+  @@map("consultation_answers")
 }
