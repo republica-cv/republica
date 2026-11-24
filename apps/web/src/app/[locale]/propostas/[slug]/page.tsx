@@ -5,12 +5,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
+import { Comments } from '@/components/content/comments';
 import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { EndorseButton } from '@/components/content/endorse-button';
 import { SaveButton } from '@/components/content/save-button';
 import { ClientMessages } from '@/i18n/client-messages';
 import { serverApi } from '@/lib/api';
+import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
 
@@ -112,6 +114,12 @@ export default async function ProposalPage({ params }: PageProps<'/[locale]/prop
               <p className="whitespace-pre-line text-body text-fg">{text}</p>
             </section>
           ))}
+          {/* Comentários (2.4): só com a flag (fora de produção até haver regras). */}
+          {isFlagOn(await getPublicFlags(), 'comments') && (
+            <ClientMessages namespaces={['comments']}>
+              <Comments slug={p.slug} proposalId={p.id} />
+            </ClientMessages>
+          )}
         </article>
 
         <aside className="flex flex-col gap-6">

@@ -56,6 +56,8 @@ export const PANEL_PERMISSIONS = [
   'document:publish',
   // Gestão de membros (2.2): coordenadores locais entram só para aprovar pedidos.
   'member:manage',
+  // Moderação (2.4): moderadores entram só para rever comentários.
+  'comment:moderate',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>
