@@ -438,7 +438,8 @@
       "flags": "Features",
       "members": "Members",
       "moderation": "Moderation",
-      "polls": "Polls"
+      "polls": "Polls",
+      "consultations": "Consultations"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -611,7 +612,9 @@
         "storageUnavailable": "File storage is not configured or is unavailable.",
         "optionsCount": "Enter 2 to 10 options, one per line.",
         "optionsRepeated": "Some options are repeated.",
-        "tooManyChoices": "Cannot be greater than the number of options."
+        "tooManyChoices": "Cannot be greater than the number of options.",
+        "consultationOptions": "Enter 2 to 10 different options, one per line (choice questions only).",
+        "noQuestions": "Write at least one question."
       },
       "files": {
         "title": "Files (PDF)",
@@ -814,6 +817,91 @@
         "draft": "Draft",
         "open": "Open",
         "closed": "Closed"
+      }
+    },
+    "consultations": {
+      "title": "Consultations",
+      "intro": "Questionnaires about proposals, with an indicative result. Once published, the questionnaire cannot change; results and the report only appear after closing.",
+      "new": "New consultation",
+      "filter": "Consultation status",
+      "sections": {
+        "about": "Consultation",
+        "rules": "Who answers and until when",
+        "questions": "Questionnaire"
+      },
+      "fields": {
+        "title": "Title",
+        "description": "Description (optional)",
+        "proposal": "Proposal under consultation (optional)",
+        "noProposal": "None",
+        "audience": "Who can answer",
+        "scope": "Scope",
+        "scopeHint": "Outside national scope, only members in that area answer (based on their approved membership).",
+        "region": "Island",
+        "municipality": "Municipality",
+        "resultsVisibility": "When results are shown",
+        "closesAt": "Closes at",
+        "closesAtHint": "Cabo Verde time. Between 1 hour and 1 year after publishing.",
+        "question": "Question {n}",
+        "questionHint": "Leave the question empty to skip it.",
+        "kind": "Type",
+        "prompt": "Question text",
+        "required": "Answer required",
+        "options": "Options (one per line)",
+        "maxChoices": "Maximum options",
+        "scaleMinLabel": "Label for 1 (optional)",
+        "scaleMaxLabel": "Label for 5 (optional)"
+      },
+      "kinds": {
+        "single_choice": "Single choice",
+        "multiple_choice": "Multiple choice",
+        "scale": "Scale from 1 to 5",
+        "text": "Free comment"
+      },
+      "scopes": {
+        "national": "National",
+        "island": "One island",
+        "municipality": "One municipality",
+        "diaspora": "Diaspora"
+      },
+      "report": "Report",
+      "reportIntro": "Results and anonymous comments, in no time order. Opening the report is recorded in the audit log.",
+      "downloadCsv": "Download CSV",
+      "commentsTitle": "Comments: {prompt}",
+      "noComments": "No comments.",
+      "questionsCount": "{count, plural, one {# question} other {# questions}}",
+      "resultsHidden": "Results and the report will appear when the consultation closes.",
+      "locked": "Published: the questionnaire can no longer change.",
+      "noClosesAt": "No closing date",
+      "closesOn": "Closes on {date}",
+      "closedOn": "Closed on {date}",
+      "done": {
+        "created": "Draft created. You can keep editing.",
+        "saved": "Draft saved.",
+        "published": "Consultation published.",
+        "closed": "Consultation closed.",
+        "deleted": "Draft deleted."
+      },
+      "errors": {
+        "required": "Set the closing date before publishing.",
+        "too_soon": "The closing date must be at least 1 hour from now.",
+        "too_far": "The closing date cannot be more than 1 year away.",
+        "locked": "This consultation has already been published: it cannot be edited or deleted.",
+        "closed": "The consultation is already closed.",
+        "not_closed": "The report only exists after the consultation closes."
+      },
+      "csv": {
+        "consultation": "Consultation",
+        "participants": "Participants",
+        "closedAt": "Closed at",
+        "question": "Question",
+        "kind": "Type",
+        "answer": "Answer",
+        "count": "Count",
+        "percent": "Percentage",
+        "average": "Average",
+        "comments": "Comments",
+        "comment": "Comment"
       }
     }
   },
@@ -1251,5 +1339,75 @@
     "all": "All polls",
     "agoraNote": "While the Agora is not open yet, you can already answer polls.",
     "agoraLink": "See the polls"
+  },
+  "consultations": {
+    "title": "Consultations",
+    "intro": "Questionnaires about proposals under discussion. Your opinion helps improve them.",
+    "indicative": "Indicative result, not binding.",
+    "privacy": "Your participation and each of your answers are stored separately, with no link between them: nobody can see what each person answered.",
+    "phases": {
+      "label": "Consultation status",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "openUntil": "Open until {date}",
+    "closedOn": "Closed on {date}",
+    "participants": "{count, plural, =0 {No participants yet} one {# participant} other {# participants}}",
+    "onProposal": "About the proposal: {title}",
+    "scope": {
+      "national": "National",
+      "island": "Members on the island of {name}",
+      "municipality": "Members in the municipality of {name}",
+      "diaspora": "Members in the diaspora"
+    },
+    "membersOnly": "Members only",
+    "questionsCount": "{count, plural, one {# question} other {# questions}}",
+    "open": "Answer",
+    "seeResults": "See results",
+    "details": "See the consultation",
+    "optional": "(optional)",
+    "chooseOne": "Choose one option.",
+    "chooseUpTo": "Choose up to {count} options.",
+    "scaleHint": "From 1 to 5.",
+    "scaleValue": "{value}",
+    "textHint": "Your comment is anonymous and only appears in the report for the organisers. Do not write personal data.",
+    "submit": "Send answers",
+    "submitting": "Sending…",
+    "signIn": "Sign in to answer",
+    "membersNote": "This consultation is for members only.",
+    "outOfScope": "This consultation is for members in another area.",
+    "becomeMember": "Find out how to become a member",
+    "answered": "You have answered this consultation.",
+    "resultsLater": "Results will appear when the consultation closes, on {date}.",
+    "thanks": "Thank you. Your answers have been recorded.",
+    "results": "Results",
+    "result": "{count, plural, =0 {no answers} one {# answer} other {# answers}} ({percent})",
+    "average": "Average: {value} (from 1 to 5)",
+    "comments": "{count, plural, =0 {No comments} one {# comment (in the report)} other {# comments (in the report)}}",
+    "multipleNote": "Up to {count} options could be chosen: percentages are of participants and may add up to more than 100%.",
+    "noParticipants": "Nobody took part in this consultation.",
+    "onProposalCard": {
+      "title": "Consultation on this proposal",
+      "open": "A consultation on this proposal is open until {date}.",
+      "closed": "The consultation on this proposal closed on {date}."
+    },
+    "empty": {
+      "open": "There are no open consultations right now.",
+      "closed": "There are no closed consultations yet."
+    },
+    "error": "The consultations could not be loaded. Please try again later.",
+    "errors": {
+      "already_answered": "You had already answered this consultation. Your first answers stand.",
+      "closed": "The consultation closed before your answers arrived. They were not counted.",
+      "members_only": "This consultation is for members only.",
+      "out_of_scope": "This consultation is for members in another area.",
+      "required": "Please answer this question.",
+      "too_many": "You chose more options than allowed.",
+      "invalid": "Invalid answer. Please check this question.",
+      "form": "Please check the highlighted questions.",
+      "unavailable": "Your answers could not be recorded. Please try again."
+    },
+    "all": "All consultations",
+    "agoraLink": "See the consultations"
   }
 }

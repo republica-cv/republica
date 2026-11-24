@@ -438,7 +438,8 @@
       "flags": "Funcionalidades",
       "members": "Membros",
       "moderation": "Moderação",
-      "polls": "Sondagens"
+      "polls": "Sondagens",
+      "consultations": "Consultas"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -611,7 +612,9 @@
         "storageUnavailable": "O armazenamento de ficheiros não está configurado ou está indisponível.",
         "optionsCount": "Indique de 2 a 10 opções, uma por linha.",
         "optionsRepeated": "Há opções repetidas.",
-        "tooManyChoices": "Não pode ser maior do que o número de opções."
+        "tooManyChoices": "Não pode ser maior do que o número de opções.",
+        "consultationOptions": "Indique de 2 a 10 opções diferentes, uma por linha (só nas perguntas de escolha).",
+        "noQuestions": "Escreva pelo menos uma pergunta."
       },
       "files": {
         "title": "Ficheiros (PDF)",
@@ -814,6 +817,91 @@
         "draft": "Rascunho",
         "open": "Aberta",
         "closed": "Fechada"
+      }
+    },
+    "consultations": {
+      "title": "Consultas",
+      "intro": "Questionários sobre propostas, com resultado indicativo. Depois de publicada, o questionário não muda; os resultados e o relatório só aparecem quando fechar.",
+      "new": "Nova consulta",
+      "filter": "Estado das consultas",
+      "sections": {
+        "about": "Consulta",
+        "rules": "Quem responde e até quando",
+        "questions": "Questionário"
+      },
+      "fields": {
+        "title": "Título",
+        "description": "Descrição (opcional)",
+        "proposal": "Proposta em consulta (opcional)",
+        "noProposal": "Nenhuma",
+        "audience": "Quem pode responder",
+        "scope": "Âmbito",
+        "scopeHint": "Fora do nacional, só respondem membros desse território (pela adesão aprovada).",
+        "region": "Ilha",
+        "municipality": "Concelho",
+        "resultsVisibility": "Quando se veem os resultados",
+        "closesAt": "Fecha em",
+        "closesAtHint": "Hora de Cabo Verde. Entre 1 hora e 1 ano depois de publicar.",
+        "question": "Pergunta {n}",
+        "questionHint": "Deixe a pergunta vazia para não a usar.",
+        "kind": "Tipo",
+        "prompt": "Texto da pergunta",
+        "required": "Resposta obrigatória",
+        "options": "Opções (uma por linha)",
+        "maxChoices": "Máximo de opções",
+        "scaleMinLabel": "Texto do 1 (opcional)",
+        "scaleMaxLabel": "Texto do 5 (opcional)"
+      },
+      "kinds": {
+        "single_choice": "Escolha única",
+        "multiple_choice": "Escolha múltipla",
+        "scale": "Escala de 1 a 5",
+        "text": "Comentário livre"
+      },
+      "scopes": {
+        "national": "Nacional",
+        "island": "Uma ilha",
+        "municipality": "Um concelho",
+        "diaspora": "Diáspora"
+      },
+      "report": "Relatório",
+      "reportIntro": "Resultados e comentários anónimos, sem ordem temporal. Abrir o relatório fica registado na auditoria.",
+      "downloadCsv": "Descarregar CSV",
+      "commentsTitle": "Comentários: {prompt}",
+      "noComments": "Sem comentários.",
+      "questionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+      "resultsHidden": "Os resultados e o relatório aparecem quando a consulta fechar.",
+      "locked": "Publicada: o questionário já não muda.",
+      "noClosesAt": "Sem data de fecho",
+      "closesOn": "Fecha a {date}",
+      "closedOn": "Fechou a {date}",
+      "done": {
+        "created": "Rascunho criado. Pode continuar a editar.",
+        "saved": "Rascunho guardado.",
+        "published": "Consulta publicada.",
+        "closed": "Consulta fechada.",
+        "deleted": "Rascunho apagado."
+      },
+      "errors": {
+        "required": "Indique a data de fecho antes de publicar.",
+        "too_soon": "A data de fecho tem de ser pelo menos 1 hora depois de agora.",
+        "too_far": "A data de fecho não pode passar de 1 ano.",
+        "locked": "Esta consulta já foi publicada: não se edita nem se apaga.",
+        "closed": "A consulta já está fechada.",
+        "not_closed": "O relatório só existe depois de a consulta fechar."
+      },
+      "csv": {
+        "consultation": "Consulta",
+        "participants": "Participações",
+        "closedAt": "Fechou a",
+        "question": "Pergunta",
+        "kind": "Tipo",
+        "answer": "Resposta",
+        "count": "Contagem",
+        "percent": "Percentagem",
+        "average": "Média",
+        "comments": "Comentários",
+        "comment": "Comentário"
       }
     }
   },
@@ -1251,5 +1339,75 @@
     "all": "Todas as sondagens",
     "agoraNote": "Enquanto a Ágora não abre, já pode responder às sondagens.",
     "agoraLink": "Ver as sondagens"
+  },
+  "consultations": {
+    "title": "Consultas",
+    "intro": "Questionários sobre propostas em discussão. A sua opinião ajuda a melhorá-las.",
+    "indicative": "Resultado indicativo, não vinculativo.",
+    "privacy": "A sua participação e cada uma das suas respostas são guardadas em separado, sem ligação entre si: ninguém vê o que cada pessoa respondeu.",
+    "phases": {
+      "label": "Estado das consultas",
+      "open": "Abertas",
+      "closed": "Fechadas"
+    },
+    "openUntil": "Aberta até {date}",
+    "closedOn": "Fechou a {date}",
+    "participants": "{count, plural, =0 {Ainda sem participações} one {# participação} other {# participações}}",
+    "onProposal": "Sobre a proposta: {title}",
+    "scope": {
+      "national": "Nacional",
+      "island": "Membros da ilha de {name}",
+      "municipality": "Membros do concelho de {name}",
+      "diaspora": "Membros da diáspora"
+    },
+    "membersOnly": "Só para membros",
+    "questionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+    "open": "Responder",
+    "seeResults": "Ver resultados",
+    "details": "Ver a consulta",
+    "optional": "(opcional)",
+    "chooseOne": "Escolha uma opção.",
+    "chooseUpTo": "Escolha até {count} opções.",
+    "scaleHint": "De 1 a 5.",
+    "scaleValue": "{value}",
+    "textHint": "O comentário é anónimo e só aparece no relatório para quem organiza a consulta. Não escreva dados pessoais.",
+    "submit": "Enviar respostas",
+    "submitting": "A enviar…",
+    "signIn": "Entrar para responder",
+    "membersNote": "Esta consulta é só para membros.",
+    "outOfScope": "Esta consulta é só para membros de outro território.",
+    "becomeMember": "Saber como ser membro",
+    "answered": "Já respondeu a esta consulta.",
+    "resultsLater": "Os resultados aparecem quando a consulta fechar, a {date}.",
+    "thanks": "Obrigado. As suas respostas foram registadas.",
+    "results": "Resultados",
+    "result": "{count, plural, =0 {nenhuma resposta} one {# resposta} other {# respostas}} ({percent})",
+    "average": "Média: {value} (de 1 a 5)",
+    "comments": "{count, plural, =0 {Sem comentários} one {# comentário (no relatório)} other {# comentários (no relatório)}}",
+    "multipleNote": "Podia escolher até {count} opções: as percentagens são sobre quem participou e podem somar mais de 100%.",
+    "noParticipants": "Ninguém participou nesta consulta.",
+    "onProposalCard": {
+      "title": "Consulta sobre esta proposta",
+      "open": "Está aberta uma consulta sobre esta proposta, até {date}.",
+      "closed": "A consulta sobre esta proposta fechou a {date}."
+    },
+    "empty": {
+      "open": "Não há consultas abertas neste momento.",
+      "closed": "Ainda não há consultas fechadas."
+    },
+    "error": "Não foi possível carregar as consultas. Tente de novo mais tarde.",
+    "errors": {
+      "already_answered": "Já tinha respondido a esta consulta. As primeiras respostas mantêm-se.",
+      "closed": "A consulta fechou antes de as suas respostas chegarem. Não foram contadas.",
+      "members_only": "Esta consulta é só para membros.",
+      "out_of_scope": "Esta consulta é só para membros de outro território.",
+      "required": "Responda a esta pergunta.",
+      "too_many": "Escolheu mais opções do que as permitidas.",
+      "invalid": "Resposta inválida. Verifique esta pergunta.",
+      "form": "Verifique as perguntas assinaladas.",
+      "unavailable": "Não foi possível registar as respostas. Tente de novo."
+    },
+    "all": "Todas as consultas",
+    "agoraLink": "Ver as consultas"
   }
 }

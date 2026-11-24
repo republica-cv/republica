@@ -304,8 +304,9 @@ export function permissionsOf(user, session) {
         'comment:moderate',
         'user:manage',
         'poll:manage',
+        'consultation:manage',
       ]
-    : [...self, ...EDITORIAL, 'poll:manage'];
+    : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage'];
 }
 
 /** Rotas /api/v1/me* da API, com a mesma regra da real: token + sessão ativa. */
