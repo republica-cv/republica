@@ -15,6 +15,7 @@ import {
 } from './mock-auth.mjs';
 import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
 import { handleFlags } from './mock-flags.mjs';
+import { handleComments } from './mock-comments.mjs';
 import { handleEndorsements } from './mock-endorsements.mjs';
 import { handleMembership } from './mock-membership.mjs';
 
@@ -378,6 +379,7 @@ createServer(async (req, res) => {
   const auth =
     handleRegister(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
+    handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??

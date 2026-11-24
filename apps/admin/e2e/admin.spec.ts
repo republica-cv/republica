@@ -252,3 +252,91 @@ test.describe('membros', () => {
     );
   });
 });
+
+test.describe('moderação', () => {
+  const API = 'http://localhost:4100';
+
+  /** Conta nova (registo simulado); devolve o token da sessão. */
+  async function account(request: APIRequestContext, name: string) {
+    const email = `mod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@e2e.test`;
+    await request.post(`${API}/api/v1/auth/register`, {
+      data: { email, displayName: name, locale: 'pt-PT', acceptTerms: true },
+    });
+    const { token } = await (await request.get(`${API}/__e2e/outbox?to=${email}`)).json();
+    const session = await (
+      await request.post(`${API}/auth/v1/verify`, { data: { type: 'signup', token_hash: token } })
+    ).json();
+    return { authorization: `Bearer ${session.access_token}` };
+  }
+
+  /** Um comentário denunciado (como spam) numa proposta pública da API simulada. */
+  async function reportedComment(request: APIRequestContext, body: string) {
+    const author = await account(request, '[DEMO] Autor denunciado');
+    const reporter = await account(request, '[DEMO] Quem denuncia');
+    const comment = await (
+      await request.post(`${API}/api/v1/me/comments`, {
+        headers: author,
+        data: { proposalId: '00000000-0000-4000-9000-000000000007', body },
+      })
+    ).json();
+    await request.post(`${API}/api/v1/me/reports`, {
+      headers: reporter,
+      data: { commentId: comment.id, category: 'spam', note: '[DEMO] nota de teste' },
+    });
+  }
+
+  test('editor: sem o item no menu e sem permissão na página', async ({ page }) => {
+    await signInAsEditor(page, '/moderacao');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moderação');
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      'A sua conta não tem permissão para esta ação.',
+    );
+    const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
+    await expect(nav.getByRole('link', { name: 'Moderação' })).toHaveCount(0);
+  });
+
+  test('administrador com MFA: ocultar, restaurar e suspender a conta', async ({
+    page,
+    request,
+  }, info) => {
+    const body = `[DEMO] Comentário denunciado ${info.project.name} ${Date.now()}`;
+    await reportedComment(request, body);
+
+    await page.goto('/moderacao');
+    await signIn(page, 'admin@e2e.test');
+    await page.getByLabel('Código de 6 dígitos').fill('123456');
+    await page.getByRole('button', { name: 'Verificar' }).click();
+    await expect(page).toHaveURL(/\/moderacao$/);
+
+    const item = page.getByRole('article').filter({ hasText: body });
+    await expect(item).toContainText('1 denúncia aberta');
+    await expect(item).toContainText('Spam ou publicidade · 1');
+    // Quem denunciou nunca aparece.
+    await expect(item).not.toContainText('Quem denuncia');
+    await expectNoA11yViolations(page);
+
+    await item.getByRole('button', { name: 'Ocultar' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText('Comentário ocultado.');
+    await expect(page.getByRole('article').filter({ hasText: body })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Ocultados' }).click();
+    const hidden = page.getByRole('article').filter({ hasText: body });
+    await expect(hidden).toContainText('Ocultado por: Spam ou publicidade');
+    await hidden.getByText('Suspender a conta').click();
+    await hidden.getByLabel(/Motivo da suspensão/).fill('[DEMO] Spam repetido');
+    await hidden.getByRole('button', { name: 'Confirmar a suspensão' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
+      'Conta suspensa. O acesso foi bloqueado.',
+    );
+    await expect(page.getByRole('article').filter({ hasText: body })).toContainText(
+      'Conta suspensa',
+    );
+
+    await page
+      .getByRole('article')
+      .filter({ hasText: body })
+      .getByRole('button', { name: 'Restaurar' })
+      .click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText('Comentário restaurado.');
+  });
+});

@@ -9,6 +9,7 @@ export const SECTION_PERMISSIONS = {
   posts: ['post:create', 'post:edit', 'post:publish'],
   documents: ['document:create', 'document:edit', 'document:publish'],
   members: ['member:manage'],
+  moderation: ['comment:moderate'],
   flags: ['feature_flag:manage'],
 } as const satisfies Record<string, readonly Permission[]>;
 

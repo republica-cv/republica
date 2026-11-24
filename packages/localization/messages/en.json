@@ -434,7 +434,8 @@
       "documents": "Documents",
       "viewSite": "View the public site",
       "flags": "Features",
-      "members": "Members"
+      "members": "Members",
+      "moderation": "Moderation"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -695,6 +696,48 @@
         "mfa": "This action requires two-step verification. Please sign in again.",
         "unavailable": "This could not be completed. Please try again."
       }
+    },
+    "moderation": {
+      "title": "Moderation",
+      "intro": "Reported and hidden comments. Each decision is yours and is recorded. Reporters are never shown.",
+      "views": {
+        "reported": "Reported",
+        "hidden": "Hidden"
+      },
+      "filter": "Moderation view",
+      "empty": "Nothing to review.",
+      "error": "Moderation could not be loaded. Please try again.",
+      "on": "On: {title}",
+      "written": "Written on {date}",
+      "reports": "{count, plural, one {# open report} other {# open reports}}",
+      "notes": "Notes from reporters",
+      "reason": "Reason",
+      "hiddenBecause": "Hidden for: {reason}",
+      "hide": "Hide",
+      "dismiss": "Keep the comment",
+      "restore": "Restore",
+      "suspend": "Suspend the account",
+      "suspendReason": "Reason for suspension (kept in the audit log)",
+      "suspendConfirm": "Confirm suspension",
+      "reactivate": "Reactivate the account",
+      "suspended": "Account suspended",
+      "deletedAuthor": "Deleted account",
+      "noName": "No display name",
+      "done": {
+        "hide": "Comment hidden.",
+        "dismiss": "Comment kept; reports archived.",
+        "restore": "Comment restored.",
+        "suspend": "Account suspended. Access has been blocked.",
+        "reactivate": "Account reactivated."
+      },
+      "errors": {
+        "notFound": "This comment or account no longer exists.",
+        "conflict": "It was already decided in the meantime. The list was refreshed.",
+        "forbidden": "Your account is not allowed to do this.",
+        "mfa": "This action requires two-step verification. Please sign in again.",
+        "invalid": "Give a reason with at least 3 characters.",
+        "unavailable": "This could not be completed. Please try again."
+      }
     }
   },
   "pwa": {
@@ -941,5 +984,50 @@
     "signInToEndorse": "Sign in to support.",
     "note": "Only the count is public: nobody sees who supported.",
     "error": "Your support could not be recorded. Please try again."
+  },
+  "comments": {
+    "title": "Comments",
+    "count": "{count, plural, =0 {No comments yet} one {# comment} other {# comments}}",
+    "empty": "There are no comments yet. Be the first to comment.",
+    "error": "The comments could not be loaded. Please try again.",
+    "retry": "Try again",
+    "more": "More comments",
+    "write": "Write a comment",
+    "reply": "Reply",
+    "replyTo": "Reply to {name}",
+    "cancel": "Cancel",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "public": "Comments are public, with your display name. Please follow the <rules>participation rules</rules>.",
+    "signIn": "<link>Sign in</link> to comment.",
+    "deletedAuthor": "Deleted account",
+    "noName": "No display name",
+    "hidden": "Comment hidden by moderation.",
+    "deleted": "Comment deleted by its author.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this comment? The text will no longer appear; replies stay.",
+    "deleteYes": "Yes, delete",
+    "report": "Report",
+    "reportTitle": "Why are you reporting this comment?",
+    "reportNote": "Note for moderation (optional)",
+    "reportSend": "Send report",
+    "reported": "Thank you. The report was received and will be reviewed by a person.",
+    "categories": {
+      "spam": "Spam or advertising",
+      "harassment": "Harassment",
+      "threat": "Threat",
+      "hate_speech": "Hate speech",
+      "misinformation": "Misinformation",
+      "illegal": "Illegal content",
+      "off_topic": "Off topic"
+    },
+    "errors": {
+      "empty": "Write your comment before publishing.",
+      "tooLong": "A comment can have at most {max} characters.",
+      "rateLimited": "You are commenting too quickly. Please wait a minute.",
+      "unavailable": "This could not be completed. Please try again.",
+      "own": "You cannot report your own comment.",
+      "category": "Choose a reason."
+    }
   }
 }

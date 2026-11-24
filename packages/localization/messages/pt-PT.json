@@ -434,7 +434,8 @@
       "documents": "Documentos",
       "viewSite": "Ver o site público",
       "flags": "Funcionalidades",
-      "members": "Membros"
+      "members": "Membros",
+      "moderation": "Moderação"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -695,6 +696,48 @@
         "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
         "unavailable": "Não foi possível concluir. Tente novamente."
       }
+    },
+    "moderation": {
+      "title": "Moderação",
+      "intro": "Comentários denunciados e ocultados. Cada decisão é sua e fica registada. Quem denunciou nunca é mostrado.",
+      "views": {
+        "reported": "Denunciados",
+        "hidden": "Ocultados"
+      },
+      "filter": "Vista da moderação",
+      "empty": "Nada para rever.",
+      "error": "Não foi possível carregar a moderação. Tente novamente.",
+      "on": "Em: {title}",
+      "written": "Escrito a {date}",
+      "reports": "{count, plural, one {# denúncia aberta} other {# denúncias abertas}}",
+      "notes": "Notas de quem denunciou",
+      "reason": "Motivo",
+      "hiddenBecause": "Ocultado por: {reason}",
+      "hide": "Ocultar",
+      "dismiss": "Manter o comentário",
+      "restore": "Restaurar",
+      "suspend": "Suspender a conta",
+      "suspendReason": "Motivo da suspensão (fica na auditoria)",
+      "suspendConfirm": "Confirmar a suspensão",
+      "reactivate": "Reativar a conta",
+      "suspended": "Conta suspensa",
+      "deletedAuthor": "Conta eliminada",
+      "noName": "Sem nome de apresentação",
+      "done": {
+        "hide": "Comentário ocultado.",
+        "dismiss": "Comentário mantido; denúncias arquivadas.",
+        "restore": "Comentário restaurado.",
+        "suspend": "Conta suspensa. O acesso foi bloqueado.",
+        "reactivate": "Conta reativada."
+      },
+      "errors": {
+        "notFound": "Este comentário ou conta já não existe.",
+        "conflict": "Já foi decidido entretanto. A lista foi atualizada.",
+        "forbidden": "A sua conta não tem permissão para esta ação.",
+        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
+        "invalid": "Indique um motivo com pelo menos 3 caracteres.",
+        "unavailable": "Não foi possível concluir. Tente novamente."
+      }
     }
   },
   "pwa": {
@@ -941,5 +984,50 @@
     "signInToEndorse": "Entre na sua conta para apoiar.",
     "note": "Só a contagem é pública: ninguém vê quem apoiou.",
     "error": "Não foi possível registar o apoio. Tente de novo."
+  },
+  "comments": {
+    "title": "Comentários",
+    "count": "{count, plural, =0 {Ainda sem comentários} one {# comentário} other {# comentários}}",
+    "empty": "Ainda não há comentários. Seja a primeira pessoa a comentar.",
+    "error": "Não foi possível carregar os comentários. Tente novamente.",
+    "retry": "Tentar de novo",
+    "more": "Mais comentários",
+    "write": "Escrever um comentário",
+    "reply": "Responder",
+    "replyTo": "Responder a {name}",
+    "cancel": "Cancelar",
+    "publish": "Publicar",
+    "publishing": "A publicar…",
+    "public": "Os comentários são públicos, com o seu nome de apresentação. Siga as <rules>regras de participação</rules>.",
+    "signIn": "<link>Entre na sua conta</link> para comentar.",
+    "deletedAuthor": "Conta eliminada",
+    "noName": "Sem nome de apresentação",
+    "hidden": "Comentário ocultado pela moderação.",
+    "deleted": "Comentário apagado por quem o escreveu.",
+    "delete": "Apagar",
+    "deleteConfirm": "Apagar este comentário? O texto deixa de aparecer; as respostas ficam.",
+    "deleteYes": "Sim, apagar",
+    "report": "Denunciar",
+    "reportTitle": "Porque denuncia este comentário?",
+    "reportNote": "Nota para a moderação (opcional)",
+    "reportSend": "Enviar denúncia",
+    "reported": "Obrigado. A denúncia foi recebida e vai ser revista por uma pessoa.",
+    "categories": {
+      "spam": "Spam ou publicidade",
+      "harassment": "Assédio",
+      "threat": "Ameaça",
+      "hate_speech": "Discurso de ódio",
+      "misinformation": "Desinformação",
+      "illegal": "Conteúdo ilegal",
+      "off_topic": "Fora do tema"
+    },
+    "errors": {
+      "empty": "Escreva o comentário antes de publicar.",
+      "tooLong": "O comentário pode ter no máximo {max} caracteres.",
+      "rateLimited": "Está a comentar muito depressa. Aguarde um minuto.",
+      "unavailable": "Não foi possível concluir. Tente novamente.",
+      "own": "Não pode denunciar o seu próprio comentário.",
+      "category": "Escolha um motivo."
+    }
   }
 }
