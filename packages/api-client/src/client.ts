@@ -26,6 +26,9 @@ import {
   flagsResponseSchema,
   registerResponseSchema,
   endorsementStateSchema,
+  notificationPageSchema,
+  notificationPreferencesSchema,
+  unreadCountSchema,
   commentPageSchema,
   commentSchema,
   moderationItemSchema,
@@ -39,6 +42,8 @@ import {
   type Platform,
   type UpdateFlag,
   type Register,
+  type MarkRead,
+  type UpdateNotificationPreferences,
   type CreateComment,
   type CreateReport,
   type ReportCategory,
@@ -321,6 +326,26 @@ export function createApiClient(options: ApiClientOptions) {
       /** Preferências: só os campos enviados (vence a alteração mais recente). */
       updatePreferences: (body: UpdatePreferences) =>
         request(preferencesSchema, '/me/preferences', { method: 'PATCH', body }),
+      /** Notificações (2.5): as minhas, por ler, marcar como lidas e preferências. */
+      notifications: {
+        list: (q: { cursor?: string; limit?: number; unread?: boolean } = {}) =>
+          request(notificationPageSchema, '/me/notifications', {
+            query: {
+              cursor: q.cursor,
+              limit: q.limit,
+              unread: q.unread === undefined ? undefined : String(q.unread),
+            },
+          }),
+        unreadCount: () => request(unreadCountSchema, '/me/notifications/unread-count'),
+        markRead: (body: MarkRead) =>
+          request(z.null(), '/me/notifications/read', { method: 'POST', body }),
+        preferences: () => request(notificationPreferencesSchema, '/me/notification-preferences'),
+        updatePreferences: (body: UpdateNotificationPreferences) =>
+          request(notificationPreferencesSchema, '/me/notification-preferences', {
+            method: 'PUT',
+            body,
+          }),
+      },
       /** Comentar, apagar os meus e denunciar (2.4). */
       comments: {
         create: (body: CreateComment) =>

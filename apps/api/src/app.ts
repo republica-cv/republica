@@ -20,6 +20,7 @@ import { createSupabaseSessionStore, type AuthSessionStore } from './auth/sessio
 import { createTokenVerifier } from './auth/token.ts';
 import type { AppConfig } from './config/env.ts';
 import { createLogSender, createSmtpSender, type EmailSender } from './email/sender.ts';
+import { createNotifier, type Notifier } from './notifications/notifier.ts';
 import { ApiHttpError } from './lib/errors.ts';
 import { registerAccessPolicy } from './plugins/access-policy.ts';
 import { registerErrorHandling } from './plugins/error-handler.ts';
@@ -34,6 +35,7 @@ import { cmsPostRoutes } from './routes/v1/cms/posts.ts';
 import { cmsProposalRoutes } from './routes/v1/cms/proposals.ts';
 import { meRoutes } from './routes/v1/me.ts';
 import { moderationRoutes } from './routes/v1/moderation.ts';
+import { notificationRoutes } from './routes/v1/notifications.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -61,6 +63,8 @@ export interface AppDependencies {
   captcha?: CaptchaVerifier | null;
   /** Email (por defeito: SMTP; sem SMTP, log em desenvolvimento e indisponível no resto). */
   email?: EmailSender | null;
+  /** Notificações (por defeito: dentro da app + email com o mesmo envio). */
+  notifier?: Notifier;
 }
 
 export async function buildApp({ config, db, checkDatabase, ...deps }: AppDependencies) {
@@ -169,10 +173,23 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(i18nRoutes, { prefix: '/api/v1', translation });
   await app.register(meRoutes, { prefix: '/api/v1', db, sessions });
   await app.register(syncRoutes, { prefix: '/api/v1', db });
-  await app.register(membershipRoutes, { prefix: '/api/v1', db });
+  // Email: SMTP; sem SMTP, o log em desenvolvimento; nos outros ambientes, nada (o registo
+  // responde 503 e as notificações ficam só dentro da app).
+  const email =
+    deps.email !== undefined
+      ? deps.email
+      : config.smtp
+        ? createSmtpSender({ ...config.smtp, from: config.emailFrom })
+        : config.appEnv === 'development'
+          ? createLogSender(app.log)
+          : null;
+  const notifier =
+    deps.notifier ?? createNotifier({ db, email, publicWebUrl: config.publicWebUrl, log: app.log });
+  await app.register(notificationRoutes, { prefix: '/api/v1', db });
+  await app.register(membershipRoutes, { prefix: '/api/v1', db, notifier });
   await app.register(endorsementRoutes, { prefix: '/api/v1', db });
-  await app.register(commentRoutes, { prefix: '/api/v1', db });
-  await app.register(moderationRoutes, { prefix: '/api/v1', db });
+  await app.register(commentRoutes, { prefix: '/api/v1', db, notifier });
+  await app.register(moderationRoutes, { prefix: '/api/v1', db, notifier });
   // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
   const strict = config.appEnv === 'staging' || config.appEnv === 'production';
   await app.register(registerRoutes, {
@@ -190,14 +207,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
           : strict
             ? null
             : noCaptcha,
-    email:
-      deps.email !== undefined
-        ? deps.email
-        : config.smtp
-          ? createSmtpSender({ ...config.smtp, from: config.emailFrom })
-          : config.appEnv === 'development'
-            ? createLogSender(app.log)
-            : null,
+    email,
     publicWebUrl: config.publicWebUrl,
     throttle: createEmailThrottle(),
   });

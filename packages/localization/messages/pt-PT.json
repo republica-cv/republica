@@ -825,6 +825,48 @@
       "forgot": "Se não se lembra da password, pode definir uma nova:",
       "forgotAction": "Recuperar a password",
       "ignore": "Se não foi você, não precisa de fazer nada: a sua conta continua protegida."
+    },
+    "notifications": {
+      "greeting": "Olá,",
+      "open": "Abrir na REPÚBLICA",
+      "manage": "Pode escolher que notificações recebe por email no seu perfil.",
+      "noteLine": "Motivo: {note}",
+      "types": {
+        "comment": {
+          "reply": {
+            "subject": "Responderam ao seu comentário",
+            "body": "Alguém respondeu ao seu comentário em «{proposal}»."
+          },
+          "hidden": {
+            "subject": "Um comentário seu foi ocultado",
+            "body": "O seu comentário em «{proposal}» foi ocultado pela moderação. Motivo: {reason}."
+          },
+          "restored": {
+            "subject": "Um comentário seu foi restaurado",
+            "body": "O seu comentário em «{proposal}» voltou a estar visível."
+          }
+        },
+        "membership": {
+          "approved": {
+            "subject": "O seu pedido de adesão foi aprovado",
+            "body": "Já é membro da REPÚBLICA. Na página da adesão encontra um acolhimento curto."
+          },
+          "rejected": {
+            "subject": "O seu pedido de adesão não foi aprovado",
+            "body": "O seu pedido de adesão foi revisto e não foi aprovado. Pode fazer um novo pedido quando quiser."
+          }
+        },
+        "account": {
+          "suspended": {
+            "subject": "A sua conta foi suspensa",
+            "body": "A sua conta na REPÚBLICA foi suspensa pela administração e, por agora, não é possível entrar. Se acha que é um engano, contacte a equipa da REPÚBLICA."
+          },
+          "reactivated": {
+            "subject": "A sua conta foi reativada",
+            "body": "Já pode voltar a entrar na REPÚBLICA."
+          }
+        }
+      }
     }
   },
   "legal": {

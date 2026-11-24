@@ -16,6 +16,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import type { Notifier } from '../../notifications/notifier.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -64,7 +65,10 @@ const toComment = (row: Row, me: string | null): Comment => ({
  * Comentar e denunciar exigem sessão (`comment:create`); a moderação é humana e fica na
  * auditoria (routes/v1/moderation.ts).
  */
-export const commentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+export const commentRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: Notifier }> = async (
+  app,
+  { db, notifier },
+) => {
   app.get(
     '/proposals/:slug/comments',
     {
@@ -137,13 +141,14 @@ export const commentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
       const { proposalId, parentId, body } = request.body;
       const proposal = await db.proposal.findFirst({
         where: { ...publicProposal, id: proposalId },
-        select: { id: true },
+        select: { id: true, slug: true, title: true },
       });
       if (!proposal) throw new ApiHttpError('NOT_FOUND');
+      let parentAuthor: string | null = null;
       if (parentId) {
         const parent = await db.comment.findUnique({
           where: { id: parentId },
-          select: { proposalId: true, parentId: true, status: true },
+          select: { proposalId: true, parentId: true, status: true, authorId: true },
         });
         // Só se responde a um comentário visível da mesma proposta, e só um nível.
         if (
@@ -154,11 +159,26 @@ export const commentRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app
         ) {
           throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'body.parentId', issue: 'invalid' }]);
         }
+        parentAuthor = parent.authorId;
       }
       const row = await db.comment.create({
         data: { proposalId, parentId: parentId ?? null, authorId: userId, body },
         select,
       });
+      // Quem escreveu o comentário original fica a saber (nunca quem responde a si próprio).
+      if (parentAuthor && parentAuthor !== userId) {
+        await notifier.notify([
+          {
+            userId: parentAuthor,
+            type: 'comment.reply',
+            data: {
+              proposalSlug: proposal.slug,
+              proposalTitle: proposal.title,
+              actorName: row.author?.profile?.displayName ?? null,
+            },
+          },
+        ]);
+      }
       return reply.status(201).send(toComment(row, userId));
     },
   );

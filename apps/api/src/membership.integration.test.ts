@@ -168,6 +168,10 @@ describe.skipIf(!databaseUrl)('membros (integração)', () => {
       displayName: '[DEMO] Pedido de membro (teste)',
     });
     expect(await activeMemberRole()).toBe(1);
+    // Quem pediu é notificado da decisão (2.5).
+    expect(
+      await db.notification.count({ where: { userId: requesterId, type: 'membership.approved' } }),
+    ).toBe(1);
     expect((await decide('admin', { decision: 'reject' })).status).toBe(409);
     expect(
       await db.auditLog.count({ where: { action: 'membership.approve', entityId: requesterId } }),

@@ -3,6 +3,7 @@ import {
   CONTENT_STATUSES,
   DOCUMENT_CATEGORIES,
   MEMBERSHIP_STATUSES,
+  NOTIFICATION_CATEGORIES,
   REPORT_CATEGORIES,
   REPORT_STATUSES,
   POST_TYPES,
@@ -16,6 +17,7 @@ import {
   ContentStatus,
   DocumentCategory,
   MembershipStatus,
+  NotificationCategory,
   ReportCategory,
   ReportStatus,
   PostType,
@@ -36,6 +38,7 @@ describe.each([
   ['CommentStatus', COMMENT_STATUSES, CommentStatus],
   ['ReportCategory', REPORT_CATEGORIES, ReportCategory],
   ['ReportStatus', REPORT_STATUSES, ReportStatus],
+  ['NotificationCategory', NOTIFICATION_CATEGORIES, NotificationCategory],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());

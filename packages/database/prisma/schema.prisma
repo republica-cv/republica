@@ -147,28 +147,30 @@ model User {
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
 
-  profile         Profile?
-  preferences     UserPreferences?
-  roles           UserRole[]        @relation("UserRoles")
-  grantedRoles    UserRole[]        @relation("UserRoleGrants")
-  devices         Device[]
-  sessions        Session[]
-  consents        Consent[]
-  savedItems      SavedItem[]
-  readingProgress ReadingProgress[]
-  syncOperations  SyncOperation[]
-  proposals       Proposal[]
-  proposalEdits   ProposalVersion[]
-  posts           Post[]
-  documents       Document[]
-  documentEdits   DocumentVersion[]
-  auditLogs       AuditLog[]
-  membership      Membership?       @relation("Membership")
-  endorsements    Endorsement[]
-  comments        Comment[]         @relation("CommentAuthor")
-  reports         Report[]          @relation("ReportAuthor")
-  reportsResolved Report[]          @relation("ReportResolver")
-  memberDecisions Membership[]      @relation("MembershipDecisions")
+  profile                 Profile?
+  preferences             UserPreferences?
+  roles                   UserRole[]               @relation("UserRoles")
+  grantedRoles            UserRole[]               @relation("UserRoleGrants")
+  devices                 Device[]
+  sessions                Session[]
+  consents                Consent[]
+  savedItems              SavedItem[]
+  readingProgress         ReadingProgress[]
+  syncOperations          SyncOperation[]
+  proposals               Proposal[]
+  proposalEdits           ProposalVersion[]
+  posts                   Post[]
+  documents               Document[]
+  documentEdits           DocumentVersion[]
+  auditLogs               AuditLog[]
+  membership              Membership?              @relation("Membership")
+  endorsements            Endorsement[]
+  comments                Comment[]                @relation("CommentAuthor")
+  reports                 Report[]                 @relation("ReportAuthor")
+  reportsResolved         Report[]                 @relation("ReportResolver")
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  memberDecisions         Membership[]             @relation("MembershipDecisions")
 
   @@map("users")
 }
@@ -826,4 +828,50 @@ model Report {
   @@index([status, createdAt])
   @@index([commentId])
   @@map("reports")
+}
+
+// ───────────────────── Notificações (entrega 2.5) ─────────────────────
+
+/// Categorias que cada pessoa pode ligar ou desligar (por canal). `security` não se
+/// desliga (alertas da própria conta).
+enum NotificationCategory {
+  replies
+  membership
+  moderation
+  security
+
+  @@map("notification_category")
+}
+
+/// Notificação dentro da app. O texto não se guarda: a app traduz pelo `type` com os
+/// dados (`data`) no idioma de quem lê.
+model Notification {
+  id        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String               @map("user_id") @db.Uuid
+  category  NotificationCategory
+  /// Ex.: comment.reply, membership.approved (lista em @republica/validation).
+  type      String               @db.VarChar(60)
+  data      Json                 @default("{}")
+  readAt    DateTime?            @map("read_at") @db.Timestamptz(3)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Preferência por categoria e canal. Sem linha, valem os valores por defeito (em código).
+model NotificationPreference {
+  userId    String               @map("user_id") @db.Uuid
+  category  NotificationCategory
+  inApp     Boolean              @map("in_app")
+  email     Boolean
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, category])
+  @@map("notification_preferences")
 }

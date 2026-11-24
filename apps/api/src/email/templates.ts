@@ -1,5 +1,6 @@
 import { tokens } from '@republica/design-system';
 import { DEFAULT_LOCALE, getMessages, isUiLocale } from '@republica/localization';
+import type { NotificationData, NotificationType } from '@republica/validation';
 import type { EmailMessage } from './sender.ts';
 
 /**
@@ -70,5 +71,41 @@ export function accountExistsEmail(
     m.forgot,
     { href: links.recover, label: m.forgotAction },
     m.ignore,
+  ]);
+}
+
+/** Só marcas simples `{nome}` (sem plurais): os valores são escapados no HTML. */
+const fill = (text: string, params: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (_, key: string) => params[key] ?? '');
+
+/**
+ * Email de uma notificação (2.5). Só texto nosso e dados editoriais (título da proposta,
+ * motivo, nota de quem decidiu): nunca o que outra pessoa escreveu (nem o nome de quem
+ * respondeu), para o email não servir para enviar mensagens de terceiros.
+ */
+export function notificationEmail(
+  locale: string,
+  to: string,
+  type: NotificationType,
+  data: NotificationData,
+  link: string | null,
+): EmailMessage {
+  const messages = getMessages(isUiLocale(locale) ? locale : DEFAULT_LOCALE);
+  const m = messages.emails.notifications;
+  const [group, name] = type.split('.') as [keyof typeof m.types, string];
+  const text = (m.types[group] as Record<string, { subject: string; body: string }>)[name];
+  if (!text) throw new Error(`Sem texto para a notificação ${type}`);
+  const reasons = messages.comments.categories as Record<string, string>;
+  const params = {
+    proposal: data.proposalTitle ?? '',
+    reason: data.reason ? (reasons[data.reason] ?? data.reason) : '',
+    note: data.note ?? '',
+  };
+  return render(locale, to, fill(text.subject, params), [
+    m.greeting,
+    fill(text.body, params),
+    ...(type === 'membership.rejected' && data.note ? [fill(m.noteLine, params)] : []),
+    ...(link ? [{ href: link, label: m.open }] : []),
+    m.manage,
   ]);
 }

@@ -91,6 +91,20 @@ O cursor é a hora do servidor tirada **antes** das leituras: o que mudar durant
 
 Limites: 5 pedidos por hora por IP (`429`) e 3 emails por hora por endereço (acima disso, a mesma resposta sem enviar nada). A ligação do email abre `/confirmar-email` na web: a conta só é confirmada quando a pessoa carrega no botão (os antivírus de email que abrem ligações não gastam o token), e a seguir escolhe a password.
 
+## Notificações (entrega 2.5)
+
+Dentro da app e por email, com preferências por categoria (`replies`, `membership`, `moderation`, `security`). A API não guarda texto: cada app traduz pelo `type` (`comment.reply`, `membership.approved`, `membership.rejected`, `comment.hidden`, `comment.restored`, `account.suspended`, `account.reactivated`) com os dados de `data`.
+
+| Rota                                 | Função                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| `GET /me/notifications?unread=true`  | As minhas, mais recentes primeiro (paginadas)                             |
+| `GET /me/notifications/unread-count` | `{ count }` por ler                                                       |
+| `POST /me/notifications/read`        | `{ ids }` (até 100) ou `{ all: true }`; só as minhas                      |
+| `GET /me/notification-preferences`   | Todas as categorias com os valores efetivos (`locked` para segurança)     |
+| `PUT /me/notification-preferences`   | `{ data: [{ category, inApp?, email? }] }`; `security` fica sempre ligada |
+
+Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
+
 ## Comentários e moderação (entrega 2.4)
 
 Texto simples, público, com o nome de apresentação. Respostas de um só nível. Moderação humana: nenhuma decisão é automática e cada uma fica em `audit_logs`.
