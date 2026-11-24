@@ -34,6 +34,7 @@ const PERSONAL_PAGES = [
   'recuperar-password',
   'criar-conta',
   'confirmar-email',
+  'notificacoes',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

@@ -35,7 +35,9 @@
   },
   "topbar": {
     "searchPlaceholder": "Pesquisar na República…",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "notifications": "Notificações",
+    "notificationsUnread": "{count, plural, =0 {Notificações} one {Notificações: # por ler} other {Notificações: # por ler}}"
   },
   "memberCta": {
     "text": "Juntos construímos uma República mais forte.",
@@ -1070,6 +1072,63 @@
       "unavailable": "Não foi possível concluir. Tente novamente.",
       "own": "Não pode denunciar o seu próprio comentário.",
       "category": "Escolha um motivo."
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "intro": "O que aconteceu na sua participação. Escolha no perfil o que recebe dentro da app e por email.",
+    "empty": "Ainda não tem notificações.",
+    "error": "Não foi possível carregar as notificações. Tente novamente.",
+    "markAll": "Marcar todas como lidas",
+    "markedAll": "Todas as notificações foram marcadas como lidas.",
+    "unread": "Por ler",
+    "open": "Abrir",
+    "more": "Mais notificações",
+    "preferencesLink": "Escolher que notificações recebo",
+    "someone": "Alguém",
+    "types": {
+      "comment": {
+        "reply": "{name} respondeu ao seu comentário em «{proposal}».",
+        "hidden": "O seu comentário em «{proposal}» foi ocultado pela moderação. Motivo: {reason}.",
+        "restored": "O seu comentário em «{proposal}» voltou a estar visível."
+      },
+      "membership": {
+        "approved": "O seu pedido de adesão foi aprovado. Já é membro.",
+        "rejected": "O seu pedido de adesão não foi aprovado."
+      },
+      "account": {
+        "suspended": "A sua conta foi suspensa pela administração.",
+        "reactivated": "A sua conta foi reativada."
+      }
+    },
+    "categories": {
+      "replies": {
+        "title": "Respostas aos meus comentários",
+        "hint": "Quando alguém responde a um comentário seu."
+      },
+      "membership": {
+        "title": "Adesão",
+        "hint": "A decisão do seu pedido de membro."
+      },
+      "moderation": {
+        "title": "Moderação",
+        "hint": "Quando um comentário seu é ocultado ou restaurado."
+      },
+      "security": {
+        "title": "Segurança da conta",
+        "hint": "Alertas da sua conta. Não se podem desligar."
+      }
+    },
+    "preferences": {
+      "title": "Notificações",
+      "intro": "Escolha, por tema, o que recebe dentro da app e por email.",
+      "inApp": "Na app",
+      "email": "Por email",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "saved": "Preferências guardadas.",
+      "locked": "Sempre ligada",
+      "error": "Não foi possível guardar. Tente novamente."
     }
   }
 }

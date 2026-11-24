@@ -35,7 +35,9 @@
   },
   "topbar": {
     "searchPlaceholder": "Search the Republic…",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "notifications": "Notifications",
+    "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications: # unread} other {Notifications: # unread}}"
   },
   "memberCta": {
     "text": "Together we build a stronger Republic.",
@@ -1070,6 +1072,63 @@
       "unavailable": "This could not be completed. Please try again.",
       "own": "You cannot report your own comment.",
       "category": "Choose a reason."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "What happened in your participation. Choose on your profile what you receive in the app and by email.",
+    "empty": "You have no notifications yet.",
+    "error": "The notifications could not be loaded. Please try again.",
+    "markAll": "Mark all as read",
+    "markedAll": "All notifications were marked as read.",
+    "unread": "Unread",
+    "open": "Open",
+    "more": "More notifications",
+    "preferencesLink": "Choose which notifications I receive",
+    "someone": "Someone",
+    "types": {
+      "comment": {
+        "reply": "{name} replied to your comment on “{proposal}”.",
+        "hidden": "Your comment on “{proposal}” was hidden by moderation. Reason: {reason}.",
+        "restored": "Your comment on “{proposal}” is visible again."
+      },
+      "membership": {
+        "approved": "Your membership request was approved. You are now a member.",
+        "rejected": "Your membership request was not approved."
+      },
+      "account": {
+        "suspended": "Your account was suspended by the administration.",
+        "reactivated": "Your account was reactivated."
+      }
+    },
+    "categories": {
+      "replies": {
+        "title": "Replies to my comments",
+        "hint": "When someone replies to one of your comments."
+      },
+      "membership": {
+        "title": "Membership",
+        "hint": "The decision on your membership request."
+      },
+      "moderation": {
+        "title": "Moderation",
+        "hint": "When one of your comments is hidden or restored."
+      },
+      "security": {
+        "title": "Account security",
+        "hint": "Alerts about your account. They cannot be turned off."
+      }
+    },
+    "preferences": {
+      "title": "Notifications",
+      "intro": "Choose, per topic, what you receive in the app and by email.",
+      "inApp": "In the app",
+      "email": "By email",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Preferences saved.",
+      "locked": "Always on",
+      "error": "Could not save. Please try again."
     }
   }
 }

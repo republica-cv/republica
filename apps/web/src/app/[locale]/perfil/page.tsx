@@ -26,6 +26,7 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
   const saved = await load(async () => (await api.me.saved.list()).data);
   const membership = await load(async () => (await api.me.membership.get()).membership);
   const tm = await getTranslations('membership');
+  const tn = await getTranslations('notifications');
   const ts = await getTranslations('saved');
   const mfaOn = me.mfa.aal === 'aal2';
   const others = sessions.ok ? sessions.data.filter((s) => !s.current).length : 0;
@@ -54,6 +55,28 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
                 </li>
               ))}
             </ul>
+          </section>
+        </Card>
+
+        <Card className="p-5">
+          <section aria-labelledby="sec-notifications" className="flex flex-col gap-3">
+            <h2 id="sec-notifications" className="font-heading text-h5 text-fg">
+              {tn('title')}
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/notificacoes"
+                className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
+              >
+                {tn('title')}
+              </Link>
+              <Link
+                href="/perfil/notificacoes"
+                className="inline-flex min-h-11 items-center text-body-sm font-semibold text-link underline underline-offset-2"
+              >
+                {tn('preferencesLink')}
+              </Link>
+            </div>
           </section>
         </Card>
 
