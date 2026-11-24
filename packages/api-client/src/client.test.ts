@@ -208,3 +208,23 @@ describe('apoios', () => {
     expect([url, init?.method]).toEqual([`http://x/api/v1/me/endorsements/proposals/${id}`, 'PUT']);
   });
 });
+
+describe('comentários', () => {
+  it('lista pública por proposta e denúncia com resposta validada', async () => {
+    const list = fakeFetch(200, { data: [], nextCursor: null });
+    await createApiClient({ baseUrl: 'http://x', fetch: list }).proposals.comments('agua', {
+      limit: 5,
+    });
+    expect(list.mock.calls[0]?.[0]).toBe('http://x/api/v1/proposals/agua/comments?limit=5');
+
+    const report = fakeFetch(202, { status: 'received' });
+    const api = createApiClient({ baseUrl: 'http://x', fetch: report });
+    expect(
+      await api.me.comments.report({
+        commentId: '00000000-0000-4000-8000-0000000000aa',
+        category: 'spam',
+      }),
+    ).toEqual({ status: 'received' });
+    expect(report.mock.calls[0]?.[0]).toBe('http://x/api/v1/me/reports');
+  });
+});

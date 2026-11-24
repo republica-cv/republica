@@ -102,6 +102,13 @@ const FEATURE_FLAGS = [
   { key: 'agora', description: 'Ágora (Fase 2)', enabled: false },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
+  // Comentários (2.4): fora de produção até haver regras de participação publicadas.
+  {
+    key: 'comments',
+    description: 'Comentários nas propostas (2.4)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
 ];
 
 // ─────────────────────────── DEMO ───────────────────────────

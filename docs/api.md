@@ -91,6 +91,25 @@ O cursor é a hora do servidor tirada **antes** das leituras: o que mudar durant
 
 Limites: 5 pedidos por hora por IP (`429`) e 3 emails por hora por endereço (acima disso, a mesma resposta sem enviar nada). A ligação do email abre `/confirmar-email` na web: a conta só é confirmada quando a pessoa carrega no botão (os antivírus de email que abrem ligações não gastam o token), e a seguir escolhe a password.
 
+## Comentários e moderação (entrega 2.4)
+
+Texto simples, público, com o nome de apresentação. Respostas de um só nível. Moderação humana: nenhuma decisão é automática e cada uma fica em `audit_logs`.
+
+| Rota                                                   | Função                                                                                                                                              |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /proposals/:slug/comments`                        | Público (acesso `optional`: com sessão marca `mine`). Mais antigos primeiro, com as respostas. Ocultado ou apagado: `body: null`                    |
+| `POST /me/comments`                                    | `comment:create`. `{ proposalId, parentId?, body }`; só em propostas públicas; resposta só a um comentário visível da mesma proposta. 10 por minuto |
+| `DELETE /me/comments/:id`                              | Apagar o meu (o texto é apagado; as respostas ficam). Idempotente; de outra pessoa: `404`                                                           |
+| `POST /me/reports`                                     | `comment:create`. `{ commentId, category, note? }`; uma denúncia por pessoa e comentário; nunca o próprio. Resposta sempre `202`                    |
+| `GET /admin/moderation/comments?view=reported\|hidden` | `comment:moderate`. Contagem por categoria e notas das denúncias abertas, **nunca quem denunciou**                                                  |
+| `POST /admin/moderation/comments/:id/hide`             | Ocultar com motivo (`category`); resolve as denúncias abertas                                                                                       |
+| `POST /admin/moderation/comments/:id/restore`          | Restaurar um ocultado                                                                                                                               |
+| `POST /admin/moderation/comments/:id/dismiss`          | Manter o comentário e arquivar as denúncias                                                                                                         |
+| `POST /admin/users/:userId/suspend`                    | `user:manage` (administração). `{ reason }`; bloqueia logo o acesso. Nunca a própria conta nem um `SUPER_ADMIN`                                     |
+| `POST /admin/users/:userId/reactivate`                 | `user:manage`. Reativar                                                                                                                             |
+
+Os comentários aparecem nas apps só com a feature flag `comments` (ligada fora de produção até haver regras de participação publicadas).
+
 ## Apoios (entrega 2.3)
 
 Nível 1 de voto ([voting.md](voting.md#apoio)). Os resumos e detalhes públicos das propostas trazem `supportCount`; se apoiei ou não, só eu vejo.

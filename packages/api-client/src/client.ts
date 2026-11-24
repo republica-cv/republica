@@ -26,6 +26,11 @@ import {
   flagsResponseSchema,
   registerResponseSchema,
   endorsementStateSchema,
+  commentPageSchema,
+  commentSchema,
+  moderationItemSchema,
+  moderationPageSchema,
+  reportReceivedSchema,
   adminMembershipPageSchema,
   adminMembershipSchema,
   membershipSchema,
@@ -34,6 +39,9 @@ import {
   type Platform,
   type UpdateFlag,
   type Register,
+  type CreateComment,
+  type CreateReport,
+  type ReportCategory,
   type MembershipDecision,
   type MembershipRequest,
   type MembershipStatus,
@@ -177,6 +185,11 @@ export function createApiClient(options: ApiClientOptions) {
         request(proposalDetailSchema, `/proposals/${encodeURIComponent(slug)}`, {
           query: withLocale({ locale }),
         }),
+      /** Comentários (2.4): públicos; com sessão marca os meus. */
+      comments: (slug: string, q: { cursor?: string; limit?: number } = {}) =>
+        request(commentPageSchema, `/proposals/${encodeURIComponent(slug)}/comments`, {
+          query: { cursor: q.cursor, limit: q.limit },
+        }),
     },
 
     posts: {
@@ -308,6 +321,15 @@ export function createApiClient(options: ApiClientOptions) {
       /** Preferências: só os campos enviados (vence a alteração mais recente). */
       updatePreferences: (body: UpdatePreferences) =>
         request(preferencesSchema, '/me/preferences', { method: 'PATCH', body }),
+      /** Comentar, apagar os meus e denunciar (2.4). */
+      comments: {
+        create: (body: CreateComment) =>
+          request(commentSchema, '/me/comments', { method: 'POST', body }),
+        remove: (id: string) =>
+          request(z.null(), `/me/comments/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        report: (body: CreateReport) =>
+          request(reportReceivedSchema, '/me/reports', { method: 'POST', body }),
+      },
       /** Apoios (nível 1 de voto, 2.3): só a contagem é pública. */
       endorsements: {
         get: (proposalId: string) =>
@@ -375,6 +397,45 @@ export function createApiClient(options: ApiClientOptions) {
 
     /** Gestão (permissão feature_flag:manage). */
     admin: {
+      /** Moderação humana (2.4): comment:moderate; suspender exige user:manage. */
+      moderation: {
+        list: (q: { view?: 'reported' | 'hidden'; cursor?: string; limit?: number } = {}) =>
+          request(moderationPageSchema, '/admin/moderation/comments', {
+            query: { view: q.view, cursor: q.cursor, limit: q.limit },
+          }),
+        hide: (id: string, category: ReportCategory) =>
+          request(
+            moderationItemSchema,
+            `/admin/moderation/comments/${encodeURIComponent(id)}/hide`,
+            {
+              method: 'POST',
+              body: { category },
+            },
+          ),
+        restore: (id: string) =>
+          request(
+            moderationItemSchema,
+            `/admin/moderation/comments/${encodeURIComponent(id)}/restore`,
+            { method: 'POST' },
+          ),
+        dismiss: (id: string) =>
+          request(
+            moderationItemSchema,
+            `/admin/moderation/comments/${encodeURIComponent(id)}/dismiss`,
+            { method: 'POST' },
+          ),
+      },
+      users: {
+        suspend: (userId: string, reason: string) =>
+          request(z.null(), `/admin/users/${encodeURIComponent(userId)}/suspend`, {
+            method: 'POST',
+            body: { reason },
+          }),
+        reactivate: (userId: string) =>
+          request(z.null(), `/admin/users/${encodeURIComponent(userId)}/reactivate`, {
+            method: 'POST',
+          }),
+      },
       /** Pedidos de membro no âmbito de quem pede (permissão member:manage). */
       memberships: {
         list: (q: { status?: MembershipStatus; limit?: number; cursor?: string } = {}) =>

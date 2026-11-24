@@ -37,6 +37,10 @@ describe('catálogo', () => {
     }
   });
 
+  it('todos os papéis podem comentar e denunciar (participação)', () => {
+    for (const role of ROLES) expect(ROLE_PERMISSIONS[role]).toContain('comment:create');
+  });
+
   it('todos os utilizadores podem gerir a própria conta', () => {
     for (const role of ROLES) {
       expect(ROLE_PERMISSIONS[role]).toEqual(
