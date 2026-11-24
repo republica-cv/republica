@@ -43,6 +43,16 @@ import {
   pollPageSchema,
   pollSchema,
   type AdminPollListQuery,
+  adminConsultationPageSchema,
+  adminConsultationSchema,
+  consultationPageSchema,
+  consultationReportSchema,
+  consultationSchema,
+  type AdminConsultationListQuery,
+  type ConsultationAnswer,
+  type ConsultationCreate,
+  type ConsultationListQuery,
+  type ConsultationUpdate,
   type PollCreate,
   type PollListQuery,
   type PollUpdate,
@@ -214,6 +224,15 @@ export function createApiClient(options: ApiClientOptions) {
       get: (id: string) => request(pollSchema, `/polls/${encodeURIComponent(id)}`),
     },
 
+    /** Consultas (2.7): públicas; com sessão dizem se já participei e se posso participar. */
+    consultations: {
+      list: (q: Partial<ConsultationListQuery> = {}) =>
+        request(consultationPageSchema, '/consultations', {
+          query: { phase: q.phase, proposalId: q.proposalId, limit: q.limit, cursor: q.cursor },
+        }),
+      get: (id: string) => request(consultationSchema, `/consultations/${encodeURIComponent(id)}`),
+    },
+
     posts: {
       list: (query: Partial<PostListQuery> = {}) =>
         request(pageSchema(postSummarySchema), '/posts', { query: withLocale(query) }),
@@ -381,6 +400,14 @@ export function createApiClient(options: ApiClientOptions) {
             body: { optionIds },
           }),
       },
+      /** Responder a uma consulta (uma vez; CONFLICT `already_answered` ou `closed`). */
+      consultations: {
+        answer: (id: string, answers: ConsultationAnswer['answers']) =>
+          request(consultationSchema, `/me/consultations/${encodeURIComponent(id)}/answer`, {
+            method: 'POST',
+            body: { answers },
+          }),
+      },
       endorsements: {
         get: (proposalId: string) =>
           request(
@@ -526,6 +553,40 @@ export function createApiClient(options: ApiClientOptions) {
           }),
         remove: (id: string) =>
           request(z.null(), `/admin/polls/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      },
+      /** Consultas (permissão consultation:manage): só rascunhos se editam ou apagam. */
+      consultations: {
+        list: (q: Partial<AdminConsultationListQuery> = {}) =>
+          request(adminConsultationPageSchema, '/admin/consultations', {
+            query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+          }),
+        get: (id: string) =>
+          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}`),
+        create: (body: ConsultationCreate) =>
+          request(adminConsultationSchema, '/admin/consultations', { method: 'POST', body }),
+        update: (id: string, body: ConsultationUpdate) =>
+          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        publish: (id: string) =>
+          request(
+            adminConsultationSchema,
+            `/admin/consultations/${encodeURIComponent(id)}/publish`,
+            { method: 'POST' },
+          ),
+        close: (id: string) =>
+          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}/close`, {
+            method: 'POST',
+          }),
+        remove: (id: string) =>
+          request(z.null(), `/admin/consultations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        /** Relatório (depois de fechar), com os comentários anónimos. Fica na auditoria. */
+        report: (id: string) =>
+          request(
+            consultationReportSchema,
+            `/admin/consultations/${encodeURIComponent(id)}/report`,
+          ),
       },
       flags: {
         list: () => request(z.object({ data: z.array(adminFlagSchema) }), '/admin/flags'),

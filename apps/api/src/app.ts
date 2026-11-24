@@ -37,6 +37,7 @@ import { meRoutes } from './routes/v1/me.ts';
 import { moderationRoutes } from './routes/v1/moderation.ts';
 import { notificationRoutes } from './routes/v1/notifications.ts';
 import { pollRoutes } from './routes/v1/polls.ts';
+import { consultationRoutes } from './routes/v1/consultations.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -218,6 +219,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(cmsProposalRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsPostRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(pollRoutes, { prefix: '/api/v1', db, isDemo });
+  await app.register(consultationRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsDocumentRoutes, {
     prefix: '/api/v1',
     db,
