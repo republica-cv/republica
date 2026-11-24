@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useParams } from '@tanstack/react-router';
 import { useLocale, useTranslations } from 'use-intl';
 import { DemoBanner, LoadError, ProposalMeta, useSectorLabel } from '@/components/content';
+import { CommentsSection } from '@/components/comments';
 import { EndorseButton } from '@/components/endorse';
 import { useApi } from '@/lib/api';
 import { openExternal } from '@/lib/external';
@@ -165,6 +166,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
                 ))}
             </section>
           ))}
+          <CommentsSection slug={p.slug} proposalId={p.id} />
         </div>
         <aside className="flex h-fit flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
           <h2 className="font-heading text-h6 text-fg">{t('facts.title')}</h2>

@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 import { useSectorLabel, StatusBadge } from '@/components/proposal-card';
+import { CommentsSection } from '@/components/comments';
 import { EndorseButton } from '@/components/endorse';
 import { SaveButton } from '@/components/saved';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
@@ -163,6 +164,8 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
           {t('facts.updated', { date: formatDate(p.updatedAt, locale) ?? '' })}
         </Body>
       </View>
+
+      <CommentsSection slug={p.slug} proposalId={p.id} />
     </ScrollView>
   );
 }

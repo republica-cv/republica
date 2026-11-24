@@ -35,6 +35,24 @@ function mockApi() {
     const json = (body: unknown) =>
       new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
     if (url.pathname === '/api/v1/proposals') return json({ data: [proposal], nextCursor: null });
+    if (url.pathname === '/api/v1/flags') return json({ flags: { comments: true } });
+    if (url.pathname === `/api/v1/proposals/${proposal.slug}/comments`) {
+      return json({
+        data: [
+          {
+            id: '00000000-0000-4000-8000-0000000000c1',
+            parentId: null,
+            status: 'visible',
+            body: '[DEMO] Um comentário',
+            author: { displayName: '[DEMO] Ana' },
+            createdAt: '2026-11-20T10:00:00.000Z',
+            mine: false,
+            replies: [],
+          },
+        ],
+        nextCursor: null,
+      });
+    }
     if (url.pathname === `/api/v1/proposals/${proposal.slug}`) {
       return json({
         ...proposal,
@@ -174,6 +192,16 @@ describe('apoios', () => {
     expect(await screen.findByRole('heading', { level: 1, name: proposal.title })).toBeTruthy();
     expect(screen.getAllByText('3 apoios').length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole('link', { name: /Apoiar/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+  });
+});
+
+describe('comentários', () => {
+  it('sem sessão: lê os comentários e o convite leva a entrar', async () => {
+    const router = await renderApp(`/propostas/${proposal.slug}`);
+    expect(await screen.findByText('[DEMO] Um comentário')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Escrever um comentário' })).toBeNull();
+    await userEvent.click(screen.getByRole('link', { name: 'Entre na sua conta' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
   });
 });
