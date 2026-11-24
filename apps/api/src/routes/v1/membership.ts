@@ -22,6 +22,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import type { Notifier } from '../../notifications/notifier.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -112,7 +113,10 @@ const ACTIVE: MembershipStatus[] = ['pending', 'approved'];
  * coordenadores: o seu concelho/ilha; diáspora: só papéis nacionais). Cada passo fica em
  * audit_logs. Um pedido fora do âmbito de quem pergunta dá 404 (não se revela que existe).
  */
-export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: Notifier }> = async (
+  app,
+  { db, notifier },
+) => {
   app.get(
     '/me/membership',
     {
@@ -375,6 +379,13 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
         });
         return saved;
       });
+      await notifier.notify([
+        {
+          userId,
+          type: decision === 'approve' ? 'membership.approved' : 'membership.rejected',
+          data: decision === 'approve' ? {} : { note: note ?? null },
+        },
+      ]);
       return toAdmin(row);
     },
   );

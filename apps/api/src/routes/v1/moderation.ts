@@ -16,6 +16,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import type { Notifier } from '../../notifications/notifier.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -84,7 +85,10 @@ function toItem(row: Row): ModerationItem {
  * Cada decisão fica em audit_logs, com o estado antes e depois. Nenhuma decisão é
  * automática.
  */
-export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: Notifier }> = async (
+  app,
+  { db, notifier },
+) => {
   app.get(
     '/admin/moderation/comments',
     {
@@ -134,7 +138,7 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
     category?: ReportCategory,
   ) {
     const p = requirePrincipal(request);
-    return db.$transaction(async (tx) => {
+    const item = await db.$transaction(async (tx) => {
       const current = await tx.comment.findUnique({ where: { id }, select });
       if (!current) throw new ApiHttpError('NOT_FOUND');
       const allowed =
@@ -177,6 +181,24 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
       const updated = await tx.comment.findUniqueOrThrow({ where: { id }, select });
       return toItem(updated);
     });
+    // Quem escreveu fica a saber que o comentário foi ocultado (com o motivo) ou restaurado.
+    const author = item.comment.author;
+    if (author && action !== 'dismiss') {
+      await notifier.notify([
+        {
+          userId: author.id,
+          type: action === 'hide' ? 'comment.hidden' : 'comment.restored',
+          data: {
+            ...(item.comment.proposal && {
+              proposalSlug: item.comment.proposal.slug,
+              proposalTitle: item.comment.proposal.title,
+            }),
+            ...(category && { reason: category }),
+          },
+        },
+      ]);
+    }
+    return item;
   }
 
   const commentAction = (summary: string) => ({
@@ -226,7 +248,7 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
   ) {
     const p = requirePrincipal(request);
     if (userId === p.userId) throw new ApiHttpError('FORBIDDEN');
-    await db.$transaction(async (tx) => {
+    const changed = await db.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
         where: { id: userId },
         select: {
@@ -240,7 +262,7 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
       if (status === 'suspended' && user.roles.some((r) => r.roleKey === 'SUPER_ADMIN')) {
         throw new ApiHttpError('FORBIDDEN');
       }
-      if (user.status === status) return;
+      if (user.status === status) return false;
       await tx.user.update({ where: { id: userId }, data: { status } });
       await tx.auditLog.create({
         data: {
@@ -253,7 +275,18 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (
           requestId: request.id,
         },
       });
+      return true;
     });
+    // Alerta de segurança (não se desliga): sobretudo por email, porque suspensa não entra.
+    if (changed) {
+      await notifier.notify([
+        {
+          userId,
+          type: status === 'suspended' ? 'account.suspended' : 'account.reactivated',
+          data: {},
+        },
+      ]);
+    }
   }
 
   app.post(

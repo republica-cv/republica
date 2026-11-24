@@ -825,6 +825,48 @@
       "forgot": "If you do not remember your password, you can set a new one:",
       "forgotAction": "Reset password",
       "ignore": "If this was not you, there is nothing to do: your account remains protected."
+    },
+    "notifications": {
+      "greeting": "Hello,",
+      "open": "Open in REPÚBLICA",
+      "manage": "You can choose which notifications you receive by email on your profile.",
+      "noteLine": "Reason: {note}",
+      "types": {
+        "comment": {
+          "reply": {
+            "subject": "Someone replied to your comment",
+            "body": "Someone replied to your comment on “{proposal}”."
+          },
+          "hidden": {
+            "subject": "One of your comments was hidden",
+            "body": "Your comment on “{proposal}” was hidden by moderation. Reason: {reason}."
+          },
+          "restored": {
+            "subject": "One of your comments was restored",
+            "body": "Your comment on “{proposal}” is visible again."
+          }
+        },
+        "membership": {
+          "approved": {
+            "subject": "Your membership request was approved",
+            "body": "You are now a member of REPÚBLICA. The membership page has a short onboarding."
+          },
+          "rejected": {
+            "subject": "Your membership request was not approved",
+            "body": "Your membership request was reviewed and not approved. You can apply again whenever you want."
+          }
+        },
+        "account": {
+          "suspended": {
+            "subject": "Your account was suspended",
+            "body": "Your REPÚBLICA account was suspended by the administration and, for now, you cannot sign in. If you think this is a mistake, contact the REPÚBLICA team."
+          },
+          "reactivated": {
+            "subject": "Your account was reactivated",
+            "body": "You can sign in to REPÚBLICA again."
+          }
+        }
+      }
     }
   },
   "legal": {

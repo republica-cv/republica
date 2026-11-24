@@ -228,3 +228,24 @@ describe('comentários', () => {
     expect(report.mock.calls[0]?.[0]).toBe('http://x/api/v1/me/reports');
   });
 });
+
+describe('notificações', () => {
+  it('lista só as por ler e marca todas como lidas', async () => {
+    const list = fakeFetch(200, { data: [], nextCursor: null });
+    await createApiClient({ baseUrl: 'http://x', fetch: list }).me.notifications.list({
+      unread: true,
+    });
+    expect(list.mock.calls[0]?.[0]).toBe('http://x/api/v1/me/notifications?unread=true');
+
+    const read = fakeFetch(204, null);
+    await createApiClient({ baseUrl: 'http://x', fetch: read }).me.notifications.markRead({
+      all: true,
+    });
+    const [url, init] = read.mock.calls[0] ?? [];
+    expect([url, init?.method, init?.body]).toEqual([
+      'http://x/api/v1/me/notifications/read',
+      'POST',
+      '{"all":true}',
+    ]);
+  });
+});
