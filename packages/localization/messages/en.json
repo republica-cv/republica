@@ -1129,6 +1129,7 @@
       "saved": "Preferences saved.",
       "locked": "Always on",
       "error": "Could not save. Please try again."
-    }
+    },
+    "unreadCount": "{count, plural, =0 {All read.} one {# unread} other {# unread}}"
   }
 }

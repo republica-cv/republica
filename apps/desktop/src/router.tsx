@@ -12,6 +12,7 @@ import { CommandPalette, usePaletteShortcut } from '@/components/command-palette
 import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { HomePage } from '@/pages/home';
+import { NotificationsPage } from '@/pages/notifications';
 import { ProposalPage, ProposalsLayout, SelectProposal } from '@/pages/proposals';
 
 /** Janela da app: sidebar + conteúdo; a paleta (Ctrl+K) está sempre disponível. */
@@ -70,10 +71,17 @@ const profileRoute = createRoute({
   component: ProfilePage,
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/notificacoes',
+  component: NotificationsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
   profileRoute,
+  notificationsRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

@@ -1,6 +1,7 @@
 import { cn } from '@republica/ui';
 import { Link } from '@tanstack/react-router';
 import {
+  Bell,
   ExternalLink,
   FileText,
   House,
@@ -13,6 +14,7 @@ import { useTranslations } from 'use-intl';
 import { config } from '@/lib/config';
 import { openExternal } from '@/lib/external';
 import { useSession } from '@/lib/session';
+import { useUnreadCount } from '@/pages/notifications';
 
 /** Secções já disponíveis na app de desktop (as restantes estão no site). */
 export const NAV: readonly {
@@ -31,6 +33,7 @@ const itemClass =
 export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const t = useTranslations();
   const { status } = useSession();
+  const unread = useUnreadCount().data ?? 0;
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.
   const account =
     status === 'signedIn'
@@ -92,6 +95,29 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
           ))}
         </ul>
       </nav>
+
+      {status === 'signedIn' && (
+        <Link
+          to="/notificacoes"
+          aria-label={t('topbar.notificationsUnread', { count: unread })}
+          className={cn(itemClass, 'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg')}
+          activeProps={{
+            'aria-current': 'page',
+            className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
+          }}
+        >
+          <Bell aria-hidden className="size-5 shrink-0" />
+          <span className="flex-1">{t('topbar.notifications')}</span>
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="flex min-w-5 items-center justify-center rounded-full bg-negative px-1 text-caption font-semibold text-canvas"
+            >
+              {unread > 99 ? '99+' : unread}
+            </span>
+          )}
+        </Link>
+      )}
 
       {status !== 'unavailable' && (
         <Link
