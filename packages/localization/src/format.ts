@@ -15,6 +15,26 @@ export function formatDate(iso: string | null, locale: string): string | null {
   }).format(new Date(iso));
 }
 
+/** Data e hora ("12 out. 2026, 18:00"), no fuso de Cabo Verde. */
+export function formatDateTime(iso: string | null, locale: string): string | null {
+  if (!iso) return null;
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Atlantic/Cape_Verde',
+  }).format(new Date(iso));
+}
+
+/** Percentagem sem casas decimais ("42 %" ou "42%", conforme o idioma). */
+export function formatPercent(ratio: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
+    ratio,
+  );
+}
+
 export function formatNumber(value: number, locale: string): string {
   return new Intl.NumberFormat(locale).format(value);
 }

@@ -10,6 +10,7 @@ export const SECTION_PERMISSIONS = {
   documents: ['document:create', 'document:edit', 'document:publish'],
   members: ['member:manage'],
   moderation: ['comment:moderate'],
+  polls: ['poll:manage'],
   flags: ['feature_flag:manage'],
 } as const satisfies Record<string, readonly Permission[]>;
 

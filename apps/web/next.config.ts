@@ -35,6 +35,8 @@ const PERSONAL_PAGES = [
   'criar-conta',
   'confirmar-email',
   'notificacoes',
+  // Sondagens (2.6b): mostram se a pessoa já respondeu.
+  'agora/sondagens',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

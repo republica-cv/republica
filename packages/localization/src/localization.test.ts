@@ -4,9 +4,11 @@ import en from '../messages/en.json' with { type: 'json' };
 import ptPT from '../messages/pt-PT.json' with { type: 'json' };
 import {
   formatDate,
+  formatDateTime,
   formatFileSize,
   formatMoney,
   formatNumber,
+  formatPercent,
   getMessages,
   UI_LOCALES,
 } from './index';
@@ -72,6 +74,12 @@ describe('formatDate, formatNumber, formatMoney', () => {
   it('datas no fuso de Cabo Verde (meia-noite UTC ainda é o dia anterior na Praia)', () => {
     expect(formatDate('2026-03-01T00:30:00Z', 'en')).toBe('Feb 28, 2026');
     expect(formatDate(null, 'pt-PT')).toBeNull();
+  });
+
+  it('data e hora no fuso de Cabo Verde (UTC−1); percentagens sem casas decimais', () => {
+    expect(formatDateTime('2026-12-01T19:00:00Z', 'en')).toBe('Dec 1, 2026, 06:00 PM');
+    expect(formatDateTime(null, 'pt-PT')).toBeNull();
+    expect(formatPercent(2 / 3, 'en')).toBe('67%');
   });
 
   it('números e valores no idioma de quem lê; sem valor, sem texto', () => {

@@ -1,9 +1,10 @@
-import { Button } from '@republica/ui';
+import { Button, buttonVariants } from '@republica/ui';
 import { Construction } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { COMING_SOON_SECTIONS } from '@/lib/navigation';
 
 /**
@@ -46,6 +47,9 @@ export default async function ComingSoonPage({ params }: PageProps<'/[locale]/[.
   const label = await sectionLabel(slug);
   if (!label) notFound();
   const t = await getTranslations('sections.comingSoon');
+  // A Ágora ainda não abriu, mas as sondagens (2.6) já se podem responder.
+  const polls = slug.join('/') === 'agora' && isFlagOn(await getPublicFlags(), 'polls');
+  const tPolls = await getTranslations('polls');
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-4 py-20 text-center">
@@ -55,6 +59,14 @@ export default async function ComingSoonPage({ params }: PageProps<'/[locale]/[.
       <p className="rounded-full bg-caution/10 px-3 py-1 text-caption text-caution">{t('badge')}</p>
       <h1 className="font-editorial text-h1 text-fg">{t('title', { section: label })}</h1>
       <p className="text-body text-fg-muted">{t('body')}</p>
+      {polls && (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-card p-5">
+          <p className="text-body text-fg">{tPolls('agoraNote')}</p>
+          <Link href="/agora/sondagens" className={buttonVariants({ variant: 'secondary' })}>
+            {tPolls('agoraLink')}
+          </Link>
+        </div>
+      )}
       <Button asChild>
         <Link href="/">{t('back')}</Link>
       </Button>
