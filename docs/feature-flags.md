@@ -72,3 +72,4 @@ As alterações chegam às apps **em poucos minutos**: até 60 s nas caches part
 | `voting.binding`     | Desligada               | Votação vinculativa (Fase 2B)                                                |
 | `comments`           | Ligada fora de produção | Comentários nas propostas (2.4), até haver regras de participação publicadas |
 | `polls`              | Ligada fora de produção | Sondagens (2.6), idem                                                        |
+| `consultations`      | Ligada fora de produção | Consultas sobre propostas (2.7), idem                                        |

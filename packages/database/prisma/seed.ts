@@ -116,6 +116,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Consultas (2.7): idem.
+  {
+    key: 'consultations',
+    description: 'Consultas sobre propostas (2.7)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
 ];
 
 // ─────────────────────────── DEMO ───────────────────────────
@@ -274,6 +281,7 @@ async function seedDemo() {
   await db.readingProgress.deleteMany({ where: { userId: { in: demoUserIds } } });
   await db.proposal.deleteMany({ where: { isDemo: true } });
   await db.poll.deleteMany({ where: { isDemo: true } }); // opções, participações e respostas em cascata
+  await db.consultation.deleteMany({ where: { isDemo: true } }); // idem
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
   await db.device.deleteMany({ where: { isDemo: true } });
@@ -516,10 +524,118 @@ async function seedDemoPolls() {
   }
 }
 
+/**
+ * Consultas DEMO (2.7): uma aberta sobre uma proposta DEMO "Em consulta" e uma fechada com
+ * respostas dos utilizadores DEMO (escolha e escala; sem comentários inventados). As
+ * perguntas pedem a opinião de quem responde; não afirmam nenhuma posição.
+ */
+async function seedDemoConsultations() {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const proposals = await db.proposal.findMany({
+    where: { isDemo: true, status: 'in_consultation' },
+    select: { id: true },
+    orderBy: { slug: 'asc' },
+    take: 2,
+  });
+  const questions = [
+    {
+      kind: 'single_choice' as const,
+      prompt: '[DEMO] Concorda com a direção geral desta proposta?',
+      options: ['Concordo', 'Concordo em parte', 'Não concordo'],
+    },
+    {
+      kind: 'scale' as const,
+      prompt: '[DEMO] Que prioridade daria a esta proposta?',
+      scaleMinLabel: 'Baixa',
+      scaleMaxLabel: 'Alta',
+    },
+    {
+      kind: 'multiple_choice' as const,
+      prompt: '[DEMO] Que aspetos devem ser melhorados?',
+      required: false,
+      maxChoices: 2,
+      options: ['Custo', 'Prazo', 'Beneficiários', 'Indicadores'],
+    },
+    {
+      kind: 'text' as const,
+      prompt: '[DEMO] Comentário (opcional)',
+      required: false,
+    },
+  ];
+  const consultations = [
+    {
+      title: '[DEMO] Consulta sobre uma proposta em consulta',
+      proposalId: proposals[0]?.id ?? null,
+      publishedAt: new Date(now - 3 * day),
+      closesAt: new Date(now + 21 * day),
+    },
+    {
+      title: '[DEMO] Consulta já fechada',
+      proposalId: proposals[1]?.id ?? null,
+      publishedAt: new Date(now - 30 * day),
+      closesAt: new Date(now - 10 * day),
+      // Escolhas DEMO por utilizador DEMO: [opção da 1.ª, valor da escala].
+      answers: [
+        [0, 4],
+        [1, 3],
+        [0, 5],
+        [2, 2],
+      ] as const,
+    },
+  ];
+  for (const { answers, ...consultation } of consultations) {
+    const created = await db.consultation.create({
+      data: {
+        ...consultation,
+        description: DEMO_NOTE,
+        status: 'published',
+        authorId: demoId(2),
+        isDemo: true,
+        questions: {
+          create: questions.map(({ options, ...q }, sortOrder) => ({
+            ...q,
+            sortOrder,
+            options: { create: (options ?? []).map((label, i) => ({ label, sortOrder: i })) },
+          })),
+        },
+      },
+      select: {
+        id: true,
+        questions: {
+          select: { id: true, options: { select: { id: true }, orderBy: { sortOrder: 'asc' } } },
+          orderBy: { sortOrder: 'asc' },
+        },
+      },
+    });
+    if (!answers) continue;
+    const [choice, scale] = created.questions;
+    if (!choice || !scale) continue;
+    // Participação e respostas gravadas em separado, como na API.
+    await db.consultationParticipation.createMany({
+      data: DEMO_USERS.slice(0, answers.length).map((u) => ({
+        consultationId: created.id,
+        userId: u.id,
+      })),
+    });
+    await db.consultationAnswer.createMany({
+      data: answers.flatMap(([option, value]) => [
+        {
+          consultationId: created.id,
+          questionId: choice.id,
+          optionId: choice.options[option]?.id ?? '',
+        },
+        { consultationId: created.id, questionId: scale.id, scaleValue: value },
+      ]),
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
   await seedDemoPolls();
+  await seedDemoConsultations();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -530,6 +646,7 @@ async function main() {
     notíciasDemo: await db.post.count({ where: { isDemo: true } }),
     documentosDemo: await db.document.count({ where: { isDemo: true } }),
     sondagensDemo: await db.poll.count({ where: { isDemo: true } }),
+    consultasDemo: await db.consultation.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

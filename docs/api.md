@@ -105,6 +105,29 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Consultas (entrega 2.7a)
+
+Nível 3 de voto ([voting.md](voting.md#sondagens-e-consultas)): questionário estruturado, de preferência sobre uma proposta, com **resultado indicativo, não vinculativo**. Os tipos de pergunta são escolha única, escolha múltipla (`maxChoices`), escala de 1 a 5 (com textos opcionais nos extremos) e comentário livre. Cada pergunta pode ser obrigatória ou não.
+
+| Rota                                                          | Função                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /consultations?phase=open\|closed&proposalId=`           | Públicas (acesso `optional`), mais recentes primeiro. Trazem `participants` (sempre), `results` (só quando visíveis), `proposal` (só se for pública) e `territory`. Com sessão, `me: { participated, eligible, reason }`                                                               |
+| `GET /consultations/:id`                                      | Uma publicada; rascunhos dão `404`                                                                                                                                                                                                                                                     |
+| `POST /me/consultations/:id/answer`                           | `consultation:answer`. `{ answers: [{ questionId, optionIds? \| value? \| text? }] }`. Uma vez por pessoa. Erros por pergunta em `body.answers.<questionId>`: `required`, `invalid`, `too_many`. Recusas: `409` `already_answered` ou `closed`; `403` `members_only` ou `out_of_scope` |
+| `GET /admin/consultations?phase=`                             | `consultation:manage` (administração e editores, com MFA)                                                                                                                                                                                                                              |
+| `POST /admin/consultations`                                   | Criar em rascunho, com o questionário (1 a 20 perguntas). Âmbito `national`, `island` (`scopeRegion`, slug da ilha), `municipality` (`scopeMunicipality`, slug do concelho) ou `diaspora`; fora do nacional, `audience` tem de ser `members`                                           |
+| `PATCH /admin/consultations/:id`                              | Só rascunhos. `questions` substitui o questionário inteiro                                                                                                                                                                                                                             |
+| `POST /admin/consultations/:id/publish` · `/close` · `DELETE` | Como nas sondagens: prazo entre 1 hora e 1 ano; fechar antes do prazo; apagar só rascunhos                                                                                                                                                                                             |
+| `GET /admin/consultations/:id/report`                         | Só depois de fechar (antes: `409` `not_closed`). Resultados e **comentários anónimos**, sem ordem temporal. Fica na auditoria (`consultation.report`)                                                                                                                                  |
+
+- **Separação participação/resposta:** como nas sondagens, e ainda mais forte. Cada resposta a cada pergunta é uma linha solta, sem ligação à pessoa, à participação nem às outras respostas da mesma pessoa. A hora é arredondada à hora.
+- **Âmbito territorial:** fora do nacional, só participam **membros com a adesão aprovada** nesse território: o concelho da adesão, a ilha desse concelho ou a diáspora. O território vem da adesão aprovada e não do perfil, que qualquer pessoa pode mudar.
+- **Resultados:** contagem por opção, por valor da escala (com a média) e só o número de comentários; os textos ficam no relatório. Na escolha múltipla, as percentagens são sobre quem participou.
+- **Fecho automático** pela hora do servidor. Uma resposta que chegue tarde é recusada com `409` `closed`.
+- **Auditoria:** criar, editar, publicar, fechar, apagar e ver o relatório ficam em `audit_logs`. Responder não fica.
+
+As consultas aparecem nas apps só com a feature flag `consultations` (ligada fora de produção).
+
 ## Sondagens (entrega 2.6a)
 
 Nível 2 de voto ([voting.md](voting.md#sondagens-e-consultas)): pergunta rápida, **resultado indicativo, não vinculativo**. Escolha única ou múltipla (`maxChoices`), para todas as contas ou só para membros (`audience`).

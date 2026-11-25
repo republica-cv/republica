@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  consultationAnswerSchema,
+  consultationCreateSchema,
   pollAnswerSchema,
   pollCreateSchema,
   pollUpdateSchema,
@@ -111,5 +113,52 @@ describe('sondagens (2.6)', () => {
     expect(pollAnswerSchema.safeParse({ optionIds: [] }).success).toBe(false);
     expect(pollAnswerSchema.safeParse({ optionIds: [id, id] }).success).toBe(false);
     expect(pollAnswerSchema.safeParse({ optionIds: [id] }).success).toBe(true);
+  });
+});
+
+describe('consultas (2.7)', () => {
+  const text = { kind: 'text', prompt: 'Comentário' } as const;
+  const base = { title: 'Consulta', questions: [text] };
+
+  it('por defeito: nacional, para todos, resultados depois de fechar; perguntas obrigatórias', () => {
+    expect(consultationCreateSchema.parse(base)).toMatchObject({
+      audience: 'everyone',
+      scope: 'national',
+      resultsVisibility: 'after_close',
+      questions: [{ kind: 'text', required: true, maxChoices: 1, options: [] }],
+    });
+  });
+
+  it('perguntas de escolha: 2 a 10 opções sem repetidas; escolhas até ao número de opções', () => {
+    const choice = (q: object) =>
+      consultationCreateSchema.safeParse({ ...base, questions: [{ prompt: 'P', ...q }] }).success;
+    expect(choice({ kind: 'single_choice', options: ['Sim'] })).toBe(false);
+    expect(choice({ kind: 'single_choice', options: ['Sim', ' sim'] })).toBe(false);
+    expect(choice({ kind: 'single_choice', options: ['Sim', 'Não'] })).toBe(true);
+    expect(choice({ kind: 'multiple_choice', options: ['A', 'B'], maxChoices: 3 })).toBe(false);
+    expect(choice({ kind: 'scale', options: ['A', 'B'] })).toBe(false);
+  });
+
+  it('âmbito fora do nacional: só membros e com o território indicado', () => {
+    const scoped = (v: object) => consultationCreateSchema.safeParse({ ...base, ...v }).success;
+    expect(scoped({ scope: 'diaspora' })).toBe(false);
+    expect(scoped({ scope: 'diaspora', audience: 'members' })).toBe(true);
+    expect(scoped({ scope: 'island', audience: 'members' })).toBe(false);
+  });
+
+  it('resposta: uma coisa por pergunta (opções, valor ou texto) e sem perguntas repetidas', () => {
+    const q = '00000000-0000-4000-8000-000000000001';
+    const parse = (answers: object[]) => consultationAnswerSchema.safeParse({ answers }).success;
+    expect(parse([{ questionId: q, value: 3 }])).toBe(true);
+    expect(parse([{ questionId: q, value: 6 }])).toBe(false);
+    expect(parse([{ questionId: q, value: 3, text: 'x' }])).toBe(false);
+    expect(parse([{ questionId: q }])).toBe(false);
+    expect(parse([{ questionId: q, text: '  ' }])).toBe(false);
+    expect(
+      parse([
+        { questionId: q, value: 1 },
+        { questionId: q, value: 2 },
+      ]),
+    ).toBe(false);
   });
 });
