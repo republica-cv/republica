@@ -1,6 +1,11 @@
 import { ApiClientError } from '@republica/api-client';
 import { describe, expect, it, vi } from 'vitest';
-import { createPollAnswers, type PollAnswerApi } from './poll-answers';
+import {
+  createConsultationAnswers,
+  createPollAnswers,
+  type ConsultationAnswerApi,
+  type PollAnswerApi,
+} from './poll-answers';
 import type { KeyValueStore } from './saved-sync';
 
 const POLL_A = '00000000-0000-4000-8000-0000000000a1';
@@ -139,5 +144,67 @@ describe('createPollAnswers', () => {
     expect(answers.isPending(POLL_A)).toBe(false);
     expect(answers.status()).toEqual({ state: 'idle', pending: 0 });
     expect(store.data.size).toBe(0);
+  });
+});
+
+describe('formato antigo das sondagens (2.6c)', () => {
+  it('a resposta guardada antes da fila genérica continua por enviar e segue com a rede', async () => {
+    const store = memoryStore();
+    await store.setItem(
+      'republica.polls.v1',
+      JSON.stringify({
+        version: 1,
+        queue: [{ pollId: POLL_A, optionIds: [OPTION], attempts: 1, nextAttemptAt: 0 }],
+        outcomes: {},
+      }),
+    );
+    const server = fakeServer();
+    const answers = createPollAnswers({ store, api: server.api });
+    await answers.ready;
+    expect(answers.isPending(POLL_A)).toBe(true);
+    await answers.sync();
+    expect(server.answered.get(POLL_A)).toEqual([OPTION]);
+  });
+});
+
+describe('createConsultationAnswers (2.7c)', () => {
+  const CONSULTATION = '00000000-0000-4000-8000-0000000000d1';
+  const QUESTION = '00000000-0000-4000-8000-0000000000e1';
+  const payload = [{ questionId: QUESTION, text: 'Comentário' }];
+
+  it('sem rede fica na fila (chave própria); com rede envia; fora do território é recusa', async () => {
+    const store = memoryStore();
+    let offline = true;
+    let scope = false;
+    const sent: unknown[] = [];
+    const api: ConsultationAnswerApi = {
+      answer: vi.fn(async (_id: string, answers) => {
+        if (offline) throw new ApiClientError('NETWORK_ERROR', 0);
+        if (scope) {
+          throw new ApiClientError('FORBIDDEN', 403, 'x', [
+            { path: 'consultation', issue: 'out_of_scope' },
+          ]);
+        }
+        sent.push(answers);
+        return null;
+      }),
+    };
+    let t = 0;
+    const answers = createConsultationAnswers({ store, api, now: () => t, random: () => 1 });
+    await answers.answer(CONSULTATION, payload);
+    expect(answers.status()).toEqual({ state: 'offline', pending: 1 });
+    expect([...store.data.keys()]).toEqual(['republica.consultations.v1']);
+
+    offline = false;
+    t += 2_000;
+    await answers.sync();
+    expect(sent).toEqual([payload]);
+    expect(answers.outcome(CONSULTATION)).toBe('sent');
+    // Depois de enviada, as respostas não ficam no dispositivo.
+    expect([...store.data.values()].join()).not.toContain('Comentário');
+
+    scope = true;
+    await answers.answer('00000000-0000-4000-8000-0000000000d2', payload);
+    expect(answers.outcome('00000000-0000-4000-8000-0000000000d2')).toBe('out_of_scope');
   });
 });

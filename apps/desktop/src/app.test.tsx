@@ -458,3 +458,141 @@ describe('sondagens', () => {
     ).toBeTruthy();
   });
 });
+
+const CONSULTATION_ID = '00000000-0000-4000-8000-0000000000e9';
+const Q1 = '00000000-0000-4000-8000-0000000000f1';
+const Q2 = '00000000-0000-4000-8000-0000000000f2';
+
+/** Consultas simuladas (flag `consultations` ligada); devolve as respostas enviadas. */
+function mockConsultations() {
+  const base = mockApi();
+  const state = { offline: false, closed: false, posts: [] as string[] };
+  const consultation = (participated: boolean) => ({
+    id: CONSULTATION_ID,
+    title: 'Consulta sobre a água',
+    description: null,
+    proposal: { slug: proposal.slug, title: proposal.title },
+    audience: 'everyone',
+    scope: 'national',
+    territory: null,
+    resultsVisibility: 'after_close',
+    questions: [
+      {
+        id: Q1,
+        kind: 'single_choice',
+        prompt: 'Concorda?',
+        required: true,
+        maxChoices: 1,
+        scaleMinLabel: null,
+        scaleMaxLabel: null,
+        options: [
+          { id: '00000000-0000-4000-8000-0000000000a1', label: 'Sim' },
+          { id: '00000000-0000-4000-8000-0000000000a2', label: 'Não' },
+        ],
+      },
+      {
+        id: Q2,
+        kind: 'text',
+        prompt: 'Comentário',
+        required: false,
+        maxChoices: 1,
+        scaleMinLabel: null,
+        scaleMaxLabel: null,
+        options: [],
+      },
+    ],
+    phase: 'open',
+    publishedAt: '2026-11-20T10:00:00.000Z',
+    closesAt: '2026-12-20T19:00:00.000Z',
+    participants: participated ? 1 : 0,
+    results: null,
+    me: { participated, eligible: true, reason: null },
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    if (url.pathname === '/api/v1/flags') {
+      return json({ flags: { comments: true, consultations: true } });
+    }
+    if (url.pathname === '/api/v1/consultations') {
+      const open = url.searchParams.get('phase') !== 'closed';
+      return json({ data: open ? [consultation(state.posts.length > 0)] : [], nextCursor: null });
+    }
+    if (url.pathname === `/api/v1/consultations/${CONSULTATION_ID}`) {
+      return json(consultation(state.posts.length > 0));
+    }
+    if (url.pathname === `/api/v1/me/consultations/${CONSULTATION_ID}/answer`) {
+      if (state.offline) throw new TypeError('Failed to fetch');
+      if (state.closed) {
+        return json(
+          {
+            error: {
+              code: 'CONFLICT',
+              message: 'x',
+              details: [{ path: 'consultation', issue: 'closed' }],
+              requestId: 't',
+            },
+          },
+          409,
+        );
+      }
+      state.posts.push(String(init?.body));
+      return json(consultation(true));
+    }
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return state;
+}
+
+describe('consultas', () => {
+  it('na sidebar com a flag; a lista abre a consulta', async () => {
+    mockConsultations();
+    const router = await renderApp('/consultas');
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Consultas' })).getAttribute('aria-current'),
+    ).toBe('page');
+    await userEvent.click(await screen.findByRole('link', { name: 'Consulta sobre a água' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/consultas/${CONSULTATION_ID}`),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Consulta sobre a água' }),
+    ).toBeTruthy();
+    expect(screen.getByText('Resultado indicativo, não vinculativo.')).toBeTruthy();
+  });
+
+  it('com sessão: obrigatória em falta; sem rede avisa; com rede envia', async () => {
+    const state = mockConsultations();
+    await renderApp(`/consultas/${CONSULTATION_ID}`, signedInGateway());
+    await userEvent.click(await screen.findByRole('button', { name: 'Enviar respostas' }));
+    expect(screen.getByText('Responda às perguntas assinaladas antes de enviar.')).toBeTruthy();
+    expect(state.posts).toEqual([]);
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Sim' }));
+    await userEvent.type(screen.getByLabelText(/Comentário/), 'Boa ideia');
+    state.offline = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar respostas' }));
+    expect(
+      await screen.findByText(
+        'Sem ligação: as respostas não foram enviadas. Tente de novo quando a rede voltar.',
+      ),
+    ).toBeTruthy();
+
+    state.offline = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar respostas' }));
+    expect(await screen.findByText('Obrigado. As suas respostas foram registadas.')).toBeTruthy();
+    expect(JSON.parse(state.posts[0] ?? '{}')).toEqual({
+      answers: [
+        { questionId: Q1, optionIds: ['00000000-0000-4000-8000-0000000000a1'] },
+        { questionId: Q2, text: 'Boa ideia' },
+      ],
+    });
+    expect(await screen.findByText(/Já respondeu a esta consulta\./)).toBeTruthy();
+  });
+});

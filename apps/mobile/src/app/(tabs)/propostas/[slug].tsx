@@ -6,11 +6,13 @@ import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
 import { useSectorLabel, StatusBadge } from '@/components/proposal-card';
 import { CommentsSection } from '@/components/comments';
+import { ConsultationOnProposal } from '@/components/consultations';
 import { EndorseButton } from '@/components/endorse';
 import { SaveButton } from '@/components/saved';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Body, Editorial, Heading } from '@/components/text';
 import { isNotFound, useApi } from '@/lib/api';
+import { useFlag } from '@/lib/flags';
 import { radius, space, useTheme } from '@/theme';
 
 /**
@@ -56,6 +58,8 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
   const locale = useLocale();
   const sector = useSectorLabel();
   const { colors } = useTheme();
+  // Consulta sobre a proposta (2.7c): só com a flag.
+  const consultations = useFlag('consultations');
   const notDefined = t('facts.notDefined');
   const sections = (['problem', 'diagnosis', 'objective', 'solution', 'beneficiaries'] as const)
     .map((key) => ({ key, text: p[key] }))
@@ -165,6 +169,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
         </Body>
       </View>
 
+      {consultations && <ConsultationOnProposal proposalId={p.id} />}
       <CommentsSection slug={p.slug} proposalId={p.id} />
     </ScrollView>
   );

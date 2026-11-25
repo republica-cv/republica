@@ -940,7 +940,8 @@
     },
     "manageOnWeb": "Gerir sessões e segurança no site",
     "authUnavailable": "O login não está disponível nesta versão da app.",
-    "forgotOnWeb": "Esqueceu-se da password? Recupere-a no site."
+    "forgotOnWeb": "Esqueceu-se da password? Recupere-a no site.",
+    "agoraSections": "Secções da Ágora"
   },
   "desktop": {
     "palette": {
@@ -1412,6 +1413,12 @@
       "unavailable": "Não foi possível registar as respostas. Tente de novo."
     },
     "all": "Todas as consultas",
-    "agoraLink": "Ver as consultas"
+    "agoraLink": "Ver as consultas",
+    "queued": "Sem ligação: as respostas ficaram guardadas neste dispositivo e são enviadas quando a rede voltar.",
+    "pendingCount": "{count, plural, one {# consulta por enviar} other {# consultas por enviar}}",
+    "retry": "Tocar para tentar enviar agora.",
+    "offlineDesktop": "Sem ligação: as respostas não foram enviadas. Tente de novo quando a rede voltar.",
+    "requiredMissing": "Responda às perguntas assinaladas antes de enviar.",
+    "scaleLabel": "{value} de 5"
   }
 }

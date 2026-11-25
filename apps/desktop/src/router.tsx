@@ -13,6 +13,7 @@ import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { HomePage } from '@/pages/home';
 import { NotificationsPage } from '@/pages/notifications';
+import { ConsultationPage, ConsultationsPage } from '@/pages/consultations';
 import { PollsPage } from '@/pages/polls';
 import { ProposalPage, ProposalsLayout, SelectProposal } from '@/pages/proposals';
 
@@ -84,12 +85,25 @@ const pollsRoute = createRoute({
   component: PollsPage,
 });
 
+const consultationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/consultas',
+  component: ConsultationsPage,
+});
+const consultationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/consultas/$id',
+  component: ConsultationPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
   profileRoute,
   notificationsRoute,
   pollsRoute,
+  consultationsRoute,
+  consultationRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

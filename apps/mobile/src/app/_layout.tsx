@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from '@/i18n';
+import { ConsultationAnswersProvider } from '@/lib/consultations';
 import { PollAnswersProvider } from '@/lib/polls';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
@@ -69,13 +70,15 @@ export default function RootLayout() {
           <SessionProvider>
             <SavedProvider>
               <PollAnswersProvider>
-                <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: { backgroundColor: colors['bg-primary'] },
-                  }}
-                />
+                <ConsultationAnswersProvider>
+                  <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: colors['bg-primary'] },
+                    }}
+                  />
+                </ConsultationAnswersProvider>
               </PollAnswersProvider>
             </SavedProvider>
           </SessionProvider>

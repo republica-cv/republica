@@ -43,6 +43,7 @@ export default function TabsLayout() {
         name="agora"
         options={{
           title: t('agora'),
+          headerShown: false,
           tabBarIcon: ({ color, size }) => <MessagesSquare color={color} size={size} />,
         }}
       />
