@@ -47,9 +47,13 @@ export default async function ComingSoonPage({ params }: PageProps<'/[locale]/[.
   const label = await sectionLabel(slug);
   if (!label) notFound();
   const t = await getTranslations('sections.comingSoon');
-  // A Ágora ainda não abriu, mas as sondagens (2.6) já se podem responder.
-  const polls = slug.join('/') === 'agora' && isFlagOn(await getPublicFlags(), 'polls');
+  // A Ágora ainda não abriu, mas as sondagens (2.6) e as consultas (2.7) já se respondem.
+  const agora = slug.join('/') === 'agora';
+  const flags = agora ? await getPublicFlags() : {};
+  const polls = agora && isFlagOn(flags, 'polls');
+  const consultations = agora && isFlagOn(flags, 'consultations');
   const tPolls = await getTranslations('polls');
+  const tConsultations = await getTranslations('consultations');
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-4 py-20 text-center">
@@ -59,12 +63,21 @@ export default async function ComingSoonPage({ params }: PageProps<'/[locale]/[.
       <p className="rounded-full bg-caution/10 px-3 py-1 text-caption text-caution">{t('badge')}</p>
       <h1 className="font-editorial text-h1 text-fg">{t('title', { section: label })}</h1>
       <p className="text-body text-fg-muted">{t('body')}</p>
-      {polls && (
+      {(polls || consultations) && (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-card p-5">
           <p className="text-body text-fg">{tPolls('agoraNote')}</p>
-          <Link href="/agora/sondagens" className={buttonVariants({ variant: 'secondary' })}>
-            {tPolls('agoraLink')}
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3">
+            {polls && (
+              <Link href="/agora/sondagens" className={buttonVariants({ variant: 'secondary' })}>
+                {tPolls('agoraLink')}
+              </Link>
+            )}
+            {consultations && (
+              <Link href="/agora/consultas" className={buttonVariants({ variant: 'secondary' })}>
+                {tConsultations('agoraLink')}
+              </Link>
+            )}
+          </div>
         </div>
       )}
       <Button asChild>

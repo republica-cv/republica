@@ -2,6 +2,7 @@
 
 import { cn } from '@republica/ui';
 import {
+  ClipboardList,
   FileText,
   FolderOpen,
   House,
@@ -31,6 +32,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'members', href: '/membros', icon: UsersRound },
   { key: 'moderation', href: '/moderacao', icon: ShieldAlert },
   { key: 'polls', href: '/sondagens', icon: Vote },
+  { key: 'consultations', href: '/consultas', icon: ClipboardList },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

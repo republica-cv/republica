@@ -20,6 +20,7 @@ import { handleEndorsements } from './mock-endorsements.mjs';
 import { handleMembership } from './mock-membership.mjs';
 import { handleNotifications } from './mock-notifications.mjs';
 import { handlePolls } from './mock-polls.mjs';
+import { handleConsultations } from './mock-consultations.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -386,6 +387,7 @@ createServer(async (req, res) => {
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
     handlePolls(method, pathname, searchParams, req.headers, payload) ??
+    handleConsultations(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
     handleFlags(method, pathname, req.headers, payload) ??
     handleMe(method, pathname, req.headers) ??

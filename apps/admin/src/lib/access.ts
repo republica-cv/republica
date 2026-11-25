@@ -11,6 +11,7 @@ export const SECTION_PERMISSIONS = {
   members: ['member:manage'],
   moderation: ['comment:moderate'],
   polls: ['poll:manage'],
+  consultations: ['consultation:manage'],
   flags: ['feature_flag:manage'],
 } as const satisfies Record<string, readonly Permission[]>;
 

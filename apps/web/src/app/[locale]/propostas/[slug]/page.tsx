@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { Comments } from '@/components/content/comments';
+import { ConsultationOnProposal } from '@/components/consultations/on-proposal';
 import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { EndorseButton } from '@/components/content/endorse-button';
@@ -114,6 +115,10 @@ export default async function ProposalPage({ params }: PageProps<'/[locale]/prop
               <p className="whitespace-pre-line text-body text-fg">{text}</p>
             </section>
           ))}
+          {/* Consulta sobre a proposta (2.7): só com a flag. */}
+          {isFlagOn(await getPublicFlags(), 'consultations') && (
+            <ConsultationOnProposal proposalId={p.id} locale={locale} />
+          )}
           {/* Comentários (2.4): só com a flag (fora de produção até haver regras). */}
           {isFlagOn(await getPublicFlags(), 'comments') && (
             <ClientMessages namespaces={['comments']}>

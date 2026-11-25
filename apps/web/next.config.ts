@@ -37,6 +37,8 @@ const PERSONAL_PAGES = [
   'notificacoes',
   // Sondagens (2.6b): mostram se a pessoa já respondeu.
   'agora/sondagens',
+  // Consultas (2.7b): idem.
+  'agora/consultas',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
