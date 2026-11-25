@@ -2,6 +2,7 @@ import { cn } from '@republica/ui';
 import { Link } from '@tanstack/react-router';
 import {
   Bell,
+  ClipboardList,
   ExternalLink,
   FileText,
   House,
@@ -38,6 +39,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const unread = useUnreadCount().data ?? 0;
   // Sondagens (2.6c): só com a flag `polls`.
   const polls = useFlag('polls');
+  // Consultas (2.7c): só com a flag `consultations`.
+  const consultations = useFlag('consultations');
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.
   const account =
     status === 'signedIn'
@@ -112,6 +115,24 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
               >
                 <Vote aria-hidden className="size-5 shrink-0" />
                 {t('polls.title')}
+              </Link>
+            </li>
+          )}
+          {consultations && (
+            <li>
+              <Link
+                to="/consultas"
+                className={cn(
+                  itemClass,
+                  'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg',
+                )}
+                activeProps={{
+                  'aria-current': 'page',
+                  className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
+                }}
+              >
+                <ClipboardList aria-hidden className="size-5 shrink-0" />
+                {t('consultations.title')}
               </Link>
             </li>
           )}

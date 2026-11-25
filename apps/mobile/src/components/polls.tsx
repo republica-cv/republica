@@ -270,7 +270,7 @@ function QueueStatus() {
  * resposta no dispositivo e envia-a quando a rede volta; se a sondagem fechou entretanto,
  * a resposta não conta e a pessoa é avisada.
  */
-export function PollsScreen() {
+export function PollsScreen({ header: above }: { header?: React.ReactNode } = {}) {
   const t = useTranslations('polls');
   const api = useApi();
   const { status } = useSession();
@@ -315,6 +315,7 @@ export function PollsScreen() {
 
   const header = (
     <View style={{ gap: space[3], marginBottom: space[2] }}>
+      {above}
       <Heading level="h4">{t('title')}</Heading>
       <Body muted>{t('intro')}</Body>
       <Body size="body-sm" muted>

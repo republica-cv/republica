@@ -940,7 +940,8 @@
     },
     "manageOnWeb": "Manage sessions and security on the website",
     "authUnavailable": "Sign-in is not available in this version of the app.",
-    "forgotOnWeb": "Forgot your password? Recover it on the website."
+    "forgotOnWeb": "Forgot your password? Recover it on the website.",
+    "agoraSections": "Agora sections"
   },
   "desktop": {
     "palette": {
@@ -1412,6 +1413,12 @@
       "unavailable": "Your answers could not be recorded. Please try again."
     },
     "all": "All consultations",
-    "agoraLink": "See the consultations"
+    "agoraLink": "See the consultations",
+    "queued": "No connection: your answers are saved on this device and will be sent when the network is back.",
+    "pendingCount": "{count, plural, one {# consultation waiting to be sent} other {# consultations waiting to be sent}}",
+    "retry": "Tap to try sending now.",
+    "offlineDesktop": "No connection: your answers were not sent. Try again when the network is back.",
+    "requiredMissing": "Answer the highlighted questions before sending.",
+    "scaleLabel": "{value} out of 5"
   }
 }

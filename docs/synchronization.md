@@ -11,6 +11,7 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
   - **Web:** sempre ligada, sem fila: botão "Guardar" (as páginas são estáticas; o estado vem de uma server action com a sessão do pedido) e "Guardados" no Perfil.
   - **Desktop:** fica para uma entrega seguinte (mesmo `@republica/offline`, com armazenamento próprio).
 - **2.6c (respostas a sondagens):** `@republica/offline` (`createPollAnswers`): sem rede, a resposta fica no dispositivo e é enviada por ordem quando a rede volta (mesma espera crescente). Se a sondagem fechou entretanto (`409 closed`), já foi respondida noutro dispositivo ou é só para membros, a resposta não conta e a pessoa vê o motivo. As opções escolhidas só ficam no dispositivo até ao envio; depois fica apenas o resultado. **Mobile:** em SQLite, envia ao entrar, ao voltar ao primeiro plano e quando a rede regressa, com "N respostas por enviar" sempre visível. **Desktop:** ainda sem fila; sem rede, diz que a resposta não foi enviada. **Web:** sempre ligada.
+- **2.7c (respostas a consultas):** a mesma fila, agora genérica (`createAnswerQueue`; `createPollAnswers` e `createConsultationAnswers` só mudam o que se envia e a chave no dispositivo). A fila das sondagens da 2.6c é migrada sem perder respostas por enviar. **Mobile:** o questionário é validado no telemóvel (perguntas obrigatórias) antes de entrar na fila; "N consultas por enviar" sempre visível; fora do território (`out_of_scope`) é uma recusa com aviso. **Desktop:** sem fila, como nas sondagens.
 
 ## Modelo
 
