@@ -10,6 +10,7 @@ Decisão: [ADR-007](architecture-decisions/ADR-007-sincronizacao-offline.md). Im
   - **Mobile:** cópia em SQLite (`expo-sqlite/kv-store`); sincroniza ao entrar, ao voltar ao primeiro plano e quando a rede regressa; botão "Guardar" no detalhe da proposta e lista "Guardados" no Perfil, com o estado da sincronização sempre visível. **Sair apaga tudo do dispositivo** (também ao arrancar sem sessão).
   - **Web:** sempre ligada, sem fila: botão "Guardar" (as páginas são estáticas; o estado vem de uma server action com a sessão do pedido) e "Guardados" no Perfil.
   - **Desktop:** fica para uma entrega seguinte (mesmo `@republica/offline`, com armazenamento próprio).
+- **2.6c (respostas a sondagens):** `@republica/offline` (`createPollAnswers`): sem rede, a resposta fica no dispositivo e é enviada por ordem quando a rede volta (mesma espera crescente). Se a sondagem fechou entretanto (`409 closed`), já foi respondida noutro dispositivo ou é só para membros, a resposta não conta e a pessoa vê o motivo. As opções escolhidas só ficam no dispositivo até ao envio; depois fica apenas o resultado. **Mobile:** em SQLite, envia ao entrar, ao voltar ao primeiro plano e quando a rede regressa, com "N respostas por enviar" sempre visível. **Desktop:** ainda sem fila; sem rede, diz que a resposta não foi enviada. **Web:** sempre ligada.
 
 ## Modelo
 

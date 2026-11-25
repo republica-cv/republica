@@ -7,3 +7,9 @@ export {
   type SyncState,
   type SyncStatus,
 } from './saved-sync';
+export {
+  createPollAnswers,
+  type PollAnswerApi,
+  type PollAnswerOutcome,
+  type PollAnswers,
+} from './poll-answers';
