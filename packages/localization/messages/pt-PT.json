@@ -1338,7 +1338,11 @@
     },
     "all": "Todas as sondagens",
     "agoraNote": "Enquanto a Ágora não abre, já pode responder às sondagens.",
-    "agoraLink": "Ver as sondagens"
+    "agoraLink": "Ver as sondagens",
+    "queued": "Sem ligação: a resposta ficou guardada neste dispositivo e é enviada quando a rede voltar.",
+    "pendingCount": "{count, plural, one {# resposta por enviar} other {# respostas por enviar}}",
+    "retry": "Tocar para tentar enviar agora.",
+    "offlineDesktop": "Sem ligação: a resposta não foi enviada. Tente de novo quando a rede voltar."
   },
   "consultations": {
     "title": "Consultas",

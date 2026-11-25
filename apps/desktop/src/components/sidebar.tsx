@@ -8,10 +8,12 @@ import {
   LogIn,
   Search,
   UserRound,
+  Vote,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import { config } from '@/lib/config';
+import { useFlag } from '@/lib/flags';
 import { openExternal } from '@/lib/external';
 import { useSession } from '@/lib/session';
 import { useUnreadCount } from '@/pages/notifications';
@@ -34,6 +36,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const t = useTranslations();
   const { status } = useSession();
   const unread = useUnreadCount().data ?? 0;
+  // Sondagens (2.6c): só com a flag `polls`.
+  const polls = useFlag('polls');
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.
   const account =
     status === 'signedIn'
@@ -93,6 +97,24 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
               </Link>
             </li>
           ))}
+          {polls && (
+            <li>
+              <Link
+                to="/sondagens"
+                className={cn(
+                  itemClass,
+                  'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg',
+                )}
+                activeProps={{
+                  'aria-current': 'page',
+                  className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
+                }}
+              >
+                <Vote aria-hidden className="size-5 shrink-0" />
+                {t('polls.title')}
+              </Link>
+            </li>
+          )}
         </ul>
       </nav>
 

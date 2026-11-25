@@ -338,3 +338,123 @@ describe('notificações', () => {
     expect(screen.queryByRole('button', { name: 'Marcar todas como lidas' })).toBeNull();
   });
 });
+
+const POLL_ID = '00000000-0000-4000-8000-0000000000d1';
+const CLOSING_ID = '00000000-0000-4000-8000-0000000000d2';
+
+/** Sondagens simuladas (flag `polls` ligada); devolve as respostas enviadas. */
+function mockPolls() {
+  const base = mockApi();
+  const state = { offline: false, answered: new Set<string>(), posts: [] as string[] };
+  const poll = (id: string, question: string) => ({
+    id,
+    question,
+    description: null,
+    audience: 'everyone',
+    resultsVisibility: 'after_close',
+    maxChoices: 1,
+    options: [
+      { id: `${id.slice(0, -1)}a`, label: 'Manhã' },
+      { id: `${id.slice(0, -1)}b`, label: 'Noite' },
+    ],
+    phase: 'open',
+    publishedAt: '2026-11-20T10:00:00.000Z',
+    closesAt: '2026-12-20T19:00:00.000Z',
+    participants: state.answered.has(id) ? 1 : 0,
+    results: null,
+    me: { participated: state.answered.has(id), eligible: true },
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    if (url.pathname === '/api/v1/flags') return json({ flags: { comments: true, polls: true } });
+    if (url.pathname === '/api/v1/polls') {
+      const open = url.searchParams.get('phase') !== 'closed';
+      return json({
+        data: open ? [poll(POLL_ID, 'Em que horário prefere?'), poll(CLOSING_ID, 'A fechar')] : [],
+        nextCursor: null,
+      });
+    }
+    const answer = /^\/api\/v1\/me\/polls\/([0-9a-f-]+)\/answer$/.exec(url.pathname);
+    if (answer && init?.method === 'POST') {
+      if (state.offline) throw new TypeError('Failed to fetch');
+      const id = answer[1] ?? '';
+      state.posts.push(`${id} ${String(init.body)}`);
+      if (id === CLOSING_ID) {
+        return json(
+          {
+            error: {
+              code: 'CONFLICT',
+              message: 'x',
+              details: [{ path: 'poll', issue: 'closed' }],
+              requestId: 't',
+            },
+          },
+          409,
+        );
+      }
+      state.answered.add(id);
+      return json(poll(id, 'Em que horário prefere?'));
+    }
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return state;
+}
+
+describe('sondagens', () => {
+  it('sem sessão: na sidebar com a flag; ver as abertas e "Entrar para responder"', async () => {
+    mockPolls();
+    const router = await renderApp('/sondagens');
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Sondagens' })).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(await screen.findByRole('heading', { name: 'Em que horário prefere?' })).toBeTruthy();
+    expect(screen.getAllByText('Resultado indicativo, não vinculativo.').length).toBe(2);
+    const [signIn] = screen.getAllByRole('link', { name: 'Entrar para responder' });
+    if (!signIn) throw new Error('falta a ligação');
+    await userEvent.click(signIn);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'));
+  });
+
+  it('com sessão: responder; sem rede diz que não foi enviada; fechada entretanto avisa', async () => {
+    const state = mockPolls();
+    await renderApp('/sondagens', signedInGateway());
+    const card = within(
+      (await screen.findByRole('heading', { name: 'Em que horário prefere?' })).closest(
+        'article',
+      ) as HTMLElement,
+    );
+
+    state.offline = true;
+    await userEvent.click(card.getByRole('radio', { name: 'Noite' }));
+    await userEvent.click(card.getByRole('button', { name: 'Responder' }));
+    expect(
+      await card.findByText(
+        'Sem ligação: a resposta não foi enviada. Tente de novo quando a rede voltar.',
+      ),
+    ).toBeTruthy();
+
+    state.offline = false;
+    await userEvent.click(card.getByRole('button', { name: 'Responder' }));
+    expect(await card.findByText('Obrigado. A sua resposta foi registada.')).toBeTruthy();
+    expect(state.posts).toEqual([`${POLL_ID} {"optionIds":["${POLL_ID.slice(0, -1)}b"]}`]);
+    expect(await card.findByText(/Já respondeu a esta sondagem\./)).toBeTruthy();
+
+    const closing = within(
+      screen.getByRole('heading', { name: 'A fechar' }).closest('article') as HTMLElement,
+    );
+    await userEvent.click(closing.getByRole('radio', { name: 'Manhã' }));
+    await userEvent.click(closing.getByRole('button', { name: 'Responder' }));
+    expect(
+      await closing.findByText(
+        'A sondagem fechou antes de a sua resposta chegar. A resposta não foi contada.',
+      ),
+    ).toBeTruthy();
+  });
+});

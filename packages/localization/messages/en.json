@@ -1338,7 +1338,11 @@
     },
     "all": "All polls",
     "agoraNote": "While the Agora is not open yet, you can already answer polls.",
-    "agoraLink": "See the polls"
+    "agoraLink": "See the polls",
+    "queued": "No connection: your answer is saved on this device and will be sent when the network is back.",
+    "pendingCount": "{count, plural, one {# answer waiting to be sent} other {# answers waiting to be sent}}",
+    "retry": "Tap to try sending now.",
+    "offlineDesktop": "No connection: your answer was not sent. Try again when the network is back."
   },
   "consultations": {
     "title": "Consultations",

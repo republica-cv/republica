@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from '@/i18n';
+import { PollAnswersProvider } from '@/lib/polls';
 import { SavedProvider } from '@/lib/saved';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/theme';
@@ -67,13 +68,15 @@ export default function RootLayout() {
         <I18nProvider>
           <SessionProvider>
             <SavedProvider>
-              <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: colors['bg-primary'] },
-                }}
-              />
+              <PollAnswersProvider>
+                <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors['bg-primary'] },
+                  }}
+                />
+              </PollAnswersProvider>
             </SavedProvider>
           </SessionProvider>
         </I18nProvider>
