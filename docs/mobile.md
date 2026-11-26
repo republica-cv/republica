@@ -54,7 +54,7 @@ Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000.
 | iOS (Universal Links) | `https://republica.cv/…` via `apple-app-site-association` |
 | Android (App Links)   | `https://republica.cv/…` via `assetlinks.json`            |
 
-As rotas são as mesmas da web (`/propostas/<slug>`), definidas em `packages/deep-links`. Todos os parâmetros são validados antes de abrir o ecrã.
+As rotas são as mesmas da web (`/propostas/<slug>`; na Ágora, `/agora/debates/<slug>` e `/agora/grupos/<slug>`, que as notificações também abrem), definidas em `packages/deep-links`. Todos os parâmetros são validados antes de abrir o ecrã.
 
 ## Desenvolvimento e builds
 

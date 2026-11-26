@@ -596,3 +596,113 @@ describe('consultas', () => {
     expect(await screen.findByText(/Já respondeu a esta consulta\./)).toBeTruthy();
   });
 });
+
+const DEBATE_ID = '00000000-0000-4000-8000-0000000000f1';
+
+/** Ágora simulada (flag `agora` ligada); devolve os pedidos de seguir e apoiar. */
+function mockAgora() {
+  const base = mockApi();
+  const state = { follows: [] as string[], followers: 1, following: false };
+  const debate = () => ({
+    id: DEBATE_ID,
+    slug: 'bibliotecas',
+    title: 'Bibliotecas no bairro',
+    excerpt: 'Que atividades?',
+    author: { displayName: 'Ana' },
+    group: null,
+    createdAt: '2026-11-20T10:00:00.000Z',
+    lastActivityAt: '2026-11-21T10:00:00.000Z',
+    commentCount: 0,
+    supportCount: 0,
+    isDemo: false,
+    status: 'visible',
+    body: 'Que atividades gostaria de ver?',
+    hiddenReason: null,
+    followerCount: state.followers,
+    me: { endorsed: false, following: state.following, mine: false },
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    if (url.pathname === '/api/v1/flags') return json({ flags: { comments: true, agora: true } });
+    if (url.pathname === '/api/v1/debates') return json({ data: [debate()], nextCursor: null });
+    if (url.pathname === '/api/v1/debates/bibliotecas') return json(debate());
+    if (url.pathname === '/api/v1/debates/bibliotecas/comments') {
+      return json({ data: [], nextCursor: null });
+    }
+    if (url.pathname === `/api/v1/me/follows/debates/${DEBATE_ID}`) {
+      state.follows.push(init?.method ?? 'GET');
+      state.following = init?.method === 'PUT';
+      state.followers += state.following ? 1 : -1;
+      return json({ following: state.following, followerCount: state.followers });
+    }
+    if (url.pathname === '/api/v1/me/notifications') {
+      return json({
+        data: [
+          {
+            id: '00000000-0000-4000-8000-0000000000e9',
+            category: 'following',
+            type: 'debate.comment',
+            data: { debateSlug: 'bibliotecas', debateTitle: 'Bibliotecas', actorName: 'Rui' },
+            readAt: null,
+            createdAt: '2026-11-21T10:00:00.000Z',
+          },
+        ],
+        nextCursor: null,
+      });
+    }
+    if (url.pathname === '/api/v1/me/notifications/unread-count') return json({ count: 1 });
+    if (url.pathname === '/api/v1/me/notifications/read')
+      return new Response(null, { status: 204 });
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return state;
+}
+
+describe('ágora', () => {
+  it('na sidebar com a flag; a lista abre o debate; seguir muda logo e conta', async () => {
+    const state = mockAgora();
+    const router = await renderApp('/debates', signedInGateway());
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Debates' })).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(within(nav).getByRole('link', { name: 'Grupos' })).toBeTruthy();
+    await userEvent.click(await screen.findByRole('link', { name: 'Bibliotecas no bairro' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/debates/bibliotecas'));
+
+    expect(await screen.findByText('Sem apoios · 1 pessoa segue')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Seguir' }));
+    await waitFor(() => expect(state.follows).toEqual(['PUT']));
+    expect(await screen.findByText('Sem apoios · 2 pessoas seguem')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'A seguir' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
+  it('o aviso de um comentário num debate que sigo abre o debate na app', async () => {
+    mockAgora();
+    const router = await renderApp('/notificacoes', signedInGateway());
+    expect(
+      await screen.findByText('Rui comentou no debate «Bibliotecas», que segue.'),
+    ).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/debates/bibliotecas'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bibliotecas no bairro' }),
+    ).toBeTruthy();
+  });
+
+  it('sem sessão: abrir um debate pede para entrar, sem formulário', async () => {
+    mockAgora();
+    await renderApp('/debates/novo');
+    expect(await screen.findByText('Entre na sua conta para participar.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Entrar na conta' })).toBeTruthy();
+    expect(screen.queryByLabelText(/Título/)).toBeNull();
+  });
+});

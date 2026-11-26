@@ -1518,7 +1518,8 @@
       "hidden": "This debate was hidden by moderation.",
       "hiddenReason": "Reason: {reason}.",
       "created": "Debate published. You now follow it: you will be notified of each new comment.",
-      "removed": "The debate was deleted."
+      "removed": "The debate was deleted.",
+      "notFound": "This debate does not exist."
     },
     "debate": {
       "endorse": "Support",
@@ -1576,7 +1577,8 @@
       "groupDebates": "Group debates",
       "report": "Report the group",
       "reportTitle": "Why are you reporting this group?",
-      "created": "Group created. You are in it and can open the first debate."
+      "created": "Group created. You are in it and can open the first debate.",
+      "notFound": "This group does not exist or was hidden by moderation."
     },
     "errors": {
       "titleShort": "The title needs at least 3 characters.",
@@ -1592,6 +1594,7 @@
       "forbidden": "Your account cannot do this.",
       "rateLimited": "You have reached the limit for today. Try again tomorrow.",
       "unavailable": "Could not complete. Please try again."
-    }
+    },
+    "signIn": "Sign in"
   }
 }

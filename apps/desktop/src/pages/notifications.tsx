@@ -86,9 +86,10 @@ function Notifications() {
     if (n.data.proposalSlug) {
       void navigate({ to: '/propostas/$slug', params: { slug: n.data.proposalSlug } });
     } else if (n.data.debateSlug) {
-      void openExternal(`${config.webUrl}/agora/debates/${n.data.debateSlug}`);
+      // Ágora (2.8c): o debate e o grupo abrem na app.
+      void navigate({ to: '/debates/$slug', params: { slug: n.data.debateSlug } });
     } else if (n.data.groupSlug) {
-      void openExternal(`${config.webUrl}/agora/grupos/${n.data.groupSlug}`);
+      void navigate({ to: '/grupos/$slug', params: { slug: n.data.groupSlug } });
     } else if (n.type.startsWith('membership.')) {
       void openExternal(`${config.webUrl}/participar/membro`);
     } else if (n.type.startsWith('account.')) {
