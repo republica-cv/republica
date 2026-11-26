@@ -6,6 +6,7 @@ import {
   type CreateComment,
   type ReportCategory,
 } from '@republica/validation';
+import { ApiClientError } from '@republica/api-client';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -20,8 +21,13 @@ import { Button } from './button';
 import { Field } from './field';
 import { Body, Heading } from './text';
 
+/** Onde se comenta: uma proposta ou um debate da Ágora (2.8). */
+export type CommentTarget = { proposalId: string } | { debateId: string };
+/** O que se denuncia: um comentário, um debate ou um grupo (2.8). */
+export type ReportTarget = { commentId: string } | { debateId: string } | { groupId: string };
+
 /** Ação em texto (Responder, Apagar, Denunciar), com área de toque mínima. */
-function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
+export function TextAction({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -95,7 +101,16 @@ function CommentForm({
 }
 
 /** Denunciar: motivo e nota opcional (quem denuncia nunca é mostrado). */
-function ReportPanel({ commentId, onDone }: { commentId: string; onDone: () => void }) {
+export function ReportPanel({
+  target,
+  title,
+  onDone,
+}: {
+  target: ReportTarget;
+  /** Pergunta do topo (por defeito, a dos comentários). */
+  title?: string;
+  onDone: () => void;
+}) {
   const t = useTranslations('comments');
   const api = useApi();
   const { colors } = useTheme();
@@ -105,17 +120,22 @@ function ReportPanel({ commentId, onDone }: { commentId: string; onDone: () => v
   const report = useMutation({
     mutationFn: () =>
       api.me.comments.report({
-        commentId,
+        ...target,
         category: category ?? 'spam',
         ...(note.trim() && { note: note.trim() }),
       }),
     onSuccess: onDone,
-    onError: () => setError(t('errors.unavailable')),
+    onError: (e) =>
+      setError(
+        e instanceof ApiClientError && e.details.some((d) => d.issue === 'own')
+          ? t('errors.own')
+          : t('errors.unavailable'),
+      ),
   });
   return (
     <View style={{ gap: space[2], paddingVertical: space[2] }}>
       <Body strong accessibilityRole="header">
-        {t('reportTitle')}
+        {title ?? t('reportTitle')}
       </Body>
       <View accessibilityRole="radiogroup" style={{ gap: space[1] }}>
         {REPORT_CATEGORIES.map((c) => (
@@ -229,7 +249,7 @@ function CommentView({
       )}
       {panel === 'report' && (
         <ReportPanel
-          commentId={comment.id}
+          target={{ commentId: comment.id }}
           onDone={() => {
             setReported(true);
             setPanel('none');
@@ -245,7 +265,8 @@ function CommentView({
   );
 }
 
-function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
+function Comments({ slug, target }: { slug: string; target: CommentTarget }) {
+  const kind = 'debateId' in target ? 'debate' : 'proposal';
   const t = useTranslations('comments');
   const api = useApi();
   const client = useQueryClient();
@@ -255,15 +276,19 @@ function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
   const signedIn = status === 'signedIn';
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   // Com sessão, a API marca os comentários da própria pessoa: chave separada.
-  const key = ['comments', slug, signedIn];
+  const key = ['comments', kind, slug, signedIn];
   const query = useInfiniteQuery({
     queryKey: key,
-    queryFn: ({ pageParam }) =>
-      api.proposals.comments(slug, pageParam ? { cursor: pageParam } : {}),
+    queryFn: ({ pageParam }) => {
+      const page = pageParam ? { cursor: pageParam } : {};
+      return kind === 'debate'
+        ? api.debates.comments(slug, page)
+        : api.proposals.comments(slug, page);
+    },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
-  const refresh = () => client.invalidateQueries({ queryKey: ['comments', slug] });
+  const refresh = () => client.invalidateQueries({ queryKey: ['comments', kind, slug] });
   const create = async (input: CreateComment) => {
     await api.me.comments.create(input);
     await refresh();
@@ -293,7 +318,7 @@ function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
               ),
             })}
           </Body>
-          <CommentForm label={t('write')} onSubmit={(body) => create({ proposalId, body })} />
+          <CommentForm label={t('write')} onSubmit={(body) => create({ ...target, body })} />
         </View>
       ) : (
         <Body size="body-sm">
@@ -356,7 +381,7 @@ function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
               label={t('replyTo', { name: c.author?.displayName ?? t('noName') })}
               onCancel={() => setReplyingTo(null)}
               onSubmit={async (body) => {
-                await create({ proposalId, parentId: c.id, body });
+                await create({ ...target, parentId: c.id, body });
                 setReplyingTo(null);
               }}
             />
@@ -377,9 +402,11 @@ function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
 }
 
 /**
- * Comentários de uma proposta (entrega 2.4), só com a flag `comments`. Ler é público;
- * comentar, responder, apagar os meus e denunciar exigem sessão.
+ * Comentários de uma proposta (entrega 2.4, só com a flag `comments`) ou de um debate da
+ * Ágora (2.8). Ler é público; comentar, responder, apagar os meus e denunciar exigem sessão.
  */
-export function CommentsSection(props: { slug: string; proposalId: string }) {
-  return useFlag('comments') ? <Comments {...props} /> : null;
+export function CommentsSection({ slug, ...target }: { slug: string } & CommentTarget) {
+  const comments = useFlag('comments');
+  if ('proposalId' in target && !comments) return null;
+  return <Comments slug={slug} target={target} />;
 }

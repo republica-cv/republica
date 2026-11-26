@@ -3,12 +3,14 @@ import { Link } from '@tanstack/react-router';
 import {
   Bell,
   ClipboardList,
+  MessagesSquare,
   ExternalLink,
   FileText,
   House,
   LogIn,
   Search,
   UserRound,
+  Users,
   Vote,
   type LucideIcon,
 } from 'lucide-react';
@@ -37,10 +39,24 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const t = useTranslations();
   const { status } = useSession();
   const unread = useUnreadCount().data ?? 0;
+  // Ágora (2.8c): debates e grupos, só com a flag `agora`.
+  const agora = useFlag('agora');
   // Sondagens (2.6c): só com a flag `polls`.
   const polls = useFlag('polls');
   // Consultas (2.7c): só com a flag `consultations`.
   const consultations = useFlag('consultations');
+  const sections = [
+    ...(agora
+      ? [
+          { to: '/debates' as const, label: t('agora.debates.title'), icon: MessagesSquare },
+          { to: '/grupos' as const, label: t('agora.groups.title'), icon: Users },
+        ]
+      : []),
+    ...(polls ? [{ to: '/sondagens' as const, label: t('polls.title'), icon: Vote }] : []),
+    ...(consultations
+      ? [{ to: '/consultas' as const, label: t('consultations.title'), icon: ClipboardList }]
+      : []),
+  ];
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.
   const account =
     status === 'signedIn'
@@ -100,10 +116,10 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
               </Link>
             </li>
           ))}
-          {polls && (
-            <li>
+          {sections.map(({ to, label, icon: Icon }) => (
+            <li key={to}>
               <Link
-                to="/sondagens"
+                to={to}
                 className={cn(
                   itemClass,
                   'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg',
@@ -113,29 +129,11 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
                   className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
                 }}
               >
-                <Vote aria-hidden className="size-5 shrink-0" />
-                {t('polls.title')}
+                <Icon aria-hidden className="size-5 shrink-0" />
+                {label}
               </Link>
             </li>
-          )}
-          {consultations && (
-            <li>
-              <Link
-                to="/consultas"
-                className={cn(
-                  itemClass,
-                  'text-sidebar-fg-muted hover:bg-white/5 hover:text-sidebar-fg',
-                )}
-                activeProps={{
-                  'aria-current': 'page',
-                  className: 'bg-sidebar-active-bg text-sidebar-fg hover:bg-sidebar-active-bg',
-                }}
-              >
-                <ClipboardList aria-hidden className="size-5 shrink-0" />
-                {t('consultations.title')}
-              </Link>
-            </li>
-          )}
+          ))}
         </ul>
       </nav>
 

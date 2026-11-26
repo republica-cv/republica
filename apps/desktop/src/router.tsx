@@ -11,6 +11,14 @@ import { useTranslations } from 'use-intl';
 import { CommandPalette, usePaletteShortcut } from '@/components/command-palette';
 import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
+import {
+  DebatePage,
+  DebatesPage,
+  GroupPage,
+  GroupsPage,
+  NewDebatePage,
+  NewGroupPage,
+} from '@/pages/agora';
 import { HomePage } from '@/pages/home';
 import { NotificationsPage } from '@/pages/notifications';
 import { ConsultationPage, ConsultationsPage } from '@/pages/consultations';
@@ -96,6 +104,38 @@ const consultationRoute = createRoute({
   component: ConsultationPage,
 });
 
+// Ágora (2.8c): debates e grupos. "novo" tem prioridade sobre o slug (rota estática).
+const debatesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/debates',
+  component: DebatesPage,
+});
+const newDebateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/debates/novo',
+  component: NewDebatePage,
+});
+const debateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/debates/$slug',
+  component: DebatePage,
+});
+const groupsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/grupos',
+  component: GroupsPage,
+});
+const newGroupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/grupos/novo',
+  component: NewGroupPage,
+});
+const groupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/grupos/$slug',
+  component: GroupPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -104,6 +144,12 @@ const routeTree = rootRoute.addChildren([
   pollsRoute,
   consultationsRoute,
   consultationRoute,
+  debatesRoute,
+  newDebateRoute,
+  debateRoute,
+  groupsRoute,
+  newGroupRoute,
+  groupRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

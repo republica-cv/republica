@@ -1518,7 +1518,8 @@
       "hidden": "Este debate foi ocultado pela moderação.",
       "hiddenReason": "Motivo: {reason}.",
       "created": "Debate publicado. Passou a segui-lo: recebe um aviso de cada comentário novo.",
-      "removed": "O debate foi apagado."
+      "removed": "O debate foi apagado.",
+      "notFound": "Este debate não existe."
     },
     "debate": {
       "endorse": "Apoiar",
@@ -1576,7 +1577,8 @@
       "groupDebates": "Debates do grupo",
       "report": "Denunciar o grupo",
       "reportTitle": "Porque denuncia este grupo?",
-      "created": "Grupo criado. Já faz parte dele e pode abrir o primeiro debate."
+      "created": "Grupo criado. Já faz parte dele e pode abrir o primeiro debate.",
+      "notFound": "Este grupo não existe ou foi ocultado pela moderação."
     },
     "errors": {
       "titleShort": "O título precisa de pelo menos 3 caracteres.",
@@ -1592,6 +1594,7 @@
       "forbidden": "A sua conta não pode fazer isto.",
       "rateLimited": "Atingiu o limite de hoje. Tente de novo amanhã.",
       "unavailable": "Não foi possível concluir. Tente novamente."
-    }
+    },
+    "signIn": "Entrar na conta"
   }
 }

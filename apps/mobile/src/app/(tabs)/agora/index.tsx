@@ -3,30 +3,36 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { ComingSoon } from '@/components/coming-soon';
+import { DebatesScreen } from '@/components/agora';
 import { ConsultationsScreen } from '@/components/consultations';
 import { PollsScreen } from '@/components/polls';
 import { Body } from '@/components/text';
 import { useFlag } from '@/lib/flags';
 import { radius, touchMin, useTheme } from '@/theme';
 
-type Section = 'polls' | 'consultations';
+type Section = 'debates' | 'polls' | 'consultations';
 
 /**
- * Ágora: por agora, as sondagens (2.6c, flag `polls`) e as consultas (2.7c, flag
- * `consultations`); com as duas, escolhe-se no topo. Debates e grupos chegam depois.
+ * Ágora: debates e grupos (2.8c, flag `agora`), sondagens (2.6c, flag `polls`) e consultas
+ * (2.7c, flag `consultations`). Com mais de uma secção ligada, escolhe-se no topo.
  */
 export default function AgoraScreen() {
   const t = useTranslations();
   const { colors } = useTheme();
-  const polls = useFlag('polls');
-  const consultations = useFlag('consultations');
-  const [section, setSection] = useState<Section>('polls');
+  const enabled = {
+    debates: useFlag('agora'),
+    polls: useFlag('polls'),
+    consultations: useFlag('consultations'),
+  };
+  const sections = (['debates', 'polls', 'consultations'] as const).filter((s) => enabled[s]);
+  const [section, setSection] = useState<Section>('debates');
 
-  if (!polls && !consultations) return <ComingSoon icon={MessagesSquare} message="agora" />;
-  const current: Section = !polls ? 'consultations' : !consultations ? 'polls' : section;
+  const first = sections[0];
+  if (!first) return <ComingSoon icon={MessagesSquare} message="agora" />;
+  const current: Section = sections.includes(section) ? section : first;
 
   const switcher =
-    polls && consultations ? (
+    sections.length > 1 ? (
       <View
         accessibilityRole="tablist"
         accessibilityLabel={t('mobile.agoraSections')}
@@ -38,7 +44,7 @@ export default function AgoraScreen() {
           overflow: 'hidden',
         }}
       >
-        {(['polls', 'consultations'] as const).map((s) => {
+        {sections.map((s) => {
           const active = s === current;
           return (
             <Pressable
@@ -58,7 +64,7 @@ export default function AgoraScreen() {
                 strong
                 style={{ color: active ? colors['text-on-accent'] : colors['text-primary'] }}
               >
-                {t(`${s}.title`)}
+                {s === 'debates' ? t('agora.debates.title') : t(`${s}.title`)}
               </Body>
             </Pressable>
           );
@@ -66,6 +72,7 @@ export default function AgoraScreen() {
       </View>
     ) : null;
 
+  if (current === 'debates') return <DebatesScreen header={switcher} />;
   return current === 'polls' ? (
     <PollsScreen header={switcher} />
   ) : (
