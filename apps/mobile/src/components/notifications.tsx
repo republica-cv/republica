@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { radius, space, useTheme } from '@/theme';
+import { eventPath } from './agenda';
 import { debatePath, groupPath } from './agora';
 import { Button } from './button';
 import { ErrorState } from './states';
@@ -70,10 +71,9 @@ export function NotificationsCard() {
     // Ágora (2.8c): o debate e o grupo abrem na app.
     else if (n.data.debateSlug) router.push(debatePath(n.data.debateSlug));
     else if (n.data.groupSlug) router.push(groupPath(n.data.groupSlug));
-    // Agenda (2.9): no site, até a app ter o seu ecrã.
-    else if (n.data.eventSlug && config.webUrl) {
-      void Linking.openURL(`${config.webUrl}/agenda/${n.data.eventSlug}`);
-    } else if (n.type.startsWith('membership.') && config.webUrl) {
+    // Agenda (2.9c): o evento abre na app.
+    else if (n.data.eventSlug) router.push(eventPath(n.data.eventSlug));
+    else if (n.type.startsWith('membership.') && config.webUrl) {
       void Linking.openURL(`${config.webUrl}/participar/membro`);
     }
   }

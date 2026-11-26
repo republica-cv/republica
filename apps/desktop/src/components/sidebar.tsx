@@ -2,6 +2,7 @@ import { cn } from '@republica/ui';
 import { Link } from '@tanstack/react-router';
 import {
   Bell,
+  CalendarDays,
   ClipboardList,
   MessagesSquare,
   ExternalLink,
@@ -41,6 +42,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const unread = useUnreadCount().data ?? 0;
   // Ágora (2.8c): debates e grupos, só com a flag `agora`.
   const agora = useFlag('agora');
+  // Agenda (2.9c): só com a flag `events`.
+  const events = useFlag('events');
   // Sondagens (2.6c): só com a flag `polls`.
   const polls = useFlag('polls');
   // Consultas (2.7c): só com a flag `consultations`.
@@ -52,6 +55,7 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
           { to: '/grupos' as const, label: t('agora.groups.title'), icon: Users },
         ]
       : []),
+    ...(events ? [{ to: '/agenda' as const, label: t('agenda.title'), icon: CalendarDays }] : []),
     ...(polls ? [{ to: '/sondagens' as const, label: t('polls.title'), icon: Vote }] : []),
     ...(consultations
       ? [{ to: '/consultas' as const, label: t('consultations.title'), icon: ClipboardList }]

@@ -706,3 +706,113 @@ describe('ágora', () => {
     expect(screen.queryByLabelText(/Título/)).toBeNull();
   });
 });
+
+const EVENT_ID = '00000000-0000-4000-8000-0000000000f7';
+
+/** Agenda simulada (flag `events` ligada); devolve os pedidos de inscrição. */
+function mockAgenda() {
+  const base = mockApi();
+  const state = { registrations: [] as string[], registered: false };
+  const event = () => ({
+    id: EVENT_ID,
+    slug: 'encontro-praia',
+    title: 'Encontro na Praia',
+    summary: null,
+    description: null,
+    format: 'in_person',
+    startsAt: '2026-12-10T19:00:00.000Z',
+    endsAt: '2026-12-10T21:00:00.000Z',
+    timeZone: 'Atlantic/Cape_Verde',
+    venue: 'Sala comunitária',
+    address: null,
+    municipality: { slug: 'praia', name: 'Praia' },
+    streamUrl: null,
+    capacity: 30,
+    registered: state.registered ? 1 : 0,
+    spotsLeft: state.registered ? 29 : 30,
+    audience: 'everyone',
+    registrationClosesAt: null,
+    registration: 'open',
+    status: 'published',
+    cancelReason: null,
+    cancelledAt: null,
+    isDemo: false,
+    me: { registered: state.registered, eligible: true, reason: null },
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    if (url.pathname === '/api/v1/flags') return json({ flags: { comments: true, events: true } });
+    if (url.pathname === '/api/v1/events') return json({ data: [event()], nextCursor: null });
+    if (url.pathname === '/api/v1/events/encontro-praia') return json(event());
+    if (url.pathname === `/api/v1/me/events/${EVENT_ID}/registration`) {
+      state.registrations.push(init?.method ?? 'GET');
+      state.registered = init?.method === 'PUT';
+      return json({
+        registered: state.registered,
+        registeredCount: state.registered ? 1 : 0,
+        spotsLeft: state.registered ? 29 : 30,
+      });
+    }
+    if (url.pathname === '/api/v1/me/notifications') {
+      return json({
+        data: [
+          {
+            id: '00000000-0000-4000-8000-0000000000e8',
+            category: 'events',
+            type: 'event.cancelled',
+            data: {
+              eventSlug: 'encontro-praia',
+              eventTitle: 'Encontro na Praia',
+              note: 'Mau tempo',
+            },
+            readAt: null,
+            createdAt: '2026-11-21T10:00:00.000Z',
+          },
+        ],
+        nextCursor: null,
+      });
+    }
+    if (url.pathname === '/api/v1/me/notifications/unread-count') return json({ count: 1 });
+    if (url.pathname === '/api/v1/me/notifications/read')
+      return new Response(null, { status: 204 });
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return state;
+}
+
+describe('agenda', () => {
+  it('na sidebar com a flag; a lista abre o evento; inscrever-me', async () => {
+    const state = mockAgenda();
+    const router = await renderApp('/agenda', signedInGateway());
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Agenda' })).getAttribute('aria-current'),
+    ).toBe('page');
+    await userEvent.click(await screen.findByRole('link', { name: 'Encontro na Praia' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/agenda/encontro-praia'));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Inscrever-me' }));
+    await waitFor(() => expect(state.registrations).toEqual(['PUT']));
+    expect(await screen.findByText('Inscrição feita. Até lá!')).toBeTruthy();
+    expect(screen.getByText('Está inscrito neste evento.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Adicionar ao calendário' })).toBeTruthy();
+  });
+
+  it('o aviso de cancelamento abre o evento na app', async () => {
+    mockAgenda();
+    const router = await renderApp('/notificacoes', signedInGateway());
+    expect(
+      await screen.findByText(
+        'O evento «Encontro na Praia», em que se inscreveu, foi cancelado. Motivo: Mau tempo',
+      ),
+    ).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/agenda/encontro-praia'));
+  });
+});

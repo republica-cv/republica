@@ -93,8 +93,8 @@ function Notifications() {
     } else if (n.data.groupSlug) {
       void navigate({ to: '/grupos/$slug', params: { slug: n.data.groupSlug } });
     } else if (n.data.eventSlug) {
-      // Agenda (2.9): no site, até a app ter a sua página.
-      void openExternal(`${config.webUrl}/agenda/${n.data.eventSlug}`);
+      // Agenda (2.9c): o evento abre na app.
+      void navigate({ to: '/agenda/$slug', params: { slug: n.data.eventSlug } });
     } else if (n.type.startsWith('membership.')) {
       void openExternal(`${config.webUrl}/participar/membro`);
     } else if (n.type.startsWith('account.')) {

@@ -46,9 +46,12 @@ describe('mensagens', () => {
       [...s.matchAll(/(?<!(?:zero|one|two|few|many|other|=\d+)\s?)\{(\w+)\s*[,}]/g)]
         .map((m) => m[1])
         .sort();
-    const enMap = new Map(keys(en).map((k, i) => [k, values(en)[i] ?? '']));
+    // Listas calculadas uma vez (dentro do ciclo, o teste ficava quadrático e lento no CI).
+    const enValues = values(en);
+    const ptValues = values(ptPT);
+    const enMap = new Map(keys(en).map((k, i) => [k, enValues[i] ?? '']));
     keys(ptPT).forEach((k, i) => {
-      expect(vars(enMap.get(k) ?? ''), k).toEqual(vars(values(ptPT)[i] ?? ''));
+      expect(vars(enMap.get(k) ?? ''), k).toEqual(vars(ptValues[i] ?? ''));
     });
   });
 
