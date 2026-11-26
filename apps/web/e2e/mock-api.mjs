@@ -21,6 +21,7 @@ import { handleMembership } from './mock-membership.mjs';
 import { handleNotifications } from './mock-notifications.mjs';
 import { handlePolls } from './mock-polls.mjs';
 import { handleConsultations } from './mock-consultations.mjs';
+import { handleAgora } from './mock-agora.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -383,6 +384,8 @@ createServer(async (req, res) => {
     handleRegister(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleNotifications(method, pathname, searchParams, req.headers, payload) ??
+    // Antes dos comentários: os comentários e as denúncias de debates e grupos são da Ágora.
+    handleAgora(method, pathname, searchParams, req.headers, payload) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??

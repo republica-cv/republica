@@ -153,28 +153,29 @@ test.describe('funcionalidades (feature flags)', () => {
       'page',
     );
 
-    const agora = page.getByRole('region', { name: 'Ágora (Fase 2)' });
-    await expect(agora.getByText('Desligada', { exact: true })).toBeVisible();
-    await expect(agora).toContainText('Para quem: todas as pessoas, em todas as plataformas.');
+    // Uma funcionalidade desligada (a Ágora já está ligada fora de produção).
+    const binding = page.getByRole('region', { name: 'Votação vinculativa (Fase 2B)' });
+    await expect(binding.getByText('Desligada', { exact: true })).toBeVisible();
+    await expect(binding).toContainText('Para quem: todas as pessoas, em todas as plataformas.');
     await expectNoA11yViolations(page);
 
-    await agora.getByLabel('Ligar esta funcionalidade').check();
-    await agora.getByText('Regras', { exact: true }).click();
-    await agora.getByLabel('Staging').check();
+    await binding.getByLabel('Ligar esta funcionalidade').check();
+    await binding.getByText('Regras', { exact: true }).click();
+    await binding.getByLabel('Staging').check();
     await expectNoA11yViolations(page);
 
     // Percentagem fora do intervalo: erro, nada gravado e o que se marcou fica.
-    await agora.getByLabel('Percentagem de pessoas com sessão').fill('150');
-    await agora.getByRole('button', { name: 'Guardar' }).click();
-    await expect(agora.getByRole('alert')).toContainText('Regras inválidas');
-    await expect(agora.getByText('Desligada', { exact: true })).toBeVisible();
-    await expect(agora.getByLabel('Staging')).toBeChecked();
+    await binding.getByLabel('Percentagem de pessoas com sessão').fill('150');
+    await binding.getByRole('button', { name: 'Guardar' }).click();
+    await expect(binding.getByRole('alert')).toContainText('Regras inválidas');
+    await expect(binding.getByText('Desligada', { exact: true })).toBeVisible();
+    await expect(binding.getByLabel('Staging')).toBeChecked();
 
-    await agora.getByLabel('Percentagem de pessoas com sessão').fill('');
-    await agora.getByRole('button', { name: 'Guardar' }).click();
-    await expect(agora.getByRole('status')).toHaveText('Alteração guardada.');
-    await expect(agora.getByText('Ligada', { exact: true })).toBeVisible();
-    await expect(agora).toContainText('Para quem: Staging');
+    await binding.getByLabel('Percentagem de pessoas com sessão').fill('');
+    await binding.getByRole('button', { name: 'Guardar' }).click();
+    await expect(binding.getByRole('status')).toHaveText('Alteração guardada.');
+    await expect(binding.getByText('Ligada', { exact: true })).toBeVisible();
+    await expect(binding).toContainText('Para quem: Staging');
   });
 });
 
@@ -338,5 +339,50 @@ test.describe('moderação', () => {
       .getByRole('button', { name: 'Restaurar' })
       .click();
     await expect(page.getByRole('main').getByRole('status')).toHaveText('Comentário restaurado.');
+  });
+
+  test('administrador com MFA: debates denunciados da Ágora (ocultar e restaurar)', async ({
+    page,
+    request,
+  }, info) => {
+    const title = `[DEMO] Debate denunciado ${info.project.name} ${Date.now()}`;
+    const author = await account(request, '[DEMO] Autora do debate');
+    const reporter = await account(request, '[DEMO] Quem denuncia');
+    const debate = await (
+      await request.post(`${API}/api/v1/me/debates`, {
+        headers: author,
+        data: { title, body: '[DEMO] Texto do debate denunciado.' },
+      })
+    ).json();
+    await request.post(`${API}/api/v1/me/reports`, {
+      headers: reporter,
+      data: { debateId: debate.id, category: 'off_topic' },
+    });
+
+    await page.goto('/moderacao?tipo=debates');
+    await signIn(page, 'admin@e2e.test');
+    await page.getByLabel('Código de 6 dígitos').fill('123456');
+    await page.getByRole('button', { name: 'Verificar' }).click();
+    await expect(page).toHaveURL(/\/moderacao\?tipo=debates$/);
+    await expect(page.getByRole('link', { name: 'Debates' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    const item = page.getByRole('article').filter({ hasText: title });
+    await expect(item).toContainText('Por [DEMO] Autora do debate');
+    await expect(item).toContainText('Fora do tema · 1');
+    await expectNoA11yViolations(page);
+
+    await item.getByRole('button', { name: 'Ocultar' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
+      'Debate ocultado. Quem o abriu foi avisado.',
+    );
+    await page.getByRole('link', { name: 'Ocultados' }).click();
+    await expect(page).toHaveURL(/tipo=debates&vista=hidden$/);
+    const hidden = page.getByRole('article').filter({ hasText: title });
+    await expect(hidden).toContainText('Ocultado por: Fora do tema');
+    await hidden.getByRole('button', { name: 'Restaurar' }).click();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText('Debate restaurado.');
   });
 });

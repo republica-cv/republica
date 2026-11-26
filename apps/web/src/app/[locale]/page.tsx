@@ -7,6 +7,7 @@ import { Stats } from '@/components/home/stats';
 import { AgendaTeaser, ComingSoonTeasers, VisionTeaser } from '@/components/home/teasers';
 import { load, serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
+import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { jsonLd } from '@/lib/json-ld';
 
 /** Página regenerada no máximo a cada 60 s (ISR): rápida e sempre atual. */
@@ -61,7 +62,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </div>
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
-          <ComingSoonTeasers />
+          <ComingSoonTeasers agoraOpen={isFlagOn(await getPublicFlags(), 'agora')} />
         </div>
       </div>
     </>

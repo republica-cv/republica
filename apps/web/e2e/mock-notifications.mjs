@@ -14,12 +14,18 @@ const CATEGORY = {
   'comment.restored': 'moderation',
   'account.suspended': 'security',
   'account.reactivated': 'security',
+  'debate.comment': 'following',
+  'debate.hidden': 'moderation',
+  'debate.restored': 'moderation',
+  'group.hidden': 'moderation',
+  'group.restored': 'moderation',
 };
 const DEFAULTS = {
   replies: { inApp: true, email: false },
   membership: { inApp: true, email: true },
   moderation: { inApp: true, email: true },
   security: { inApp: true, email: true },
+  following: { inApp: true, email: false },
 };
 
 /** email → notificações (mais recentes no fim); email → preferências guardadas. */

@@ -39,6 +39,9 @@ const PERSONAL_PAGES = [
   'agora/sondagens',
   // Consultas (2.7b): idem.
   'agora/consultas',
+  // Ágora (2.8b): apoiar, seguir e fazer parte de grupos.
+  'agora/debates',
+  'agora/grupos',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
