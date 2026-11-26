@@ -15,6 +15,7 @@ export const NOTIFICATION_CATEGORIES = [
   'moderation',
   'security',
   'following',
+  'events',
 ] as const;
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
@@ -31,6 +32,8 @@ export const NOTIFICATION_TYPES = {
   'debate.restored': 'moderation',
   'group.hidden': 'moderation',
   'group.restored': 'moderation',
+  'event.updated': 'events',
+  'event.cancelled': 'events',
   'account.suspended': 'security',
   'account.reactivated': 'security',
 } as const satisfies Record<string, NotificationCategory>;
@@ -50,6 +53,9 @@ export const NOTIFICATION_DEFAULTS: Record<
   security: { inApp: true, email: true, locked: true },
   // O que acontece no que se segue (2.8): só dentro da app, por defeito.
   following: { inApp: true, email: false, locked: false },
+  // Eventos em que me inscrevi (2.9): mudança de hora ou local e cancelamento, também por
+  // email (podem mudar planos de deslocação).
+  events: { inApp: true, email: true, locked: false },
 };
 
 /** Dados para o texto e a ligação (nunca dados de outras pessoas além do nome público). */
@@ -67,6 +73,9 @@ export const notificationDataSchema = z.object({
   debateTitle: z.string().optional(),
   groupSlug: z.string().optional(),
   groupName: z.string().optional(),
+  /** Evento da agenda (2.9): título escrito pela equipa. */
+  eventSlug: z.string().optional(),
+  eventTitle: z.string().optional(),
 });
 export type NotificationData = z.infer<typeof notificationDataSchema>;
 

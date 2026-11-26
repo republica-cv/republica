@@ -1080,6 +1080,16 @@
             "subject": "A group of yours was restored",
             "body": "Your group “{group}” is visible again."
           }
+        },
+        "event": {
+          "updated": {
+            "subject": "An event you registered for has changed",
+            "body": "The time or place of the event “{event}” has changed. See the updated details."
+          },
+          "cancelled": {
+            "subject": "An event you registered for was cancelled",
+            "body": "The event “{event}” was cancelled. Reason: {note}"
+          }
         }
       },
       "aDebate": "a debate in the Agora"
@@ -1322,6 +1332,10 @@
       "group": {
         "hidden": "Your group “{group}” was hidden by moderation. Reason: {reason}.",
         "restored": "Your group “{group}” is visible again."
+      },
+      "event": {
+        "updated": "The time or place of the event “{event}” you registered for has changed. Check the details.",
+        "cancelled": "The event “{event}” you registered for was cancelled. Reason: {note}"
       }
     },
     "categories": {
@@ -1344,6 +1358,10 @@
       "following": {
         "title": "Debates I follow",
         "hint": "New comments on the debates you follow."
+      },
+      "events": {
+        "title": "Events I registered for",
+        "hint": "When the time or place changes, or the event is cancelled."
       }
     },
     "preferences": {

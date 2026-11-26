@@ -3,6 +3,9 @@ import {
   createCommentSchema,
   createReportSchema,
   debateCreateSchema,
+  eventCreateSchema,
+  eventUpdateSchema,
+  isTimeZone,
   groupCreateSchema,
   consultationAnswerSchema,
   consultationCreateSchema,
@@ -195,5 +198,46 @@ describe('Ágora (2.8)', () => {
       body: 'Texto',
     });
     expect(groupCreateSchema.safeParse({ name: 'Gr', description: 'x' }).success).toBe(false);
+  });
+});
+
+describe('eventos (2.9)', () => {
+  const base = {
+    title: 'Encontro',
+    startsAt: '2026-12-10T19:00:00.000Z',
+    endsAt: '2026-12-10T21:00:00.000Z',
+    venue: 'Sala',
+  };
+
+  it('termina depois de começar e dura no máximo 14 dias', () => {
+    expect(eventCreateSchema.safeParse(base).success).toBe(true);
+    expect(eventCreateSchema.safeParse({ ...base, endsAt: base.startsAt }).success).toBe(false);
+    expect(
+      eventCreateSchema.safeParse({ ...base, endsAt: '2026-12-30T19:00:00.000Z' }).success,
+    ).toBe(false);
+    expect(
+      eventCreateSchema.safeParse({ ...base, registrationClosesAt: '2026-12-11T00:00:00.000Z' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('presencial ou híbrido pede o local; online não; transmissão só https', () => {
+    const noVenue = { title: base.title, startsAt: base.startsAt, endsAt: base.endsAt };
+    expect(eventCreateSchema.safeParse(noVenue).success).toBe(false);
+    expect(eventCreateSchema.safeParse({ ...noVenue, format: 'online' }).success).toBe(true);
+    expect(
+      eventCreateSchema.safeParse({ ...base, streamUrl: 'http://exemplo.cv/live' }).success,
+    ).toBe(false);
+    expect(
+      eventCreateSchema.safeParse({ ...base, streamUrl: 'https://exemplo.cv/live' }).success,
+    ).toBe(true);
+  });
+
+  it('fuso horário conhecido; por defeito, o de Cabo Verde; editar pede algum campo', () => {
+    expect(isTimeZone('Europe/Lisbon')).toBe(true);
+    expect(isTimeZone('Marte/Olympus')).toBe(false);
+    expect(eventCreateSchema.parse(base).timeZone).toBe('Atlantic/Cape_Verde');
+    expect(eventUpdateSchema.safeParse({}).success).toBe(false);
+    expect(eventUpdateSchema.safeParse({ capacity: 0 }).success).toBe(false);
   });
 });

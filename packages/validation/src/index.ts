@@ -16,3 +16,4 @@ export * from './notifications';
 export * from './polls';
 export * from './consultations';
 export * from './agora';
+export * from './events';

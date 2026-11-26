@@ -103,6 +103,8 @@ export function notificationEmail(
     proposal: data.proposalTitle ?? (data.debateSlug ? m.aDebate : ''),
     debate: own && type !== 'debate.comment' ? (data.debateTitle ?? '') : '',
     group: own ? (data.groupName ?? '') : '',
+    // Os títulos dos eventos são escritos pela equipa (2.9).
+    event: data.eventTitle ?? '',
     reason: data.reason ? (reasons[data.reason] ?? data.reason) : '',
     note: data.note ?? '',
   };
