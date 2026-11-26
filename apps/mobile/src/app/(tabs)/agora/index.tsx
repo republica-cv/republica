@@ -7,11 +7,12 @@ import { AgendaScreen } from '@/components/agenda';
 import { DebatesScreen } from '@/components/agora';
 import { ConsultationsScreen } from '@/components/consultations';
 import { PollsScreen } from '@/components/polls';
+import { VolunteeringScreen } from '@/components/volunteering';
 import { Body } from '@/components/text';
 import { useFlag } from '@/lib/flags';
 import { radius, space, touchMin, useTheme } from '@/theme';
 
-type Section = 'debates' | 'agenda' | 'polls' | 'consultations';
+type Section = 'debates' | 'agenda' | 'volunteering' | 'polls' | 'consultations';
 
 /**
  * Ágora: debates e grupos (2.8c, flag `agora`), sondagens (2.6c, flag `polls`) e consultas
@@ -23,12 +24,13 @@ export default function AgoraScreen() {
   const enabled = {
     debates: useFlag('agora'),
     agenda: useFlag('events'),
+    volunteering: useFlag('volunteering'),
     polls: useFlag('polls'),
     consultations: useFlag('consultations'),
   };
-  const sections = (['debates', 'agenda', 'polls', 'consultations'] as const).filter(
-    (s) => enabled[s],
-  );
+  const sections = (
+    ['debates', 'agenda', 'volunteering', 'polls', 'consultations'] as const
+  ).filter((s) => enabled[s]);
   const [section, setSection] = useState<Section>('debates');
 
   const first = sections[0];
@@ -77,6 +79,7 @@ export default function AgoraScreen() {
 
   if (current === 'debates') return <DebatesScreen header={switcher} />;
   if (current === 'agenda') return <AgendaScreen header={switcher} />;
+  if (current === 'volunteering') return <VolunteeringScreen header={switcher} />;
   return current === 'polls' ? (
     <PollsScreen header={switcher} />
   ) : (

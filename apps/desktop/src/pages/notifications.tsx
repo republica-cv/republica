@@ -97,8 +97,8 @@ function Notifications() {
       // Agenda (2.9c): o evento abre na app.
       void navigate({ to: '/agenda/$slug', params: { slug: n.data.eventSlug } });
     } else if (n.data.opportunitySlug) {
-      // Voluntariado (2.10): no site, até a app ter a sua página.
-      void openExternal(`${config.webUrl}/participar/voluntario/${n.data.opportunitySlug}`);
+      // Voluntariado (2.10c): a oportunidade abre na app.
+      void navigate({ to: '/voluntariado/$slug', params: { slug: n.data.opportunitySlug } });
     } else if (n.type.startsWith('membership.')) {
       void openExternal(`${config.webUrl}/participar/membro`);
     } else if (n.type.startsWith('account.')) {

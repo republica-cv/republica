@@ -816,3 +816,133 @@ describe('agenda', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/agenda/encontro-praia'));
   });
 });
+
+const OPPORTUNITY_ID = '00000000-0000-4000-8000-0000000000a8';
+
+/** Voluntariado simulado (flag `volunteering` ligada); devolve as candidaturas enviadas. */
+function mockVolunteering() {
+  const base = mockApi();
+  const state = { posts: [] as string[], applied: false };
+  const opportunity = () => ({
+    id: OPPORTUNITY_ID,
+    slug: 'fotografia-praia',
+    title: 'Fotografia na Praia',
+    description: 'Fotografar encontros comunitários.',
+    areas: ['communication'],
+    skills: ['fotografia'],
+    availability: ['weekend'],
+    remote: false,
+    municipality: { slug: 'praia', name: 'Praia' },
+    spots: 3,
+    startsOn: null,
+    endsOn: null,
+    status: 'open',
+    publishedAt: '2026-11-20T10:00:00.000Z',
+    isDemo: false,
+    me: { status: state.applied ? 'pending' : null },
+  });
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const json = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+    if (url.pathname === '/api/v1/flags') {
+      return json({ flags: { comments: true, volunteering: true } });
+    }
+    if (url.pathname === '/api/v1/volunteering/opportunities') {
+      return json({ data: [opportunity()], nextCursor: null });
+    }
+    if (url.pathname === '/api/v1/volunteering/opportunities/fotografia-praia') {
+      return json(opportunity());
+    }
+    if (url.pathname === '/api/v1/me/volunteer') {
+      return json({
+        profile: {
+          areas: ['communication'],
+          skills: [],
+          availability: ['weekend'],
+          remote: false,
+          municipality: { slug: 'praia', name: 'Praia' },
+          diasporaCountry: null,
+          note: null,
+          suggestions: true,
+          updatedAt: '2026-11-20T10:00:00.000Z',
+        },
+      });
+    }
+    if (url.pathname === '/api/v1/me/volunteer/matches') {
+      return json({
+        data: [
+          {
+            opportunity: opportunity(),
+            score: 7,
+            reasons: {
+              areas: ['communication'],
+              skills: [],
+              availability: ['weekend'],
+              place: 'same_municipality',
+            },
+          },
+        ],
+      });
+    }
+    if (url.pathname === '/api/v1/me/volunteer/applications' && init?.method === 'POST') {
+      state.posts.push(String(init.body));
+      state.applied = true;
+      return json(
+        {
+          opportunity: {
+            id: OPPORTUNITY_ID,
+            slug: 'fotografia-praia',
+            title: 'Fotografia na Praia',
+            status: 'open',
+          },
+          status: 'pending',
+          message: null,
+          createdAt: '2026-11-21T10:00:00.000Z',
+          decidedAt: null,
+        },
+        201,
+      );
+    }
+    return base(input);
+  });
+  vi.stubGlobal('fetch', fetch);
+  return state;
+}
+
+describe('voluntariado', () => {
+  it('na sidebar com a flag; sugestão com o porquê; candidatura só com consentimento', async () => {
+    const state = mockVolunteering();
+    const router = await renderApp('/voluntariado', signedInGateway());
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Voluntariado' })).getAttribute('aria-current'),
+    ).toBe('page');
+    const suggestions = screen.getByRole('region', { name: 'Sugestões para si' });
+    expect(
+      await within(suggestions).findByText(
+        'Porque combina: Comunicação, Fins de semana, No seu concelho',
+      ),
+    ).toBeTruthy();
+
+    await userEvent.click(within(suggestions).getByRole('link', { name: 'Fotografia na Praia' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/voluntariado/fotografia-praia'),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Enviar candidatura' }));
+    expect(screen.getByText('Para se candidatar, aceite partilhar o contacto.')).toBeTruthy();
+    expect(state.posts).toEqual([]);
+
+    await userEvent.click(screen.getByLabelText(/Aceito partilhar o meu nome, email e concelho/));
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar candidatura' }));
+    await waitFor(() => expect(state.posts).toHaveLength(1));
+    expect(JSON.parse(state.posts[0] ?? '{}')).toEqual({
+      opportunityId: OPPORTUNITY_ID,
+      consent: true,
+    });
+    expect(await screen.findByText('Estado da sua candidatura: Pendente')).toBeTruthy();
+  });
+});

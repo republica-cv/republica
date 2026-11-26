@@ -12,6 +12,7 @@ import { CommandPalette, usePaletteShortcut } from '@/components/command-palette
 import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { AgendaPage, EventPage } from '@/pages/agenda';
+import { OpportunityPage, VolunteeringPage } from '@/pages/volunteering';
 import {
   DebatePage,
   DebatesPage,
@@ -149,6 +150,18 @@ const eventRoute = createRoute({
   component: EventPage,
 });
 
+// Voluntariado (2.10c).
+const volunteeringRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/voluntariado',
+  component: VolunteeringPage,
+});
+const opportunityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/voluntariado/$slug',
+  component: OpportunityPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -165,6 +178,8 @@ const routeTree = rootRoute.addChildren([
   groupRoute,
   agendaRoute,
   eventRoute,
+  volunteeringRoute,
+  opportunityRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 
