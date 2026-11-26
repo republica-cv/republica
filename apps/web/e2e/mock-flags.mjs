@@ -11,6 +11,7 @@ const initialFlags = () =>
     [
       { key: 'agora', description: 'Ágora: debates e grupos (2.8)', enabled: true },
       { key: 'events', description: 'Agenda: eventos e inscrições (2.9)', enabled: true },
+      { key: 'volunteering', description: 'Voluntariado com matching (2.10)', enabled: true },
       { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
       { key: 'pwa.install-prompt', description: 'Convite para instalar a PWA', enabled: true },
       { key: 'comments', description: 'Comentários nas propostas (2.4)', enabled: true },

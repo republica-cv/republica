@@ -13,6 +13,7 @@ export const SECTION_PERMISSIONS = {
   polls: ['poll:manage'],
   consultations: ['consultation:manage'],
   events: ['event:manage'],
+  volunteering: ['volunteer:manage'],
   flags: ['feature_flag:manage'],
 } as const satisfies Record<string, readonly Permission[]>;
 
