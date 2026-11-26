@@ -708,22 +708,35 @@
     },
     "moderation": {
       "title": "Moderation",
-      "intro": "Reported and hidden comments. Each decision is yours and is recorded. Reporters are never shown.",
+      "intro": "Reported and hidden comments, debates and groups. Each decision is yours and is recorded. Reporters are never shown.",
       "views": {
         "reported": "Reported",
         "hidden": "Hidden"
       },
       "filter": "Moderation view",
+      "kindFilter": "Content type",
+      "kinds": {
+        "comments": "Comments",
+        "debates": "Debates",
+        "groups": "Groups"
+      },
       "empty": "Nothing to review.",
       "error": "Moderation could not be loaded. Please try again.",
       "on": "On: {title}",
       "written": "Written on {date}",
+      "by": "By {name}",
+      "createdBy": "Created by {name}",
+      "openOnSite": "Open on the site",
       "reports": "{count, plural, one {# open report} other {# open reports}}",
       "notes": "Notes from reporters",
       "reason": "Reason",
       "hiddenBecause": "Hidden for: {reason}",
       "hide": "Hide",
-      "dismiss": "Keep the comment",
+      "dismissKind": {
+        "comments": "Keep the comment",
+        "debates": "Keep the debate",
+        "groups": "Keep the group"
+      },
       "restore": "Restore",
       "suspend": "Suspend the account",
       "suspendReason": "Reason for suspension (kept in the audit log)",
@@ -739,8 +752,20 @@
         "suspend": "Account suspended. Access has been blocked.",
         "reactivate": "Account reactivated."
       },
+      "doneKind": {
+        "debates": {
+          "hide": "Debate hidden. Its author was notified.",
+          "dismiss": "Debate kept; reports archived.",
+          "restore": "Debate restored."
+        },
+        "groups": {
+          "hide": "Group hidden. Its creator was notified.",
+          "dismiss": "Group kept; reports archived.",
+          "restore": "Group restored."
+        }
+      },
       "errors": {
-        "notFound": "This comment or account no longer exists.",
+        "notFound": "This content or account no longer exists.",
         "conflict": "It was already decided in the meantime. The list was refreshed.",
         "forbidden": "Your account is not allowed to do this.",
         "mfa": "This action requires two-step verification. Please sign in again.",
@@ -1259,7 +1284,7 @@
       "tooLong": "A comment can have at most {max} characters.",
       "rateLimited": "You are commenting too quickly. Please wait a minute.",
       "unavailable": "This could not be completed. Please try again.",
-      "own": "You cannot report your own comment.",
+      "own": "You cannot report your own content.",
       "category": "Choose a reason."
     }
   },
@@ -1458,5 +1483,115 @@
     "offlineDesktop": "No connection: your answers were not sent. Try again when the network is back.",
     "requiredMissing": "Answer the highlighted questions before sending.",
     "scaleLabel": "{value} out of 5"
+  },
+  "agora": {
+    "intro": "An open space to debate ideas and organise in groups. Anyone with an account can open a debate, and any member can create a group on any topic.",
+    "rules": "The Agora is public and moderated by people. Follow the <rules>participation rules</rules>.",
+    "openDebate": "Open a debate",
+    "createGroup": "Create a group",
+    "hub": {
+      "debates": "Active debates",
+      "allDebates": "See all debates",
+      "groups": "Groups",
+      "allGroups": "See the groups",
+      "more": "Polls and consultations"
+    },
+    "debates": {
+      "title": "Debates",
+      "intro": "Debates opened by Agora participants. Comment on, support and follow the ones that interest you.",
+      "sort": {
+        "label": "Sort debates",
+        "active": "Most active",
+        "recent": "Newest"
+      },
+      "empty": "There are no debates yet. Open the first one.",
+      "emptyGroup": "This group has no debates yet.",
+      "error": "Could not load the debates. Please try again.",
+      "by": "By {name}",
+      "inGroup": "Group: {name}",
+      "started": "Opened on {date}",
+      "lastActivity": "Last activity on {date}",
+      "comments": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
+      "supports": "{count, plural, =0 {No support} one {# supporter} other {# supporters}}",
+      "followers": "{count, plural, =0 {No followers} one {# follower} other {# followers}}",
+      "deleted": "This debate was deleted by the person who opened it.",
+      "hidden": "This debate was hidden by moderation.",
+      "hiddenReason": "Reason: {reason}.",
+      "created": "Debate published. You now follow it: you will be notified of each new comment.",
+      "removed": "The debate was deleted."
+    },
+    "debate": {
+      "endorse": "Support",
+      "endorsed": "Supported",
+      "follow": "Follow",
+      "following": "Following",
+      "followNote": "Followers are notified of each new comment. Only the counts are public.",
+      "signInToAct": "Sign in to take part.",
+      "error": "Could not complete. Please try again.",
+      "report": "Report the debate",
+      "reportTitle": "Why are you reporting this debate?",
+      "delete": "Delete the debate",
+      "deleteConfirm": "Delete this debate? The text will no longer appear and nobody can comment.",
+      "deleteYes": "Yes, delete",
+      "deleting": "Deleting…"
+    },
+    "form": {
+      "title": "Open a debate",
+      "intro": "Ask a question or suggest a topic. Write in plain text, clearly and respectfully.",
+      "debateTitle": "Title",
+      "debateTitleHint": "Between 3 and {max} characters.",
+      "body": "Text",
+      "bodyHint": "Up to {max} characters. Explain the topic and what you would like to discuss.",
+      "inGroup": "The debate will be published in the group {name}.",
+      "notMemberOfGroup": "To open a debate in the group {name}, <link>join the group first</link>.",
+      "submit": "Publish the debate",
+      "pending": "Publishing…",
+      "createGroupTitle": "Create a group",
+      "createGroupIntro": "A group brings people together around a topic. It can be about anything, within the participation rules.",
+      "groupName": "Group name",
+      "groupNameHint": "Between 3 and {max} characters.",
+      "description": "Description",
+      "descriptionHint": "Up to {max} characters. Say what the group is about and who it may interest.",
+      "createSubmit": "Create the group",
+      "createPending": "Creating…"
+    },
+    "groups": {
+      "title": "Groups",
+      "intro": "Groups on any topic, created by members. Anyone with an account can join and leave.",
+      "empty": "There are no groups yet.",
+      "error": "Could not load the groups. Please try again.",
+      "members": "{count, plural, one {# participant} other {# participants}}",
+      "debates": "{count, plural, =0 {No debates} one {# debate} other {# debates}}",
+      "createdBy": "Created by {name}",
+      "createdOn": "on {date}",
+      "youAreIn": "You are in",
+      "joined": "You are in this group.",
+      "owner": "You created this group and are in it.",
+      "join": "Join the group",
+      "leave": "Leave the group",
+      "saving": "Saving…",
+      "signInToJoin": "<link>Sign in</link> to join the group and open debates in it.",
+      "membersOnly": "Only members create groups. <link>Find out how to become a member</link>.",
+      "openDebateHere": "Open a debate in this group",
+      "groupDebates": "Group debates",
+      "report": "Report the group",
+      "reportTitle": "Why are you reporting this group?",
+      "created": "Group created. You are in it and can open the first debate."
+    },
+    "errors": {
+      "titleShort": "The title needs at least 3 characters.",
+      "titleLong": "The title can have at most {max} characters.",
+      "bodyEmpty": "Write the text of the debate.",
+      "bodyLong": "The text can have at most {max} characters.",
+      "nameShort": "The name needs at least 3 characters.",
+      "nameLong": "The name can have at most {max} characters.",
+      "descriptionEmpty": "Write a description.",
+      "descriptionLong": "The description can have at most {max} characters.",
+      "notMember": "Only people in the group can open debates in it.",
+      "membersOnly": "Only members can create groups.",
+      "forbidden": "Your account cannot do this.",
+      "rateLimited": "You have reached the limit for today. Try again tomorrow.",
+      "unavailable": "Could not complete. Please try again."
+    }
   }
 }

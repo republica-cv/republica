@@ -293,7 +293,7 @@ const EDITORIAL = [
 ];
 export function permissionsOf(user, session) {
   const self = ['self:read', 'self:sessions', 'self:update'];
-  if (user.role === 'MEMBER') return [...self, 'proposal:create'];
+  if (user.role === 'MEMBER') return [...self, 'proposal:create', 'group:create'];
   if (session.aal !== 'aal2') return self;
   return user.role === 'ADMIN'
     ? [
@@ -305,6 +305,7 @@ export function permissionsOf(user, session) {
         'user:manage',
         'poll:manage',
         'consultation:manage',
+        'group:create',
       ]
     : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage'];
 }

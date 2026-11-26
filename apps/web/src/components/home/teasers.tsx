@@ -36,8 +36,11 @@ export async function VisionTeaser() {
   );
 }
 
-/** Ágora e Observatório: secções das fases 2 e 3, anunciadas como "em breve". */
-export async function ComingSoonTeasers() {
+/**
+ * Ágora e Observatório: secções das fases 2 e 3, anunciadas como "em breve" até abrirem
+ * (a Ágora abre com a flag `agora`, 2.8).
+ */
+export async function ComingSoonTeasers({ agoraOpen = false }: { agoraOpen?: boolean }) {
   const t = await getTranslations('home');
   const items = [
     {
@@ -45,7 +48,7 @@ export async function ComingSoonTeasers() {
       icon: MessagesSquare,
       title: t('agora.title'),
       body: t('agora.subtitle'),
-      note: t('agora.soon'),
+      note: agoraOpen ? null : t('agora.soon'),
       href: '/agora',
       cta: t('agora.cta'),
     },
@@ -74,7 +77,7 @@ export async function ComingSoonTeasers() {
             {title}
           </h2>
           <p className="text-body-sm text-fg-muted">{body}</p>
-          <p className="text-caption text-caution">{note}</p>
+          {note && <p className="text-caption text-caution">{note}</p>}
           <Link
             href={href}
             className="mt-auto inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-link hover:underline"

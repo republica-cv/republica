@@ -2,12 +2,7 @@
 
 import { formatDate } from '@republica/localization/format';
 import { Button, FormMessage } from '@republica/ui';
-import {
-  COMMENT_MAX,
-  REPORT_CATEGORIES,
-  type Comment,
-  type CommentThread,
-} from '@republica/validation';
+import { COMMENT_MAX, type Comment, type CommentThread } from '@republica/validation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -16,23 +11,26 @@ import {
   createCommentAction,
   deleteCommentAction,
   listCommentsAction,
-  reportCommentAction,
 } from '@/lib/comments/actions';
+import { ReportForm } from './report';
 
 const fieldClass =
   'rounded-md border border-line bg-canvas px-3 py-2 text-body text-fg aria-invalid:border-negative focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring';
 const linkButton =
   'inline-flex min-h-11 items-center text-body-sm font-semibold text-link underline underline-offset-2';
 
+/** Onde se comenta: uma proposta ou um debate da Ágora (2.8). */
+export type CommentTarget = { proposalId: string } | { debateId: string };
+
 /** Escrever um comentário ou uma resposta (texto simples). */
 function CommentForm({
-  proposalId,
+  target,
   parentId,
   label,
   onCreated,
   onCancel,
 }: {
-  proposalId: string;
+  target: CommentTarget;
   parentId?: string;
   label: string;
   onCreated: (comment: Comment) => void;
@@ -50,7 +48,7 @@ function CommentForm({
     if (!body) return setError('empty');
     if (body.length > COMMENT_MAX) return setError('tooLong');
     setSending(true);
-    const result = await createCommentAction({ proposalId, ...(parentId && { parentId }), body });
+    const result = await createCommentAction({ ...target, ...(parentId && { parentId }), body });
     setSending(false);
     if (!result.ok) return setError(result.error);
     setError(null);
@@ -86,53 +84,6 @@ function CommentForm({
             {t('cancel')}
           </Button>
         )}
-      </div>
-    </form>
-  );
-}
-
-/** Denunciar: motivo (categoria) e nota opcional. Quem denuncia nunca é mostrado. */
-function ReportForm({ commentId, onDone }: { commentId: string; onDone: () => void }) {
-  const t = useTranslations('comments');
-  const id = useId();
-  const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const category = String(data.get('category') ?? '');
-    if (!category) return setError('category');
-    setSending(true);
-    const note = String(data.get('note') ?? '').trim();
-    const result = await reportCommentAction({ commentId, category, ...(note && { note }) });
-    setSending(false);
-    if (!result.ok) return setError(result.error);
-    onDone();
-  }
-
-  return (
-    <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3" noValidate>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-body-sm font-semibold text-fg">{t('reportTitle')}</legend>
-        {REPORT_CATEGORIES.map((c) => (
-          <label key={c} className="flex min-h-11 items-center gap-2 text-body-sm text-fg">
-            <input type="radio" name="category" value={c} className="size-5 accent-primary" />
-            {t(`categories.${c}`)}
-          </label>
-        ))}
-      </fieldset>
-      <label htmlFor={`${id}-nota`} className="text-body-sm font-semibold text-fg">
-        {t('reportNote')}
-      </label>
-      <textarea id={`${id}-nota`} name="note" rows={2} maxLength={500} className={fieldClass} />
-      {error && (
-        <FormMessage tone="error">{t(`errors.${error}`, { max: COMMENT_MAX })}</FormMessage>
-      )}
-      <div>
-        <Button type="submit" size="sm" variant="secondary" loading={sending}>
-          {t('reportSend')}
-        </Button>
       </div>
     </form>
   );
@@ -203,7 +154,11 @@ function CommentItem({
           <details>
             <summary className={`${linkButton} cursor-pointer`}>{t('report')}</summary>
             <div className="py-2">
-              <ReportForm commentId={comment.id} onDone={() => setReported(true)} />
+              <ReportForm
+                target={{ commentId: comment.id }}
+                title={t('reportTitle')}
+                onDone={() => setReported(true)}
+              />
             </div>
           </details>
         )}
@@ -215,10 +170,11 @@ function CommentItem({
 }
 
 /**
- * Comentários de uma proposta (entrega 2.4): públicos, com respostas de um nível. Sem
- * sessão, convida a entrar. A moderação é humana (painel).
+ * Comentários de uma proposta (entrega 2.4) ou de um debate (2.8): públicos, com respostas
+ * de um nível. Sem sessão, convida a entrar. A moderação é humana (painel).
  */
-export function Comments({ slug, proposalId }: { slug: string; proposalId: string }) {
+export function Comments({ slug, ...target }: { slug: string } & CommentTarget) {
+  const kind = 'debateId' in target ? 'debate' : 'proposal';
   const t = useTranslations('comments');
   const pathname = usePathname();
   const [threads, setThreads] = useState<CommentThread[]>([]);
@@ -228,7 +184,8 @@ export function Comments({ slug, proposalId }: { slug: string; proposalId: strin
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
   async function load(cursor?: string) {
-    const page = await listCommentsAction(slug, cursor);
+    // Um pedido rejeitado (ex.: rede) conta como erro, com "Tentar de novo".
+    const page = await listCommentsAction(slug, cursor, kind).catch(() => ({ ok: false }) as const);
     if (!page.ok) return setStatus('error');
     setSignedIn(page.signedIn);
     setThreads((current) => (cursor ? [...current, ...page.data] : page.data));
@@ -238,18 +195,22 @@ export function Comments({ slug, proposalId }: { slug: string; proposalId: strin
 
   useEffect(() => {
     let active = true;
-    void listCommentsAction(slug).then((page) => {
-      if (!active) return;
-      if (!page.ok) return setStatus('error');
-      setSignedIn(page.signedIn);
-      setThreads(page.data);
-      setNextCursor(page.nextCursor);
-      setStatus('ready');
-    });
+    listCommentsAction(slug, undefined, kind)
+      .then((page) => {
+        if (!active) return;
+        if (!page.ok) return setStatus('error');
+        setSignedIn(page.signedIn);
+        setThreads(page.data);
+        setNextCursor(page.nextCursor);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (active) setStatus('error');
+      });
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, kind]);
 
   const markDeleted = (id: string) =>
     setThreads((current) =>
@@ -283,7 +244,7 @@ export function Comments({ slug, proposalId }: { slug: string; proposalId: strin
             })}
           </p>
           <CommentForm
-            proposalId={proposalId}
+            target={target}
             label={t('write')}
             onCreated={(c) => setThreads((current) => [...current, { ...c, replies: [] }])}
           />
@@ -354,7 +315,7 @@ export function Comments({ slug, proposalId }: { slug: string; proposalId: strin
                 {replyingTo === c.id && (
                   <div className="mt-3">
                     <CommentForm
-                      proposalId={proposalId}
+                      target={target}
                       parentId={c.id}
                       label={t('replyTo', {
                         name: c.author?.displayName ?? t('noName'),

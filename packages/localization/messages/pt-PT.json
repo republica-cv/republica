@@ -708,22 +708,35 @@
     },
     "moderation": {
       "title": "Moderação",
-      "intro": "Comentários denunciados e ocultados. Cada decisão é sua e fica registada. Quem denunciou nunca é mostrado.",
+      "intro": "Comentários, debates e grupos denunciados e ocultados. Cada decisão é sua e fica registada. Quem denunciou nunca é mostrado.",
       "views": {
         "reported": "Denunciados",
         "hidden": "Ocultados"
       },
       "filter": "Vista da moderação",
+      "kindFilter": "Tipo de conteúdo",
+      "kinds": {
+        "comments": "Comentários",
+        "debates": "Debates",
+        "groups": "Grupos"
+      },
       "empty": "Nada para rever.",
       "error": "Não foi possível carregar a moderação. Tente novamente.",
       "on": "Em: {title}",
       "written": "Escrito a {date}",
+      "by": "Por {name}",
+      "createdBy": "Criado por {name}",
+      "openOnSite": "Abrir no site",
       "reports": "{count, plural, one {# denúncia aberta} other {# denúncias abertas}}",
       "notes": "Notas de quem denunciou",
       "reason": "Motivo",
       "hiddenBecause": "Ocultado por: {reason}",
       "hide": "Ocultar",
-      "dismiss": "Manter o comentário",
+      "dismissKind": {
+        "comments": "Manter o comentário",
+        "debates": "Manter o debate",
+        "groups": "Manter o grupo"
+      },
       "restore": "Restaurar",
       "suspend": "Suspender a conta",
       "suspendReason": "Motivo da suspensão (fica na auditoria)",
@@ -739,8 +752,20 @@
         "suspend": "Conta suspensa. O acesso foi bloqueado.",
         "reactivate": "Conta reativada."
       },
+      "doneKind": {
+        "debates": {
+          "hide": "Debate ocultado. Quem o abriu foi avisado.",
+          "dismiss": "Debate mantido; denúncias arquivadas.",
+          "restore": "Debate restaurado."
+        },
+        "groups": {
+          "hide": "Grupo ocultado. Quem o criou foi avisado.",
+          "dismiss": "Grupo mantido; denúncias arquivadas.",
+          "restore": "Grupo restaurado."
+        }
+      },
       "errors": {
-        "notFound": "Este comentário ou conta já não existe.",
+        "notFound": "Este conteúdo ou conta já não existe.",
         "conflict": "Já foi decidido entretanto. A lista foi atualizada.",
         "forbidden": "A sua conta não tem permissão para esta ação.",
         "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
@@ -1259,7 +1284,7 @@
       "tooLong": "O comentário pode ter no máximo {max} caracteres.",
       "rateLimited": "Está a comentar muito depressa. Aguarde um minuto.",
       "unavailable": "Não foi possível concluir. Tente novamente.",
-      "own": "Não pode denunciar o seu próprio comentário.",
+      "own": "Não pode denunciar o que é seu.",
       "category": "Escolha um motivo."
     }
   },
@@ -1458,5 +1483,115 @@
     "offlineDesktop": "Sem ligação: as respostas não foram enviadas. Tente de novo quando a rede voltar.",
     "requiredMissing": "Responda às perguntas assinaladas antes de enviar.",
     "scaleLabel": "{value} de 5"
+  },
+  "agora": {
+    "intro": "Espaço aberto para debater ideias e organizar-se em grupos. Qualquer pessoa com conta pode abrir um debate e qualquer membro pode criar um grupo, sobre qualquer tema.",
+    "rules": "A Ágora é pública e moderada por pessoas. Siga as <rules>regras de participação</rules>.",
+    "openDebate": "Abrir um debate",
+    "createGroup": "Criar um grupo",
+    "hub": {
+      "debates": "Debates com atividade",
+      "allDebates": "Ver todos os debates",
+      "groups": "Grupos",
+      "allGroups": "Ver os grupos",
+      "more": "Sondagens e consultas"
+    },
+    "debates": {
+      "title": "Debates",
+      "intro": "Debates abertos por quem participa na Ágora. Comente, apoie e siga os que lhe interessam.",
+      "sort": {
+        "label": "Ordenar os debates",
+        "active": "Com atividade",
+        "recent": "Mais recentes"
+      },
+      "empty": "Ainda não há debates. Abra o primeiro.",
+      "emptyGroup": "Este grupo ainda não tem debates.",
+      "error": "Não foi possível carregar os debates. Tente novamente.",
+      "by": "Por {name}",
+      "inGroup": "Grupo: {name}",
+      "started": "Aberto a {date}",
+      "lastActivity": "Última atividade a {date}",
+      "comments": "{count, plural, =0 {Sem comentários} one {# comentário} other {# comentários}}",
+      "supports": "{count, plural, =0 {Sem apoios} one {# apoio} other {# apoios}}",
+      "followers": "{count, plural, =0 {Sem seguidores} one {# pessoa segue} other {# pessoas seguem}}",
+      "deleted": "Este debate foi apagado por quem o abriu.",
+      "hidden": "Este debate foi ocultado pela moderação.",
+      "hiddenReason": "Motivo: {reason}.",
+      "created": "Debate publicado. Passou a segui-lo: recebe um aviso de cada comentário novo.",
+      "removed": "O debate foi apagado."
+    },
+    "debate": {
+      "endorse": "Apoiar",
+      "endorsed": "Apoiado",
+      "follow": "Seguir",
+      "following": "A seguir",
+      "followNote": "Quem segue recebe um aviso de cada comentário novo. Só as contagens são públicas.",
+      "signInToAct": "Entre na sua conta para participar.",
+      "error": "Não foi possível concluir. Tente de novo.",
+      "report": "Denunciar o debate",
+      "reportTitle": "Porque denuncia este debate?",
+      "delete": "Apagar o debate",
+      "deleteConfirm": "Apagar este debate? O texto deixa de aparecer e já não se pode comentar.",
+      "deleteYes": "Sim, apagar",
+      "deleting": "A apagar…"
+    },
+    "form": {
+      "title": "Abrir um debate",
+      "intro": "Faça uma pergunta ou proponha um tema. Escreva em texto simples, com clareza e respeito.",
+      "debateTitle": "Título",
+      "debateTitleHint": "Entre 3 e {max} caracteres.",
+      "body": "Texto",
+      "bodyHint": "Até {max} caracteres. Explique o tema e o que gostaria de discutir.",
+      "inGroup": "O debate vai ser publicado no grupo {name}.",
+      "notMemberOfGroup": "Para abrir um debate no grupo {name}, <link>entre primeiro no grupo</link>.",
+      "submit": "Publicar o debate",
+      "pending": "A publicar…",
+      "createGroupTitle": "Criar um grupo",
+      "createGroupIntro": "Um grupo junta pessoas à volta de um tema. Pode ser sobre qualquer assunto, dentro das regras de participação.",
+      "groupName": "Nome do grupo",
+      "groupNameHint": "Entre 3 e {max} caracteres.",
+      "description": "Descrição",
+      "descriptionHint": "Até {max} caracteres. Diga de que trata o grupo e a quem pode interessar.",
+      "createSubmit": "Criar o grupo",
+      "createPending": "A criar…"
+    },
+    "groups": {
+      "title": "Grupos",
+      "intro": "Grupos sobre qualquer tema, criados por membros. Qualquer pessoa com conta pode entrar e sair.",
+      "empty": "Ainda não há grupos.",
+      "error": "Não foi possível carregar os grupos. Tente novamente.",
+      "members": "{count, plural, one {# participante} other {# participantes}}",
+      "debates": "{count, plural, =0 {Sem debates} one {# debate} other {# debates}}",
+      "createdBy": "Criado por {name}",
+      "createdOn": "a {date}",
+      "youAreIn": "Faz parte",
+      "joined": "Faz parte deste grupo.",
+      "owner": "Criou este grupo e faz parte dele.",
+      "join": "Entrar no grupo",
+      "leave": "Sair do grupo",
+      "saving": "A guardar…",
+      "signInToJoin": "<link>Entre na sua conta</link> para entrar no grupo e abrir debates nele.",
+      "membersOnly": "Só os membros criam grupos. <link>Saiba como ser membro</link>.",
+      "openDebateHere": "Abrir um debate neste grupo",
+      "groupDebates": "Debates do grupo",
+      "report": "Denunciar o grupo",
+      "reportTitle": "Porque denuncia este grupo?",
+      "created": "Grupo criado. Já faz parte dele e pode abrir o primeiro debate."
+    },
+    "errors": {
+      "titleShort": "O título precisa de pelo menos 3 caracteres.",
+      "titleLong": "O título pode ter no máximo {max} caracteres.",
+      "bodyEmpty": "Escreva o texto do debate.",
+      "bodyLong": "O texto pode ter no máximo {max} caracteres.",
+      "nameShort": "O nome precisa de pelo menos 3 caracteres.",
+      "nameLong": "O nome pode ter no máximo {max} caracteres.",
+      "descriptionEmpty": "Escreva uma descrição.",
+      "descriptionLong": "A descrição pode ter no máximo {max} caracteres.",
+      "notMember": "Só quem faz parte do grupo pode abrir debates nele.",
+      "membersOnly": "Só os membros podem criar grupos.",
+      "forbidden": "A sua conta não pode fazer isto.",
+      "rateLimited": "Atingiu o limite de hoje. Tente de novo amanhã.",
+      "unavailable": "Não foi possível concluir. Tente novamente."
+    }
   }
 }

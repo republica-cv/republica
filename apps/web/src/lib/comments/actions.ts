@@ -15,9 +15,9 @@ import { authedApi } from '../auth/server';
 import { config } from '../config';
 
 /**
- * Comentários na web (entrega 2.4). A página da proposta está em cache (ISR): a lista
- * pede-se aqui, sem cache, com a sessão quando existe (para marcar os meus). Os erros
- * voltam como chaves de `comments.errors.*`.
+ * Comentários na web (entrega 2.4; debates da Ágora, 2.8). A página da proposta está em
+ * cache (ISR): a lista pede-se aqui, sem cache, com a sessão quando existe (para marcar os
+ * meus). Os erros voltam como chaves de `comments.errors.*`.
  */
 
 export type CommentsPage =
@@ -35,7 +35,11 @@ const errorKey = (e: unknown): string => {
   return 'unavailable';
 };
 
-export async function listCommentsAction(slug: unknown, cursor?: unknown): Promise<CommentsPage> {
+export async function listCommentsAction(
+  slug: unknown,
+  cursor?: unknown,
+  kind: unknown = 'proposal',
+): Promise<CommentsPage> {
   const s = slugSchema.safeParse(slug);
   if (!s.success) return { ok: false };
   const c = typeof cursor === 'string' && cursor.length < 300 ? cursor : undefined;
@@ -44,7 +48,12 @@ export async function listCommentsAction(slug: unknown, cursor?: unknown): Promi
     const api = signedIn
       ? await authedApi('pt-PT')
       : createApiClient({ baseUrl: config.apiUrl, requestInit: { cache: 'no-store' } });
-    const page = await api.proposals.comments(s.data, { ...(c && { cursor: c }) });
+    const query = { ...(c && { cursor: c }) };
+    // Debates da Ágora (2.8) ou propostas.
+    const page =
+      kind === 'debate'
+        ? await api.debates.comments(s.data, query)
+        : await api.proposals.comments(s.data, query);
     return { ok: true, signedIn, ...page };
   } catch {
     return { ok: false };
@@ -72,7 +81,8 @@ export async function deleteCommentAction(id: unknown): Promise<CommentResult<nu
   }
 }
 
-export async function reportCommentAction(input: unknown): Promise<CommentResult<null>> {
+/** Denunciar um comentário, um debate ou um grupo (2.8). */
+export async function reportAction(input: unknown): Promise<CommentResult<null>> {
   const parsed = createReportSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: 'category' };
   try {
