@@ -439,7 +439,8 @@
       "members": "Members",
       "moderation": "Moderation",
       "polls": "Polls",
-      "consultations": "Consultations"
+      "consultations": "Consultations",
+      "events": "Events"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -614,7 +615,13 @@
         "optionsRepeated": "Some options are repeated.",
         "tooManyChoices": "Cannot be greater than the number of options.",
         "consultationOptions": "Enter 2 to 10 different options, one per line (choice questions only).",
-        "noQuestions": "Write at least one question."
+        "noQuestions": "Write at least one question.",
+        "endsAfterStart": "The event must end after it starts.",
+        "eventTooLong": "An event lasts at most 14 days.",
+        "venueRequired": "Give the venue (in person or in person and online).",
+        "registrationAfterEnd": "Registrations close before the event ends.",
+        "belowRegistered": "More people are registered than these places.",
+        "timeZone": "Choose a time zone from the list."
       },
       "files": {
         "title": "Files (PDF)",
@@ -927,6 +934,114 @@
         "average": "Average",
         "comments": "Comments",
         "comment": "Comment"
+      }
+    },
+    "events": {
+      "title": "Events",
+      "intro": "The movement’s agenda. Only the team creates events; registrations happen on the site and in the apps.",
+      "new": "New event",
+      "filter": "Event status",
+      "filters": {
+        "all": "All",
+        "draft": "Drafts",
+        "published": "Published",
+        "cancelled": "Cancelled"
+      },
+      "empty": "There are no events in this status.",
+      "error": "Could not load the events. Please try again.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "cancelled": "Cancelled"
+      },
+      "audience": {
+        "everyone": "All accounts",
+        "members": "Members only"
+      },
+      "format": {
+        "in_person": "In person",
+        "online": "Online",
+        "hybrid": "In person and online"
+      },
+      "timeZones": {
+        "Atlantic/Cape_Verde": "Cape Verde (UTC−1)",
+        "Europe/Lisbon": "Portugal (Lisbon)",
+        "America/New_York": "United States (Boston, New York)",
+        "Europe/Paris": "France (Paris)",
+        "Europe/Amsterdam": "Netherlands (Rotterdam)",
+        "Europe/Luxembourg": "Luxembourg",
+        "Europe/Rome": "Italy (Rome)",
+        "Europe/Madrid": "Spain (Madrid)",
+        "Europe/London": "United Kingdom (London)",
+        "America/Sao_Paulo": "Brazil (São Paulo)",
+        "Africa/Dakar": "Senegal (Dakar)",
+        "Africa/Luanda": "Angola (Luanda)"
+      },
+      "sections": {
+        "event": "Event",
+        "when": "When",
+        "whenHint": "In the event’s local time (the chosen time zone).",
+        "where": "Where",
+        "whereHint": "The event’s public venue; never people’s addresses.",
+        "registration": "Registrations"
+      },
+      "fields": {
+        "title": "Title",
+        "summary": "Summary (optional)",
+        "summaryHint": "One sentence for the agenda list.",
+        "description": "Description (optional)",
+        "timeZone": "Time zone",
+        "format": "Format",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "venue": "Venue",
+        "venueHint": "Required for in-person or in-person and online events.",
+        "address": "Venue address (optional)",
+        "municipality": "Municipality (optional)",
+        "noMunicipality": "—",
+        "streamUrl": "Live stream (optional)",
+        "streamUrlHint": "An https link.",
+        "audience": "Who can register",
+        "capacity": "Places (optional)",
+        "capacityHint": "Empty: no limit.",
+        "registrationClosesAt": "Registrations until (optional)",
+        "registrationClosesAtHint": "Empty: until the event starts."
+      },
+      "create": "Create draft",
+      "creating": "Creating…",
+      "save": "Save",
+      "saving": "Saving…",
+      "publish": "Publish on the agenda",
+      "publishHint": "It becomes visible on the agenda and registrations open. Only events that have not started yet.",
+      "delete": "Delete draft",
+      "cancel": "Cancel the event",
+      "cancelHint": "It stays on the agenda with the reason, registrations close and registrants are notified.",
+      "cancelReason": "Reason (shown on the event and in the notice)",
+      "cancelConfirm": "Cancel the event",
+      "cancelledTitle": "Event cancelled",
+      "cancelledOn": "Cancelled on {date}",
+      "registered": "{count, plural, =0 {No registrations} one {# registration} other {# registrations}}",
+      "registeredOf": "{count} of {capacity} places taken",
+      "viewOnSite": "See on the site’s agenda",
+      "attendees": "Registrations",
+      "attendeesHint": "Only the public name and the time. Viewing the list is recorded in the audit log.",
+      "showAttendees": "See who registered",
+      "noAttendees": "Nobody has registered yet.",
+      "noName": "No display name",
+      "done": {
+        "created": "Draft created. You can keep editing.",
+        "saved": "Changes saved. If you changed the time or place of a published event, registrants were notified.",
+        "published": "Event published on the agenda.",
+        "cancelled": "Event cancelled. Registrants were notified.",
+        "deleted": "Draft deleted."
+      },
+      "errors": {
+        "past": "Only events that have not started can be published. Change the start time.",
+        "already_published": "This event has already been published.",
+        "cancelled": "This event was cancelled: it can no longer be edited.",
+        "locked": "A published event cannot be deleted: cancel it.",
+        "draft": "A draft cannot be cancelled: delete it.",
+        "reasonRequired": "Give the reason for cancelling (at least 3 characters)."
       }
     }
   },
@@ -1614,5 +1729,73 @@
       "unavailable": "Could not complete. Please try again."
     },
     "signIn": "Sign in"
+  },
+  "agenda": {
+    "title": "Agenda",
+    "intro": "Meetings, conversations and activities of REPÚBLICA. Register and add them to your calendar.",
+    "tabs": {
+      "label": "Events",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "There are no events scheduled. Come back soon.",
+      "past": "There are no past events yet."
+    },
+    "error": "Could not load the agenda. Please try again.",
+    "format": {
+      "in_person": "In person",
+      "online": "Online",
+      "hybrid": "In person and online"
+    },
+    "membersOnly": "Members only",
+    "cancelled": "Cancelled",
+    "full": "Full",
+    "registered": "Registered",
+    "spots": "{count, plural, =0 {No places left} one {# place left} other {# places left}}",
+    "registeredCount": "{count, plural, =0 {No registrations yet} one {# person registered} other {# people registered}}",
+    "viewAll": "See the agenda",
+    "facts": {
+      "title": "Details",
+      "when": "When",
+      "where": "Where",
+      "format": "Format",
+      "stream": "Live stream",
+      "streamLink": "Open the live stream",
+      "places": "Places",
+      "unlimited": "No limit",
+      "registrationUntil": "Registrations until",
+      "audience": "Who can register",
+      "everyone": "Anyone with an account",
+      "members": "Members only"
+    },
+    "registration": {
+      "title": "Registration",
+      "signIn": "<link>Sign in</link> to register.",
+      "register": "Register",
+      "registering": "Registering…",
+      "youAreIn": "You are registered for this event.",
+      "unregister": "Cancel my registration",
+      "unregistering": "Cancelling…",
+      "membersOnly": "This event is for members only. <link>Find out how to become a member</link>.",
+      "full": "There are no places left.",
+      "closed": "Registrations have closed.",
+      "ended": "This event has already taken place.",
+      "cancelledTitle": "This event was cancelled.",
+      "cancelledReason": "Reason: {reason}",
+      "addToCalendar": "Add to calendar",
+      "addToCalendarHint": "An .ics file with reminders the day before and one hour before.",
+      "done": "You are registered. See you there!",
+      "removed": "Your registration was cancelled.",
+      "privacy": "Only the number of registrations is public. The team sees your display name to organise the event."
+    },
+    "errors": {
+      "full": "It has filled up in the meantime.",
+      "closed": "Registrations have already closed.",
+      "ended": "This event has already taken place.",
+      "cancelled": "This event was cancelled.",
+      "members_only": "This event is for members only.",
+      "unavailable": "Could not complete. Please try again."
+    }
   }
 }

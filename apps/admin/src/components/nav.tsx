@@ -2,6 +2,7 @@
 
 import { cn } from '@republica/ui';
 import {
+  CalendarDays,
   ClipboardList,
   FileText,
   FolderOpen,
@@ -33,6 +34,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'moderation', href: '/moderacao', icon: ShieldAlert },
   { key: 'polls', href: '/sondagens', icon: Vote },
   { key: 'consultations', href: '/consultas', icon: ClipboardList },
+  { key: 'events', href: '/eventos', icon: CalendarDays },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

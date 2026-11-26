@@ -1,15 +1,45 @@
-import { Button, EmptyState } from '@republica/ui';
+import { Button, EmptyState, ErrorState } from '@republica/ui';
+import type { AgendaEvent } from '@republica/validation';
 import { ArrowRight, BarChart3, CalendarDays, MessagesSquare } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+import { EventItem } from '@/components/agenda/items';
 import { Link } from '@/i18n/navigation';
+import type { Loaded } from '@/lib/api';
 import { SectionCard } from './section-card';
 
-/** Agenda: os eventos chegam na Fase 2. Estado vazio honesto, sem eventos inventados. */
-export async function AgendaTeaser() {
+/**
+ * Agenda: os próximos eventos (2.9, com a flag `events`); sem a flag, um estado vazio
+ * honesto, sem eventos inventados.
+ */
+export async function AgendaTeaser({ events }: { events: Loaded<AgendaEvent[]> | null }) {
   const t = await getTranslations('home.agenda');
+  const tAgenda = await getTranslations('agenda');
+  if (!events) {
+    return (
+      <SectionCard id="agenda-titulo" title={t('title')}>
+        <EmptyState icon={CalendarDays} message={t('empty')} />
+      </SectionCard>
+    );
+  }
   return (
-    <SectionCard id="agenda-titulo" title={t('title')}>
-      <EmptyState icon={CalendarDays} message={t('empty')} />
+    <SectionCard
+      id="agenda-titulo"
+      title={t('title')}
+      seeAll={{ href: '/agenda', label: tAgenda('viewAll') }}
+    >
+      {!events.ok ? (
+        <ErrorState message={tAgenda('error')} />
+      ) : events.data.length === 0 ? (
+        <EmptyState icon={CalendarDays} message={tAgenda('empty.upcoming')} />
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {events.data.map((event) => (
+            <li key={event.id}>
+              <EventItem event={event} />
+            </li>
+          ))}
+        </ul>
+      )}
     </SectionCard>
   );
 }

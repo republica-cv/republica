@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DebateItem } from '@/components/agora/items';
-import { ListTabs } from '@/components/agora/tabs';
+import { ListTabs } from '@/components/content/tabs';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { CursorPagination } from '@/components/content/pagination';
 import { Link } from '@/i18n/navigation';
