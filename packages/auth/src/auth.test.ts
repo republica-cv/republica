@@ -45,6 +45,7 @@ describe('catálogo', () => {
           'poll:answer',
           'consultation:answer',
           'debate:create',
+          'event:register',
         ]),
       );
     }
@@ -55,7 +56,7 @@ describe('catálogo', () => {
     expect(ROLE_PERMISSIONS.USER).not.toContain('group:create');
   });
 
-  it.each(['poll:manage', 'consultation:manage'] as const)(
+  it.each(['poll:manage', 'consultation:manage', 'event:manage'] as const)(
     'só a administração e os editores têm %s',
     (permission) => {
       const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes(permission));

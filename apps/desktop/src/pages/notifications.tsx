@@ -39,6 +39,8 @@ function useNotificationText() {
       proposal: n.data.proposalTitle ?? n.data.debateTitle ?? '',
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
+      event: n.data.eventTitle ?? '',
+      note: n.data.note ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });
 }
@@ -90,6 +92,9 @@ function Notifications() {
       void navigate({ to: '/debates/$slug', params: { slug: n.data.debateSlug } });
     } else if (n.data.groupSlug) {
       void navigate({ to: '/grupos/$slug', params: { slug: n.data.groupSlug } });
+    } else if (n.data.eventSlug) {
+      // Agenda (2.9): no site, até a app ter a sua página.
+      void openExternal(`${config.webUrl}/agenda/${n.data.eventSlug}`);
     } else if (n.type.startsWith('membership.')) {
       void openExternal(`${config.webUrl}/participar/membro`);
     } else if (n.type.startsWith('account.')) {

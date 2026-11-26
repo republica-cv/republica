@@ -39,6 +39,7 @@ import { notificationRoutes } from './routes/v1/notifications.ts';
 import { pollRoutes } from './routes/v1/polls.ts';
 import { consultationRoutes } from './routes/v1/consultations.ts';
 import { agoraRoutes } from './routes/v1/agora.ts';
+import { eventRoutes } from './routes/v1/events.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -222,6 +223,13 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(pollRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(consultationRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(agoraRoutes, { prefix: '/api/v1', db, notifier, isDemo });
+  await app.register(eventRoutes, {
+    prefix: '/api/v1',
+    db,
+    notifier,
+    isDemo,
+    publicWebUrl: config.publicWebUrl,
+  });
   await app.register(cmsDocumentRoutes, {
     prefix: '/api/v1',
     db,

@@ -6,6 +6,7 @@ export function notificationHref(n: Notification): string {
   if (n.type.startsWith('account.')) return '/perfil';
   if (n.data.debateSlug) return `/agora/debates/${encodeURIComponent(n.data.debateSlug)}`;
   if (n.data.groupSlug) return `/agora/grupos/${encodeURIComponent(n.data.groupSlug)}`;
+  if (n.data.eventSlug) return `/agenda/${encodeURIComponent(n.data.eventSlug)}`;
   return n.data.proposalSlug
     ? `/propostas/${encodeURIComponent(n.data.proposalSlug)}`
     : '/notificacoes';

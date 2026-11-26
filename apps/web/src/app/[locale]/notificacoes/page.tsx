@@ -51,6 +51,8 @@ export default async function NotificationsPage({
       proposal: n.data.proposalTitle ?? n.data.debateTitle ?? '',
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
+      event: n.data.eventTitle ?? '',
+      note: n.data.note ?? '',
       reason: n.data.reason && tReasons.has(n.data.reason) ? tReasons(n.data.reason) : '',
     });
   const hasUnread = page.ok && page.data.data.some((n) => !n.readAt);

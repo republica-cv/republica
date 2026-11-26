@@ -62,6 +62,17 @@ import {
   groupSchema,
   groupModerationItemSchema,
   groupModerationPageSchema,
+  adminEventPageSchema,
+  adminEventSchema,
+  eventAttendeePageSchema,
+  eventPageSchema,
+  eventRegistrationSchema,
+  eventSchema,
+  type EventCancel,
+  type EventCreate,
+  type EventListQuery,
+  type EventStatus,
+  type EventUpdate,
   type DebateCreate,
   type DebateListQuery,
   type GroupCreate,
@@ -263,6 +274,15 @@ export function createApiClient(options: ApiClientOptions) {
       get: (slug: string) => request(groupSchema, `/groups/${encodeURIComponent(slug)}`),
     },
 
+    /** Agenda (2.9): eventos publicados e cancelados; com sessão, se estou inscrito. */
+    events: {
+      list: (q: Partial<EventListQuery> = {}) =>
+        request(eventPageSchema, '/events', {
+          query: { when: q.when, municipality: q.municipality, limit: q.limit, cursor: q.cursor },
+        }),
+      get: (slug: string) => request(eventSchema, `/events/${encodeURIComponent(slug)}`),
+    },
+
     posts: {
       list: (query: Partial<PostListQuery> = {}) =>
         request(pageSchema(postSummarySchema), '/posts', { query: withLocale(query) }),
@@ -461,6 +481,21 @@ export function createApiClient(options: ApiClientOptions) {
             method: 'DELETE',
           }),
       },
+      /** Agenda (2.9): os meus eventos, inscrever-me e cancelar a inscrição. */
+      events: {
+        list: (q: { when?: 'upcoming' | 'past'; cursor?: string; limit?: number } = {}) =>
+          request(eventPageSchema, '/me/events', {
+            query: { when: q.when, limit: q.limit, cursor: q.cursor },
+          }),
+        register: (id: string) =>
+          request(eventRegistrationSchema, `/me/events/${encodeURIComponent(id)}/registration`, {
+            method: 'PUT',
+          }),
+        unregister: (id: string) =>
+          request(eventRegistrationSchema, `/me/events/${encodeURIComponent(id)}/registration`, {
+            method: 'DELETE',
+          }),
+      },
       groups: {
         create: (body: GroupCreate) => request(groupSchema, '/me/groups', { method: 'POST', body }),
         join: (id: string) =>
@@ -565,6 +600,36 @@ export function createApiClient(options: ApiClientOptions) {
             `/admin/moderation/comments/${encodeURIComponent(id)}/dismiss`,
             { method: 'POST' },
           ),
+      },
+      /** Agenda (2.9): eventos da equipa (event:manage). */
+      events: {
+        list: (q: { status?: EventStatus; cursor?: string; limit?: number } = {}) =>
+          request(adminEventPageSchema, '/admin/events', {
+            query: { status: q.status, limit: q.limit, cursor: q.cursor },
+          }),
+        get: (id: string) => request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}`),
+        create: (body: EventCreate) =>
+          request(adminEventSchema, '/admin/events', { method: 'POST', body }),
+        update: (id: string, body: EventUpdate) =>
+          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        publish: (id: string) =>
+          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}/publish`, {
+            method: 'POST',
+          }),
+        cancel: (id: string, body: EventCancel) =>
+          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}/cancel`, {
+            method: 'POST',
+            body,
+          }),
+        remove: (id: string) =>
+          request(z.null(), `/admin/events/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        attendees: (id: string, q: { cursor?: string; limit?: number } = {}) =>
+          request(eventAttendeePageSchema, `/admin/events/${encodeURIComponent(id)}/attendees`, {
+            query: { limit: q.limit, cursor: q.cursor },
+          }),
       },
       /** Moderação da Ágora (2.8): debates e grupos (comment:moderate). */
       agora: {
@@ -709,6 +774,14 @@ export function documentFileUrl(
 ): string {
   const q = locale ? `?locale=${encodeURIComponent(locale)}` : '';
   return `${baseUrl.replace(/\/$/, '')}/api/v1/documents/${encodeURIComponent(slug)}/versions/${version}/file${q}`;
+}
+
+/**
+ * Endereço público do ficheiro de calendário (.ics) de um evento, com lembretes: abre-se
+ * diretamente ("adicionar ao calendário").
+ */
+export function eventCalendarUrl(baseUrl: string, slug: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/events/${encodeURIComponent(slug)}/calendar.ics`;
 }
 
 /** Filtros das listas do CMS. */

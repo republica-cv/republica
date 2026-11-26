@@ -179,6 +179,8 @@ model User {
   groupMemberships           GroupMember[]
   debates                    Debate[]                    @relation("DebateAuthor")
   follows                    Follow[]
+  eventsAuthored             Event[]                     @relation("EventAuthor")
+  eventRegistrations         EventRegistration[]
 
   @@map("users")
 }
@@ -375,6 +377,7 @@ model Municipality {
   userRoles     UserRole[]
   memberships   Membership[]
   consultations Consultation[]
+  events        Event[]
 
   @@index([regionId])
   @@map("municipalities")
@@ -872,6 +875,8 @@ enum NotificationCategory {
   security
   /// O que acontece no que a pessoa segue (2.8).
   following
+  /// Eventos em que a pessoa se inscreveu: alterações e cancelamentos (2.9).
+  events
 
   @@map("notification_category")
 }
@@ -1260,4 +1265,83 @@ model Follow {
   @@unique([userId, debateId])
   @@index([debateId])
   @@map("follows")
+}
+
+// ───────────────────── Eventos e agenda (entrega 2.9) ─────────────────────
+
+enum EventStatus {
+  /// Em preparação: só quem gere vê; edita-se e apaga-se.
+  draft
+  /// Na agenda pública.
+  published
+  /// Cancelado depois de publicado: continua visível com o aviso (para quem se inscreveu).
+  cancelled
+
+  @@map("event_status")
+}
+
+enum EventFormat {
+  in_person
+  online
+  hybrid
+
+  @@map("event_format")
+}
+
+/// Evento da agenda (2.9): criado pela equipa no painel. Inscrição por conta, com
+/// capacidade opcional e público escolhido por evento (qualquer conta ou só membros).
+/// O local é público (sala, morada do espaço); nunca a localização de pessoas.
+model Event {
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                 String       @unique @db.VarChar(120)
+  title                String       @db.VarChar(200)
+  summary              String?      @db.VarChar(300)
+  description          String?      @db.VarChar(8000)
+  format               EventFormat  @default(in_person)
+  startsAt             DateTime     @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime     @map("ends_at") @db.Timestamptz(3)
+  /// Fuso horário do evento (IANA): as horas mostram-se na hora local do evento.
+  timeZone             String       @default("Atlantic/Cape_Verde") @map("time_zone") @db.VarChar(60)
+  venue                String?      @db.VarChar(200)
+  address              String?      @db.VarChar(300)
+  municipalityId       String?      @map("municipality_id") @db.Uuid
+  /// Transmissão (só https).
+  streamUrl            String?      @map("stream_url") @db.VarChar(500)
+  /// Lugares; null: sem limite.
+  capacity             Int?
+  audience             PollAudience @default(everyone)
+  /// Inscrições até esta hora; null: até ao início.
+  registrationClosesAt DateTime?    @map("registration_closes_at") @db.Timestamptz(3)
+  status               EventStatus  @default(draft)
+  cancelReason         String?      @map("cancel_reason") @db.VarChar(500)
+  authorId             String?      @map("author_id") @db.Uuid
+  isDemo               Boolean      @default(false) @map("is_demo")
+  publishedAt          DateTime?    @map("published_at") @db.Timestamptz(3)
+  cancelledAt          DateTime?    @map("cancelled_at") @db.Timestamptz(3)
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  municipality  Municipality?       @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+  author        User?               @relation("EventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  registrations EventRegistration[]
+
+  @@index([status, startsAt])
+  @@index([status, updatedAt])
+  @@index([municipalityId])
+  @@index([authorId])
+  @@map("events")
+}
+
+/// Inscrição de uma conta num evento. Cancelar a inscrição apaga a linha.
+model EventRegistration {
+  eventId   String   @map("event_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, createdAt])
+  @@map("event_registrations")
 }

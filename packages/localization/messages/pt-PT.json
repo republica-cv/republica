@@ -1080,6 +1080,16 @@
             "subject": "Um grupo seu foi restaurado",
             "body": "O seu grupo «{group}» voltou a estar visível."
           }
+        },
+        "event": {
+          "updated": {
+            "subject": "Um evento em que se inscreveu mudou",
+            "body": "A hora ou o local do evento «{event}» mudou. Veja os detalhes atualizados."
+          },
+          "cancelled": {
+            "subject": "Um evento em que se inscreveu foi cancelado",
+            "body": "O evento «{event}» foi cancelado. Motivo: {note}"
+          }
         }
       },
       "aDebate": "um debate da Ágora"
@@ -1322,6 +1332,10 @@
       "group": {
         "hidden": "O seu grupo «{group}» foi ocultado pela moderação. Motivo: {reason}.",
         "restored": "O seu grupo «{group}» voltou a estar visível."
+      },
+      "event": {
+        "updated": "A hora ou o local do evento «{event}», em que se inscreveu, mudou. Confirme os detalhes.",
+        "cancelled": "O evento «{event}», em que se inscreveu, foi cancelado. Motivo: {note}"
       }
     },
     "categories": {
@@ -1344,6 +1358,10 @@
       "following": {
         "title": "Debates que sigo",
         "hint": "Comentários novos nos debates que segue."
+      },
+      "events": {
+        "title": "Eventos em que me inscrevi",
+        "hint": "Quando muda a hora ou o local, ou o evento é cancelado."
       }
     },
     "preferences": {

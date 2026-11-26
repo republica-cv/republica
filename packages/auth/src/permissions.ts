@@ -32,6 +32,8 @@ export const PERMISSIONS = {
   'debate:create': 'Abrir debates na Ágora',
   'group:create': 'Criar grupos na Ágora',
   'consultation:manage': 'Criar, publicar e fechar consultas e ver o relatório',
+  'event:register': 'Inscrever-se em eventos da agenda',
+  'event:manage': 'Criar, publicar, editar e cancelar eventos e ver as inscrições',
   'member:manage': 'Gerir adesões de membros',
   'volunteer:manage': 'Gerir voluntários e oportunidades',
   'territory:manage': 'Gerir núcleos locais e território',
@@ -57,13 +59,14 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 const SELF: Permission[] = ['self:read', 'self:update', 'self:sessions'];
 /**
  * Participação de qualquer conta: comentar e denunciar (2.4), responder a sondagens (2.6) e
- * a consultas (2.7), abrir debates na Ágora (2.8).
+ * a consultas (2.7), abrir debates na Ágora (2.8), inscrever-se em eventos (2.9).
  */
 const PARTICIPATION: Permission[] = [
   'comment:create',
   'poll:answer',
   'consultation:answer',
   'debate:create',
+  'event:register',
 ];
 const CONTENT_EDITORIAL: Permission[] = [
   'proposal:create',
@@ -79,6 +82,8 @@ const CONTENT_EDITORIAL: Permission[] = [
   'document:publish',
   'poll:manage',
   'consultation:manage',
+  // Eventos (2.9): só a equipa cria a agenda.
+  'event:manage',
 ];
 
 /**

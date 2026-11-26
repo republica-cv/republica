@@ -106,6 +106,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Agenda (2.9): fora de produção até haver eventos reais da equipa.
+  {
+    key: 'events',
+    description: 'Agenda: eventos e inscrições (2.9)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -291,6 +298,8 @@ async function seedDemo() {
   // Debates (com comentários, apoios e seguidores em cascata) e grupos DEMO.
   await db.debate.deleteMany({ where: { isDemo: true } });
   await db.group.deleteMany({ where: { isDemo: true } });
+  // Eventos DEMO (as inscrições vão em cascata).
+  await db.event.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
   await db.device.deleteMany({ where: { isDemo: true } });
@@ -743,12 +752,122 @@ async function seedDemoAgora() {
   }
 }
 
+/**
+ * Agenda DEMO (2.9): cinco eventos neutros da vida comunitária (sem posições políticas),
+ * criados pela equipa DEMO: quatro que vêm aí (presencial, online, híbrido só para membros
+ * e um cancelado) e um que já passou. Horas em Cabo Verde (UTC-1).
+ */
+async function seedDemoEvents() {
+  const day = 24 * 60 * 60 * 1000;
+  const hour = 60 * 60 * 1000;
+  // Meia-noite UTC de hoje + n dias + h horas UTC (18h em Cabo Verde = 19h UTC).
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const at = (days: number, utcHour: number) =>
+    new Date(today.getTime() + days * day + utcHour * hour);
+  const municipality = async (slug: string) =>
+    (await db.municipality.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  const editor = demoId(2);
+  const events = [
+    {
+      slug: 'demo-encontro-de-apresentacao-na-praia',
+      title: '[DEMO] Encontro de apresentação na Praia',
+      summary: '[DEMO] Conversa aberta para conhecer a plataforma e tirar dúvidas.',
+      description: `[DEMO] Apresentação da plataforma e conversa aberta. ${DEMO_NOTE}`,
+      format: 'in_person' as const,
+      startsAt: at(10, 19),
+      endsAt: at(10, 21),
+      venue: '[DEMO] Sala de reuniões comunitária',
+      address: '[DEMO] Morada fictícia, Praia',
+      municipalityId: await municipality('praia'),
+      capacity: 80,
+      audience: 'everyone' as const,
+      registrants: [demoId(4), demoId(5)],
+    },
+    {
+      slug: 'demo-conversa-online-com-a-diaspora',
+      title: '[DEMO] Conversa online com a diáspora',
+      summary: '[DEMO] Encontro por vídeo para quem vive fora de Cabo Verde.',
+      description: `[DEMO] A ligação da transmissão é publicada antes do evento. ${DEMO_NOTE}`,
+      format: 'online' as const,
+      startsAt: at(14, 20),
+      endsAt: at(14, 21),
+      venue: null,
+      address: null,
+      municipalityId: null,
+      capacity: null,
+      audience: 'everyone' as const,
+      registrants: [demoId(5)],
+    },
+    {
+      slug: 'demo-oficina-de-propostas-em-sao-vicente',
+      title: '[DEMO] Oficina de propostas em São Vicente',
+      summary: '[DEMO] Como escrever uma proposta clara, com exemplos práticos.',
+      description: `[DEMO] Oficina prática, presencial e com transmissão. ${DEMO_NOTE}`,
+      format: 'hybrid' as const,
+      startsAt: at(21, 15),
+      endsAt: at(21, 18),
+      venue: '[DEMO] Centro cultural',
+      address: '[DEMO] Morada fictícia, Mindelo',
+      municipalityId: await municipality('sao-vicente'),
+      capacity: 2,
+      audience: 'members' as const,
+      registrants: [demoId(4)],
+    },
+    {
+      slug: 'demo-limpeza-de-praia-comunitaria-no-sal',
+      title: '[DEMO] Limpeza de praia comunitária no Sal',
+      summary: '[DEMO] Manhã de voluntariado ambiental.',
+      description: `[DEMO] Atividade ao ar livre. ${DEMO_NOTE}`,
+      format: 'in_person' as const,
+      startsAt: at(28, 10),
+      endsAt: at(28, 13),
+      venue: '[DEMO] Ponto de encontro na praia',
+      address: null,
+      municipalityId: await municipality('sal'),
+      capacity: null,
+      audience: 'everyone' as const,
+      registrants: [] as string[],
+      cancelled: '[DEMO] Previsão de mau tempo; será marcada nova data.',
+    },
+    {
+      slug: 'demo-assembleia-aberta-de-outubro',
+      title: '[DEMO] Assembleia aberta de outubro',
+      summary: '[DEMO] Encontro já realizado (exemplo de evento passado).',
+      description: `[DEMO] Evento passado. ${DEMO_NOTE}`,
+      format: 'in_person' as const,
+      startsAt: at(-20, 19),
+      endsAt: at(-20, 21),
+      venue: '[DEMO] Sala de reuniões comunitária',
+      address: '[DEMO] Morada fictícia, Praia',
+      municipalityId: await municipality('praia'),
+      capacity: 50,
+      audience: 'everyone' as const,
+      registrants: [demoId(4), demoId(5)],
+    },
+  ];
+  for (const { registrants, cancelled, ...e } of events) {
+    await db.event.create({
+      data: {
+        ...e,
+        status: cancelled ? 'cancelled' : 'published',
+        publishedAt: new Date(e.startsAt.getTime() - 30 * day),
+        ...(cancelled && { cancelledAt: new Date(), cancelReason: cancelled }),
+        authorId: editor,
+        isDemo: true,
+        registrations: { create: registrants.map((userId) => ({ userId })) },
+      },
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
   await seedDemoPolls();
   await seedDemoConsultations();
   await seedDemoAgora();
+  await seedDemoEvents();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -762,6 +881,7 @@ async function main() {
     consultasDemo: await db.consultation.count({ where: { isDemo: true } }),
     debatesDemo: await db.debate.count({ where: { isDemo: true } }),
     gruposDemo: await db.group.count({ where: { isDemo: true } }),
+    eventosDemo: await db.event.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

@@ -26,6 +26,8 @@ export function useNotificationText() {
       proposal: n.data.proposalTitle ?? n.data.debateTitle ?? '',
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
+      event: n.data.eventTitle ?? '',
+      note: n.data.note ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });
 }
@@ -68,7 +70,10 @@ export function NotificationsCard() {
     // Ágora (2.8c): o debate e o grupo abrem na app.
     else if (n.data.debateSlug) router.push(debatePath(n.data.debateSlug));
     else if (n.data.groupSlug) router.push(groupPath(n.data.groupSlug));
-    else if (n.type.startsWith('membership.') && config.webUrl) {
+    // Agenda (2.9): no site, até a app ter o seu ecrã.
+    else if (n.data.eventSlug && config.webUrl) {
+      void Linking.openURL(`${config.webUrl}/agenda/${n.data.eventSlug}`);
+    } else if (n.type.startsWith('membership.') && config.webUrl) {
       void Linking.openURL(`${config.webUrl}/participar/membro`);
     }
   }
