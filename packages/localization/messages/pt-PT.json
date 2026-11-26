@@ -1031,8 +1031,33 @@
             "subject": "A sua conta foi reativada",
             "body": "Já pode voltar a entrar na REPÚBLICA."
           }
+        },
+        "debate": {
+          "comment": {
+            "subject": "Novidades num debate que segue",
+            "body": "Há um comentário novo num debate que segue na Ágora."
+          },
+          "hidden": {
+            "subject": "Um debate seu foi ocultado",
+            "body": "O seu debate «{debate}» foi ocultado pela moderação. Motivo: {reason}."
+          },
+          "restored": {
+            "subject": "Um debate seu foi restaurado",
+            "body": "O seu debate «{debate}» voltou a estar visível."
+          }
+        },
+        "group": {
+          "hidden": {
+            "subject": "Um grupo seu foi ocultado",
+            "body": "O seu grupo «{group}» foi ocultado pela moderação. Motivo: {reason}."
+          },
+          "restored": {
+            "subject": "Um grupo seu foi restaurado",
+            "body": "O seu grupo «{group}» voltou a estar visível."
+          }
         }
-      }
+      },
+      "aDebate": "um debate da Ágora"
     }
   },
   "legal": {
@@ -1263,6 +1288,15 @@
       "account": {
         "suspended": "A sua conta foi suspensa pela administração.",
         "reactivated": "A sua conta foi reativada."
+      },
+      "debate": {
+        "comment": "{name} comentou no debate «{debate}», que segue.",
+        "hidden": "O seu debate «{debate}» foi ocultado pela moderação. Motivo: {reason}.",
+        "restored": "O seu debate «{debate}» voltou a estar visível."
+      },
+      "group": {
+        "hidden": "O seu grupo «{group}» foi ocultado pela moderação. Motivo: {reason}.",
+        "restored": "O seu grupo «{group}» voltou a estar visível."
       }
     },
     "categories": {
@@ -1276,11 +1310,15 @@
       },
       "moderation": {
         "title": "Moderação",
-        "hint": "Quando um comentário seu é ocultado ou restaurado."
+        "hint": "Quando um comentário, debate ou grupo seu é ocultado ou restaurado."
       },
       "security": {
         "title": "Segurança da conta",
         "hint": "Alertas da sua conta. Não se podem desligar."
+      },
+      "following": {
+        "title": "Debates que sigo",
+        "hint": "Comentários novos nos debates que segue."
       }
     },
     "preferences": {

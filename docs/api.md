@@ -105,6 +105,33 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Ágora (entrega 2.8a)
+
+Debates, grupos e seguir. O espaço é **o mais livre e acessível possível** (decisão do fundador): qualquer conta abre debates (`debate:create`, até 5 por dia), qualquer membro cria grupos de qualquer tema (`group:create`, até 5 por dia) e qualquer conta entra e sai dos grupos. Texto simples. A moderação é humana e a posteriori (`comment:moderate`), como nos comentários.
+
+| Rota                                                                | Função                                                                                                                                                                       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /debates?sort=active\|recent&group=`                           | Debates visíveis (acesso `optional`): com atividade mais recente (último comentário) ou os mais novos; filtro pelo slug do grupo. Resumo com `commentCount` e `supportCount` |
+| `GET /debates/:slug`                                                | Um debate. Ocultado ou apagado: `body: null` com o estado (e o motivo, se ocultado), para a ligação não se perder. Com sessão, `me: { endorsed, following, mine }`           |
+| `GET /debates/:slug/comments`                                       | Comentários do debate (só visível), como nas propostas                                                                                                                       |
+| `POST /me/debates`                                                  | `{ title, body, groupId? }`. Num grupo, só quem é membro (`400 not_member`). Quem abre passa a seguir                                                                        |
+| `DELETE /me/debates/:id`                                            | Apagar um debate meu (o texto é apagado; sai das listas)                                                                                                                     |
+| `PUT\|DELETE /me/endorsements/debates/:id`                          | Apoiar ou retirar (só a contagem é pública)                                                                                                                                  |
+| `PUT\|DELETE /me/follows/debates/:id`                               | Seguir ou deixar de seguir (`{ following, followerCount }`)                                                                                                                  |
+| `GET /groups`, `GET /groups/:slug`                                  | Grupos visíveis, com `memberCount`, `debateCount` e, com sessão, `me: { member, role }`                                                                                      |
+| `POST /me/groups`                                                   | `{ name, description }`; quem cria fica como dono                                                                                                                            |
+| `PUT\|DELETE /me/groups/:id/membership`                             | Entrar ou sair (os debates que abri ficam)                                                                                                                                   |
+| `POST /me/comments`                                                 | Também `{ debateId, parentId?, body }` (uma proposta **ou** um debate)                                                                                                       |
+| `POST /me/reports`                                                  | Também `{ debateId }` ou `{ groupId }`; nunca o próprio (`400 own`)                                                                                                          |
+| `GET /admin/moderation/debates\|groups?view=reported\|hidden`       | Denunciados (contagem por categoria e notas, nunca quem denunciou) ou ocultados                                                                                              |
+| `POST /admin/moderation/debates\|groups/:id/hide\|restore\|dismiss` | Ocultar com motivo, restaurar ou manter; tudo em `audit_logs`                                                                                                                |
+
+- **Seguir:** um comentário novo num debate avisa quem o segue (categoria `following`, tipo `debate.comment`), exceto quem comentou e quem já recebe o aviso da resposta. Por defeito, só dentro da app.
+- **Moderação:** quem escreveu o debate ou criou o grupo é avisado (`debate.hidden`/`restored`, `group.hidden`/`restored`). Um debate ocultado já não recebe comentários.
+- **Emails:** os títulos de debates e os nomes de grupos são escritos por pessoas, por isso só entram no email quando são da própria pessoa.
+
+As apps mostram a Ágora só com a feature flag `agora` (ligada fora de produção).
+
 ## Consultas (entrega 2.7a)
 
 Nível 3 de voto ([voting.md](voting.md#sondagens-e-consultas)): questionário estruturado, de preferência sobre uma proposta, com **resultado indicativo, não vinculativo**. Os tipos de pergunta são escolha única, escolha múltipla (`maxChoices`), escala de 1 a 5 (com textos opcionais nos extremos) e comentário livre. Cada pergunta pode ser obrigatória ou não.

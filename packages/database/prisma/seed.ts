@@ -99,7 +99,13 @@ const slugify = (s: string) =>
 
 const FEATURE_FLAGS = [
   { key: 'pwa.install-prompt', description: 'Convite para instalar a PWA', enabled: true },
-  { key: 'agora', description: 'Ágora (Fase 2)', enabled: false },
+  // Ágora (2.8): fora de produção até haver regras de participação publicadas.
+  {
+    key: 'agora',
+    description: 'Ágora: debates e grupos (2.8)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -282,6 +288,9 @@ async function seedDemo() {
   await db.proposal.deleteMany({ where: { isDemo: true } });
   await db.poll.deleteMany({ where: { isDemo: true } }); // opções, participações e respostas em cascata
   await db.consultation.deleteMany({ where: { isDemo: true } }); // idem
+  // Debates (com comentários, apoios e seguidores em cascata) e grupos DEMO.
+  await db.debate.deleteMany({ where: { isDemo: true } });
+  await db.group.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
   await db.device.deleteMany({ where: { isDemo: true } });
@@ -631,11 +640,115 @@ async function seedDemoConsultations() {
   }
 }
 
+/**
+ * Ágora DEMO (2.8): dois grupos criados pelo membro DEMO e três debates sobre temas neutros
+ * da vida comunitária (sem posições políticas), com comentários, apoios e seguidores.
+ */
+async function seedDemoAgora() {
+  const hour = 60 * 60 * 1000;
+  const now = Date.now();
+  const member = demoId(4);
+  const user = demoId(5);
+  const groups = [
+    {
+      slug: 'demo-leitura-e-bibliotecas',
+      name: '[DEMO] Leitura e bibliotecas',
+      description: `[DEMO] Grupo para partilhar ideias sobre leitura e bibliotecas comunitárias. ${DEMO_NOTE}`,
+    },
+    {
+      slug: 'demo-desporto-no-bairro',
+      name: '[DEMO] Desporto no bairro',
+      description: `[DEMO] Grupo sobre atividades desportivas de proximidade. ${DEMO_NOTE}`,
+    },
+  ];
+  const groupIds: string[] = [];
+  for (const g of groups) {
+    const created = await db.group.create({
+      data: {
+        ...g,
+        creatorId: member,
+        isDemo: true,
+        members: {
+          create: [
+            { userId: member, role: 'owner' },
+            { userId: user, role: 'member' },
+          ],
+        },
+      },
+      select: { id: true },
+    });
+    groupIds.push(created.id);
+  }
+  const debates = [
+    {
+      slug: 'demo-reunioes-de-bairro-mais-participadas',
+      title: '[DEMO] Como tornar as reuniões de bairro mais participadas?',
+      body: `[DEMO] Que horários, formatos e lugares ajudam mais pessoas a participar? ${DEMO_NOTE}`,
+      authorId: user,
+      groupId: null,
+      hoursAgo: 2,
+      comments: [
+        {
+          authorId: member,
+          body: '[DEMO] Ao fim da tarde, com transmissão online para quem não pode ir.',
+        },
+        {
+          authorId: demoId(2),
+          body: '[DEMO] Um resumo escrito depois de cada reunião também ajuda.',
+        },
+      ],
+    },
+    {
+      slug: 'demo-bibliotecas-comunitarias',
+      title: '[DEMO] Ideias para bibliotecas comunitárias',
+      body: `[DEMO] Que tipo de livros e atividades gostaria de ver numa biblioteca do seu bairro? ${DEMO_NOTE}`,
+      authorId: member,
+      groupId: groupIds[0] ?? null,
+      hoursAgo: 26,
+      comments: [{ authorId: user, body: '[DEMO] Clubes de leitura para jovens, ao sábado.' }],
+    },
+    {
+      slug: 'demo-torneios-de-bairro',
+      title: '[DEMO] Torneios de bairro ao fim de semana',
+      body: `[DEMO] Que modalidades e horários fariam sentido para torneios locais? ${DEMO_NOTE}`,
+      authorId: member,
+      groupId: groupIds[1] ?? null,
+      hoursAgo: 72,
+      comments: [],
+    },
+  ];
+  for (const { comments, hoursAgo, ...debate } of debates) {
+    const at = new Date(now - hoursAgo * hour);
+    const created = await db.debate.create({
+      data: {
+        ...debate,
+        isDemo: true,
+        createdAt: at,
+        lastActivityAt: comments.length > 0 ? new Date(at.getTime() + hour) : at,
+        follows: { create: [{ userId: debate.authorId }] },
+        endorsements: { create: [{ userId: debate.authorId === member ? user : member }] },
+      },
+      select: { id: true },
+    });
+    for (const [i, c] of comments.entries()) {
+      await db.comment.create({
+        data: {
+          debateId: created.id,
+          ...c,
+          isDemo: true,
+          createdAt: new Date(at.getTime() + (i + 1) * 30 * 60 * 1000),
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
   await seedDemoPolls();
   await seedDemoConsultations();
+  await seedDemoAgora();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -647,6 +760,8 @@ async function main() {
     documentosDemo: await db.document.count({ where: { isDemo: true } }),
     sondagensDemo: await db.poll.count({ where: { isDemo: true } }),
     consultasDemo: await db.consultation.count({ where: { isDemo: true } }),
+    debatesDemo: await db.debate.count({ where: { isDemo: true } }),
+    gruposDemo: await db.group.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

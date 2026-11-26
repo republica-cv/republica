@@ -22,7 +22,9 @@ export function useNotificationText() {
   return (n: Notification) =>
     t(`types.${n.type}`, {
       name: n.data.actorName ?? t('someone'),
-      proposal: n.data.proposalTitle ?? '',
+      proposal: n.data.proposalTitle ?? n.data.debateTitle ?? '',
+      debate: n.data.debateTitle ?? '',
+      group: n.data.groupName ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });
 }
@@ -62,7 +64,11 @@ export function NotificationsCard() {
       void refresh();
     }
     if (n.data.proposalSlug) router.push(`/propostas/${n.data.proposalSlug}`);
-    else if (n.type.startsWith('membership.') && config.webUrl) {
+    else if (n.data.debateSlug && config.webUrl) {
+      void Linking.openURL(`${config.webUrl}/agora/debates/${n.data.debateSlug}`);
+    } else if (n.data.groupSlug && config.webUrl) {
+      void Linking.openURL(`${config.webUrl}/agora/grupos/${n.data.groupSlug}`);
+    } else if (n.type.startsWith('membership.') && config.webUrl) {
       void Linking.openURL(`${config.webUrl}/participar/membro`);
     }
   }

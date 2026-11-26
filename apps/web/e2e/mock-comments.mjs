@@ -46,6 +46,8 @@ function moderationItem(c, proposals) {
         status: suspended.has(c.authorId) ? 'suspended' : 'active',
       },
       proposal: proposal ? { slug: proposal.slug, title: proposal.title } : null,
+      // Debates da Ágora (2.8): os comentários simulados são só de propostas.
+      debate: null,
     },
     reports: { open: open.length, categories, notes: open.map((r) => r.note).filter(Boolean) },
   };

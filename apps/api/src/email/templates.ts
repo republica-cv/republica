@@ -96,8 +96,13 @@ export function notificationEmail(
   const text = (m.types[group] as Record<string, { subject: string; body: string }>)[name];
   if (!text) throw new Error(`Sem texto para a notificação ${type}`);
   const reasons = messages.comments.categories as Record<string, string>;
+  // O título de um debate e o nome de um grupo são escritos por pessoas: no email só
+  // entram quando são da própria pessoa (debate ou grupo seu ocultado ou restaurado).
+  const own = type.startsWith('debate.') || type.startsWith('group.');
   const params = {
-    proposal: data.proposalTitle ?? '',
+    proposal: data.proposalTitle ?? (data.debateSlug ? m.aDebate : ''),
+    debate: own && type !== 'debate.comment' ? (data.debateTitle ?? '') : '',
+    group: own ? (data.groupName ?? '') : '',
     reason: data.reason ? (reasons[data.reason] ?? data.reason) : '',
     note: data.note ?? '',
   };

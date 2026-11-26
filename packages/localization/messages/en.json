@@ -1031,8 +1031,33 @@
             "subject": "Your account was reactivated",
             "body": "You can sign in to REPÚBLICA again."
           }
+        },
+        "debate": {
+          "comment": {
+            "subject": "News in a debate you follow",
+            "body": "There is a new comment in a debate you follow in the Agora."
+          },
+          "hidden": {
+            "subject": "A debate of yours was hidden",
+            "body": "Your debate “{debate}” was hidden by moderation. Reason: {reason}."
+          },
+          "restored": {
+            "subject": "A debate of yours was restored",
+            "body": "Your debate “{debate}” is visible again."
+          }
+        },
+        "group": {
+          "hidden": {
+            "subject": "A group of yours was hidden",
+            "body": "Your group “{group}” was hidden by moderation. Reason: {reason}."
+          },
+          "restored": {
+            "subject": "A group of yours was restored",
+            "body": "Your group “{group}” is visible again."
+          }
         }
-      }
+      },
+      "aDebate": "a debate in the Agora"
     }
   },
   "legal": {
@@ -1263,6 +1288,15 @@
       "account": {
         "suspended": "Your account was suspended by the administration.",
         "reactivated": "Your account was reactivated."
+      },
+      "debate": {
+        "comment": "{name} commented on the debate “{debate}”, which you follow.",
+        "hidden": "Your debate “{debate}” was hidden by moderation. Reason: {reason}.",
+        "restored": "Your debate “{debate}” is visible again."
+      },
+      "group": {
+        "hidden": "Your group “{group}” was hidden by moderation. Reason: {reason}.",
+        "restored": "Your group “{group}” is visible again."
       }
     },
     "categories": {
@@ -1276,11 +1310,15 @@
       },
       "moderation": {
         "title": "Moderation",
-        "hint": "When one of your comments is hidden or restored."
+        "hint": "When a comment, debate or group of yours is hidden or restored."
       },
       "security": {
         "title": "Account security",
         "hint": "Alerts about your account. They cannot be turned off."
+      },
+      "following": {
+        "title": "Debates I follow",
+        "hint": "New comments on the debates you follow."
       }
     },
     "preferences": {

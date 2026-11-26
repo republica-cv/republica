@@ -29,12 +29,19 @@ export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'] as const;
 export const COMMENT_MAX = 2000;
 const commentBodySchema = z.string().trim().min(1).max(COMMENT_MAX);
 
-export const createCommentSchema = z.object({
-  proposalId: idSchema,
-  /** Resposta a um comentário (só um nível). */
-  parentId: idSchema.optional(),
-  body: commentBodySchema,
-});
+/** Num alvo: uma proposta ou um debate da Ágora (2.8), exatamente um. */
+export const createCommentSchema = z
+  .object({
+    proposalId: idSchema.optional(),
+    debateId: idSchema.optional(),
+    /** Resposta a um comentário (só um nível). */
+    parentId: idSchema.optional(),
+    body: commentBodySchema,
+  })
+  .refine((v) => Boolean(v.proposalId) !== Boolean(v.debateId), {
+    message: 'Uma proposta ou um debate.',
+    path: ['proposalId'],
+  });
 export type CreateComment = z.infer<typeof createCommentSchema>;
 
 /** Um comentário como o público o vê. Ocultado ou apagado: sem texto, fica o aviso. */
@@ -57,11 +64,19 @@ export const commentPageSchema = pageSchema(commentThreadSchema);
 export const commentListQuerySchema = paginationQuerySchema;
 export const commentTargetParamsSchema = z.object({ slug: slugSchema });
 
-export const createReportSchema = z.object({
-  commentId: idSchema,
-  category: reportCategorySchema,
-  note: z.string().trim().max(500).optional(),
-});
+/** Denunciar um comentário, um debate ou um grupo (2.8): exatamente um. */
+export const createReportSchema = z
+  .object({
+    commentId: idSchema.optional(),
+    debateId: idSchema.optional(),
+    groupId: idSchema.optional(),
+    category: reportCategorySchema,
+    note: z.string().trim().max(500).optional(),
+  })
+  .refine((v) => [v.commentId, v.debateId, v.groupId].filter(Boolean).length === 1, {
+    message: 'Um comentário, um debate ou um grupo.',
+    path: ['commentId'],
+  });
 export type CreateReport = z.infer<typeof createReportSchema>;
 /** Resposta sempre igual (já tinha denunciado ou não). */
 export const reportReceivedSchema = z.object({ status: z.literal('received') });
@@ -86,6 +101,8 @@ export const moderationItemSchema = z.object({
       .object({ id: idSchema, displayName: z.string().nullable(), status: z.string() })
       .nullable(),
     proposal: z.object({ slug: z.string(), title: z.string() }).nullable(),
+    /** Debate da Ágora (2.8), quando o comentário é num debate. */
+    debate: z.object({ slug: z.string(), title: z.string() }).nullable(),
   }),
   /** Denúncias abertas: contagem por categoria e notas (nunca quem denunciou). */
   reports: z.object({

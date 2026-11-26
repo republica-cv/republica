@@ -4,6 +4,8 @@ import type { Notification } from '@republica/validation';
 export function notificationHref(n: Notification): string {
   if (n.type.startsWith('membership.')) return '/participar/membro';
   if (n.type.startsWith('account.')) return '/perfil';
+  if (n.data.debateSlug) return `/agora/debates/${encodeURIComponent(n.data.debateSlug)}`;
+  if (n.data.groupSlug) return `/agora/grupos/${encodeURIComponent(n.data.groupSlug)}`;
   return n.data.proposalSlug
     ? `/propostas/${encodeURIComponent(n.data.proposalSlug)}`
     : '/notificacoes';

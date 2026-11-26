@@ -53,6 +53,18 @@ import {
   type ConsultationCreate,
   type ConsultationListQuery,
   type ConsultationUpdate,
+  debatePageSchema,
+  debateSchema,
+  debateModerationItemSchema,
+  debateModerationPageSchema,
+  followStateSchema,
+  groupPageSchema,
+  groupSchema,
+  groupModerationItemSchema,
+  groupModerationPageSchema,
+  type DebateCreate,
+  type DebateListQuery,
+  type GroupCreate,
   type PollCreate,
   type PollListQuery,
   type PollUpdate,
@@ -233,6 +245,24 @@ export function createApiClient(options: ApiClientOptions) {
       get: (id: string) => request(consultationSchema, `/consultations/${encodeURIComponent(id)}`),
     },
 
+    /** Ágora (2.8): debates e grupos; com sessão, a minha situação (apoio, seguir, membro). */
+    debates: {
+      list: (q: Partial<DebateListQuery> = {}) =>
+        request(debatePageSchema, '/debates', {
+          query: { sort: q.sort, group: q.group, limit: q.limit, cursor: q.cursor },
+        }),
+      get: (slug: string) => request(debateSchema, `/debates/${encodeURIComponent(slug)}`),
+      comments: (slug: string, q: { cursor?: string; limit?: number } = {}) =>
+        request(commentPageSchema, `/debates/${encodeURIComponent(slug)}/comments`, {
+          query: { cursor: q.cursor, limit: q.limit },
+        }),
+    },
+    groups: {
+      list: (q: { cursor?: string; limit?: number } = {}) =>
+        request(groupPageSchema, '/groups', { query: { limit: q.limit, cursor: q.cursor } }),
+      get: (slug: string) => request(groupSchema, `/groups/${encodeURIComponent(slug)}`),
+    },
+
     posts: {
       list: (query: Partial<PostListQuery> = {}) =>
         request(pageSchema(postSummarySchema), '/posts', { query: withLocale(query) }),
@@ -408,6 +438,40 @@ export function createApiClient(options: ApiClientOptions) {
             body: { answers },
           }),
       },
+      /** Ágora (2.8): abrir e apagar debates, apoiar, seguir; criar, entrar e sair de grupos. */
+      debates: {
+        create: (body: DebateCreate) =>
+          request(debateSchema, '/me/debates', { method: 'POST', body }),
+        remove: (id: string) =>
+          request(z.null(), `/me/debates/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+        endorse: (id: string) =>
+          request(endorsementStateSchema, `/me/endorsements/debates/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+          }),
+        withdraw: (id: string) =>
+          request(endorsementStateSchema, `/me/endorsements/debates/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          }),
+        follow: (id: string) =>
+          request(followStateSchema, `/me/follows/debates/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+          }),
+        unfollow: (id: string) =>
+          request(followStateSchema, `/me/follows/debates/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          }),
+      },
+      groups: {
+        create: (body: GroupCreate) => request(groupSchema, '/me/groups', { method: 'POST', body }),
+        join: (id: string) =>
+          request(groupSchema, `/me/groups/${encodeURIComponent(id)}/membership`, {
+            method: 'PUT',
+          }),
+        leave: (id: string) =>
+          request(groupSchema, `/me/groups/${encodeURIComponent(id)}/membership`, {
+            method: 'DELETE',
+          }),
+      },
       endorsements: {
         get: (proposalId: string) =>
           request(
@@ -500,6 +564,37 @@ export function createApiClient(options: ApiClientOptions) {
             moderationItemSchema,
             `/admin/moderation/comments/${encodeURIComponent(id)}/dismiss`,
             { method: 'POST' },
+          ),
+      },
+      /** Moderação da Ágora (2.8): debates e grupos (comment:moderate). */
+      agora: {
+        debates: (q: { view?: 'reported' | 'hidden'; cursor?: string; limit?: number } = {}) =>
+          request(debateModerationPageSchema, '/admin/moderation/debates', {
+            query: { view: q.view, cursor: q.cursor, limit: q.limit },
+          }),
+        groups: (q: { view?: 'reported' | 'hidden'; cursor?: string; limit?: number } = {}) =>
+          request(groupModerationPageSchema, '/admin/moderation/groups', {
+            query: { view: q.view, cursor: q.cursor, limit: q.limit },
+          }),
+        decideDebate: (
+          id: string,
+          action: 'hide' | 'restore' | 'dismiss',
+          category?: ReportCategory,
+        ) =>
+          request(
+            debateModerationItemSchema,
+            `/admin/moderation/debates/${encodeURIComponent(id)}/${action}`,
+            { method: 'POST', ...(action === 'hide' && { body: { category } }) },
+          ),
+        decideGroup: (
+          id: string,
+          action: 'hide' | 'restore' | 'dismiss',
+          category?: ReportCategory,
+        ) =>
+          request(
+            groupModerationItemSchema,
+            `/admin/moderation/groups/${encodeURIComponent(id)}/${action}`,
+            { method: 'POST', ...(action === 'hide' && { body: { category } }) },
           ),
       },
       users: {

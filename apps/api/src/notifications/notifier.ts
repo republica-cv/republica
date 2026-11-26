@@ -42,6 +42,8 @@ export function linkFor(type: NotificationType, data: NotificationData, webUrl: 
   if (type.startsWith('membership.')) return `${webUrl}/participar/membro`;
   if (type === 'account.reactivated') return `${webUrl}/entrar`;
   if (type === 'account.suspended') return null;
+  if (data.debateSlug) return `${webUrl}/agora/debates/${encodeURIComponent(data.debateSlug)}`;
+  if (data.groupSlug) return `${webUrl}/agora/grupos/${encodeURIComponent(data.groupSlug)}`;
   return data.proposalSlug ? `${webUrl}/propostas/${encodeURIComponent(data.proposalSlug)}` : null;
 }
 

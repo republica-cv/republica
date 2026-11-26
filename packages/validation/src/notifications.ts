@@ -9,7 +9,13 @@ import { pageSchema } from './content';
  * defeito, o email só para o que importa.
  */
 
-export const NOTIFICATION_CATEGORIES = ['replies', 'membership', 'moderation', 'security'] as const;
+export const NOTIFICATION_CATEGORIES = [
+  'replies',
+  'membership',
+  'moderation',
+  'security',
+  'following',
+] as const;
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 
@@ -20,6 +26,11 @@ export const NOTIFICATION_TYPES = {
   'membership.rejected': 'membership',
   'comment.hidden': 'moderation',
   'comment.restored': 'moderation',
+  'debate.comment': 'following',
+  'debate.hidden': 'moderation',
+  'debate.restored': 'moderation',
+  'group.hidden': 'moderation',
+  'group.restored': 'moderation',
   'account.suspended': 'security',
   'account.reactivated': 'security',
 } as const satisfies Record<string, NotificationCategory>;
@@ -37,6 +48,8 @@ export const NOTIFICATION_DEFAULTS: Record<
   membership: { inApp: true, email: true, locked: false },
   moderation: { inApp: true, email: true, locked: false },
   security: { inApp: true, email: true, locked: true },
+  // O que acontece no que se segue (2.8): só dentro da app, por defeito.
+  following: { inApp: true, email: false, locked: false },
 };
 
 /** Dados para o texto e a ligação (nunca dados de outras pessoas além do nome público). */
@@ -49,6 +62,11 @@ export const notificationDataSchema = z.object({
   reason: z.string().optional(),
   /** Motivo de uma recusa de adesão (o mesmo que a pessoa vê na página). */
   note: z.string().nullable().optional(),
+  /** Debate e grupo da Ágora (2.8). */
+  debateSlug: z.string().optional(),
+  debateTitle: z.string().optional(),
+  groupSlug: z.string().optional(),
+  groupName: z.string().optional(),
 });
 export type NotificationData = z.infer<typeof notificationDataSchema>;
 
