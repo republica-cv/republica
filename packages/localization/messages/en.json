@@ -1736,7 +1736,8 @@
     "tabs": {
       "label": "Events",
       "upcoming": "Upcoming",
-      "past": "Past"
+      "past": "Past",
+      "mine": "Mine"
     },
     "empty": {
       "upcoming": "There are no events scheduled. Come back soon.",
@@ -1796,6 +1797,13 @@
       "cancelled": "This event was cancelled.",
       "members_only": "This event is for members only.",
       "unavailable": "Could not complete. Please try again."
-    }
+    },
+    "offlineMine": "No connection: these are your events saved on this device ({date}).",
+    "signInMine": "Sign in to see the events you registered for.",
+    "signIn": "Sign in",
+    "emptyMine": "You have not registered for any event yet.",
+    "signInRegister": "Sign in to register.",
+    "offlineRegister": "No connection: the registration was not sent. Try again when the network is back.",
+    "notFound": "This event does not exist."
   }
 }

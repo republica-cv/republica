@@ -1736,7 +1736,8 @@
     "tabs": {
       "label": "Eventos",
       "upcoming": "Próximos",
-      "past": "Passados"
+      "past": "Passados",
+      "mine": "Os meus"
     },
     "empty": {
       "upcoming": "Não há eventos marcados. Volte em breve.",
@@ -1796,6 +1797,13 @@
       "cancelled": "Este evento foi cancelado.",
       "members_only": "Este evento é só para membros.",
       "unavailable": "Não foi possível concluir. Tente novamente."
-    }
+    },
+    "offlineMine": "Sem ligação: estes são os seus eventos guardados neste dispositivo ({date}).",
+    "signInMine": "Entre na sua conta para ver os eventos em que se inscreveu.",
+    "signIn": "Entrar na conta",
+    "emptyMine": "Ainda não se inscreveu em nenhum evento.",
+    "signInRegister": "Entre na sua conta para se inscrever.",
+    "offlineRegister": "Sem ligação: a inscrição não foi enviada. Tente de novo quando a rede voltar.",
+    "notFound": "Este evento não existe."
   }
 }

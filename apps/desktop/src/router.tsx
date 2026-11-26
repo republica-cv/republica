@@ -11,6 +11,7 @@ import { useTranslations } from 'use-intl';
 import { CommandPalette, usePaletteShortcut } from '@/components/command-palette';
 import { Sidebar } from '@/components/sidebar';
 import { ProfilePage, SignInPage } from '@/pages/account';
+import { AgendaPage, EventPage } from '@/pages/agenda';
 import {
   DebatePage,
   DebatesPage,
@@ -136,6 +137,18 @@ const groupRoute = createRoute({
   component: GroupPage,
 });
 
+// Agenda (2.9c).
+const agendaRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/agenda',
+  component: AgendaPage,
+});
+const eventRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/agenda/$slug',
+  component: EventPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -150,6 +163,8 @@ const routeTree = rootRoute.addChildren([
   groupsRoute,
   newGroupRoute,
   groupRoute,
+  agendaRoute,
+  eventRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

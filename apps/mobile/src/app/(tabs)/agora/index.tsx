@@ -1,16 +1,17 @@
 import { MessagesSquare } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { useTranslations } from 'use-intl';
 import { ComingSoon } from '@/components/coming-soon';
+import { AgendaScreen } from '@/components/agenda';
 import { DebatesScreen } from '@/components/agora';
 import { ConsultationsScreen } from '@/components/consultations';
 import { PollsScreen } from '@/components/polls';
 import { Body } from '@/components/text';
 import { useFlag } from '@/lib/flags';
-import { radius, touchMin, useTheme } from '@/theme';
+import { radius, space, touchMin, useTheme } from '@/theme';
 
-type Section = 'debates' | 'polls' | 'consultations';
+type Section = 'debates' | 'agenda' | 'polls' | 'consultations';
 
 /**
  * Ágora: debates e grupos (2.8c, flag `agora`), sondagens (2.6c, flag `polls`) e consultas
@@ -21,10 +22,13 @@ export default function AgoraScreen() {
   const { colors } = useTheme();
   const enabled = {
     debates: useFlag('agora'),
+    agenda: useFlag('events'),
     polls: useFlag('polls'),
     consultations: useFlag('consultations'),
   };
-  const sections = (['debates', 'polls', 'consultations'] as const).filter((s) => enabled[s]);
+  const sections = (['debates', 'agenda', 'polls', 'consultations'] as const).filter(
+    (s) => enabled[s],
+  );
   const [section, setSection] = useState<Section>('debates');
 
   const first = sections[0];
@@ -33,16 +37,14 @@ export default function AgoraScreen() {
 
   const switcher =
     sections.length > 1 ? (
-      <View
+      // Desliza na horizontal quando as secções não cabem (ecrãs estreitos, letra grande).
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
         accessibilityLabel={t('mobile.agoraSections')}
-        style={{
-          flexDirection: 'row',
-          borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: colors.border,
-          overflow: 'hidden',
-        }}
+        style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}
+        contentContainerStyle={{ flexGrow: 1 }}
       >
         {sections.map((s) => {
           const active = s === current;
@@ -53,8 +55,9 @@ export default function AgoraScreen() {
               accessibilityState={{ selected: active }}
               onPress={() => setSection(s)}
               style={{
-                flex: 1,
+                flexGrow: 1,
                 minHeight: touchMin,
+                paddingHorizontal: space[4],
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: active ? colors.accent : 'transparent',
@@ -69,10 +72,11 @@ export default function AgoraScreen() {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     ) : null;
 
   if (current === 'debates') return <DebatesScreen header={switcher} />;
+  if (current === 'agenda') return <AgendaScreen header={switcher} />;
   return current === 'polls' ? (
     <PollsScreen header={switcher} />
   ) : (
