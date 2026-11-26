@@ -48,7 +48,9 @@ export default async function NotificationsPage({
   const textOf = (n: Notification) =>
     t(notificationTextKey(n), {
       name: n.data.actorName ?? t('someone'),
-      proposal: n.data.proposalTitle ?? '',
+      proposal: n.data.proposalTitle ?? n.data.debateTitle ?? '',
+      debate: n.data.debateTitle ?? '',
+      group: n.data.groupName ?? '',
       reason: n.data.reason && tReasons.has(n.data.reason) ? tReasons(n.data.reason) : '',
     });
   const hasUnread = page.ok && page.data.data.some((n) => !n.readAt);

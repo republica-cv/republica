@@ -67,7 +67,7 @@ As alterações chegam às apps **em poucos minutos**: até 60 s nas caches part
 | Chave                | Estado inicial          | Para quê                                                                     |
 | -------------------- | ----------------------- | ---------------------------------------------------------------------------- |
 | `pwa.install-prompt` | Ligada                  | Convite para instalar a PWA                                                  |
-| `agora`              | Desligada               | Ágora (Fase 2)                                                               |
+| `agora`              | Ligada fora de produção | Ágora: debates e grupos (2.8), até haver regras de participação publicadas   |
 | `ai.assistant`       | Desligada               | Assistente da República (Fase 4)                                             |
 | `voting.binding`     | Desligada               | Votação vinculativa (Fase 2B)                                                |
 | `comments`           | Ligada fora de produção | Comentários nas propostas (2.4), até haver regras de participação publicadas |

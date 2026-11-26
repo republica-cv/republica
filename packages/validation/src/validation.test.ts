@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createCommentSchema,
+  createReportSchema,
+  debateCreateSchema,
+  groupCreateSchema,
   consultationAnswerSchema,
   consultationCreateSchema,
   pollAnswerSchema,
@@ -160,5 +164,36 @@ describe('consultas (2.7)', () => {
         { questionId: q, value: 2 },
       ]),
     ).toBe(false);
+  });
+});
+
+describe('Ágora (2.8)', () => {
+  const id = '00000000-0000-4000-8000-000000000001';
+
+  it('comentário: numa proposta ou num debate, nunca nos dois nem em nenhum', () => {
+    expect(createCommentSchema.safeParse({ proposalId: id, body: 'x' }).success).toBe(true);
+    expect(createCommentSchema.safeParse({ debateId: id, body: 'x' }).success).toBe(true);
+    expect(createCommentSchema.safeParse({ proposalId: id, debateId: id, body: 'x' }).success).toBe(
+      false,
+    );
+    expect(createCommentSchema.safeParse({ body: 'x' }).success).toBe(false);
+  });
+
+  it('denúncia: um comentário, um debate ou um grupo (exatamente um)', () => {
+    expect(createReportSchema.safeParse({ groupId: id, category: 'spam' }).success).toBe(true);
+    expect(
+      createReportSchema.safeParse({ commentId: id, debateId: id, category: 'spam' }).success,
+    ).toBe(false);
+    expect(createReportSchema.safeParse({ category: 'spam' }).success).toBe(false);
+  });
+
+  it('debate e grupo: título e nome com pelo menos 3 letras, texto não vazio', () => {
+    expect(debateCreateSchema.safeParse({ title: ' Ok ', body: 'x' }).success).toBe(false);
+    expect(debateCreateSchema.safeParse({ title: 'Título', body: '   ' }).success).toBe(false);
+    expect(debateCreateSchema.parse({ title: '  Título  ', body: ' Texto ' })).toEqual({
+      title: 'Título',
+      body: 'Texto',
+    });
+    expect(groupCreateSchema.safeParse({ name: 'Gr', description: 'x' }).success).toBe(false);
   });
 });

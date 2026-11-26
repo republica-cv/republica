@@ -40,9 +40,19 @@ describe('catálogo', () => {
   it('todos os papéis podem comentar, denunciar e responder a sondagens (participação)', () => {
     for (const role of ROLES) {
       expect(ROLE_PERMISSIONS[role]).toEqual(
-        expect.arrayContaining(['comment:create', 'poll:answer', 'consultation:answer']),
+        expect.arrayContaining([
+          'comment:create',
+          'poll:answer',
+          'consultation:answer',
+          'debate:create',
+        ]),
       );
     }
+  });
+
+  it('qualquer membro cria grupos na Ágora; quem só tem conta não', () => {
+    expect(ROLE_PERMISSIONS.MEMBER).toContain('group:create');
+    expect(ROLE_PERMISSIONS.USER).not.toContain('group:create');
   });
 
   it.each(['poll:manage', 'consultation:manage'] as const)(

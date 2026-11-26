@@ -175,6 +175,10 @@ model User {
   pollParticipations         PollParticipation[]
   consultations              Consultation[]              @relation("ConsultationAuthor")
   consultationParticipations ConsultationParticipation[]
+  groupsCreated              Group[]                     @relation("GroupCreator")
+  groupMemberships           GroupMember[]
+  debates                    Debate[]                    @relation("DebateAuthor")
+  follows                    Follow[]
 
   @@map("users")
 }
@@ -743,11 +747,17 @@ model Endorsement {
   proposalId String?  @map("proposal_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// Debate da Ágora (2.8).
+  debateId String? @map("debate_id") @db.Uuid
+
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   proposal Proposal? @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  debate   Debate?   @relation(fields: [debateId], references: [id], onDelete: Cascade)
 
   @@unique([userId, proposalId])
+  @@unique([userId, debateId])
   @@index([proposalId])
+  @@index([debateId])
   @@map("endorsements")
 }
 
@@ -792,6 +802,8 @@ enum ReportStatus {
 model Comment {
   id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   proposalId   String?         @map("proposal_id") @db.Uuid
+  /// Debate da Ágora (2.8).
+  debateId     String?         @map("debate_id") @db.Uuid
   parentId     String?         @map("parent_id") @db.Uuid
   authorId     String?         @map("author_id") @db.Uuid
   body         String          @db.VarChar(2000)
@@ -803,12 +815,14 @@ model Comment {
   updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   proposal Proposal? @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  debate   Debate?   @relation(fields: [debateId], references: [id], onDelete: Cascade)
   parent   Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
   replies  Comment[] @relation("Replies")
   author   User?     @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   reports  Report[]
 
   @@index([proposalId, createdAt])
+  @@index([debateId, createdAt])
   @@index([parentId, createdAt])
   @@index([authorId])
   @@map("comments")
@@ -819,6 +833,9 @@ model Comment {
 model Report {
   id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   commentId    String?        @map("comment_id") @db.Uuid
+  /// Debate ou grupo da Ágora (2.8).
+  debateId     String?        @map("debate_id") @db.Uuid
+  groupId      String?        @map("group_id") @db.Uuid
   reporterId   String         @map("reporter_id") @db.Uuid
   category     ReportCategory
   note         String?        @db.VarChar(500)
@@ -829,12 +846,18 @@ model Report {
   updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   comment    Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  debate     Debate?  @relation(fields: [debateId], references: [id], onDelete: Cascade)
+  group      Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
   reporter   User     @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
   resolvedBy User?    @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@unique([reporterId, commentId])
+  @@unique([reporterId, debateId])
+  @@unique([reporterId, groupId])
   @@index([status, createdAt])
   @@index([commentId])
+  @@index([debateId])
+  @@index([groupId])
   @@map("reports")
 }
 
@@ -847,6 +870,8 @@ enum NotificationCategory {
   membership
   moderation
   security
+  /// O que acontece no que a pessoa segue (2.8).
+  following
 
   @@map("notification_category")
 }
@@ -1139,4 +1164,100 @@ model ConsultationAnswer {
   @@index([questionId, consultationId])
   @@index([optionId, questionId])
   @@map("consultation_answers")
+}
+
+// ───────────────────── Participação: Ágora (entrega 2.8) ─────────────────────
+
+enum GroupRole {
+  /// Quem criou o grupo.
+  owner
+  member
+
+  @@map("group_role")
+}
+
+/// Grupo da Ágora: qualquer membro cria, sobre qualquer tema; qualquer conta entra e sai.
+/// A moderação pode ocultá-lo (com motivo), como aos comentários.
+model Group {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String          @unique @db.VarChar(80)
+  name         String          @db.VarChar(100)
+  description  String          @db.VarChar(1000)
+  creatorId    String?         @map("creator_id") @db.Uuid
+  status       CommentStatus   @default(visible)
+  hiddenReason ReportCategory? @map("hidden_reason")
+  isDemo       Boolean         @default(false) @map("is_demo")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  creator User?         @relation("GroupCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  members GroupMember[]
+  debates Debate[]
+  reports Report[]
+
+  @@index([status, createdAt])
+  @@index([creatorId])
+  @@map("groups")
+}
+
+model GroupMember {
+  groupId   String    @map("group_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  role      GroupRole @default(member)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+/// Debate da Ágora: qualquer conta abre (com limite por dia), texto simples. Comentários,
+/// apoios, denúncias e seguir usam as tabelas comuns. Apagar a conta mantém o debate
+/// ("conta eliminada"); apagar o debate (autor) ou ocultá-lo (moderação) tira-o das listas.
+model Debate {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String          @unique @db.VarChar(120)
+  title          String          @db.VarChar(200)
+  body           String          @db.VarChar(10000)
+  authorId       String?         @map("author_id") @db.Uuid
+  groupId        String?         @map("group_id") @db.Uuid
+  status         CommentStatus   @default(visible)
+  hiddenReason   ReportCategory? @map("hidden_reason")
+  isDemo         Boolean         @default(false) @map("is_demo")
+  /// Último comentário (ou a criação): ordena por atividade.
+  lastActivityAt DateTime        @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author       User?         @relation("DebateAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  group        Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  comments     Comment[]
+  endorsements Endorsement[]
+  follows      Follow[]
+  reports      Report[]
+
+  @@index([status, createdAt])
+  @@index([status, lastActivityAt])
+  @@index([groupId, status])
+  @@index([authorId])
+  @@map("debates")
+}
+
+/// Seguir: receber notificações do que acontece (hoje, debates). Alvo por chave estrangeira,
+/// exatamente um por linha (restrição na migração).
+model Follow {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  debateId  String?  @map("debate_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  debate Debate? @relation(fields: [debateId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, debateId])
+  @@index([debateId])
+  @@map("follows")
 }

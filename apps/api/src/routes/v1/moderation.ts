@@ -37,6 +37,7 @@ const select = {
   isDemo: true,
   author: { select: { id: true, status: true, profile: { select: { displayName: true } } } },
   proposal: { select: { slug: true, title: true } },
+  debate: { select: { slug: true, title: true } },
   // Só denúncias abertas, e nunca quem denunciou.
   reports: {
     where: { status: 'open' },
@@ -67,6 +68,7 @@ function toItem(row: Row): ModerationItem {
           }
         : null,
       proposal: row.proposal,
+      debate: row.debate,
     },
     reports: {
       open: row.reports.length,
@@ -192,6 +194,10 @@ export const moderationRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
             ...(item.comment.proposal && {
               proposalSlug: item.comment.proposal.slug,
               proposalTitle: item.comment.proposal.title,
+            }),
+            ...(item.comment.debate && {
+              debateSlug: item.comment.debate.slug,
+              debateTitle: item.comment.debate.title,
             }),
             ...(category && { reason: category }),
           },

@@ -4,6 +4,7 @@ import {
   CONSULTATION_SCOPES,
   CONTENT_STATUSES,
   DOCUMENT_CATEGORIES,
+  GROUP_ROLES,
   MEMBERSHIP_STATUSES,
   NOTIFICATION_CATEGORIES,
   POLL_AUDIENCES,
@@ -23,6 +24,7 @@ import {
   ConsultationScope,
   ContentStatus,
   DocumentCategory,
+  GroupRole,
   MembershipStatus,
   NotificationCategory,
   PollAudience,
@@ -54,6 +56,7 @@ describe.each([
   ['PollResultsVisibility', POLL_RESULTS_VISIBILITIES, PollResultsVisibility],
   ['ConsultationQuestionKind', CONSULTATION_QUESTION_KINDS, ConsultationQuestionKind],
   ['ConsultationScope', CONSULTATION_SCOPES, ConsultationScope],
+  ['GroupRole', GROUP_ROLES, GroupRole],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());
