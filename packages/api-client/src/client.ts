@@ -63,6 +63,22 @@ import {
   groupModerationItemSchema,
   groupModerationPageSchema,
   adminEventPageSchema,
+  adminApplicationListSchema,
+  adminOpportunityPageSchema,
+  adminOpportunitySchema,
+  myApplicationListSchema,
+  myApplicationSchema,
+  myVolunteerSchema,
+  notifyMatchesResultSchema,
+  opportunityMatchListSchema,
+  opportunityPageSchema,
+  opportunitySchema,
+  type ApplicationCreate,
+  type OpportunityCreate,
+  type OpportunityListQuery,
+  type OpportunityUpdate,
+  type VolunteerOpportunityStatus,
+  type VolunteerProfileInput,
   adminEventSchema,
   eventAttendeePageSchema,
   eventPageSchema,
@@ -283,6 +299,22 @@ export function createApiClient(options: ApiClientOptions) {
       get: (slug: string) => request(eventSchema, `/events/${encodeURIComponent(slug)}`),
     },
 
+    /** Voluntariado (2.10): oportunidades abertas; com sessão, a minha candidatura. */
+    volunteering: {
+      list: (q: Partial<OpportunityListQuery> = {}) =>
+        request(opportunityPageSchema, '/volunteering/opportunities', {
+          query: {
+            area: q.area,
+            municipality: q.municipality,
+            remote: q.remote,
+            limit: q.limit,
+            cursor: q.cursor,
+          },
+        }),
+      get: (slug: string) =>
+        request(opportunitySchema, `/volunteering/opportunities/${encodeURIComponent(slug)}`),
+    },
+
     posts: {
       list: (query: Partial<PostListQuery> = {}) =>
         request(pageSchema(postSummarySchema), '/posts', { query: withLocale(query) }),
@@ -481,6 +513,21 @@ export function createApiClient(options: ApiClientOptions) {
             method: 'DELETE',
           }),
       },
+      /** Voluntariado (2.10): o meu perfil, sugestões e candidaturas. */
+      volunteer: {
+        get: () => request(myVolunteerSchema, '/me/volunteer'),
+        save: (body: VolunteerProfileInput) =>
+          request(myVolunteerSchema, '/me/volunteer', { method: 'PUT', body }),
+        remove: () => request(z.null(), '/me/volunteer', { method: 'DELETE' }),
+        matches: () => request(opportunityMatchListSchema, '/me/volunteer/matches'),
+        applications: () => request(myApplicationListSchema, '/me/volunteer/applications'),
+        apply: (body: ApplicationCreate) =>
+          request(myApplicationSchema, '/me/volunteer/applications', { method: 'POST', body }),
+        withdraw: (opportunityId: string) =>
+          request(z.null(), `/me/volunteer/applications/${encodeURIComponent(opportunityId)}`, {
+            method: 'DELETE',
+          }),
+      },
       /** Agenda (2.9): os meus eventos, inscrever-me e cancelar a inscrição. */
       events: {
         list: (q: { when?: 'upcoming' | 'past'; cursor?: string; limit?: number } = {}) =>
@@ -598,6 +645,62 @@ export function createApiClient(options: ApiClientOptions) {
           request(
             moderationItemSchema,
             `/admin/moderation/comments/${encodeURIComponent(id)}/dismiss`,
+            { method: 'POST' },
+          ),
+      },
+      /** Voluntariado (2.10): oportunidades do meu território (volunteer:manage). */
+      volunteering: {
+        list: (q: { status?: VolunteerOpportunityStatus; cursor?: string; limit?: number } = {}) =>
+          request(adminOpportunityPageSchema, '/admin/volunteering/opportunities', {
+            query: { status: q.status, limit: q.limit, cursor: q.cursor },
+          }),
+        get: (id: string) =>
+          request(
+            adminOpportunitySchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}`,
+          ),
+        create: (body: OpportunityCreate) =>
+          request(adminOpportunitySchema, '/admin/volunteering/opportunities', {
+            method: 'POST',
+            body,
+          }),
+        update: (id: string, body: OpportunityUpdate) =>
+          request(
+            adminOpportunitySchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}`,
+            { method: 'PATCH', body },
+          ),
+        open: (id: string) =>
+          request(
+            adminOpportunitySchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}/open`,
+            { method: 'POST' },
+          ),
+        close: (id: string) =>
+          request(
+            adminOpportunitySchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}/close`,
+            { method: 'POST' },
+          ),
+        remove: (id: string) =>
+          request(z.null(), `/admin/volunteering/opportunities/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          }),
+        applications: (id: string) =>
+          request(
+            adminApplicationListSchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}/applications`,
+          ),
+        decide: (applicationId: string, action: 'accept' | 'decline') =>
+          request(
+            z.null(),
+            `/admin/volunteering/applications/${encodeURIComponent(applicationId)}/${action}`,
+            { method: 'POST' },
+          ),
+        notifyMatches: (id: string) =>
+          request(
+            notifyMatchesResultSchema,
+            `/admin/volunteering/opportunities/${encodeURIComponent(id)}/notify-matches`,
             { method: 'POST' },
           ),
       },

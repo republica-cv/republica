@@ -7,6 +7,9 @@ export function notificationHref(n: Notification): string {
   if (n.data.debateSlug) return `/agora/debates/${encodeURIComponent(n.data.debateSlug)}`;
   if (n.data.groupSlug) return `/agora/grupos/${encodeURIComponent(n.data.groupSlug)}`;
   if (n.data.eventSlug) return `/agenda/${encodeURIComponent(n.data.eventSlug)}`;
+  if (n.data.opportunitySlug) {
+    return `/participar/voluntario/${encodeURIComponent(n.data.opportunitySlug)}`;
+  }
   return n.data.proposalSlug
     ? `/propostas/${encodeURIComponent(n.data.proposalSlug)}`
     : '/notificacoes';

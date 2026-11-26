@@ -113,6 +113,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Voluntariado (2.10): fora de produção até haver oportunidades reais da equipa.
+  {
+    key: 'volunteering',
+    description: 'Voluntariado com matching (2.10)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -300,6 +307,9 @@ async function seedDemo() {
   await db.group.deleteMany({ where: { isDemo: true } });
   // Eventos DEMO (as inscrições vão em cascata).
   await db.event.deleteMany({ where: { isDemo: true } });
+  // Voluntariado DEMO (as candidaturas vão em cascata).
+  await db.volunteerOpportunity.deleteMany({ where: { isDemo: true } });
+  await db.volunteer.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
   await db.device.deleteMany({ where: { isDemo: true } });
@@ -861,6 +871,88 @@ async function seedDemoEvents() {
   }
 }
 
+/**
+ * Voluntariado DEMO (2.10): três oportunidades neutras da equipa DEMO (presencial na Praia, à
+ * distância e no Sal) e dois perfis de voluntário DEMO. Os perfis DEMO não recebem avisos
+ * (as sugestões continuam a aparecer no próprio perfil).
+ */
+async function seedDemoVolunteering() {
+  const municipality = async (slug: string) =>
+    (await db.municipality.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null;
+  const admin = demoId(1);
+  const opportunities = [
+    {
+      slug: 'demo-fotografia-para-eventos-na-praia',
+      title: '[DEMO] Fotografia para eventos na Praia',
+      description: `[DEMO] Fotografar encontros comunitários ao fim de semana. ${DEMO_NOTE}`,
+      areas: ['communication', 'audiovisual'] as const,
+      skills: ['fotografia'],
+      availability: ['weekend'] as const,
+      remote: false,
+      municipalityId: await municipality('praia'),
+      spots: 3,
+    },
+    {
+      slug: 'demo-traducao-de-documentos-a-distancia',
+      title: '[DEMO] Tradução de documentos (à distância)',
+      description: `[DEMO] Traduzir textos curtos para inglês e francês. ${DEMO_NOTE}`,
+      areas: ['translation'] as const,
+      skills: ['inglês', 'francês'],
+      availability: ['weekday_evening', 'weekend'] as const,
+      remote: true,
+      municipalityId: null,
+      spots: null,
+    },
+    {
+      slug: 'demo-apoio-a-limpeza-comunitaria-no-sal',
+      title: '[DEMO] Apoio à organização de uma limpeza comunitária no Sal',
+      description: `[DEMO] Ajudar a organizar uma manhã de limpeza. ${DEMO_NOTE}`,
+      areas: ['organization', 'community'] as const,
+      skills: [],
+      availability: ['weekend'] as const,
+      remote: false,
+      municipalityId: await municipality('sal'),
+      spots: 10,
+    },
+  ];
+  for (const o of opportunities) {
+    await db.volunteerOpportunity.create({
+      data: {
+        ...o,
+        areas: [...o.areas],
+        availability: [...o.availability],
+        status: 'open',
+        publishedAt: new Date(),
+        createdById: admin,
+        isDemo: true,
+      },
+    });
+  }
+  await db.volunteer.create({
+    data: {
+      userId: demoId(4),
+      areas: ['communication', 'design'],
+      skills: ['fotografia', 'redes sociais'],
+      availability: ['weekend'],
+      municipalityId: await municipality('praia'),
+      suggestions: false,
+      isDemo: true,
+    },
+  });
+  await db.volunteer.create({
+    data: {
+      userId: demoId(5),
+      areas: ['translation', 'education'],
+      skills: ['inglês'],
+      availability: ['weekday_evening'],
+      remote: true,
+      diasporaCountry: 'PT',
+      suggestions: false,
+      isDemo: true,
+    },
+  });
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
@@ -868,6 +960,7 @@ async function main() {
   await seedDemoConsultations();
   await seedDemoAgora();
   await seedDemoEvents();
+  await seedDemoVolunteering();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -882,6 +975,7 @@ async function main() {
     debatesDemo: await db.debate.count({ where: { isDemo: true } }),
     gruposDemo: await db.group.count({ where: { isDemo: true } }),
     eventosDemo: await db.event.count({ where: { isDemo: true } }),
+    oportunidadesDemo: await db.volunteerOpportunity.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

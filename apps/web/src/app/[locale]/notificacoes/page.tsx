@@ -52,6 +52,7 @@ export default async function NotificationsPage({
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
       event: n.data.eventTitle ?? '',
+      opportunity: n.data.opportunityTitle ?? '',
       note: n.data.note ?? '',
       reason: n.data.reason && tReasons.has(n.data.reason) ? tReasons(n.data.reason) : '',
     });

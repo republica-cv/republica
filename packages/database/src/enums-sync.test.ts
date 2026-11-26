@@ -6,6 +6,10 @@ import {
   DOCUMENT_CATEGORIES,
   EVENT_FORMATS,
   EVENT_STATUSES,
+  VOLUNTEER_APPLICATION_STATUSES,
+  VOLUNTEER_AREAS,
+  VOLUNTEER_AVAILABILITIES,
+  VOLUNTEER_OPPORTUNITY_STATUSES,
   GROUP_ROLES,
   MEMBERSHIP_STATUSES,
   NOTIFICATION_CATEGORIES,
@@ -28,6 +32,10 @@ import {
   DocumentCategory,
   EventFormat,
   EventStatus,
+  VolunteerApplicationStatus,
+  VolunteerArea,
+  VolunteerAvailability,
+  VolunteerOpportunityStatus,
   GroupRole,
   MembershipStatus,
   NotificationCategory,
@@ -63,6 +71,10 @@ describe.each([
   ['GroupRole', GROUP_ROLES, GroupRole],
   ['EventStatus', EVENT_STATUSES, EventStatus],
   ['EventFormat', EVENT_FORMATS, EventFormat],
+  ['VolunteerArea', VOLUNTEER_AREAS, VolunteerArea],
+  ['VolunteerAvailability', VOLUNTEER_AVAILABILITIES, VolunteerAvailability],
+  ['VolunteerOpportunityStatus', VOLUNTEER_OPPORTUNITY_STATUSES, VolunteerOpportunityStatus],
+  ['VolunteerApplicationStatus', VOLUNTEER_APPLICATION_STATUSES, VolunteerApplicationStatus],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());

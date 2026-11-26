@@ -16,6 +16,7 @@ export const NOTIFICATION_CATEGORIES = [
   'security',
   'following',
   'events',
+  'volunteering',
 ] as const;
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
@@ -34,6 +35,10 @@ export const NOTIFICATION_TYPES = {
   'group.restored': 'moderation',
   'event.updated': 'events',
   'event.cancelled': 'events',
+  'volunteer.match': 'volunteering',
+  'volunteer.applied': 'volunteering',
+  'volunteer.accepted': 'volunteering',
+  'volunteer.declined': 'volunteering',
   'account.suspended': 'security',
   'account.reactivated': 'security',
 } as const satisfies Record<string, NotificationCategory>;
@@ -56,6 +61,8 @@ export const NOTIFICATION_DEFAULTS: Record<
   // Eventos em que me inscrevi (2.9): mudança de hora ou local e cancelamento, também por
   // email (podem mudar planos de deslocação).
   events: { inApp: true, email: true, locked: false },
+  // Voluntariado (2.10): oportunidades compatíveis e resposta às candidaturas.
+  volunteering: { inApp: true, email: true, locked: false },
 };
 
 /** Dados para o texto e a ligação (nunca dados de outras pessoas além do nome público). */
@@ -76,6 +83,9 @@ export const notificationDataSchema = z.object({
   /** Evento da agenda (2.9): título escrito pela equipa. */
   eventSlug: z.string().optional(),
   eventTitle: z.string().optional(),
+  /** Oportunidade de voluntariado (2.10): título escrito pela equipa. */
+  opportunitySlug: z.string().optional(),
+  opportunityTitle: z.string().optional(),
 });
 export type NotificationData = z.infer<typeof notificationDataSchema>;
 
