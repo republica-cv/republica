@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileText,
   FolderOpen,
+  HandHeart,
   House,
   Newspaper,
   ShieldAlert,
@@ -35,6 +36,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'polls', href: '/sondagens', icon: Vote },
   { key: 'consultations', href: '/consultas', icon: ClipboardList },
   { key: 'events', href: '/eventos', icon: CalendarDays },
+  { key: 'volunteering', href: '/voluntariado', icon: HandHeart },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

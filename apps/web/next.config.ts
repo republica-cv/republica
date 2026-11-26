@@ -44,6 +44,8 @@ const PERSONAL_PAGES = [
   'agora/grupos',
   // Agenda (2.9b): mostra em que eventos me inscrevi.
   'agenda',
+  // Voluntariado (2.10b): o meu perfil, sugestões e candidaturas.
+  'participar/voluntario',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

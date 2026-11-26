@@ -440,7 +440,8 @@
       "moderation": "Moderação",
       "polls": "Sondagens",
       "consultations": "Consultas",
-      "events": "Eventos"
+      "events": "Eventos",
+      "volunteering": "Voluntariado"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -621,7 +622,10 @@
         "venueRequired": "Indique o local (presencial ou presencial e online).",
         "registrationAfterEnd": "As inscrições fecham antes de o evento terminar.",
         "belowRegistered": "Há mais pessoas inscritas do que estes lugares.",
-        "timeZone": "Escolha um fuso horário da lista."
+        "timeZone": "Escolha um fuso horário da lista.",
+        "volunteerAreas": "Escolha pelo menos uma área.",
+        "volunteerSkills": "Até 10 competências, cada uma com 2 a 40 caracteres, sem repetir.",
+        "outOfScope": "Esse concelho está fora do seu território."
       },
       "files": {
         "title": "Ficheiros (PDF)",
@@ -1042,6 +1046,84 @@
         "locked": "Um evento publicado não se apaga: cancele-o.",
         "draft": "Um rascunho não se cancela: apague-o.",
         "reasonRequired": "Indique o motivo do cancelamento (pelo menos 3 caracteres)."
+      }
+    },
+    "volunteering": {
+      "title": "Voluntariado",
+      "intro": "Oportunidades de voluntariado do seu território. Quem se candidata partilha o nome, o email e o concelho com quem gere a oportunidade.",
+      "new": "Nova oportunidade",
+      "filter": "Estado das oportunidades",
+      "filters": {
+        "all": "Todas",
+        "draft": "Rascunhos",
+        "open": "Abertas",
+        "closed": "Fechadas"
+      },
+      "empty": "Não há oportunidades neste estado.",
+      "error": "Não foi possível carregar as oportunidades. Tente novamente.",
+      "status": {
+        "draft": "Rascunho",
+        "open": "Aberta",
+        "closed": "Fechada"
+      },
+      "sections": {
+        "opportunity": "Oportunidade",
+        "match": "Quem procura",
+        "matchHint": "Áreas, competências e disponibilidade servem para sugerir a oportunidade a quem combina.",
+        "where": "Onde e quando",
+        "whereHint": "Sem concelho: nacional (só a equipa nacional). A coordenação cria no seu território."
+      },
+      "fields": {
+        "title": "Título",
+        "description": "Descrição",
+        "areas": "Áreas",
+        "skills": "Competências pedidas (opcional)",
+        "skillsHint": "Separadas por vírgulas, até 10.",
+        "availability": "Disponibilidade (opcional)",
+        "remote": "Pode fazer-se à distância",
+        "municipality": "Concelho (opcional)",
+        "noMunicipality": "Nacional",
+        "spots": "Pessoas pedidas (opcional)",
+        "startsOn": "Começa (opcional)",
+        "endsOn": "Termina (opcional)"
+      },
+      "create": "Criar rascunho",
+      "creating": "A criar…",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "open": "Abrir a candidaturas",
+      "openHint": "Fica visível no site e nas apps e aceita candidaturas.",
+      "close": "Fechar as candidaturas",
+      "closeHint": "Deixa de aceitar candidaturas; quem já se candidatou continua a vê-la.",
+      "reopen": "Reabrir",
+      "delete": "Apagar rascunho",
+      "notify": "Avisar voluntários compatíveis",
+      "notifyHint": "Avisa, uma vez, os voluntários cujo perfil combina e que aceitam avisos. Não fica a saber quem são.",
+      "notifiedOn": "Voluntários compatíveis avisados a {date}.",
+      "applications": "Candidaturas",
+      "applicationsHint": "Nome, email e concelho que cada pessoa aceitou partilhar. Ver a lista fica registado na auditoria.",
+      "showApplications": "Ver as candidaturas",
+      "noApplications": "Ainda ninguém se candidatou.",
+      "counts": "{pending} pendentes · {accepted} aceites · {declined} não aceites",
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "noName": "Sem nome de apresentação",
+      "viewOnSite": "Ver no site",
+      "done": {
+        "created": "Rascunho criado. Pode continuar a editar.",
+        "saved": "Alterações guardadas.",
+        "opened": "Oportunidade aberta a candidaturas.",
+        "closed": "Candidaturas fechadas.",
+        "deleted": "Rascunho apagado.",
+        "notified": "{count, plural, =0 {Nenhum voluntário compatível para avisar.} one {# voluntário compatível foi avisado.} other {# voluntários compatíveis foram avisados.}}",
+        "accepted": "Candidatura aceite. A pessoa foi avisada.",
+        "declined": "Candidatura recusada. A pessoa foi avisada."
+      },
+      "errors": {
+        "out_of_scope": "Esse concelho está fora do seu território.",
+        "locked": "Uma oportunidade publicada não se apaga: feche-a.",
+        "already_notified": "Os voluntários compatíveis já foram avisados.",
+        "not_open": "Só se avisam voluntários de oportunidades abertas."
       }
     }
   },
@@ -1833,5 +1915,123 @@
     "signInRegister": "Entre na sua conta para se inscrever.",
     "offlineRegister": "Sem ligação: a inscrição não foi enviada. Tente de novo quando a rede voltar.",
     "notFound": "Este evento não existe."
+  },
+  "volunteering": {
+    "title": "Voluntariado",
+    "intro": "Dê o seu tempo e o que sabe fazer a causas da sua comunidade. Diga-nos as suas áreas e disponibilidade: sugerimos oportunidades que combinam consigo.",
+    "privacy": "O seu perfil não é público. Só quando se candidata a uma oportunidade é que o seu nome, email e concelho são partilhados com quem a gere.",
+    "areas": {
+      "communication": "Comunicação",
+      "design": "Design",
+      "technology": "Tecnologia",
+      "research": "Investigação",
+      "legal": "Jurídico",
+      "events": "Eventos",
+      "audiovisual": "Audiovisual",
+      "organization": "Organização",
+      "translation": "Tradução",
+      "education": "Educação",
+      "community": "Comunidade"
+    },
+    "availability": {
+      "weekday_daytime": "Dias úteis, de dia",
+      "weekday_evening": "Dias úteis, ao fim do dia",
+      "weekend": "Fins de semana"
+    },
+    "place": {
+      "remote": "À distância",
+      "national": "Nacional",
+      "same_municipality": "No seu concelho",
+      "same_island": "Na sua ilha"
+    },
+    "profile": {
+      "title": "O seu perfil de voluntário",
+      "create": "Registar-me como voluntário",
+      "edit": "Editar o perfil",
+      "areas": "Áreas em que quer ajudar",
+      "areasHint": "Escolha pelo menos uma.",
+      "skills": "Competências (opcional)",
+      "skillsHint": "Separadas por vírgulas, até 10 (ex.: fotografia, inglês).",
+      "availability": "Disponibilidade",
+      "availabilityHint": "Escolha pelo menos uma.",
+      "remote": "Posso ajudar à distância",
+      "where": "Onde vive",
+      "inCv": "Em Cabo Verde",
+      "diaspora": "Na diáspora",
+      "municipality": "Concelho",
+      "chooseMunicipality": "Escolha o concelho",
+      "country": "País",
+      "chooseCountry": "Escolha o país",
+      "note": "Nota (opcional)",
+      "noteHint": "Algo que queira dizer sobre a sua disponibilidade.",
+      "suggestions": "Quero receber avisos de oportunidades que combinam comigo",
+      "save": "Guardar o perfil",
+      "saving": "A guardar…",
+      "saved": "Perfil guardado.",
+      "delete": "Apagar o meu perfil",
+      "deleteConfirm": "Apagar o perfil? Deixa de receber sugestões; as candidaturas ficam.",
+      "deleteYes": "Sim, apagar",
+      "deleted": "O seu perfil foi apagado.",
+      "signIn": "<link>Entre na sua conta</link> para se registar como voluntário."
+    },
+    "matches": {
+      "title": "Sugestões para si",
+      "empty": "Ainda não há oportunidades que combinem com o seu perfil.",
+      "why": "Porque combina: {reasons}"
+    },
+    "opportunities": {
+      "title": "Oportunidades abertas",
+      "empty": "Não há oportunidades abertas de momento.",
+      "error": "Não foi possível carregar as oportunidades. Tente novamente.",
+      "spots": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "dates": "De {from} a {to}",
+      "from": "A partir de {from}",
+      "closed": "Fechada"
+    },
+    "applications": {
+      "title": "As suas candidaturas",
+      "empty": "Ainda não se candidatou.",
+      "status": {
+        "pending": "Pendente",
+        "accepted": "Aceite",
+        "declined": "Não aceite"
+      }
+    },
+    "apply": {
+      "title": "Candidatar-me",
+      "message": "Mensagem (opcional)",
+      "messageHint": "Conte porque quer ajudar ou quando está disponível.",
+      "consent": "Aceito partilhar o meu nome, email e concelho com quem gere esta oportunidade.",
+      "submit": "Enviar candidatura",
+      "pending": "A enviar…",
+      "done": "Candidatura enviada. Quem gere a oportunidade vai entrar em contacto.",
+      "withdraw": "Retirar a candidatura",
+      "withdrawing": "A retirar…",
+      "withdrawn": "A sua candidatura foi retirada.",
+      "signIn": "<link>Entre na sua conta</link> para se candidatar.",
+      "closed": "Esta oportunidade já não aceita candidaturas.",
+      "status": "Estado da sua candidatura: {status}"
+    },
+    "facts": {
+      "title": "Detalhes",
+      "areas": "Áreas",
+      "skills": "Competências pedidas",
+      "availability": "Disponibilidade",
+      "where": "Onde",
+      "spots": "Pessoas pedidas",
+      "when": "Quando"
+    },
+    "errors": {
+      "form": "Corrija os campos assinalados.",
+      "areas": "Escolha pelo menos uma área.",
+      "availability": "Escolha pelo menos uma disponibilidade.",
+      "skills": "Até 10 competências, cada uma com 2 a 40 caracteres, sem repetir.",
+      "place": "Escolha o concelho ou o país.",
+      "note": "A nota pode ter no máximo 500 caracteres.",
+      "consent": "Para se candidatar, aceite partilhar o contacto.",
+      "closed": "Esta oportunidade fechou entretanto.",
+      "already_applied": "Já se candidatou a esta oportunidade.",
+      "unavailable": "Não foi possível concluir. Tente novamente."
+    }
   }
 }

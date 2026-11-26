@@ -307,6 +307,7 @@ export function permissionsOf(user, session) {
         'consultation:manage',
         'group:create',
         'event:manage',
+        'volunteer:manage',
       ]
     : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage'];
 }
