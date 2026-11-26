@@ -28,6 +28,7 @@ export function useNotificationText() {
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
       event: n.data.eventTitle ?? '',
+      opportunity: n.data.opportunityTitle ?? '',
       note: n.data.note ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });
@@ -73,7 +74,10 @@ export function NotificationsCard() {
     else if (n.data.groupSlug) router.push(groupPath(n.data.groupSlug));
     // Agenda (2.9c): o evento abre na app.
     else if (n.data.eventSlug) router.push(eventPath(n.data.eventSlug));
-    else if (n.type.startsWith('membership.') && config.webUrl) {
+    // Voluntariado (2.10): no site, até a app ter o seu ecrã.
+    else if (n.data.opportunitySlug && config.webUrl) {
+      void Linking.openURL(`${config.webUrl}/participar/voluntario/${n.data.opportunitySlug}`);
+    } else if (n.type.startsWith('membership.') && config.webUrl) {
       void Linking.openURL(`${config.webUrl}/participar/membro`);
     }
   }

@@ -1205,6 +1205,24 @@
             "subject": "Um evento em que se inscreveu foi cancelado",
             "body": "O evento «{event}» foi cancelado. Motivo: {note}"
           }
+        },
+        "volunteer": {
+          "match": {
+            "subject": "Uma oportunidade de voluntariado para si",
+            "body": "Há uma oportunidade de voluntariado que combina com o seu perfil: «{opportunity}»."
+          },
+          "applied": {
+            "subject": "Nova candidatura de voluntariado",
+            "body": "Alguém se candidatou à oportunidade «{opportunity}». Veja a candidatura no painel."
+          },
+          "accepted": {
+            "subject": "A sua candidatura foi aceite",
+            "body": "A sua candidatura a «{opportunity}» foi aceite. A equipa vai contactá-lo."
+          },
+          "declined": {
+            "subject": "Resposta à sua candidatura",
+            "body": "A sua candidatura a «{opportunity}» não foi aceite desta vez. Obrigado pela disponibilidade."
+          }
         }
       },
       "aDebate": "um debate da Ágora"
@@ -1451,6 +1469,12 @@
       "event": {
         "updated": "A hora ou o local do evento «{event}», em que se inscreveu, mudou. Confirme os detalhes.",
         "cancelled": "O evento «{event}», em que se inscreveu, foi cancelado. Motivo: {note}"
+      },
+      "volunteer": {
+        "match": "Há uma oportunidade de voluntariado que combina consigo: «{opportunity}».",
+        "applied": "Alguém se candidatou à oportunidade «{opportunity}».",
+        "accepted": "A sua candidatura a «{opportunity}» foi aceite. A equipa vai contactá-lo.",
+        "declined": "A sua candidatura a «{opportunity}» não foi aceite desta vez. Obrigado pela disponibilidade."
       }
     },
     "categories": {
@@ -1477,6 +1501,10 @@
       "events": {
         "title": "Eventos em que me inscrevi",
         "hint": "Quando muda a hora ou o local, ou o evento é cancelado."
+      },
+      "volunteering": {
+        "title": "Voluntariado",
+        "hint": "Oportunidades que combinam com o seu perfil e a resposta às suas candidaturas."
       }
     },
     "preferences": {

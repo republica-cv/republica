@@ -1205,6 +1205,24 @@
             "subject": "An event you registered for was cancelled",
             "body": "The event “{event}” was cancelled. Reason: {note}"
           }
+        },
+        "volunteer": {
+          "match": {
+            "subject": "A volunteering opportunity for you",
+            "body": "There is a volunteering opportunity that matches your profile: “{opportunity}”."
+          },
+          "applied": {
+            "subject": "New volunteering application",
+            "body": "Someone applied to the opportunity “{opportunity}”. See the application in the panel."
+          },
+          "accepted": {
+            "subject": "Your application was accepted",
+            "body": "Your application to “{opportunity}” was accepted. The team will contact you."
+          },
+          "declined": {
+            "subject": "Reply to your application",
+            "body": "Your application to “{opportunity}” was not accepted this time. Thank you for your availability."
+          }
         }
       },
       "aDebate": "a debate in the Agora"
@@ -1451,6 +1469,12 @@
       "event": {
         "updated": "The time or place of the event “{event}” you registered for has changed. Check the details.",
         "cancelled": "The event “{event}” you registered for was cancelled. Reason: {note}"
+      },
+      "volunteer": {
+        "match": "There is a volunteering opportunity that matches you: “{opportunity}”.",
+        "applied": "Someone applied to the opportunity “{opportunity}”.",
+        "accepted": "Your application to “{opportunity}” was accepted. The team will contact you.",
+        "declined": "Your application to “{opportunity}” was not accepted this time. Thank you for your availability."
       }
     },
     "categories": {
@@ -1477,6 +1501,10 @@
       "events": {
         "title": "Events I registered for",
         "hint": "When the time or place changes, or the event is cancelled."
+      },
+      "volunteering": {
+        "title": "Volunteering",
+        "hint": "Opportunities that match your profile and replies to your applications."
       }
     },
     "preferences": {

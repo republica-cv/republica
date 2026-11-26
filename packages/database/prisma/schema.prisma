@@ -181,6 +181,9 @@ model User {
   follows                    Follow[]
   eventsAuthored             Event[]                     @relation("EventAuthor")
   eventRegistrations         EventRegistration[]
+  volunteer                  Volunteer?
+  volunteerOpportunities     VolunteerOpportunity[]      @relation("VolunteerOpportunityAuthor")
+  volunteerApplications      VolunteerApplication[]
 
   @@map("users")
 }
@@ -369,15 +372,17 @@ model Municipality {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  region        Region         @relation(fields: [regionId], references: [id], onDelete: Restrict)
-  parishes      Parish[]
-  localChapters LocalChapter[]
-  profiles      Profile[]
-  proposals     Proposal[]
-  userRoles     UserRole[]
-  memberships   Membership[]
-  consultations Consultation[]
-  events        Event[]
+  region                 Region                 @relation(fields: [regionId], references: [id], onDelete: Restrict)
+  parishes               Parish[]
+  localChapters          LocalChapter[]
+  profiles               Profile[]
+  proposals              Proposal[]
+  userRoles              UserRole[]
+  memberships            Membership[]
+  consultations          Consultation[]
+  events                 Event[]
+  volunteers             Volunteer[]
+  volunteerOpportunities VolunteerOpportunity[]
 
   @@index([regionId])
   @@map("municipalities")
@@ -877,6 +882,8 @@ enum NotificationCategory {
   following
   /// Eventos em que a pessoa se inscreveu: alterações e cancelamentos (2.9).
   events
+  /// Voluntariado: oportunidades compatíveis e resposta às candidaturas (2.10).
+  volunteering
 
   @@map("notification_category")
 }
@@ -1344,4 +1351,135 @@ model EventRegistration {
   @@id([eventId, userId])
   @@index([userId, createdAt])
   @@map("event_registrations")
+}
+
+// ───────────────────── Voluntariado (entrega 2.10) ─────────────────────
+
+enum VolunteerArea {
+  communication
+  design
+  technology
+  research
+  legal
+  events
+  audiovisual
+  organization
+  translation
+  education
+  community
+
+  @@map("volunteer_area")
+}
+
+enum VolunteerAvailability {
+  weekday_daytime
+  weekday_evening
+  weekend
+
+  @@map("volunteer_availability")
+}
+
+enum VolunteerOpportunityStatus {
+  /// Em preparação: só quem gere vê.
+  draft
+  /// Aberta a candidaturas.
+  open
+  /// Fechada: continua visível para quem se candidatou.
+  closed
+
+  @@map("volunteer_opportunity_status")
+}
+
+enum VolunteerApplicationStatus {
+  pending
+  accepted
+  declined
+
+  @@map("volunteer_application_status")
+}
+
+/// Perfil de voluntário (2.10): qualquer conta. Só a própria pessoa o vê; a equipa só recebe
+/// o contacto quando a pessoa se candidata (com consentimento). Localização só ao nível do
+/// concelho ou do país da diáspora, nunca exata.
+model Volunteer {
+  userId          String                  @id @map("user_id") @db.Uuid
+  areas           VolunteerArea[]
+  /// Competências em etiquetas curtas (até 10).
+  skills          String[]
+  availability    VolunteerAvailability[]
+  /// Pode ajudar à distância.
+  remote          Boolean                 @default(false)
+  municipalityId  String?                 @map("municipality_id") @db.Uuid
+  /// País da diáspora (ISO 3166-1 alfa-2), em vez do concelho.
+  diasporaCountry String?                 @map("diaspora_country") @db.Char(2)
+  note            String?                 @db.VarChar(500)
+  /// Avisos de oportunidades compatíveis (a pessoa pode desligar).
+  suggestions     Boolean                 @default(true)
+  isDemo          Boolean                 @default(false) @map("is_demo")
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  municipality Municipality? @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+
+  @@index([municipalityId])
+  @@map("volunteers")
+}
+
+/// Oportunidade de voluntariado (2.10): criada pela equipa ou pela coordenação local
+/// (`volunteer:manage`, no seu território). Sem concelho: nacional ou à distância.
+model VolunteerOpportunity {
+  id             String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String                     @unique @db.VarChar(120)
+  title          String                     @db.VarChar(200)
+  description    String                     @db.VarChar(4000)
+  areas          VolunteerArea[]
+  skills         String[]
+  availability   VolunteerAvailability[]
+  remote         Boolean                    @default(false)
+  municipalityId String?                    @map("municipality_id") @db.Uuid
+  /// Pessoas pedidas; null: sem número.
+  spots          Int?
+  startsOn       DateTime?                  @map("starts_on") @db.Date
+  endsOn         DateTime?                  @map("ends_on") @db.Date
+  status         VolunteerOpportunityStatus @default(draft)
+  createdById    String?                    @map("created_by_id") @db.Uuid
+  /// Quando se avisaram os voluntários compatíveis (uma vez por oportunidade).
+  notifiedAt     DateTime?                  @map("notified_at") @db.Timestamptz(3)
+  isDemo         Boolean                    @default(false) @map("is_demo")
+  publishedAt    DateTime?                  @map("published_at") @db.Timestamptz(3)
+  closedAt       DateTime?                  @map("closed_at") @db.Timestamptz(3)
+  createdAt      DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  municipality Municipality?          @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+  createdBy    User?                  @relation("VolunteerOpportunityAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  applications VolunteerApplication[]
+
+  @@index([status, publishedAt])
+  @@index([status, updatedAt])
+  @@index([municipalityId])
+  @@index([createdById])
+  @@map("volunteer_opportunities")
+}
+
+/// Candidatura a uma oportunidade. `consentAt`: quando a pessoa aceitou partilhar nome,
+/// email e concelho com quem gere a oportunidade. Retirar a candidatura apaga a linha.
+model VolunteerApplication {
+  id            String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunityId String                     @map("opportunity_id") @db.Uuid
+  userId        String                     @map("user_id") @db.Uuid
+  status        VolunteerApplicationStatus @default(pending)
+  message       String?                    @db.VarChar(500)
+  consentAt     DateTime                   @map("consent_at") @db.Timestamptz(3)
+  decidedAt     DateTime?                  @map("decided_at") @db.Timestamptz(3)
+  createdAt     DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  opportunity VolunteerOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, userId])
+  @@index([userId])
+  @@map("volunteer_applications")
 }

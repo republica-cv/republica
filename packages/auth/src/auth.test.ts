@@ -46,6 +46,7 @@ describe('catálogo', () => {
           'consultation:answer',
           'debate:create',
           'event:register',
+          'volunteer:join',
         ]),
       );
     }

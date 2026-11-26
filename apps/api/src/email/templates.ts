@@ -105,6 +105,8 @@ export function notificationEmail(
     group: own ? (data.groupName ?? '') : '',
     // Os títulos dos eventos são escritos pela equipa (2.9).
     event: data.eventTitle ?? '',
+    // As oportunidades de voluntariado também são escritas pela equipa (2.10).
+    opportunity: data.opportunityTitle ?? '',
     reason: data.reason ? (reasons[data.reason] ?? data.reason) : '',
     note: data.note ?? '',
   };

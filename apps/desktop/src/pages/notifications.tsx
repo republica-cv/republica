@@ -40,6 +40,7 @@ function useNotificationText() {
       debate: n.data.debateTitle ?? '',
       group: n.data.groupName ?? '',
       event: n.data.eventTitle ?? '',
+      opportunity: n.data.opportunityTitle ?? '',
       note: n.data.note ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });
@@ -95,6 +96,9 @@ function Notifications() {
     } else if (n.data.eventSlug) {
       // Agenda (2.9c): o evento abre na app.
       void navigate({ to: '/agenda/$slug', params: { slug: n.data.eventSlug } });
+    } else if (n.data.opportunitySlug) {
+      // Voluntariado (2.10): no site, até a app ter a sua página.
+      void openExternal(`${config.webUrl}/participar/voluntario/${n.data.opportunitySlug}`);
     } else if (n.type.startsWith('membership.')) {
       void openExternal(`${config.webUrl}/participar/membro`);
     } else if (n.type.startsWith('account.')) {

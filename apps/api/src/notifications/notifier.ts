@@ -45,6 +45,9 @@ export function linkFor(type: NotificationType, data: NotificationData, webUrl: 
   if (data.debateSlug) return `${webUrl}/agora/debates/${encodeURIComponent(data.debateSlug)}`;
   if (data.groupSlug) return `${webUrl}/agora/grupos/${encodeURIComponent(data.groupSlug)}`;
   if (data.eventSlug) return `${webUrl}/agenda/${encodeURIComponent(data.eventSlug)}`;
+  if (data.opportunitySlug) {
+    return `${webUrl}/participar/voluntario/${encodeURIComponent(data.opportunitySlug)}`;
+  }
   return data.proposalSlug ? `${webUrl}/propostas/${encodeURIComponent(data.proposalSlug)}` : null;
 }
 

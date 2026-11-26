@@ -105,6 +105,29 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Voluntariado (entrega 2.10a)
+
+Voluntariado com matching. **Qualquer conta se regista como voluntária** (`volunteer:join`); **a equipa e a coordenação local criam oportunidades** (`volunteer:manage`), cada coordenação só no seu território (ilha ou concelho) e as nacionais só a equipa nacional. O perfil nunca é público e a localização fica ao nível do concelho (ou do país da diáspora).
+
+| Rota                                                                                                      | Função                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /volunteering/opportunities?area=&municipality=&remote=`                                             | Oportunidades abertas (acesso `optional`), mais recentes primeiro. Com sessão, `me: { status }` (a minha candidatura)                                                      |
+| `GET /volunteering/opportunities/:slug`                                                                   | Uma oportunidade (aberta ou fechada)                                                                                                                                       |
+| `GET\|PUT\|DELETE /me/volunteer`                                                                          | O meu perfil: áreas, competências (até 10), disponibilidade, à distância, concelho **ou** país da diáspora, nota e se aceito avisos de oportunidades compatíveis           |
+| `GET /me/volunteer/matches`                                                                               | Oportunidades abertas que servem ao meu perfil, as melhores primeiro, com o porquê (`areas`, `skills`, `availability`, `place`: mesmo concelho, mesma ilha ou à distância) |
+| `GET\|POST /me/volunteer/applications`, `DELETE /me/volunteer/applications/:opportunityId`                | As minhas candidaturas; candidatar-me exige `consent: true` (partilhar nome, email e concelho com quem gere a oportunidade); `409 closed` ou `already_applied`             |
+| `GET\|POST /admin/volunteering/opportunities`, `GET\|PATCH\|DELETE /admin/volunteering/opportunities/:id` | Gestão no meu território (fora dele: 404; criar fora: `400 out_of_scope`); só rascunhos se apagam                                                                          |
+| `POST /admin/volunteering/opportunities/:id/open\|close`                                                  | Abrir (publicar ou reabrir) e fechar as candidaturas                                                                                                                       |
+| `GET /admin/volunteering/opportunities/:id/applications`                                                  | Candidaturas: nome, email (do fornecedor de autenticação), concelho ou país e a mensagem; ver fica na auditoria                                                            |
+| `POST /admin/volunteering/applications/:id/accept\|decline`                                               | Aceitar ou recusar (avisa a pessoa)                                                                                                                                        |
+| `POST /admin/volunteering/opportunities/:id/notify-matches`                                               | Avisar os voluntários compatíveis que aceitam avisos, uma vez por oportunidade; devolve quantos, nunca quem                                                                |
+
+- **Matching** (`apps/api/src/lib/matching.ts`): pontos por área, competência (sem acentos nem maiúsculas), disponibilidade e lugar. Uma oportunidade presencial noutra ilha só se sugere se também se fizer à distância e a pessoa aceitar ajudar à distância.
+- **Avisos** (categoria `volunteering`, também por email por defeito): `volunteer.match`, `volunteer.applied` (a quem criou a oportunidade), `volunteer.accepted` e `volunteer.declined`.
+- **Auditoria:** criar, editar, abrir, fechar, apagar, avisar os compatíveis, ver as candidaturas e decidir.
+
+As apps mostram o voluntariado só com a feature flag `volunteering` (ligada fora de produção).
+
 ## Agenda (entrega 2.9a)
 
 Eventos da equipa e inscrições. **Só a equipa cria eventos** (`event:manage`: editores e administração, no painel); **qualquer conta se inscreve** (`event:register`), salvo nos eventos só para membros (o público escolhe-se por evento). O local é o do espaço do evento, nunca a localização de pessoas.
