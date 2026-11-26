@@ -69,3 +69,92 @@ export function formatFileSize(bytes: number, locale: string): string {
     maximumFractionDigits: 1,
   }).format(kb / 1024);
 }
+
+// ───────────── Eventos (2.9): horas no fuso do evento ─────────────
+
+/** Diferença (ms) entre a hora local de um fuso e UTC, num dado instante. */
+function zoneOffsetMs(date: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(
+    get('year'),
+    get('month') - 1,
+    get('day'),
+    get('hour'),
+    get('minute'),
+    get('second'),
+  );
+  return asUtc - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+/**
+ * "2026-12-10T18:00" na hora local de um fuso → ISO em UTC (com hora de verão, se houver).
+ * Vazio → null; formato inválido → o próprio texto (a validação diz o que está mal).
+ */
+export function zonedInputToIso(value: string, timeZone: string): string | null {
+  if (value === '') return null;
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return value;
+  const naive = Date.parse(`${value}:00Z`);
+  if (Number.isNaN(naive)) return value;
+  let utc = naive - zoneOffsetMs(new Date(naive), timeZone);
+  // Segunda volta: perto da mudança de hora, o desvio certo é o do instante já corrigido.
+  utc = naive - zoneOffsetMs(new Date(utc), timeZone);
+  return new Date(utc).toISOString();
+}
+
+/** ISO → valor de um campo datetime-local na hora local do fuso. */
+export function isoToZonedInput(iso: string | null, timeZone: string): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  return new Date(date.getTime() + zoneOffsetMs(date, timeZone)).toISOString().slice(0, 16);
+}
+
+/**
+ * Quando é um evento, na hora local do evento e com o fuso indicado
+ * ("quinta-feira, 10 de dezembro de 2026, 18:00–20:00 GMT-1").
+ */
+export function formatEventWhen(
+  startsAt: string,
+  endsAt: string,
+  locale: string,
+  timeZone: string,
+): string {
+  const format = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+    timeZoneName: 'short',
+  });
+  const start = new Date(startsAt);
+  const end = new Date(endsAt);
+  // Nem todos os motores têm formatRange (ex.: algumas versões do Hermes).
+  return typeof format.formatRange === 'function'
+    ? format.formatRange(start, end)
+    : `${format.format(start)} – ${format.format(end)}`;
+}
+
+/** Dia e mês abreviado de um evento, no seu fuso (para o selo da data na lista). */
+export function formatEventDay(
+  iso: string,
+  locale: string,
+  timeZone: string,
+): { day: string; month: string } {
+  const date = new Date(iso);
+  return {
+    day: new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone }).format(date),
+    month: new Intl.DateTimeFormat(locale, { month: 'short', timeZone }).format(date),
+  };
+}

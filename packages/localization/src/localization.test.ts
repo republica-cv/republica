@@ -12,6 +12,7 @@ import {
   getMessages,
   UI_LOCALES,
 } from './index';
+import { formatEventDay, formatEventWhen, isoToZonedInput, zonedInputToIso } from './format';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -87,5 +88,40 @@ describe('formatDate, formatNumber, formatMoney', () => {
     // O Intl separa a moeda com um espaço não separável.
     expect(formatMoney('1500000', 'CVE', 'en')).toMatch(/^CVE\s1\.5M$/);
     expect(formatMoney(null, 'CVE', 'pt-PT')).toBeNull();
+  });
+});
+
+describe('horas dos eventos (2.9), no fuso do evento', () => {
+  it('Cabo Verde (UTC−1): campo do painel ↔ UTC', () => {
+    expect(zonedInputToIso('2026-12-10T18:00', 'Atlantic/Cape_Verde')).toBe(
+      '2026-12-10T19:00:00.000Z',
+    );
+    expect(isoToZonedInput('2026-12-10T19:00:00.000Z', 'Atlantic/Cape_Verde')).toBe(
+      '2026-12-10T18:00',
+    );
+    expect(zonedInputToIso('', 'Atlantic/Cape_Verde')).toBeNull();
+    expect(zonedInputToIso('amanhã', 'Atlantic/Cape_Verde')).toBe('amanhã');
+  });
+
+  it('Lisboa com hora de verão (UTC+1 em julho, UTC+0 em dezembro)', () => {
+    expect(zonedInputToIso('2026-07-10T18:00', 'Europe/Lisbon')).toBe('2026-07-10T17:00:00.000Z');
+    expect(zonedInputToIso('2026-12-10T18:00', 'Europe/Lisbon')).toBe('2026-12-10T18:00:00.000Z');
+    expect(isoToZonedInput('2026-07-10T17:00:00.000Z', 'Europe/Lisbon')).toBe('2026-07-10T18:00');
+  });
+
+  it('quando e dia do evento na hora local do evento', () => {
+    const when = formatEventWhen(
+      '2026-12-10T19:00:00.000Z',
+      '2026-12-10T21:00:00.000Z',
+      'pt-PT',
+      'Atlantic/Cape_Verde',
+    );
+    expect(when).toContain('10 de dezembro de 2026');
+    expect(when).toContain('18:00');
+    expect(when).toContain('20:00');
+    // Perto da meia-noite UTC, o dia é o do fuso do evento.
+    expect(formatEventDay('2026-12-11T00:30:00.000Z', 'pt-PT', 'Atlantic/Cape_Verde').day).toBe(
+      '10',
+    );
   });
 });

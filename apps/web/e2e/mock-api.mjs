@@ -22,6 +22,7 @@ import { handleNotifications } from './mock-notifications.mjs';
 import { handlePolls } from './mock-polls.mjs';
 import { handleConsultations } from './mock-consultations.mjs';
 import { handleAgora } from './mock-agora.mjs';
+import { handleEvents } from './mock-events.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -386,6 +387,7 @@ createServer(async (req, res) => {
     handleNotifications(method, pathname, searchParams, req.headers, payload) ??
     // Antes dos comentários: os comentários e as denúncias de debates e grupos são da Ágora.
     handleAgora(method, pathname, searchParams, req.headers, payload) ??
+    handleEvents(method, pathname, searchParams, req.headers, payload) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
@@ -397,6 +399,12 @@ createServer(async (req, res) => {
     handleCms(method, pathname, searchParams, req.headers, payload, raw);
   if (auth) {
     res.statusCode = auth.status;
+    // Respostas que não são JSON (ex.: o calendário .ics da agenda).
+    if (auth.contentType) {
+      res.setHeader('content-type', auth.contentType);
+      res.end(auth.body);
+      return;
+    }
     res.end(auth.body === null ? undefined : JSON.stringify(auth.body));
     return;
   }

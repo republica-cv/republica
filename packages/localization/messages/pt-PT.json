@@ -439,7 +439,8 @@
       "members": "Membros",
       "moderation": "Moderação",
       "polls": "Sondagens",
-      "consultations": "Consultas"
+      "consultations": "Consultas",
+      "events": "Eventos"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -614,7 +615,13 @@
         "optionsRepeated": "Há opções repetidas.",
         "tooManyChoices": "Não pode ser maior do que o número de opções.",
         "consultationOptions": "Indique de 2 a 10 opções diferentes, uma por linha (só nas perguntas de escolha).",
-        "noQuestions": "Escreva pelo menos uma pergunta."
+        "noQuestions": "Escreva pelo menos uma pergunta.",
+        "endsAfterStart": "O evento tem de terminar depois de começar.",
+        "eventTooLong": "Um evento dura no máximo 14 dias.",
+        "venueRequired": "Indique o local (presencial ou presencial e online).",
+        "registrationAfterEnd": "As inscrições fecham antes de o evento terminar.",
+        "belowRegistered": "Há mais pessoas inscritas do que estes lugares.",
+        "timeZone": "Escolha um fuso horário da lista."
       },
       "files": {
         "title": "Ficheiros (PDF)",
@@ -927,6 +934,114 @@
         "average": "Média",
         "comments": "Comentários",
         "comment": "Comentário"
+      }
+    },
+    "events": {
+      "title": "Eventos",
+      "intro": "Agenda do movimento. Só a equipa cria eventos; as inscrições fazem-se no site e nas apps.",
+      "new": "Novo evento",
+      "filter": "Estado dos eventos",
+      "filters": {
+        "all": "Todos",
+        "draft": "Rascunhos",
+        "published": "Publicados",
+        "cancelled": "Cancelados"
+      },
+      "empty": "Não há eventos neste estado.",
+      "error": "Não foi possível carregar os eventos. Tente novamente.",
+      "status": {
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "cancelled": "Cancelado"
+      },
+      "audience": {
+        "everyone": "Todas as contas",
+        "members": "Só membros"
+      },
+      "format": {
+        "in_person": "Presencial",
+        "online": "Online",
+        "hybrid": "Presencial e online"
+      },
+      "timeZones": {
+        "Atlantic/Cape_Verde": "Cabo Verde (UTC−1)",
+        "Europe/Lisbon": "Portugal (Lisboa)",
+        "America/New_York": "Estados Unidos (Boston, Nova Iorque)",
+        "Europe/Paris": "França (Paris)",
+        "Europe/Amsterdam": "Países Baixos (Roterdão)",
+        "Europe/Luxembourg": "Luxemburgo",
+        "Europe/Rome": "Itália (Roma)",
+        "Europe/Madrid": "Espanha (Madrid)",
+        "Europe/London": "Reino Unido (Londres)",
+        "America/Sao_Paulo": "Brasil (São Paulo)",
+        "Africa/Dakar": "Senegal (Dacar)",
+        "Africa/Luanda": "Angola (Luanda)"
+      },
+      "sections": {
+        "event": "Evento",
+        "when": "Quando",
+        "whenHint": "Na hora local do evento (o fuso escolhido).",
+        "where": "Onde",
+        "whereHint": "O local público do evento; nunca a morada de pessoas.",
+        "registration": "Inscrições"
+      },
+      "fields": {
+        "title": "Título",
+        "summary": "Resumo (opcional)",
+        "summaryHint": "Uma frase para a lista da agenda.",
+        "description": "Descrição (opcional)",
+        "timeZone": "Fuso horário",
+        "format": "Formato",
+        "startsAt": "Começa",
+        "endsAt": "Termina",
+        "venue": "Local",
+        "venueHint": "Obrigatório se for presencial ou presencial e online.",
+        "address": "Morada do local (opcional)",
+        "municipality": "Concelho (opcional)",
+        "noMunicipality": "—",
+        "streamUrl": "Transmissão (opcional)",
+        "streamUrlHint": "Ligação https.",
+        "audience": "Quem se pode inscrever",
+        "capacity": "Lugares (opcional)",
+        "capacityHint": "Vazio: sem limite.",
+        "registrationClosesAt": "Inscrições até (opcional)",
+        "registrationClosesAtHint": "Vazio: até o evento começar."
+      },
+      "create": "Criar rascunho",
+      "creating": "A criar…",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "publish": "Publicar na agenda",
+      "publishHint": "Fica visível na agenda e abre as inscrições. Só eventos que ainda não começaram.",
+      "delete": "Apagar rascunho",
+      "cancel": "Cancelar o evento",
+      "cancelHint": "Fica na agenda com o motivo, as inscrições fecham e quem se inscreveu é avisado.",
+      "cancelReason": "Motivo (visível no evento e no aviso)",
+      "cancelConfirm": "Cancelar o evento",
+      "cancelledTitle": "Evento cancelado",
+      "cancelledOn": "Cancelado a {date}",
+      "registered": "{count, plural, =0 {Sem inscrições} one {# inscrição} other {# inscrições}}",
+      "registeredOf": "{count} de {capacity} lugares ocupados",
+      "viewOnSite": "Ver na agenda do site",
+      "attendees": "Inscrições",
+      "attendeesHint": "Só o nome público e a hora. Ver a lista fica registado na auditoria.",
+      "showAttendees": "Ver quem se inscreveu",
+      "noAttendees": "Ainda ninguém se inscreveu.",
+      "noName": "Sem nome de apresentação",
+      "done": {
+        "created": "Rascunho criado. Pode continuar a editar.",
+        "saved": "Alterações guardadas. Se mudou a hora ou o local de um evento publicado, quem se inscreveu foi avisado.",
+        "published": "Evento publicado na agenda.",
+        "cancelled": "Evento cancelado. Quem se inscreveu foi avisado.",
+        "deleted": "Rascunho apagado."
+      },
+      "errors": {
+        "past": "Só se publicam eventos que ainda não começaram. Mude a hora de início.",
+        "already_published": "Este evento já foi publicado.",
+        "cancelled": "Este evento foi cancelado: já não se edita.",
+        "locked": "Um evento publicado não se apaga: cancele-o.",
+        "draft": "Um rascunho não se cancela: apague-o.",
+        "reasonRequired": "Indique o motivo do cancelamento (pelo menos 3 caracteres)."
       }
     }
   },
@@ -1614,5 +1729,73 @@
       "unavailable": "Não foi possível concluir. Tente novamente."
     },
     "signIn": "Entrar na conta"
+  },
+  "agenda": {
+    "title": "Agenda",
+    "intro": "Encontros, conversas e atividades da REPÚBLICA. Inscreva-se e adicione ao seu calendário.",
+    "tabs": {
+      "label": "Eventos",
+      "upcoming": "Próximos",
+      "past": "Passados"
+    },
+    "empty": {
+      "upcoming": "Não há eventos marcados. Volte em breve.",
+      "past": "Ainda não há eventos passados."
+    },
+    "error": "Não foi possível carregar a agenda. Tente novamente.",
+    "format": {
+      "in_person": "Presencial",
+      "online": "Online",
+      "hybrid": "Presencial e online"
+    },
+    "membersOnly": "Só para membros",
+    "cancelled": "Cancelado",
+    "full": "Esgotado",
+    "registered": "Inscrito",
+    "spots": "{count, plural, =0 {Sem lugares livres} one {# lugar livre} other {# lugares livres}}",
+    "registeredCount": "{count, plural, =0 {Ainda sem inscrições} one {# pessoa inscrita} other {# pessoas inscritas}}",
+    "viewAll": "Ver a agenda",
+    "facts": {
+      "title": "Detalhes",
+      "when": "Quando",
+      "where": "Onde",
+      "format": "Formato",
+      "stream": "Transmissão",
+      "streamLink": "Abrir a transmissão",
+      "places": "Lugares",
+      "unlimited": "Sem limite",
+      "registrationUntil": "Inscrições até",
+      "audience": "Quem se pode inscrever",
+      "everyone": "Qualquer pessoa com conta",
+      "members": "Só membros"
+    },
+    "registration": {
+      "title": "Inscrição",
+      "signIn": "<link>Entre na sua conta</link> para se inscrever.",
+      "register": "Inscrever-me",
+      "registering": "A inscrever…",
+      "youAreIn": "Está inscrito neste evento.",
+      "unregister": "Cancelar a minha inscrição",
+      "unregistering": "A cancelar…",
+      "membersOnly": "Este evento é só para membros. <link>Saiba como ser membro</link>.",
+      "full": "Não há lugares livres.",
+      "closed": "As inscrições fecharam.",
+      "ended": "Este evento já aconteceu.",
+      "cancelledTitle": "Este evento foi cancelado.",
+      "cancelledReason": "Motivo: {reason}",
+      "addToCalendar": "Adicionar ao calendário",
+      "addToCalendarHint": "Ficheiro .ics com lembretes na véspera e uma hora antes.",
+      "done": "Inscrição feita. Até lá!",
+      "removed": "A sua inscrição foi cancelada.",
+      "privacy": "Só a contagem de inscrições é pública. A equipa vê o seu nome de apresentação para organizar o evento."
+    },
+    "errors": {
+      "full": "Entretanto ficou esgotado.",
+      "closed": "As inscrições já fecharam.",
+      "ended": "Este evento já aconteceu.",
+      "cancelled": "Este evento foi cancelado.",
+      "members_only": "Este evento é só para membros.",
+      "unavailable": "Não foi possível concluir. Tente novamente."
+    }
   }
 }

@@ -42,6 +42,8 @@ const PERSONAL_PAGES = [
   // Ágora (2.8b): apoiar, seguir e fazer parte de grupos.
   'agora/debates',
   'agora/grupos',
+  // Agenda (2.9b): mostra em que eventos me inscrevi.
+  'agenda',
 ];
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

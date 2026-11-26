@@ -19,10 +19,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const api = serverApi(locale);
   const t = await getTranslations();
 
-  const [proposals, news, stats] = await Promise.all([
+  const flags = await getPublicFlags();
+  const [proposals, news, stats, events] = await Promise.all([
     load(async () => (await api.proposals.list({ limit: 4 })).data),
     load(async () => (await api.posts.list({ type: 'news', limit: 4 })).data),
     load(() => api.stats()),
+    // Agenda (2.9): os próximos eventos, só com a flag `events`.
+    isFlagOn(flags, 'events')
+      ? load(async () => (await api.events.list({ limit: 3 })).data)
+      : Promise.resolve(null),
   ]);
 
   const featured = proposals.ok ? (proposals.data[0] ?? null) : null;
@@ -57,12 +62,12 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </div>
           <div className="flex flex-col gap-6">
             <LatestNews result={news} />
-            <AgendaTeaser />
+            <AgendaTeaser events={events} />
             <VisionTeaser />
           </div>
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
-          <ComingSoonTeasers agoraOpen={isFlagOn(await getPublicFlags(), 'agora')} />
+          <ComingSoonTeasers agoraOpen={isFlagOn(flags, 'agora')} />
         </div>
       </div>
     </>
