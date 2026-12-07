@@ -1,18 +1,18 @@
 'use server';
 
 import { ApiClientError } from '@republica/api-client';
-import { idSchema } from '@republica/validation';
+import {
+  consultationAnswersFromForm,
+  encodeConsultationErrors,
+  idSchema,
+  isConsultationError,
+} from '@republica/validation';
 import { hasLocale } from 'next-intl';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { signInPath } from '../auth/paths';
 import { authedApi } from '../auth/server';
-import {
-  answersFromForm,
-  consultationsPath,
-  encodeQuestionErrors,
-  isConsultationError,
-} from './present';
+import { consultationsPath } from './present';
 
 /**
  * Responder a uma consulta na web (entrega 2.7b). Funciona sem JavaScript: o formulário
@@ -31,14 +31,16 @@ export async function answerConsultationAction(form: FormData) {
 
   let outcome: Record<string, string>;
   try {
-    await (await authedApi(locale)).me.consultations.answer(consultationId, answersFromForm(form));
+    await (
+      await authedApi(locale)
+    ).me.consultations.answer(consultationId, consultationAnswersFromForm(form));
     outcome = { resposta: 'ok' };
   } catch (e) {
     if (e instanceof ApiClientError && e.status === 401) {
       redirect({ href: signInPath(consultationsPath({ id: consultationId })), locale });
     }
     if (e instanceof ApiClientError && e.code === 'VALIDATION_ERROR') {
-      const questions = encodeQuestionErrors(e.details);
+      const questions = encodeConsultationErrors(e.details);
       outcome = questions ? { erro: 'form', perguntas: questions } : { erro: 'invalid' };
     } else {
       const issue =

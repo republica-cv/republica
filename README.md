@@ -22,7 +22,7 @@ A REPÚBLICA junta numa só plataforma:
 | Camada                | Tecnologia                                  |
 | --------------------- | ------------------------------------------- |
 | Monorepo              | pnpm + Turborepo                            |
-| Web e admin           | Next.js + Tailwind + shadcn/ui              |
+| Web, admin e cívica   | Next.js + Tailwind + shadcn/ui              |
 | Mobile                | React Native + Expo (EAS)                   |
 | Desktop               | Tauri 2 + Vite + React                      |
 | API                   | Fastify + TypeScript (`apps/api`)           |
