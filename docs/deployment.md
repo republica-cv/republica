@@ -45,11 +45,12 @@ Email: `@republica.cv` com SPF, DKIM e DMARC configurados para o fornecedor SMTP
 
 Primeira versão online: dados **DEMO**, escondida do Google (`APP_ENV=staging` → `robots.txt` bloqueia e as páginas levam `noindex`). Usa o projeto Supabase de desenvolvimento; a produção terá um projeto próprio.
 
-| Serviço | Onde                                                            | Endereço                     | Publicação                                                                |
-| ------- | --------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
-| API     | Railway, serviço `api`, ambiente `staging` (região UE)          | `api.staging.republica.cv`   | `deploy-staging.yml` depois do CI verde no `main`                         |
-| Web     | Vercel, projeto `republica-web` (Root Directory `apps/web`)     | `staging.republica.cv`       | Integração Git da Vercel (cada merge no `main`; PRs com pré-visualização) |
-| Painel  | Vercel, projeto `republica-admin` (Root Directory `apps/admin`) | `admin.staging.republica.cv` | Integração Git da Vercel                                                  |
+| Serviço | Onde                                                            | Endereço                      | Publicação                                                                |
+| ------- | --------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| API     | Railway, serviço `api`, ambiente `staging` (região UE)          | `api.staging.republica.cv`    | `deploy-staging.yml` depois do CI verde no `main`                         |
+| Web     | Vercel, projeto `republica-web` (Root Directory `apps/web`)     | `staging.republica.cv`        | Integração Git da Vercel (cada merge no `main`; PRs com pré-visualização) |
+| Painel  | Vercel, projeto `republica-admin` (Root Directory `apps/admin`) | `admin.staging.republica.cv`  | Integração Git da Vercel                                                  |
+| Cívica  | Vercel, projeto `republica-civic` (Root Directory `apps/civic`) | `civica.staging.republica.cv` | Integração Git da Vercel                                                  |
 
 **Configuração em código:** `railway.json` (imagem `apps/api/Dockerfile`, verificação de saúde em `/ready`, reinício automático) e `.github/workflows/deploy-staging.yml` (migrações → deploy da API → verificação de `/ready`).
 
@@ -75,7 +76,7 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    |   ✓    | `https://api.staging.republica.cv`                                                                                          |
 | `ADMIN_URL`                                                                                 |     |     |   ✓    |        | `https://admin.staging.republica.cv`                                                                                        |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`                                                      |     |  ✓  |        |        | das contas das lojas, quando existirem (sem eles, os ficheiros de `/.well-known` respondem 404 e as ligações abrem no site) |
-| `CIVIC_URL`                                                                                 |     |     |        |   ✓    | `https://civica.staging.republica.cv`                                                                                       |
+| `CIVIC_URL`                                                                                 |     |  ✓  |        |   ✓    | `https://civica.staging.republica.cv`                                                                                       |
 
 A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na API (nunca na web nem no painel).
 
@@ -86,7 +87,7 @@ A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na A
 
 ### DNS (Namecheap → Advanced DNS)
 
-Registos `CNAME` para `staging`, `admin.staging` e `api.staging`, com os destinos que a Vercel e o Railway indicam ao associar cada domínio. O HTTPS é emitido automaticamente por cada fornecedor.
+Registos `CNAME` para `staging`, `admin.staging`, `civica.staging` e `api.staging`, com os destinos que a Vercel e o Railway indicam ao associar cada domínio. O HTTPS é emitido automaticamente por cada fornecedor.
 
 ### Supabase
 

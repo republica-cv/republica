@@ -8,6 +8,7 @@ import { cache } from 'react';
 import { ConsultationView } from '@/components/consultations/consultation';
 import { Breadcrumbs, PageShell } from '@/components/content/page-header';
 import { authedApi } from '@/lib/auth/server';
+import { config } from '@/lib/config';
 import { consultationsPath } from '@/lib/consultations/present';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates } from '@/lib/seo';
@@ -60,11 +61,24 @@ export default async function ConsultationPage({
           <ErrorState message={t('error')} />
         </>
       ) : (
-        <ConsultationView
-          c={c}
-          locale={locale}
-          outcome={consultationOutcomeFrom(await searchParams)}
-        />
+        <>
+          <ConsultationView
+            c={c}
+            locale={locale}
+            outcome={consultationOutcomeFrom(await searchParams)}
+          />
+          {/* Espaço cívico (2.12): a mesma consulta, só para a participação. */}
+          {config.civicUrl && (
+            <p className="text-body-sm">
+              <a
+                href={`${config.civicUrl}/consultas/${c.id}`}
+                className="text-link underline underline-offset-2"
+              >
+                {t('civic.open')}
+              </a>
+            </p>
+          )}
+        </>
       )}
     </PageShell>
   );

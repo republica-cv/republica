@@ -8,6 +8,7 @@ import { ConsultationSummary } from '@/components/consultations/consultation';
 import { Link } from '@/i18n/navigation';
 import { load } from '@/lib/api';
 import { authedApi } from '@/lib/auth/server';
+import { config } from '@/lib/config';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
 
@@ -55,6 +56,17 @@ export default async function ConsultationsPage({
     <PageShell>
       <PageHeader title={t('title')} intro={t('intro')} crumbs={[{ label: t('title') }]}>
         <p className="max-w-3xl text-body-sm text-fg-muted">{t('privacy')}</p>
+        {config.civicUrl && (
+          <p className="max-w-3xl text-body-sm text-fg">
+            {t('civic.note')}{' '}
+            <a
+              href={`${config.civicUrl}/consultas`}
+              className="text-link underline underline-offset-2"
+            >
+              {t('civic.open')}
+            </a>
+          </p>
+        )}
       </PageHeader>
 
       <nav aria-label={t('phases.label')}>

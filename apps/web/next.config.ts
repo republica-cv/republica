@@ -17,6 +17,7 @@ const WEB_ENV = [
   'TURNSTILE_SITE_KEY',
   'APPLE_TEAM_ID',
   'ANDROID_CERT_SHA256',
+  'CIVIC_URL',
 ];
 const rootEnv = join(import.meta.dirname, '..', '..', '.env.local');
 if (existsSync(rootEnv)) {
