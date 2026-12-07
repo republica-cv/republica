@@ -56,14 +56,14 @@ Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000.
 
 As ligações partilhadas são sempre as do site (`https://republica.cv/agenda/<slug>`); `packages/deep-links` diz, para cada conteúdo, o caminho na web, no telemóvel e no computador, e lê qualquer ligação (com ou sem idioma, pesquisa ou âncora). Tudo o que vem de fora é validado (domínio, `https`, slug ou id) antes de abrir um ecrã.
 
-| Conteúdo     | Web                             | Telemóvel                    |
-| ------------ | ------------------------------- | ---------------------------- |
-| Proposta     | `/propostas/<slug>`             | `/propostas/<slug>`          |
-| Debate       | `/agora/debates/<slug>`         | `/agora/debates/<slug>`      |
-| Grupo        | `/agora/grupos/<slug>`          | `/agora/grupos/<slug>`       |
-| Evento       | `/agenda/<slug>`                | `/agora/eventos/<slug>`      |
-| Voluntariado | `/participar/voluntario/<slug>` | `/agora/voluntariado/<slug>` |
-| Consulta     | `/agora/consultas/<id>`         | `/agora/consultas/<id>`      |
+| Conteúdo     | Web                             | Telemóvel                    | Computador             |
+| ------------ | ------------------------------- | ---------------------------- | ---------------------- |
+| Proposta     | `/propostas/<slug>`             | `/propostas/<slug>`          | `/propostas/<slug>`    |
+| Debate       | `/agora/debates/<slug>`         | `/agora/debates/<slug>`      | `/debates/<slug>`      |
+| Grupo        | `/agora/grupos/<slug>`          | `/agora/grupos/<slug>`       | `/grupos/<slug>`       |
+| Evento       | `/agenda/<slug>`                | `/agora/eventos/<slug>`      | `/agenda/<slug>`       |
+| Voluntariado | `/participar/voluntario/<slug>` | `/agora/voluntariado/<slug>` | `/voluntariado/<slug>` |
+| Consulta     | `/agora/consultas/<id>`         | `/agora/consultas/<id>`      | `/consultas/<id>`      |
 
 - **Abrir:** `src/app/+native-intent.tsx` traduz a ligação do site para o ecrã da app; uma ligação nossa sem ecrã na app (notícias, documentos) abre o início.
 - **Só estes caminhos abrem na app** (`app-links.json`, igual a `APP_LINK_PREFIXES`; um teste confirma). O resto continua no navegador.

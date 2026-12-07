@@ -18,6 +18,14 @@ tauri-build = { version = "2.7.6", features = [] }
 tauri = { version = "2.12.7", features = [] }
 # Ligações externas abrem no navegador do sistema (nunca dentro da app).
 tauri-plugin-opener = "2"
+# Ligações `republica://` (2.11b): abrem o conteúdo dentro da app.
+tauri-plugin-deep-link = "2"
+# Usado pelo generate_context! para a configuração dos plugins (tauri.conf.json).
+serde_json = "1"
+
+# Uma só janela: a ligação aberta com a app já a correr chega à instância aberta.
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 
 # Cofre do sistema para a sessão (src/secure_store.rs).
 [target.'cfg(windows)'.dependencies]

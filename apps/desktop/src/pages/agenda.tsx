@@ -8,6 +8,7 @@ import { CalendarPlus, ExternalLink, MapPin, Video } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { LoadError } from '@/components/content';
+import { CopyLinkButton } from '@/components/copy-link';
 import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { openExternal } from '@/lib/external';
@@ -272,6 +273,7 @@ function EventView({ event: initial }: { event: AgendaEvent }) {
         <h1 className="font-editorial text-h2 text-fg">{event.title}</h1>
         {event.summary && <p className="text-body text-fg-muted">{event.summary}</p>}
         <Chips event={event} />
+        <CopyLinkButton target={{ kind: 'event', slug: event.slug }} />
       </div>
 
       <section

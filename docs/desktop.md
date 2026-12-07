@@ -26,6 +26,7 @@ A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS 
 - **Camada nativa mínima:** só a janela e o plugin `opener` (ligações `https` no navegador do sistema). CSP com `connect-src` limitado às APIs local, de staging e de produção.
 - **Login (1.10b):** o fluxo da web e do mobile (estados partilhados em `@republica/auth/session`): email e password → código TOTP → ativação obrigatória do MFA (código QR, lido com o telemóvel) → Perfil. Sidebar com "Entrar" ou "Perfil".
 - **Tokens no cofre do sistema** (Gestor de Credenciais do Windows, Keychain, Secret Service) através de três comandos Rust (`src-tauri/src/secure_store.rs`). Só aceitam chaves da sessão (`sb-…`) e valores pequenos, e só a janela principal os pode usar (permissões declaradas em `build.rs` e concedidas na capability). A sessão vai em partes (`@republica/auth/chunked-storage`). Fora do Tauri (só `vite dev` no navegador), a sessão fica na memória do separador, nunca no `localStorage`.
+- **Ligações (2.11b):** o esquema `republica://` está registado no sistema (plugin `deep-link`; o instalador regista-o no Windows). A ligação que abre a app e as que chegam com ela já aberta (plugin `single-instance`: uma só janela) abrem a página certa, segundo `packages/deep-links` (ex.: `republica://agenda/<slug>` → Agenda). Uma ligação do site colada na paleta (`Ctrl+K`) também abre na app. Uma ligação nossa sem página na app abre no site; tudo o resto é ignorado. "Copiar a ligação" em propostas, debates, eventos e voluntariado copia a ligação do site (`VITE_WEB_URL`), que abre o mesmo conteúdo na web, no telemóvel e no computador.
 - **CSP gerada por build** (`scripts/tauri-config.mjs`): o `connect-src` tem só a API e o Supabase dessa build, a partir das variáveis de ambiente (nenhum domínio escrito no código). Use `pnpm tauri:dev` e `pnpm tauri:build`.
 
 ## Correr e compilar
@@ -44,7 +45,7 @@ A WebView é diferente em cada sistema: WebView2 no Windows, WKWebView no macOS 
 - Drag and drop para upload de documentos (com permissão).
 - Notificações nativas; o estado da janela é lembrado entre sessões.
 - Modo apresentação (fullscreen, tipografia maior) para dados e propostas.
-- Os links externos abrem no navegador; os links `https://republica.cv/…` e `republica://` abrem dentro da app.
+- Os links externos abrem no navegador; os links `republica://` (e os `https://republica.cv/…` colados na paleta) abrem dentro da app.
 
 ## Segurança
 

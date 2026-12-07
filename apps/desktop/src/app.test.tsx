@@ -1,3 +1,4 @@
+import type * as TauriCore from '@tauri-apps/api/core';
 import type { AuthResult, MfaStatus } from '@republica/auth/gateway';
 import type { NativeAuthGateway } from '@republica/auth/native';
 import type { ProposalSummary } from '@republica/validation';
@@ -9,6 +10,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectLocale, I18nProvider } from './i18n';
 import { SessionProvider } from './lib/session';
 import { createAppRouter } from './router';
+
+/** Tauri simulado: desligado por defeito (como no navegador); os testes de ligações ligam-no. */
+const tauri = vi.hoisted(() => ({
+  on: false,
+  current: null as string[] | null,
+  onOpen: null as ((urls: string[]) => void) | null,
+  opened: [] as string[],
+}));
+vi.mock('@tauri-apps/api/core', async (original) => ({
+  ...(await original<typeof TauriCore>()),
+  isTauri: () => tauri.on,
+}));
+vi.mock('@tauri-apps/plugin-deep-link', () => ({
+  getCurrent: async () => tauri.current,
+  onOpenUrl: async (handler: (urls: string[]) => void) => {
+    tauri.onOpen = handler;
+    return () => {
+      tauri.onOpen = null;
+    };
+  },
+}));
+vi.mock('@tauri-apps/plugin-opener', () => ({
+  openUrl: async (url: string) => {
+    tauri.opened.push(url);
+  },
+}));
 
 const proposal: ProposalSummary = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -944,5 +971,61 @@ describe('voluntariado', () => {
       consent: true,
     });
     expect(await screen.findByText('Estado da sua candidatura: Pendente')).toBeTruthy();
+  });
+});
+
+describe('ligações (2.11b)', () => {
+  afterEach(() => {
+    Object.assign(tauri, { on: false, current: null, onOpen: null, opened: [] });
+  });
+
+  it('a ligação que abriu a app e as que chegam depois abrem a página certa', async () => {
+    mockAgenda();
+    Object.assign(tauri, { on: true, current: ['https://republica.cv/agenda/encontro-praia'] });
+    const router = await renderApp('/');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/agenda/encontro-praia'));
+
+    await waitFor(() => expect(tauri.onOpen).not.toBeNull());
+    act(() => tauri.onOpen?.(['republica://propostas/agua-para-todos']));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/propostas/agua-para-todos'));
+
+    // Nossa, mas sem página na app: abre no site. Ligações de fora: ignoradas.
+    act(() => tauri.onOpen?.(['https://republica.cv/media/noticias/uma-noticia']));
+    await waitFor(() =>
+      expect(tauri.opened).toEqual(['http://localhost:3000/media/noticias/uma-noticia']),
+    );
+    act(() => tauri.onOpen?.(['https://exemplo.com/propostas/x', 'republica://perfil']));
+    expect(router.state.location.pathname).toBe('/propostas/agua-para-todos');
+  });
+
+  it('colar uma ligação na paleta abre o conteúdo na app', async () => {
+    mockAgenda();
+    const router = await renderApp('/');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('combobox'), {
+      target: { value: 'https://republica.cv/en/agenda/encontro-praia?x=1' },
+    });
+    await userEvent.click(
+      await within(dialog).findByRole('option', { name: 'Abrir esta ligação' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe('/agenda/encontro-praia'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('copiar a ligação do site; sem área de transferência, mostra-a', async () => {
+    mockAgenda();
+    const writeText = vi.fn(async (_text: string) => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await renderApp('/agenda/encontro-praia');
+    await userEvent.click(await screen.findByRole('button', { name: 'Copiar a ligação' }));
+    expect(writeText).toHaveBeenCalledWith('http://localhost:3000/agenda/encontro-praia');
+    expect(await screen.findByText('Ligação copiada.')).toBeTruthy();
+
+    writeText.mockRejectedValueOnce(new Error('bloqueado'));
+    await userEvent.click(screen.getByRole('button', { name: 'Copiar a ligação' }));
+    expect(((await screen.findByLabelText('Copie a ligação:')) as HTMLInputElement).value).toBe(
+      'http://localhost:3000/agenda/encontro-praia',
+    );
   });
 });

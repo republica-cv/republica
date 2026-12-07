@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissões mínimas da janela principal: o básico do Tauri, abrir ligações web no navegador do sistema e o cofre da sessão.",
+  "description": "Permissões mínimas da janela principal: o básico do Tauri, abrir ligações web no navegador do sistema, receber as ligações republica:// e o cofre da sessão.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -16,6 +16,7 @@
         }
       ]
     },
+    "deep-link:default",
     "allow-secure-get",
     "allow-secure-set",
     "allow-secure-delete"

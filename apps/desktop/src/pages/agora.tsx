@@ -29,6 +29,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { CommentsSection, ReportForm, textAction } from '@/components/comments';
 import { LoadError } from '@/components/content';
+import { CopyLinkButton } from '@/components/copy-link';
 import { useApi } from '@/lib/api';
 import { useFlag, useFlags } from '@/lib/flags';
 import { useSession } from '@/lib/session';
@@ -331,6 +332,7 @@ export function DebateView({ debate: d }: { debate: Debate }) {
           )}
           <span>{t('debates.started', { date: formatDate(d.createdAt, locale) ?? '' })}</span>
         </p>
+        <CopyLinkButton target={{ kind: 'debate', slug: d.slug }} />
       </div>
 
       {!visible ? (

@@ -5,6 +5,7 @@ import { ApiClientError } from '@republica/api-client';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useParams } from '@tanstack/react-router';
 import { useLocale, useTranslations } from 'use-intl';
+import { CopyLinkButton } from '@/components/copy-link';
 import { DemoBanner, LoadError, ProposalMeta, useSectorLabel } from '@/components/content';
 import { CommentsSection } from '@/components/comments';
 import { EndorseButton } from '@/components/endorse';
@@ -150,6 +151,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
         <p className="text-body-lg text-fg-muted">{p.summary}</p>
         <ProposalMeta proposal={p} />
         <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
+        <CopyLinkButton target={{ kind: 'proposal', slug: p.slug }} />
       </header>
       <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <div className="flex flex-col gap-6">

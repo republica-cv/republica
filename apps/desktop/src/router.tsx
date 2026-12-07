@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { CommandPalette, usePaletteShortcut } from '@/components/command-palette';
 import { Sidebar } from '@/components/sidebar';
+import { useSystemLinks } from '@/lib/links';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { AgendaPage, EventPage } from '@/pages/agenda';
 import { OpportunityPage, VolunteeringPage } from '@/pages/volunteering';
@@ -32,6 +33,8 @@ function AppLayout() {
   const t = useTranslations('a11y');
   const [paletteOpen, setPaletteOpen] = useState(false);
   usePaletteShortcut(setPaletteOpen);
+  // Ligações republica:// abertas no sistema (2.11b).
+  useSystemLinks();
   return (
     <div className="flex h-full">
       <a

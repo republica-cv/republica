@@ -6,6 +6,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
 import { LoadError } from '@/components/content';
+import { CopyLinkButton } from '@/components/copy-link';
 import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { openExternal } from '@/lib/external';
@@ -283,7 +284,10 @@ function OpportunityView({ opportunity: initial }: { opportunity: Opportunity })
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
-      <h1 className="font-editorial text-h2 text-fg">{o.title}</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="font-editorial text-h2 text-fg">{o.title}</h1>
+        <CopyLinkButton target={{ kind: 'opportunity', slug: o.slug }} />
+      </div>
       <p className="text-body whitespace-pre-line text-fg">{o.description}</p>
       <dl className="grid gap-3 rounded-xl bg-card p-6 shadow-sm sm:grid-cols-2">
         <div>
