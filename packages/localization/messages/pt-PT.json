@@ -2032,6 +2032,12 @@
       "closed": "Esta oportunidade fechou entretanto.",
       "already_applied": "Já se candidatou a esta oportunidade.",
       "unavailable": "Não foi possível concluir. Tente novamente."
-    }
+    },
+    "notFound": "Esta oportunidade não existe.",
+    "signIn": "Entrar na conta",
+    "signInApp": "Entre na sua conta para ver sugestões e candidatar-se.",
+    "createOnWeb": "Registe o seu perfil de voluntário no site para receber sugestões que combinam consigo.",
+    "editOnWeb": "Editar o perfil no site",
+    "offlineApply": "Sem ligação: a candidatura não foi enviada. Tente de novo quando a rede voltar."
   }
 }

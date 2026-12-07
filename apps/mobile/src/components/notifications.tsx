@@ -8,6 +8,7 @@ import { useApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { radius, space, useTheme } from '@/theme';
 import { eventPath } from './agenda';
+import { opportunityPath } from './volunteering';
 import { debatePath, groupPath } from './agora';
 import { Button } from './button';
 import { ErrorState } from './states';
@@ -74,10 +75,9 @@ export function NotificationsCard() {
     else if (n.data.groupSlug) router.push(groupPath(n.data.groupSlug));
     // Agenda (2.9c): o evento abre na app.
     else if (n.data.eventSlug) router.push(eventPath(n.data.eventSlug));
-    // Voluntariado (2.10): no site, até a app ter o seu ecrã.
-    else if (n.data.opportunitySlug && config.webUrl) {
-      void Linking.openURL(`${config.webUrl}/participar/voluntario/${n.data.opportunitySlug}`);
-    } else if (n.type.startsWith('membership.') && config.webUrl) {
+    // Voluntariado (2.10c): a oportunidade abre na app.
+    else if (n.data.opportunitySlug) router.push(opportunityPath(n.data.opportunitySlug));
+    else if (n.type.startsWith('membership.') && config.webUrl) {
       void Linking.openURL(`${config.webUrl}/participar/membro`);
     }
   }

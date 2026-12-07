@@ -4,6 +4,7 @@ import {
   Bell,
   CalendarDays,
   ClipboardList,
+  HandHeart,
   MessagesSquare,
   ExternalLink,
   FileText,
@@ -44,6 +45,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const agora = useFlag('agora');
   // Agenda (2.9c): só com a flag `events`.
   const events = useFlag('events');
+  // Voluntariado (2.10c): só com a flag `volunteering`.
+  const volunteering = useFlag('volunteering');
   // Sondagens (2.6c): só com a flag `polls`.
   const polls = useFlag('polls');
   // Consultas (2.7c): só com a flag `consultations`.
@@ -56,6 +59,9 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
         ]
       : []),
     ...(events ? [{ to: '/agenda' as const, label: t('agenda.title'), icon: CalendarDays }] : []),
+    ...(volunteering
+      ? [{ to: '/voluntariado' as const, label: t('volunteering.title'), icon: HandHeart }]
+      : []),
     ...(polls ? [{ to: '/sondagens' as const, label: t('polls.title'), icon: Vote }] : []),
     ...(consultations
       ? [{ to: '/consultas' as const, label: t('consultations.title'), icon: ClipboardList }]

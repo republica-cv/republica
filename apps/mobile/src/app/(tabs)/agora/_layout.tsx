@@ -10,6 +10,7 @@ export default function AgoraLayout() {
   const t = useTranslations('mobile.tabs');
   const tAgora = useTranslations('agora');
   const tAgenda = useTranslations('agenda');
+  const tVolunteering = useTranslations('volunteering');
   const { colors } = useTheme();
   return (
     <Stack
@@ -29,6 +30,7 @@ export default function AgoraLayout() {
       <Stack.Screen name="grupos/[slug]" options={{ title: tAgora('groups.title') }} />
       <Stack.Screen name="grupos/novo" options={{ title: tAgora('form.createGroupTitle') }} />
       <Stack.Screen name="eventos/[slug]" options={{ title: tAgenda('title') }} />
+      <Stack.Screen name="voluntariado/[slug]" options={{ title: tVolunteering('title') }} />
     </Stack>
   );
 }

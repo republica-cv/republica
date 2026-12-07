@@ -2032,6 +2032,12 @@
       "closed": "This opportunity closed in the meantime.",
       "already_applied": "You have already applied to this opportunity.",
       "unavailable": "Could not complete. Please try again."
-    }
+    },
+    "notFound": "This opportunity does not exist.",
+    "signIn": "Sign in",
+    "signInApp": "Sign in to see suggestions and apply.",
+    "createOnWeb": "Register your volunteer profile on the site to get suggestions that match you.",
+    "editOnWeb": "Edit the profile on the site",
+    "offlineApply": "No connection: the application was not sent. Try again when the network is back."
   }
 }
