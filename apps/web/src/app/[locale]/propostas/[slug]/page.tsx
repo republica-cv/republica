@@ -1,4 +1,5 @@
 import { ApiClientError } from '@republica/api-client';
+import { shareUrl } from '@republica/deep-links';
 import { Card, ErrorState, StatusBadge } from '@republica/ui';
 import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -11,8 +12,10 @@ import { contentLabels } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { EndorseButton } from '@/components/content/endorse-button';
 import { SaveButton } from '@/components/content/save-button';
+import { ShareButton } from '@/components/content/share-button';
 import { ClientMessages } from '@/i18n/client-messages';
 import { serverApi } from '@/lib/api';
+import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
@@ -97,10 +100,14 @@ export default async function ProposalPage({ params }: PageProps<'/[locale]/prop
             </time>
           )}
         </p>
-        <ClientMessages namespaces={['saved', 'endorsements']}>
+        <ClientMessages namespaces={['saved', 'endorsements', 'share']}>
           <div className="flex flex-wrap items-start gap-3">
             <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
             <SaveButton targetType="proposal" targetId={p.id} />
+            <ShareButton
+              url={shareUrl(config.siteUrl, { kind: 'proposal', slug: p.slug })}
+              title={p.title}
+            />
           </div>
         </ClientMessages>
       </PageHeader>

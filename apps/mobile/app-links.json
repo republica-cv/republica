@@ -1,0 +1,11 @@
+{
+  "hosts": ["republica.cv", "www.republica.cv"],
+  "pathPrefixes": [
+    "/propostas",
+    "/agora/debates",
+    "/agora/grupos",
+    "/agenda",
+    "/participar/voluntario",
+    "/agora/consultas"
+  ]
+}

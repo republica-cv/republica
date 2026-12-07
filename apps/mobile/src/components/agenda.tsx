@@ -13,6 +13,7 @@ import { AGENDA_KEY, MY_EVENTS_KEY, useMyEvents } from '@/lib/events';
 import { useSession } from '@/lib/session';
 import { radius, space, touchMin, useTheme } from '@/theme';
 import { Button } from './button';
+import { ShareButton } from './share';
 import { EmptyState, ErrorState, LoadingState } from './states';
 import { Body, Editorial, Heading } from './text';
 
@@ -377,6 +378,7 @@ export function EventDetail({ event: initial }: { event: AgendaEvent }) {
       contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}
     >
       <Editorial>{event.title}</Editorial>
+      <ShareButton target={{ kind: 'event', slug: event.slug }} title={event.title} />
       {event.summary && (
         <Body size="body-lg" muted>
           {event.summary}

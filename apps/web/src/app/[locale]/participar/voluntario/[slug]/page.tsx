@@ -1,4 +1,5 @@
 import { ApiClientError } from '@republica/api-client';
+import { shareUrl } from '@republica/deep-links';
 import { APPLICATION_MESSAGE_MAX, slugSchema, type Opportunity } from '@republica/validation';
 import { Card, ErrorState, FormMessage, SubmitButton } from '@republica/ui';
 import type { Metadata } from 'next';
@@ -6,10 +7,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache, type ReactNode } from 'react';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { ShareButton } from '@/components/content/share-button';
+import { ClientMessages } from '@/i18n/client-messages';
 import { datesOf, placeOf } from '@/components/volunteering/items';
 import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { authedApi } from '@/lib/auth/server';
+import { config } from '@/lib/config';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
 import { applicationAction } from '@/lib/volunteering/actions';
@@ -160,7 +164,14 @@ export default async function OpportunityPage({
 
   return (
     <PageShell>
-      <PageHeader title={o.title} crumbs={[...crumbs, { label: o.title }]} />
+      <PageHeader title={o.title} crumbs={[...crumbs, { label: o.title }]}>
+        <ClientMessages namespaces={['share']}>
+          <ShareButton
+            url={shareUrl(config.siteUrl, { kind: 'opportunity', slug: o.slug })}
+            title={o.title}
+          />
+        </ClientMessages>
+      </PageHeader>
       {done === 'ok' && <FormMessage tone="success">{t('apply.done')}</FormMessage>}
       {done === 'retirada' && <FormMessage tone="success">{t('apply.withdrawn')}</FormMessage>}
       {error && (

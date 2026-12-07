@@ -12,6 +12,7 @@ import { useSession } from '@/lib/session';
 import { radius, space, touchMin, useTheme } from '@/theme';
 import { Button } from './button';
 import { Field } from './field';
+import { ShareButton } from './share';
 import { EmptyState, ErrorState, LoadingState } from './states';
 import { Body, Editorial, Heading } from './text';
 
@@ -305,6 +306,7 @@ export function OpportunityDetail({ opportunity: initial }: { opportunity: Oppor
       contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}
     >
       <Editorial>{o.title}</Editorial>
+      <ShareButton target={{ kind: 'opportunity', slug: o.slug }} title={o.title} />
       <Body>{o.description}</Body>
       <Card>
         <Heading level="h5">{t('facts.title')}</Heading>

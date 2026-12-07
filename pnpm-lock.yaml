@@ -229,6 +229,9 @@ importers:
       '@republica/auth':
         specifier: workspace:^
         version: link:../../packages/auth
+      '@republica/deep-links':
+        specifier: workspace:^
+        version: link:../../packages/deep-links
       '@republica/design-system':
         specifier: workspace:^
         version: link:../../packages/design-system
@@ -332,6 +335,9 @@ importers:
       '@republica/auth':
         specifier: workspace:^
         version: link:../../packages/auth
+      '@republica/deep-links':
+        specifier: workspace:^
+        version: link:../../packages/deep-links
       '@republica/design-system':
         specifier: workspace:^
         version: link:../../packages/design-system
@@ -447,6 +453,9 @@ importers:
       '@republica/auth':
         specifier: workspace:^
         version: link:../../packages/auth
+      '@republica/deep-links':
+        specifier: workspace:^
+        version: link:../../packages/deep-links
       '@republica/design-system':
         specifier: workspace:^
         version: link:../../packages/design-system
@@ -585,6 +594,16 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+
+  packages/deep-links:
+    dependencies:
+      '@republica/validation':
+        specifier: workspace:^
+        version: link:../validation
+    devDependencies:
+      '@republica/config':
+        specifier: workspace:^
+        version: link:../config
 
   packages/design-system:
     devDependencies:

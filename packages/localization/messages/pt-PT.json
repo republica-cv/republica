@@ -2039,5 +2039,10 @@
     "createOnWeb": "Registe o seu perfil de voluntário no site para receber sugestões que combinam consigo.",
     "editOnWeb": "Editar o perfil no site",
     "offlineApply": "Sem ligação: a candidatura não foi enviada. Tente de novo quando a rede voltar."
+  },
+  "share": {
+    "label": "Partilhar",
+    "copied": "Ligação copiada.",
+    "manual": "Copie a ligação:"
   }
 }

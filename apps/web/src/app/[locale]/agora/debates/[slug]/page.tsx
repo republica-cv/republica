@@ -1,4 +1,5 @@
 import { ApiClientError } from '@republica/api-client';
+import { shareUrl } from '@republica/deep-links';
 import { formatDate } from '@republica/localization/format';
 import { ErrorState, FormMessage, SubmitButton } from '@republica/ui';
 import { slugSchema, type Debate } from '@republica/validation';
@@ -11,12 +12,14 @@ import { DebateActions } from '@/components/agora/debate-actions';
 import { authorName } from '@/components/agora/items';
 import { Comments } from '@/components/content/comments';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { ShareButton } from '@/components/content/share-button';
 import { ReportDetails } from '@/components/content/report';
 import { ClientMessages } from '@/i18n/client-messages';
 import { Link } from '@/i18n/navigation';
 import { deleteDebateAction } from '@/lib/agora/actions';
 import { debatePath, groupPath } from '@/lib/agora/paths';
 import { authedApi } from '@/lib/auth/server';
+import { config } from '@/lib/config';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
 
@@ -98,6 +101,12 @@ export default async function DebatePage({
           )}
           <time dateTime={d.createdAt}>{t('debates.started', { date: started })}</time>
         </p>
+        <ClientMessages namespaces={['share']}>
+          <ShareButton
+            url={shareUrl(config.siteUrl, { kind: 'debate', slug: d.slug })}
+            title={d.title}
+          />
+        </ClientMessages>
       </PageHeader>
 
       {searchParam(query, 'novo') === '1' && (

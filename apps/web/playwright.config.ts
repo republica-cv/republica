@@ -51,6 +51,9 @@ export default defineConfig({
         // Supabase Auth simulado pela mesma API de testes (e2e/mock-auth.mjs).
         SUPABASE_URL: `http://localhost:${API_PORT}`,
         SUPABASE_PUBLISHABLE_KEY: 'e2e-publishable-key',
+        // Ligações das apps (2.11a): valores de teste para os ficheiros de /.well-known.
+        APPLE_TEAM_ID: 'E2ETEAM01',
+        ANDROID_CERT_SHA256: 'AA:BB:CC',
       },
     },
   ],

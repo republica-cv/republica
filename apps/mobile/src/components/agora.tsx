@@ -23,6 +23,7 @@ import { radius, space, touchMin, useTheme } from '@/theme';
 import { Button } from './button';
 import { CommentsSection, ReportPanel, TextAction } from './comments';
 import { Field } from './field';
+import { ShareButton } from './share';
 import { EmptyState, ErrorState, LoadingState } from './states';
 import { Body, Editorial, Heading } from './text';
 
@@ -404,6 +405,7 @@ export function DebateDetail({ debate: d }: { debate: Debate }) {
       contentContainerStyle={{ padding: space[4], gap: space[4], paddingBottom: space[12] }}
     >
       <Editorial>{d.title}</Editorial>
+      <ShareButton target={{ kind: 'debate', slug: d.slug }} title={d.title} />
       <View style={{ gap: space[1] }}>
         <Body size="caption" muted>
           {t('debates.by', { name: author(d.author) })} ·{' '}

@@ -1,4 +1,5 @@
 import { ApiClientError, eventCalendarUrl } from '@republica/api-client';
+import { shareUrl } from '@republica/deep-links';
 import { formatDateTime, formatEventWhen, formatNumber } from '@republica/localization/format';
 import { Card, ErrorState, FormMessage, SubmitButton } from '@republica/ui';
 import { slugSchema, type AgendaEvent } from '@republica/validation';
@@ -9,6 +10,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache, type ReactNode } from 'react';
 import { EventChips } from '@/components/agenda/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { ShareButton } from '@/components/content/share-button';
+import { ClientMessages } from '@/i18n/client-messages';
 import { Link } from '@/i18n/navigation';
 import { registrationAction } from '@/lib/agenda/actions';
 import { eventPath } from '@/lib/agenda/paths';
@@ -172,6 +175,12 @@ export default async function EventPage({
         crumbs={[...crumbs, { label: event.title }]}
       >
         <EventChips event={event} />
+        <ClientMessages namespaces={['share']}>
+          <ShareButton
+            url={shareUrl(config.siteUrl, { kind: 'event', slug: event.slug })}
+            title={event.title}
+          />
+        </ClientMessages>
       </PageHeader>
 
       {done === 'ok' && <FormMessage tone="success">{t('registration.done')}</FormMessage>}
