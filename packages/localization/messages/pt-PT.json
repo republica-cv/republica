@@ -1658,6 +1658,10 @@
     "title": "Consultas",
     "intro": "Questionários sobre propostas em discussão. A sua opinião ajuda a melhorá-las.",
     "indicative": "Resultado indicativo, não vinculativo.",
+    "civic": {
+      "open": "Abrir no espaço cívico",
+      "note": "As consultas também estão no espaço cívico da REPÚBLICA, só para a participação."
+    },
     "privacy": "A sua participação e cada uma das suas respostas são guardadas em separado, sem ligação entre si: ninguém vê o que cada pessoa respondeu.",
     "phases": {
       "label": "Estado das consultas",

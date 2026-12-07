@@ -33,6 +33,11 @@ test.describe('consultas', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Consulta E2E aberta');
     await expect(page.getByRole('link', { name: 'Entrar para responder' })).toBeVisible();
     await expect(page.getByText('Resultado indicativo, não vinculativo.')).toBeVisible();
+    // A mesma consulta no espaço cívico (2.12).
+    await expect(page.getByRole('link', { name: 'Abrir no espaço cívico' })).toHaveAttribute(
+      'href',
+      `http://localhost:3102${OPEN.replace('/agora', '')}`,
+    );
     await expectNoA11yViolations(page);
   });
 

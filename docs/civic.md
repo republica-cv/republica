@@ -33,6 +33,10 @@ pnpm --filter @republica/civic test:e2e  # E2E (Playwright) contra a API simulad
 
 Variáveis: `CIVIC_URL` (endereço deste espaço; em HTTPS, cookies `Secure` e `upgrade-insecure-requests`), `PUBLIC_WEB_URL` (ligações para o site), `PUBLIC_API_URL` ou `API_INTERNAL_URL`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Em desenvolvimento, lê-as do `.env.local` da raiz.
 
+## Ligações
+
+O site liga para o espaço cívico nas consultas (lista e cada consulta, "Abrir no espaço cívico") quando `CIVIC_URL` está definido na web. Sem ele, não aparece nenhuma ligação.
+
 ## Telemóvel e computador
 
 As consultas continuam dentro das apps (2.7c). Quando chegar a cabine de voto (2B), as apps abrem-na no navegador do sistema, nunca numa WebView (ADR-012).
