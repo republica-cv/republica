@@ -1,0 +1,4 @@
+{
+  "extends": "@republica/config/tsconfig/library.json",
+  "include": ["src"]
+}

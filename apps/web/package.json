@@ -17,6 +17,7 @@
     "@fontsource-variable/sora": "^5.3.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@republica/api-client": "workspace:^",
+    "@republica/deep-links": "workspace:^",
     "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",

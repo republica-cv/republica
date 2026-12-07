@@ -15,6 +15,8 @@ const WEB_ENV = [
   'PUBLIC_WEB_URL',
   'PUBLIC_API_URL',
   'TURNSTILE_SITE_KEY',
+  'APPLE_TEAM_ID',
+  'ANDROID_CERT_SHA256',
 ];
 const rootEnv = join(import.meta.dirname, '..', '..', '.env.local');
 if (existsSync(rootEnv)) {
@@ -57,6 +59,7 @@ const nextConfig: NextConfig = {
     '@republica/design-system',
     '@republica/localization',
     '@republica/api-client',
+    '@republica/deep-links',
     '@republica/validation',
     '@republica/auth',
   ],

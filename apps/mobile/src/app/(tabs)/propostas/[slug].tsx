@@ -9,6 +9,7 @@ import { CommentsSection } from '@/components/comments';
 import { ConsultationOnProposal } from '@/components/consultations';
 import { EndorseButton } from '@/components/endorse';
 import { SaveButton } from '@/components/saved';
+import { ShareButton } from '@/components/share';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Body, Editorial, Heading } from '@/components/text';
 import { isNotFound, useApi } from '@/lib/api';
@@ -87,6 +88,7 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
       <StatusBadge status={p.status} />
       <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
       <SaveButton item={{ targetType: 'proposal', targetId: p.id, title: p.title, slug: p.slug }} />
+      <ShareButton target={{ kind: 'proposal', slug: p.slug }} title={p.title} />
       <Editorial>{p.title}</Editorial>
       <Body size="body-lg" muted>
         {p.summary}

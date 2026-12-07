@@ -1,0 +1,21 @@
+{
+  "name": "@republica/deep-links",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ligações partilháveis: a mesma ligação abre o mesmo conteúdo na web, no telemóvel e no computador.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@republica/validation": "workspace:^"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

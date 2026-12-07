@@ -2039,5 +2039,10 @@
     "createOnWeb": "Register your volunteer profile on the site to get suggestions that match you.",
     "editOnWeb": "Edit the profile on the site",
     "offlineApply": "No connection: the application was not sent. Try again when the network is back."
+  },
+  "share": {
+    "label": "Share",
+    "copied": "Link copied.",
+    "manual": "Copy the link:"
   }
 }

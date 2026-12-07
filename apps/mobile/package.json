@@ -17,6 +17,7 @@
     "@expo-google-fonts/sora": "^0.4.2",
     "@react-native-community/netinfo": "12.0.1",
     "@republica/api-client": "workspace:^",
+    "@republica/deep-links": "workspace:^",
     "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",

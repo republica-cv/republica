@@ -17,10 +17,42 @@ function rootPublicEnv(): Partial<Record<(typeof PUBLIC_ENV)[number], string>> {
   return Object.fromEntries(PUBLIC_ENV.map((key) => [key, parsed[key] || undefined]));
 }
 
+/**
+ * Ligações do site que abrem na app (2.11): os caminhos de app-links.json (os mesmos de
+ * APP_LINK_PREFIXES em @republica/deep-links; um teste confirma). O domínio vem do
+ * ambiente (staging ou produção); por defeito, o oficial.
+ */
+function appLinks(): { hosts: string[]; pathPrefixes: string[] } {
+  const file = JSON.parse(readFileSync(join(__dirname, 'app-links.json'), 'utf8')) as {
+    hosts: string[];
+    pathPrefixes: string[];
+  };
+  const fromEnv = process.env.EXPO_PUBLIC_LINK_HOSTS?.split(',')
+    .map((h) => h.trim())
+    .filter(Boolean);
+  return { hosts: fromEnv?.length ? fromEnv : file.hosts, pathPrefixes: file.pathPrefixes };
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const env = rootPublicEnv();
+  const links = appLinks();
+  const base = config as ExpoConfig;
   return {
-    ...(config as ExpoConfig),
+    ...base,
+    ios: { ...base.ios, associatedDomains: links.hosts.map((host) => `applinks:${host}`) },
+    android: {
+      ...base.android,
+      intentFilters: [
+        {
+          action: 'VIEW',
+          autoVerify: true,
+          data: links.hosts.flatMap((host) =>
+            links.pathPrefixes.map((pathPrefix) => ({ scheme: 'https', host, pathPrefix })),
+          ),
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+      ],
+    },
     extra: {
       ...config.extra,
       supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? env.SUPABASE_URL ?? null,

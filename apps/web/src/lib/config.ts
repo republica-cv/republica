@@ -21,6 +21,16 @@ export const config = {
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
   /** Segundos de cache das páginas públicas (ISR). */
   revalidateSeconds: 60,
+  /**
+   * Ligações que abrem nas apps (2.11): a equipa Apple que assina a app iOS e as impressões
+   * digitais (SHA-256) do certificado da app Android, separadas por vírgulas. Vazias: os
+   * ficheiros de verificação do domínio não são publicados.
+   */
+  appleTeamId: process.env.APPLE_TEAM_ID ?? '',
+  androidCertFingerprints: (process.env.ANDROID_CERT_SHA256 ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
 } as const;
 
 export const isProduction = config.appEnv === 'production';
