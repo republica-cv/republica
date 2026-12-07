@@ -1168,10 +1168,13 @@
   "desktop": {
     "palette": {
       "title": "Ir para",
-      "placeholder": "Escreva para procurar páginas e propostas…",
+      "placeholder": "Procure páginas e propostas, ou cole uma ligação…",
       "empty": "Sem resultados.",
       "pages": "Páginas",
       "proposals": "Propostas",
+      "link": "Ligação",
+      "openLink": "Abrir esta ligação",
+      "openOnWeb": "Abrir no site",
       "open": "Procurar e navegar",
       "shortcut": "Ctrl+K"
     },
@@ -2042,6 +2045,7 @@
   },
   "share": {
     "label": "Partilhar",
+    "copy": "Copiar a ligação",
     "copied": "Ligação copiada.",
     "manual": "Copie a ligação:"
   }

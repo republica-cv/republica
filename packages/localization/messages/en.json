@@ -1168,10 +1168,13 @@
   "desktop": {
     "palette": {
       "title": "Go to",
-      "placeholder": "Type to search pages and proposals…",
+      "placeholder": "Search pages and proposals, or paste a link…",
       "empty": "No results.",
       "pages": "Pages",
       "proposals": "Proposals",
+      "link": "Link",
+      "openLink": "Open this link",
+      "openOnWeb": "Open on the website",
       "open": "Search and navigate",
       "shortcut": "Ctrl+K"
     },
@@ -2042,6 +2045,7 @@
   },
   "share": {
     "label": "Share",
+    "copy": "Copy link",
     "copied": "Link copied.",
     "manual": "Copy the link:"
   }
