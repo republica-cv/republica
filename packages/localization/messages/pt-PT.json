@@ -2043,6 +2043,46 @@
     "editOnWeb": "Editar o perfil no site",
     "offlineApply": "Sem ligação: a candidatura não foi enviada. Tente de novo quando a rede voltar."
   },
+  "civic": {
+    "meta": {
+      "title": "REPÚBLICA Cívica",
+      "template": "{title} · REPÚBLICA Cívica",
+      "description": "Consultas da REPÚBLICA: responder e acompanhar os resultados."
+    },
+    "brand": "Cívica",
+    "nav": {
+      "label": "Navegação principal",
+      "home": "Início",
+      "consultations": "Consultas",
+      "assemblies": "Assembleias",
+      "signIn": "Entrar",
+      "signOut": "Sair",
+      "site": "Ir para o site"
+    },
+    "home": {
+      "title": "Participação cívica",
+      "intro": "Responda às consultas abertas e acompanhe os resultados.",
+      "greeting": "Olá, {name}.",
+      "open": "Consultas abertas",
+      "seeAll": "Ver todas as consultas",
+      "assemblies": "Assembleias"
+    },
+    "assemblies": {
+      "title": "Assembleias",
+      "empty": "Ainda não há assembleias. Este espaço fica preparado para quando o movimento as organizar."
+    },
+    "signIn": {
+      "intro": "Entre com a sua conta da REPÚBLICA para responder às consultas.",
+      "noAccount": "Ainda não tem conta? Crie-a no site",
+      "forgot": "Esqueceu-se da password? Recupere-a no site"
+    },
+    "security": {
+      "title": "Ative a verificação em dois passos",
+      "body": "A sua conta tem um papel na equipa e precisa da verificação em dois passos. Ative-a no site e volte a entrar aqui.",
+      "link": "Ativar no site"
+    },
+    "footer": "REPÚBLICA · Espaço cívico"
+  },
   "share": {
     "label": "Partilhar",
     "copy": "Copiar a ligação",

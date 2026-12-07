@@ -15,6 +15,7 @@ export * from './comments';
 export * from './notifications';
 export * from './polls';
 export * from './consultations';
+export * from './consultation-form';
 export * from './agora';
 export * from './events';
 export * from './volunteering';

@@ -1,16 +1,16 @@
 import { formatDateTime, formatNumber, formatPercent } from '@republica/localization/format';
 import { buttonVariants, Card, cn, FormMessage, SubmitButton } from '@republica/ui';
-import type { Consultation, ConsultationQuestion } from '@republica/validation';
+import type {
+  Consultation,
+  ConsultationOutcome,
+  ConsultationQuestion,
+} from '@republica/validation';
 import { Lock, MapPin } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { answerConsultationAction } from '@/lib/consultations/actions';
-import {
-  consultationsPath,
-  territoryName,
-  type ConsultationOutcome,
-} from '@/lib/consultations/present';
+import { consultationsPath, territoryName } from '@/lib/consultations/present';
 
 /** Âmbito e público: "Nacional", "Membros do concelho de Praia"… */
 async function Audience({ c }: { c: Consultation }) {

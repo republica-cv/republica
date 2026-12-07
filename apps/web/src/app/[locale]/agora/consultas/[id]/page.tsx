@@ -1,6 +1,6 @@
 import { ApiClientError } from '@republica/api-client';
 import { ErrorState } from '@republica/ui';
-import { idSchema, type Consultation } from '@republica/validation';
+import { consultationOutcomeFrom, idSchema, type Consultation } from '@republica/validation';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -8,7 +8,7 @@ import { cache } from 'react';
 import { ConsultationView } from '@/components/consultations/consultation';
 import { Breadcrumbs, PageShell } from '@/components/content/page-header';
 import { authedApi } from '@/lib/auth/server';
-import { consultationsPath, outcomeFrom } from '@/lib/consultations/present';
+import { consultationsPath } from '@/lib/consultations/present';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates } from '@/lib/seo';
 
@@ -60,7 +60,11 @@ export default async function ConsultationPage({
           <ErrorState message={t('error')} />
         </>
       ) : (
-        <ConsultationView c={c} locale={locale} outcome={outcomeFrom(await searchParams)} />
+        <ConsultationView
+          c={c}
+          locale={locale}
+          outcome={consultationOutcomeFrom(await searchParams)}
+        />
       )}
     </PageShell>
   );

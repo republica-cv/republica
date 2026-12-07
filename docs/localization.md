@@ -45,6 +45,7 @@ Nenhuma tradução é inventada para publicação. As traduções são feitas ou
 | Plataforma   | Biblioteca                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------ |
 | Web e admin  | `next-intl`; o idioma vai no URL (`/en/propostas`) para SEO, com `hreflang`                                        |
+| Cívica       | `next-intl`; o idioma vem do navegador (português ou inglês), sem prefixo no URL (não é indexado)                  |
 | Desktop      | `i18next` + `react-i18next`                                                                                        |
 | Mobile       | `use-intl` (o núcleo do `next-intl`: as mesmas mensagens ICU e o mesmo comportamento da web) + `expo-localization` |
 | API          | Mensagens de erro e emails no idioma de `Accept-Language` ou da preferência do utilizador                          |

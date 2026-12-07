@@ -2043,6 +2043,46 @@
     "editOnWeb": "Edit the profile on the site",
     "offlineApply": "No connection: the application was not sent. Try again when the network is back."
   },
+  "civic": {
+    "meta": {
+      "title": "REPÚBLICA Civic",
+      "template": "{title} · REPÚBLICA Civic",
+      "description": "REPÚBLICA consultations: answer and follow the results."
+    },
+    "brand": "Civic",
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "consultations": "Consultations",
+      "assemblies": "Assemblies",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "site": "Go to the website"
+    },
+    "home": {
+      "title": "Civic participation",
+      "intro": "Answer the open consultations and follow the results.",
+      "greeting": "Hello, {name}.",
+      "open": "Open consultations",
+      "seeAll": "See all consultations",
+      "assemblies": "Assemblies"
+    },
+    "assemblies": {
+      "title": "Assemblies",
+      "empty": "There are no assemblies yet. This space is ready for when the movement organises them."
+    },
+    "signIn": {
+      "intro": "Sign in with your REPÚBLICA account to answer consultations.",
+      "noAccount": "No account yet? Create one on the website",
+      "forgot": "Forgot your password? Reset it on the website"
+    },
+    "security": {
+      "title": "Turn on two-step verification",
+      "body": "Your account has a team role and needs two-step verification. Turn it on on the website and sign in here again.",
+      "link": "Turn on on the website"
+    },
+    "footer": "REPÚBLICA · Civic space"
+  },
   "share": {
     "label": "Share",
     "copy": "Copy link",

@@ -25,7 +25,7 @@ pnpm install
 cp .env.example .env.local      # preencher com os valores do projeto Supabase de desenvolvimento
 pnpm db:migrate                 # aplica migrações Prisma
 pnpm db:seed                    # dados DEMO
-pnpm dev                        # arranca api + web + admin
+pnpm dev                        # arranca api + web + admin + cívica
 ```
 
 Por aplicação:
@@ -63,6 +63,8 @@ pnpm --filter @republica/web dev     # site em http://localhost:3000
 pnpm --filter @republica/web test:e2e  # E2E (Playwright) contra uma API simulada
 pnpm --filter @republica/admin dev   # painel (CMS) em http://localhost:3001
 pnpm --filter @republica/admin test:e2e  # E2E do painel (mesma API simulada)
+pnpm --filter @republica/civic dev   # espaço cívico em http://localhost:3002 (docs/civic.md)
+pnpm --filter @republica/civic test:e2e  # E2E do espaço cívico (mesma API simulada)
 ```
 
 O painel exige uma conta com papel editorial e **verificação em dois passos (MFA)**. Na primeira entrada, a conta é levada a ativar o MFA com uma aplicação autenticadora (Google Authenticator, Microsoft Authenticator, Aegis…).
