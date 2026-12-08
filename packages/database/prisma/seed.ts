@@ -127,6 +127,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Transparência (3.2): fora de produção até haver contas reais confirmadas.
+  {
+    key: 'transparency',
+    description: 'Transparência: receitas, despesas, doações e contratos (3.2)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -317,6 +324,7 @@ async function seedDemo() {
   // Voluntariado DEMO (as candidaturas vão em cascata).
   await db.volunteerOpportunity.deleteMany({ where: { isDemo: true } });
   await db.indicator.deleteMany({ where: { isDemo: true } }); // valores em cascata
+  await db.financeEntry.deleteMany({ where: { isDemo: true } });
   await db.volunteer.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
@@ -1024,6 +1032,99 @@ async function seedDemoObservatory() {
   }
 }
 
+/**
+ * Transparência (3.2): entradas DEMO de um ano, já confirmadas. Valores fictícios e
+ * assinalados ([DEMO]); doações e pessoas sem nome, como nas reais. Nunca em produção.
+ */
+async function seedDemoFinance() {
+  const year = new Date().getUTCFullYear();
+  const on = (month: number, day: number) => new Date(Date.UTC(year, month - 1, day));
+  const entries = [
+    {
+      kind: 'revenue',
+      category: 'membership_fees',
+      occurredOn: on(1, 31),
+      amount: '45000.00',
+      description: 'Quotas de janeiro',
+    },
+    {
+      kind: 'revenue',
+      category: 'membership_fees',
+      occurredOn: on(2, 28),
+      amount: '47500.00',
+      description: 'Quotas de fevereiro',
+    },
+    {
+      kind: 'revenue',
+      category: 'events',
+      occurredOn: on(3, 15),
+      amount: '18000.00',
+      description: 'Inscrições num encontro',
+    },
+    {
+      kind: 'donation',
+      counterpartyKind: 'person',
+      occurredOn: on(2, 10),
+      amount: '10000.00',
+      description: 'Doação de um particular',
+    },
+    {
+      kind: 'donation',
+      counterpartyKind: 'organization',
+      occurredOn: on(3, 2),
+      amount: '25000.00',
+      description: 'Doação de uma empresa',
+    },
+    {
+      kind: 'expense',
+      category: 'rent',
+      occurredOn: on(1, 5),
+      amount: '30000.00',
+      counterpartyKind: 'organization',
+      counterpartyName: '[DEMO] Imobiliária Exemplo, Lda.',
+      description: 'Renda da sede (janeiro)',
+    },
+    {
+      kind: 'expense',
+      category: 'communication',
+      occurredOn: on(2, 20),
+      amount: '12500.00',
+      counterpartyKind: 'organization',
+      counterpartyName: '[DEMO] Gráfica Exemplo',
+      description: 'Impressão de folhetos',
+    },
+    {
+      kind: 'expense',
+      category: 'travel',
+      occurredOn: on(3, 8),
+      amount: '8200.00',
+      counterpartyKind: 'person',
+      description: 'Deslocação para um encontro',
+    },
+    {
+      kind: 'contract',
+      category: 'services',
+      occurredOn: on(1, 15),
+      amount: '60000.00',
+      counterpartyKind: 'organization',
+      counterpartyName: '[DEMO] Contabilidade Exemplo',
+      description: 'Contrato anual de contabilidade',
+    },
+  ] as const;
+  for (const e of entries) {
+    await db.financeEntry.create({
+      data: {
+        ...e,
+        description: `[DEMO] ${e.description}. ${DEMO_NOTE}`,
+        status: 'published',
+        confirmedById: demoId(1),
+        confirmedAt: new Date(),
+        isDemo: true,
+      },
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
@@ -1033,6 +1134,7 @@ async function main() {
   await seedDemoEvents();
   await seedDemoVolunteering();
   await seedDemoObservatory();
+  await seedDemoFinance();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -1049,6 +1151,7 @@ async function main() {
     eventosDemo: await db.event.count({ where: { isDemo: true } }),
     oportunidadesDemo: await db.volunteerOpportunity.count({ where: { isDemo: true } }),
     indicadoresDemo: await db.indicator.count({ where: { isDemo: true } }),
+    entradasFinanceirasDemo: await db.financeEntry.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);
