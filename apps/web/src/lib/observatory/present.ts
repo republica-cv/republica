@@ -1,5 +1,5 @@
 import { formatIndicatorValue, formatPeriod } from '@republica/localization/format';
-import { niceScale, type ChartPoint, type ChartTick } from '@republica/ui';
+import { indicatorChart, type ChartPoint, type ChartTick } from '@republica/ui';
 import {
   INDICATOR_THEMES,
   type IndicatorSummary,
@@ -59,30 +59,8 @@ export function change(i: IndicatorSummary, locale: string, text: ObservatoryTex
 }
 
 /** Pontos e escala do gráfico, já formatados no idioma de quem lê. */
-export function chartData(
+export const chartData = (
   i: Shape & { values: IndicatorValue[] },
   locale: string,
   text: ObservatoryText,
-): { points: ChartPoint[]; ticks: ChartTick[] } {
-  const points = i.values.map((v) => ({
-    key: v.period,
-    label: periodLabel(i, v.period, locale, text),
-    short: periodLabel(i, v.period, locale, text, 'short'),
-    value: v.value,
-    display: valueLabel(i, v.value, locale),
-    note: v.note,
-  }));
-  const { ticks } = niceScale(i.values.map((v) => v.value));
-  // As marcas do eixo com as casas de que precisam (2,5 não passa a 3).
-  const tickDecimals = Math.max(0, ...ticks.map((t) => (String(t).split('.')[1] ?? '').length));
-  return {
-    points,
-    ticks: ticks.map((value) => ({
-      value,
-      label: new Intl.NumberFormat(locale, {
-        minimumFractionDigits: tickDecimals,
-        maximumFractionDigits: tickDecimals,
-      }).format(value),
-    })),
-  };
-}
+): { points: ChartPoint[]; ticks: ChartTick[] } => indicatorChart(i, locale, text.quarter);

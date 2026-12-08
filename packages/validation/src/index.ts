@@ -20,3 +20,4 @@ export * from './agora';
 export * from './events';
 export * from './volunteering';
 export * from './indicators';
+export * from './indicator-import';

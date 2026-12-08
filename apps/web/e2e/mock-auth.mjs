@@ -308,8 +308,9 @@ export function permissionsOf(user, session) {
         'group:create',
         'event:manage',
         'volunteer:manage',
+        'data:manage',
       ]
-    : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage'];
+    : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage', 'data:manage'];
 }
 
 /** Rotas /api/v1/me* da API, com a mesma regra da real: token + sessão ativa. */

@@ -441,7 +441,8 @@
       "polls": "Polls",
       "consultations": "Consultations",
       "events": "Events",
-      "volunteering": "Volunteering"
+      "volunteering": "Volunteering",
+      "data": "Observatory"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -1124,6 +1125,96 @@
         "locked": "A published opportunity cannot be deleted: close it.",
         "already_notified": "Matching volunteers have already been notified.",
         "not_open": "Only open opportunities can notify volunteers."
+      }
+    },
+    "observatory": {
+      "title": "Observatory",
+      "intro": "Indicators with a source and a methodology. They are only published with at least one value, and appear straight away at /dados.",
+      "new": "New indicator",
+      "filter": "Indicator status",
+      "filters": {
+        "all": "All",
+        "draft": "Drafts",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "empty": "There are no indicators yet.",
+      "error": "The indicators could not be loaded.",
+      "valuesCount": "{count, plural, =0 {No values} one {# value} other {# values}}",
+      "updated": "Updated on {date}",
+      "sections": {
+        "indicator": "Indicator",
+        "source": "Source and methodology",
+        "sourceHint": "No source and methodology, no indicator: they always appear next to the numbers.",
+        "values": "Values",
+        "publication": "Publication",
+        "preview": "History preview"
+      },
+      "fields": {
+        "theme": "Theme",
+        "title": "Title",
+        "description": "Description",
+        "unit": "Unit",
+        "unitHint": "As shown: %, people, million CVE…",
+        "decimals": "Decimal places",
+        "frequency": "Frequency",
+        "frequencyLocked": "The frequency can only change while there are no values.",
+        "sourceName": "Source name",
+        "sourceNameHint": "The institution that publishes the data.",
+        "sourceUrl": "Source page (https)",
+        "methodology": "Methodology",
+        "methodologyHint": "How it is calculated, what it measures and its limits (at least 20 characters).",
+        "values": "Values: one period per line (period;value;note)",
+        "valuesHint": "Periods like {example}. Decimals with a comma or a point; the note is optional. You can paste from a spreadsheet or the CSV the Observatory exports. Saving replaces all values."
+      },
+      "periodExample": {
+        "year": "2024",
+        "quarter": "2024-T2",
+        "month": "2024-03"
+      },
+      "import": {
+        "summary": "{count, plural, one {# line needs fixing} other {# lines need fixing}}. Nothing was saved.",
+        "columns": "Line {line}: the value is missing.",
+        "period": "Line {line}: the period does not match the frequency.",
+        "value": "Line {line}: the value is not a number.",
+        "duplicate": "Line {line}: repeated period.",
+        "note": "Line {line}: note longer than 300 characters."
+      },
+      "create": "Create the indicator",
+      "creating": "Creating…",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveValues": "Save the values",
+      "savingValues": "Saving the values…",
+      "publish": "Publish",
+      "republish": "Publish again",
+      "archive": "Archive",
+      "delete": "Delete the draft",
+      "publishHint": "Only published with at least one value.",
+      "archiveHint": "Leaves the Observatory; the history is kept.",
+      "viewOnSite": "View on the website",
+      "done": {
+        "created": "Indicator created as a draft. Add the values.",
+        "saved": "Indicator saved.",
+        "values": "Values saved.",
+        "published": "Indicator published.",
+        "archived": "Indicator archived.",
+        "deleted": "Draft deleted."
+      },
+      "errors": {
+        "values": "Add at least one value before publishing.",
+        "has_values": "The frequency can only change while there are no values.",
+        "archived": "An archived indicator cannot be edited: publish it again first.",
+        "locked": "A published indicator cannot be deleted: archive it.",
+        "already_published": "The indicator is already published.",
+        "not_published": "Only a published indicator can be archived.",
+        "period_format": "Some periods do not match the frequency.",
+        "noValues": "Write at least one value."
       }
     }
   },

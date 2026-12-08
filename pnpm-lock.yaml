@@ -732,6 +732,9 @@ importers:
       '@republica/design-system':
         specifier: workspace:^
         version: link:../design-system
+      '@republica/localization':
+        specifier: workspace:^
+        version: link:../localization
       '@republica/validation':
         specifier: workspace:^
         version: link:../validation

@@ -2,6 +2,7 @@
 
 import { cn } from '@republica/ui';
 import {
+  BarChart3,
   CalendarDays,
   ClipboardList,
   FileText,
@@ -37,6 +38,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'consultations', href: '/consultas', icon: ClipboardList },
   { key: 'events', href: '/eventos', icon: CalendarDays },
   { key: 'volunteering', href: '/voluntariado', icon: HandHeart },
+  { key: 'data', href: '/dados', icon: BarChart3 },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

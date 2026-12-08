@@ -21,3 +21,4 @@ export {
 } from './components/form';
 export { LineChart, type ChartPoint, type ChartTick } from './components/line-chart';
 export { labelIndices, niceScale } from './lib/chart';
+export { indicatorChart, type QuarterLabel } from './lib/indicator-chart';
