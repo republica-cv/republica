@@ -61,6 +61,8 @@ export const PANEL_PERMISSIONS = [
   // Sondagens (2.6) e consultas (2.7).
   'poll:manage',
   'consultation:manage',
+  // Observatório (3.1): editores e analistas.
+  'data:manage',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>

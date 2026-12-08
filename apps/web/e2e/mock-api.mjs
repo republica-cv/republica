@@ -391,7 +391,7 @@ createServer(async (req, res) => {
     handleAgora(method, pathname, searchParams, req.headers, payload) ??
     handleEvents(method, pathname, searchParams, req.headers, payload) ??
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
-    handleIndicators(method, pathname, searchParams) ??
+    handleIndicators(method, pathname, searchParams, req.headers, payload) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??

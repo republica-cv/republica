@@ -441,7 +441,8 @@
       "polls": "Sondagens",
       "consultations": "Consultas",
       "events": "Eventos",
-      "volunteering": "Voluntariado"
+      "volunteering": "Voluntariado",
+      "data": "Observatório"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -1124,6 +1125,96 @@
         "locked": "Uma oportunidade publicada não se apaga: feche-a.",
         "already_notified": "Os voluntários compatíveis já foram avisados.",
         "not_open": "Só se avisam voluntários de oportunidades abertas."
+      }
+    },
+    "observatory": {
+      "title": "Observatório",
+      "intro": "Indicadores com fonte e metodologia. Só se publicam com pelo menos um valor e aparecem logo em /dados.",
+      "new": "Novo indicador",
+      "filter": "Estado dos indicadores",
+      "filters": {
+        "all": "Todos",
+        "draft": "Rascunhos",
+        "published": "Publicados",
+        "archived": "Arquivados"
+      },
+      "status": {
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "archived": "Arquivado"
+      },
+      "empty": "Ainda não há indicadores.",
+      "error": "Não foi possível carregar os indicadores.",
+      "valuesCount": "{count, plural, =0 {Sem valores} one {# valor} other {# valores}}",
+      "updated": "Atualizado a {date}",
+      "sections": {
+        "indicator": "Indicador",
+        "source": "Fonte e metodologia",
+        "sourceHint": "Sem fonte e metodologia não há indicador: aparecem sempre junto aos números.",
+        "values": "Valores",
+        "publication": "Publicação",
+        "preview": "Pré-visualização do histórico"
+      },
+      "fields": {
+        "theme": "Tema",
+        "title": "Título",
+        "description": "Descrição",
+        "unit": "Unidade",
+        "unitHint": "Tal como se mostra: %, pessoas, milhões de CVE…",
+        "decimals": "Casas decimais",
+        "frequency": "Frequência",
+        "frequencyLocked": "A frequência só muda enquanto não houver valores.",
+        "sourceName": "Nome da fonte",
+        "sourceNameHint": "A instituição que publica os dados.",
+        "sourceUrl": "Página da fonte (https)",
+        "methodology": "Metodologia",
+        "methodologyHint": "Como se calcula, o que mede e os limites (mínimo 20 caracteres).",
+        "values": "Valores: um período por linha (período;valor;nota)",
+        "valuesHint": "Períodos como {example}. Decimais com vírgula ou ponto; a nota é opcional. Pode colar de uma folha de cálculo ou o CSV que o Observatório exporta. Guardar substitui todos os valores."
+      },
+      "periodExample": {
+        "year": "2024",
+        "quarter": "2024-T2",
+        "month": "2024-03"
+      },
+      "import": {
+        "summary": "{count, plural, one {Há # linha por corrigir} other {Há # linhas por corrigir}}. Nada foi guardado.",
+        "columns": "Linha {line}: falta o valor.",
+        "period": "Linha {line}: o período não tem a forma da frequência.",
+        "value": "Linha {line}: o valor não é um número.",
+        "duplicate": "Linha {line}: período repetido.",
+        "note": "Linha {line}: nota com mais de 300 caracteres."
+      },
+      "create": "Criar o indicador",
+      "creating": "A criar…",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "saveValues": "Guardar os valores",
+      "savingValues": "A guardar os valores…",
+      "publish": "Publicar",
+      "republish": "Voltar a publicar",
+      "archive": "Arquivar",
+      "delete": "Apagar o rascunho",
+      "publishHint": "Só se publica com pelo menos um valor.",
+      "archiveHint": "Sai do Observatório; o histórico fica guardado.",
+      "viewOnSite": "Ver no site",
+      "done": {
+        "created": "Indicador criado em rascunho. Acrescente os valores.",
+        "saved": "Indicador guardado.",
+        "values": "Valores guardados.",
+        "published": "Indicador publicado.",
+        "archived": "Indicador arquivado.",
+        "deleted": "Rascunho apagado."
+      },
+      "errors": {
+        "values": "Acrescente pelo menos um valor antes de publicar.",
+        "has_values": "A frequência só muda enquanto não houver valores.",
+        "archived": "Um indicador arquivado não se edita: volte a publicá-lo primeiro.",
+        "locked": "Um indicador já publicado não se apaga: arquive-o.",
+        "already_published": "O indicador já está publicado.",
+        "not_published": "Só se arquiva um indicador publicado.",
+        "period_format": "Há períodos que não têm a forma da frequência.",
+        "noValues": "Escreva pelo menos um valor."
       }
     }
   },
