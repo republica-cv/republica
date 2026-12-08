@@ -1,4 +1,6 @@
 import {
+  adminFinanceEntryPageSchema,
+  adminFinanceEntrySchema,
   adminIndicatorListSchema,
   adminIndicatorSchema,
   apiErrorSchema,
@@ -132,6 +134,13 @@ import {
   type IndicatorListQuery,
   type IndicatorUpdate,
   type IndicatorValuesPut,
+  financeEntryPageSchema,
+  financeSummarySchema,
+  type AdminFinanceListQuery,
+  type FinanceEntryCreate,
+  type FinanceEntryUpdate,
+  type FinanceListQuery,
+  type FinanceVoid,
 } from '@republica/validation';
 import { z } from 'zod';
 
@@ -322,6 +331,16 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       get: (slug: string) =>
         request(opportunitySchema, `/volunteering/opportunities/${encodeURIComponent(slug)}`),
+    },
+
+    /** Transparência (3.2): entradas confirmadas e o resumo de um ano. */
+    finance: {
+      list: (q: Partial<FinanceListQuery> = {}) =>
+        request(financeEntryPageSchema, '/finance/entries', {
+          query: { kind: q.kind, year: q.year, limit: q.limit, cursor: q.cursor },
+        }),
+      summary: (year?: number) =>
+        request(financeSummarySchema, '/finance/summary', { query: { year } }),
     },
 
     /** Observatório (3.1): indicadores publicados, sempre com fonte e metodologia. */
@@ -750,6 +769,41 @@ export function createApiClient(options: ApiClientOptions) {
             query: { limit: q.limit, cursor: q.cursor },
           }),
       },
+      /** Transparência (3.2): a tesouraria lança, outra pessoa confirma (finance:manage). */
+      finance: {
+        list: (q: Partial<AdminFinanceListQuery> = {}) =>
+          request(adminFinanceEntryPageSchema, '/admin/finance/entries', {
+            query: { status: q.status, kind: q.kind, limit: q.limit, cursor: q.cursor },
+          }),
+        get: (id: string) =>
+          request(adminFinanceEntrySchema, `/admin/finance/entries/${encodeURIComponent(id)}`),
+        create: (body: FinanceEntryCreate) =>
+          request(adminFinanceEntrySchema, '/admin/finance/entries', { method: 'POST', body }),
+        update: (id: string, body: FinanceEntryUpdate) =>
+          request(adminFinanceEntrySchema, `/admin/finance/entries/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        confirm: (id: string) =>
+          request(
+            adminFinanceEntrySchema,
+            `/admin/finance/entries/${encodeURIComponent(id)}/confirm`,
+            { method: 'POST' },
+          ),
+        void: (id: string, body: FinanceVoid) =>
+          request(
+            adminFinanceEntrySchema,
+            `/admin/finance/entries/${encodeURIComponent(id)}/void`,
+            {
+              method: 'POST',
+              body,
+            },
+          ),
+        remove: (id: string) =>
+          request(z.null(), `/admin/finance/entries/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          }),
+      },
       /** Observatório (3.1): editores e analistas (data:manage). */
       indicators: {
         list: (q: AdminIndicatorListQuery = {}) =>
@@ -932,6 +986,11 @@ export function documentFileUrl(
  */
 export function eventCalendarUrl(baseUrl: string, slug: string): string {
   return `${baseUrl.replace(/\/$/, '')}/api/v1/events/${encodeURIComponent(slug)}/calendar.ics`;
+}
+
+/** Entradas de um ano em CSV (Transparência, 3.2). */
+export function financeCsvUrl(baseUrl: string, year: number): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/entries.csv?year=${year}`;
 }
 
 /** Histórico de um indicador em CSV (ligação direta: cada linha leva a fonte). */

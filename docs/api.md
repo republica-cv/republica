@@ -105,6 +105,23 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Transparência (entrega 3.2a)
+
+Receitas, despesas, doações e contratos, em CVE (especificação §17). **Quatro olhos:** quem tem `finance:manage` lança; **outra pessoa** com a mesma permissão confirma, e só então a entrada fica pública (a base de dados também recusa quem confirma o que preparou). **Sem nomes de pessoas:** as doações levam só o tipo de doador (particular ou empresa) e as pessoas singulares aparecem só como tal; as organizações que recebem aparecem com o nome. Anular deixa a entrada visível, com o motivo.
+
+| Rota                                                                                | Função                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /finance/entries?kind=&year=`                                                  | Entradas confirmadas e anuladas (acesso `public`), mais recentes primeiro: data, tipo, categoria, valor, quem (tipo e, se for organização, nome), descrição, documento de suporte (se publicado) e o motivo da anulação |
+| `GET /finance/summary?year=`                                                        | Resumo de um ano (por defeito, o mais recente): totais por tipo, por mês, por categoria, doações por tipo de doador (contagem e total) e as 10 organizações que mais receberam. As anuladas não contam                  |
+| `GET /finance/entries.csv?year=`                                                    | As entradas do ano em CSV                                                                                                                                                                                               |
+| `GET\|POST /admin/finance/entries`, `GET\|PATCH\|DELETE /admin/finance/entries/:id` | Gestão: lançar, editar e apagar enquanto está por confirmar (`409 locked` depois). Quem edita passa a ser quem preparou. `canConfirm` diz se quem pede pode confirmar                                                   |
+| `POST /admin/finance/entries/:id/confirm`                                           | Confirmar e publicar (quem preparou: `409 same_person`)                                                                                                                                                                 |
+| `POST /admin/finance/entries/:id/void`                                              | Anular uma entrada publicada, com o motivo                                                                                                                                                                              |
+
+- Categorias por tipo: receitas (quotas, financiamento público, eventos, vendas, outras); despesas e contratos (eventos, comunicação, deslocações, pessoal, renda, serviços, equipamento, outras); doações sem categoria.
+- O documento de suporte é opcional: o slug de um documento já publicado em `/documentos`.
+- Auditoria: `finance.create`, `.update`, `.confirm`, `.void`, `.delete`.
+
 ## Observatório (entrega 3.1a)
 
 Indicadores com fonte (especificação §18). **Nunca números sem fonte:** fonte (nome e página `https`) e metodologia são obrigatórias desde o rascunho (também com `CHECK` na base de dados), e só se publica com pelo menos um valor. Gerem-nos **editores e analistas** (`data:manage`, no painel).

@@ -42,6 +42,7 @@ import { agoraRoutes } from './routes/v1/agora.ts';
 import { eventRoutes } from './routes/v1/events.ts';
 import { volunteeringRoutes } from './routes/v1/volunteering.ts';
 import { indicatorRoutes } from './routes/v1/indicators.ts';
+import { financeRoutes } from './routes/v1/finance.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -234,6 +235,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   });
   await app.register(volunteeringRoutes, { prefix: '/api/v1', db, notifier, isDemo });
   await app.register(indicatorRoutes, { prefix: '/api/v1', db, isDemo });
+  await app.register(financeRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsDocumentRoutes, {
     prefix: '/api/v1',
     db,

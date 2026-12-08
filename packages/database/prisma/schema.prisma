@@ -184,6 +184,9 @@ model User {
   volunteer                  Volunteer?
   volunteerOpportunities     VolunteerOpportunity[]      @relation("VolunteerOpportunityAuthor")
   indicatorsAuthored         Indicator[]                 @relation("IndicatorAuthor")
+  financePrepared            FinanceEntry[]              @relation("FinancePreparedBy")
+  financeConfirmed           FinanceEntry[]              @relation("FinanceConfirmedBy")
+  financeVoided              FinanceEntry[]              @relation("FinanceVoidedBy")
   volunteerApplications      VolunteerApplication[]
 
   @@map("users")
@@ -550,8 +553,10 @@ model Document {
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(3)
 
-  author   User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  versions DocumentVersion[]
+  author         User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  versions       DocumentVersion[]
+  /// Entradas financeiras que o usam como suporte (Transparência, 3.2).
+  financeEntries FinanceEntry[]
 
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
@@ -1573,4 +1578,89 @@ model IndicatorValue {
 
   @@unique([indicatorId, periodStart])
   @@map("indicator_values")
+}
+
+// ───────────────────────── Transparência (3.2) ─────────────────────────
+
+enum FinanceKind {
+  revenue
+  expense
+  donation
+  contract
+
+  @@map("finance_kind")
+}
+
+/// Categorias gerais (receitas e despesas); as doações não têm categoria.
+enum FinanceCategory {
+  membership_fees
+  public_funding
+  events
+  sales
+  communication
+  travel
+  staff
+  rent
+  services
+  equipment
+  other
+
+  @@map("finance_category")
+}
+
+/// Quem paga ou recebe: organização (com nome, salvo nas doações) ou pessoa singular
+/// (nunca com nome, até haver parecer jurídico).
+enum FinanceCounterparty {
+  organization
+  person
+
+  @@map("finance_counterparty")
+}
+
+enum FinanceStatus {
+  pending
+  published
+  voided
+
+  @@map("finance_status")
+}
+
+/// Entrada financeira (receita, despesa, doação, contrato). Só fica pública depois de
+/// confirmada por uma segunda pessoa com finance:manage (princípio dos quatro olhos, com
+/// CHECK). Anular deixa-a visível com o motivo.
+model FinanceEntry {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind             FinanceKind
+  category         FinanceCategory?
+  occurredOn       DateTime             @map("occurred_on") @db.Date
+  amount           Decimal              @db.Decimal(14, 2)
+  currency         String               @default("CVE") @db.Char(3)
+  counterpartyKind FinanceCounterparty? @map("counterparty_kind")
+  counterpartyName String?              @map("counterparty_name") @db.VarChar(200)
+  description      String               @db.VarChar(1000)
+  documentId       String?              @map("document_id") @db.Uuid
+  status           FinanceStatus        @default(pending)
+  /// Quem lançou ou editou por último (não pode ser quem confirma).
+  preparedById     String?              @map("prepared_by_id") @db.Uuid
+  confirmedById    String?              @map("confirmed_by_id") @db.Uuid
+  confirmedAt      DateTime?            @map("confirmed_at") @db.Timestamptz(3)
+  voidedById       String?              @map("voided_by_id") @db.Uuid
+  voidedAt         DateTime?            @map("voided_at") @db.Timestamptz(3)
+  voidReason       String?              @map("void_reason") @db.VarChar(500)
+  isDemo           Boolean              @default(false) @map("is_demo")
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  preparedBy  User?     @relation("FinancePreparedBy", fields: [preparedById], references: [id], onDelete: SetNull)
+  confirmedBy User?     @relation("FinanceConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
+  voidedBy    User?     @relation("FinanceVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, occurredOn])
+  @@index([kind, status, occurredOn])
+  @@index([documentId])
+  @@index([preparedById])
+  @@index([confirmedById])
+  @@index([voidedById])
+  @@map("finance_entries")
 }
