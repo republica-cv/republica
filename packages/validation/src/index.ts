@@ -19,3 +19,4 @@ export * from './consultation-form';
 export * from './agora';
 export * from './events';
 export * from './volunteering';
+export * from './indicators';

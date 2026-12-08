@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiClientError, createApiClient, documentFileUrl } from './index';
+import { ApiClientError, createApiClient, documentFileUrl, indicatorCsvUrl } from './index';
 
 const STATS = { proposals: 8, documents: 10, news: 7, municipalities: 22 };
 
@@ -21,6 +21,16 @@ describe('createApiClient', () => {
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(url).toBe('https://api.republica.cv/api/v1/stats?locale=en');
     expect((init?.headers as Record<string, string>)['Accept-Language']).toBe('en');
+  });
+
+  it('Observatório: filtra por tema e liga para o CSV do histórico', async () => {
+    const fetch = fakeFetch(200, { data: [] });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.indicators.list({ theme: 'tourism' })).toEqual({ data: [] });
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/indicators?theme=tourism');
+    expect(indicatorCsvUrl('https://api.republica.cv/', 'turistas')).toBe(
+      'https://api.republica.cv/api/v1/indicators/turistas/values.csv',
+    );
   });
 
   it('omite parâmetros indefinidos e codifica o slug', async () => {

@@ -120,6 +120,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Observatório (3.1): fora de produção até haver indicadores reais, com fonte.
+  {
+    key: 'observatory',
+    description: 'Observatório: indicadores com fonte (3.1)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -309,6 +316,7 @@ async function seedDemo() {
   await db.event.deleteMany({ where: { isDemo: true } });
   // Voluntariado DEMO (as candidaturas vão em cascata).
   await db.volunteerOpportunity.deleteMany({ where: { isDemo: true } });
+  await db.indicator.deleteMany({ where: { isDemo: true } }); // valores em cascata
   await db.volunteer.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
@@ -953,6 +961,69 @@ async function seedDemoVolunteering() {
   });
 }
 
+/**
+ * Observatório (3.1): três indicadores DEMO, um por frequência. Números e fonte são
+ * fictícios e dizem-no (título, fonte e metodologia); nunca vão para produção.
+ */
+async function seedDemoObservatory() {
+  const source = {
+    sourceName: '[DEMO] Fonte fictícia (dados inventados para testar a interface)',
+    sourceUrl: 'https://example.org/republica-demo',
+  };
+  const methodology = `[DEMO] Valores inventados para demonstração: não são dados reais. ${DEMO_NOTE}`;
+  const indicators = [
+    {
+      slug: 'demo-taxa-de-desemprego',
+      theme: 'unemployment' as const,
+      title: '[DEMO] Taxa de desemprego',
+      unit: '%',
+      decimals: 1,
+      frequency: 'year' as const,
+      values: [14.2, 13.5, 12.8, 13.9, 12.1, 11.4].map((value, i) => ({
+        periodStart: new Date(Date.UTC(2019 + i, 0, 1)),
+        value,
+      })),
+    },
+    {
+      slug: 'demo-inflacao-homologa',
+      theme: 'inflation' as const,
+      title: '[DEMO] Inflação homóloga',
+      unit: '%',
+      decimals: 1,
+      frequency: 'quarter' as const,
+      values: [1.2, 1.8, 2.4, 3.1, 2.7, 2.2, 1.9, 1.6].map((value, i) => ({
+        periodStart: new Date(Date.UTC(2023 + Math.floor(i / 4), (i % 4) * 3, 1)),
+        value,
+      })),
+    },
+    {
+      slug: 'demo-hospedes-em-alojamento-turistico',
+      theme: 'tourism' as const,
+      title: '[DEMO] Hóspedes em alojamento turístico',
+      unit: 'hóspedes',
+      decimals: 0,
+      frequency: 'month' as const,
+      values: [
+        61000, 58000, 64000, 52000, 47000, 43000, 55000, 60000, 49000, 51000, 57000, 66000,
+      ].map((value, i) => ({ periodStart: new Date(Date.UTC(2024, i, 1)), value })),
+    },
+  ];
+  for (const { values, ...indicator } of indicators) {
+    await db.indicator.create({
+      data: {
+        ...indicator,
+        ...source,
+        methodology,
+        status: 'published',
+        publishedAt: new Date(),
+        authorId: demoId(1),
+        isDemo: true,
+        values: { create: values },
+      },
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
@@ -961,6 +1032,7 @@ async function main() {
   await seedDemoAgora();
   await seedDemoEvents();
   await seedDemoVolunteering();
+  await seedDemoObservatory();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -976,6 +1048,7 @@ async function main() {
     gruposDemo: await db.group.count({ where: { isDemo: true } }),
     eventosDemo: await db.event.count({ where: { isDemo: true } }),
     oportunidadesDemo: await db.volunteerOpportunity.count({ where: { isDemo: true } }),
+    indicadoresDemo: await db.indicator.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

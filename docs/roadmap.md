@@ -110,6 +110,16 @@ Plano detalhado em [voting.md](voting.md#plano-de-execução).
 
 Finanças (receitas, despesas, doações, fornecedores), Observatório (datasets e indicadores com fonte), dashboards, exportação (CSV, PDF), offline para relatórios guardados, Território e Diáspora.
 
+Decidido em 2026-12-07: primeiro o Observatório; editores e analistas publicam indicadores (`data:manage`); nas doações não se publicam nomes até haver parecer jurídico; as entradas financeiras só ficam públicas depois de confirmadas por uma segunda pessoa (`finance:manage`).
+
+| #       | Entrega                                                                                                                                                                                                                           | Critério de pronto                                                            |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ✅ 3.1a | Observatório na API: indicadores com fonte e metodologia obrigatórias, histórico por ano, trimestre ou mês, publicação só com valores, CSV com a fonte em cada linha, `data:manage` para editores e analistas; flag `observatory` | Integração com a BD real: nunca publicar sem valores; CSV; só quem gere edita |
+| 3.1b    | Observatório na web (`/dados`: temas, indicador com gráfico acessível e tabela, fonte e metodologia, descarregar CSV) e no painel (criar, importar valores de CSV, publicar, arquivar)                                            | Ver um indicador com a fonte e descarregar o CSV; E2E com axe                 |
+| 3.1c    | Observatório no telemóvel e no computador (indicadores guardados para ver sem rede)                                                                                                                                               | Ver um indicador sem rede                                                     |
+| 3.2     | Transparência (`/transparencia`): receitas, despesas, doações sem nomes, contratos e fornecedores, confirmados por uma segunda pessoa; exportação                                                                                 | Entrada confirmada por outra pessoa aparece no painel público                 |
+| 3.3     | Território e Diáspora (`/territorio`, `/diaspora`): ilhas, concelhos, núcleos locais e comunidades por país, mapas acessíveis                                                                                                     | Núcleo local com equipa, eventos e propostas, sem localização de pessoas      |
+
 ## Fase 4 — IA
 
 Ingestão de documentos oficiais, embeddings em pgvector, Assistente da República com citações, pesquisa semântica, resumos, sincronização de conversas, controlos de privacidade.

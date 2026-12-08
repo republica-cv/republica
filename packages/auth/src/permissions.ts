@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   'event:register': 'Inscrever-se em eventos da agenda',
   'volunteer:join': 'Registar-se como voluntário e candidatar-se a oportunidades',
   'event:manage': 'Criar, publicar, editar e cancelar eventos e ver as inscrições',
+  'data:manage': 'Gerir os indicadores do Observatório (sempre com fonte e metodologia)',
   'member:manage': 'Gerir adesões de membros',
   'volunteer:manage': 'Gerir voluntários e oportunidades',
   'territory:manage': 'Gerir núcleos locais e território',
@@ -87,6 +88,8 @@ const CONTENT_EDITORIAL: Permission[] = [
   'consultation:manage',
   // Eventos (2.9): só a equipa cria a agenda.
   'event:manage',
+  // Observatório (3.1): editores e analistas publicam indicadores.
+  'data:manage',
 ];
 
 /**
@@ -102,7 +105,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ADMIN: ADMINISTRATION.filter((p) => p !== 'role:assign'),
   EDITOR: [...SELF, ...PARTICIPATION, ...CONTENT_EDITORIAL],
   MODERATOR: [...SELF, ...PARTICIPATION, 'comment:moderate', 'user:read'],
-  ANALYST: [...SELF, ...PARTICIPATION, 'analytics:read'],
+  ANALYST: [...SELF, ...PARTICIPATION, 'analytics:read', 'data:manage'],
   FINANCE: [...SELF, ...PARTICIPATION, 'finance:manage'],
   REGIONAL_ADMIN: [
     ...SELF,
