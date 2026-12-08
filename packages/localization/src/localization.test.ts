@@ -15,6 +15,7 @@ import {
 import {
   formatEventDay,
   formatEventWhen,
+  formatAmount,
   formatIndicatorValue,
   formatPeriod,
   indicatorChange,
@@ -79,6 +80,14 @@ describe('formatFileSize', () => {
     expect(formatFileSize(38 * 1024, 'en')).toBe('38 kB');
     expect(formatFileSize(1_258_291, 'pt-PT')).toBe('1,2 MB');
     expect(formatFileSize(1_258_291, 'en')).toBe('1.2 MB');
+  });
+});
+
+describe('Transparência (3.2): montantes exatos em CVE', () => {
+  it('duas casas e a moeda, no formato do idioma', () => {
+    expect(formatAmount('1500.50', 'pt-PT')).toMatch(/^1500,50\sCVE$/);
+    expect(formatAmount('45000', 'pt-PT')).toMatch(/^45\s000,00\sCVE$/);
+    expect(formatAmount('1500.5', 'en')).toMatch(/^CVE\s1,500\.50$/);
   });
 });
 

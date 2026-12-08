@@ -18,6 +18,7 @@ const initialFlags = () =>
       { key: 'polls', description: 'Sondagens (2.6)', enabled: true },
       { key: 'consultations', description: 'Consultas (2.7)', enabled: true },
       { key: 'observatory', description: 'Observatório (3.1)', enabled: true },
+      { key: 'transparency', description: 'Transparência (3.2)', enabled: true },
     ].map((f) => [f.key, { ...f, rules: {}, updatedAt: '2026-11-01T00:00:00.000Z' }]),
   );
 const bySession = new Map();
