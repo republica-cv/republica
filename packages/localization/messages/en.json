@@ -442,7 +442,8 @@
       "consultations": "Consultations",
       "events": "Events",
       "volunteering": "Volunteering",
-      "data": "Observatory"
+      "data": "Observatory",
+      "finance": "Treasury"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -1215,6 +1216,85 @@
         "not_published": "Only a published indicator can be archived.",
         "period_format": "Some periods do not match the frequency.",
         "noValues": "Write at least one value."
+      }
+    },
+    "finance": {
+      "title": "Treasury",
+      "intro": "Revenue, expenses, donations and contracts. Each entry only becomes public after another person in the treasury confirms it.",
+      "new": "New entry",
+      "filter": "Entry status",
+      "filters": {
+        "all": "All",
+        "pending": "To confirm",
+        "published": "Published",
+        "voided": "Voided"
+      },
+      "status": {
+        "pending": "To confirm",
+        "published": "Published",
+        "voided": "Voided"
+      },
+      "empty": "There are no entries yet.",
+      "error": "The entries could not be loaded.",
+      "toConfirm": "You can confirm",
+      "preparedBy": "Prepared by {name}",
+      "confirmedBy": "Confirmed by {name}",
+      "noName": "account without a name",
+      "sections": {
+        "entry": "Entry",
+        "who": "Who pays or receives",
+        "whoHint": "Organisations appear by name. Private individuals and donors never appear by name.",
+        "support": "Supporting document",
+        "supportHint": "Optional: an already published document (without personal data).",
+        "publication": "Publication"
+      },
+      "fields": {
+        "kind": "Type",
+        "category": "Category",
+        "categoryHint": "Leave empty for donations.",
+        "date": "Date of the movement",
+        "amount": "Amount (CVE)",
+        "amountHint": "With a comma or a point for the cents (e.g. 1500.50).",
+        "counterpartyKind": "Who",
+        "counterpartyName": "Organisation name",
+        "counterpartyNameHint": "Only for organisations (not for donations).",
+        "description": "Description",
+        "document": "Document",
+        "noDocument": "No document",
+        "noCounterparty": "Various or not applicable",
+        "noCategory": "No category (donation)"
+      },
+      "counterparty": {
+        "organization": "Organisation (company or institution)",
+        "person": "Private individual (no name)"
+      },
+      "create": "Record the entry",
+      "creating": "Recording…",
+      "save": "Save",
+      "saving": "Saving…",
+      "confirm": "Confirm and publish",
+      "confirmHint": "Confirm only after checking the amount, the date and the document.",
+      "samePerson": "Your account prepared this entry: another person in the treasury must confirm it.",
+      "delete": "Delete the entry",
+      "void": "Void",
+      "voidHint": "The entry stays visible on the website, struck through and with the reason.",
+      "voidReason": "Reason for voiding",
+      "voidConfirm": "Void the entry",
+      "viewOnSite": "View on the website",
+      "done": {
+        "created": "Entry recorded. It still needs another person's confirmation.",
+        "saved": "Entry saved. It still needs another person's confirmation.",
+        "confirmed": "Entry confirmed and published.",
+        "voided": "Entry voided.",
+        "deleted": "Entry deleted."
+      },
+      "errors": {
+        "same_person": "Your account prepared this entry: another person must confirm it.",
+        "already_confirmed": "This entry has already been confirmed.",
+        "not_published": "Only a published entry can be voided.",
+        "locked": "A confirmed entry cannot be edited or deleted: void it.",
+        "reasonRequired": "Write the reason for voiding (at least 5 characters).",
+        "rules": "Check the type, the category and who pays or receives: donations and private individuals have no name; organisations must have one."
       }
     }
   },

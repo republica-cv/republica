@@ -10,6 +10,7 @@ import {
   HandHeart,
   House,
   Newspaper,
+  Scale,
   ShieldAlert,
   ToggleRight,
   UsersRound,
@@ -39,6 +40,7 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'events', href: '/eventos', icon: CalendarDays },
   { key: 'volunteering', href: '/voluntariado', icon: HandHeart },
   { key: 'data', href: '/dados', icon: BarChart3 },
+  { key: 'finance', href: '/financas', icon: Scale },
   { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
 ];
 

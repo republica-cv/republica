@@ -7,7 +7,8 @@
  * - membro@e2e.test: sem MFA;
  * - editor@e2e.test: papel EDITOR com segundo fator já ativo;
  * - admin.novo@e2e.test: papel ADMIN sem segundo fator (cada login recomeça sem fator);
- * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags).
+ * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags);
+ * - tesouraria@e2e.test: papel FINANCE com segundo fator já ativo (Transparência, 3.2c).
  *
  * Registo (ADR-016): POST /api/v1/auth/register cria uma conta por confirmar e põe o
  * "email" numa caixa de saída simulada (GET /__e2e/outbox?to=…); a ligação confirma-se
@@ -29,6 +30,13 @@ const users = new Map(
       email: 'admin@e2e.test',
       name: '[DEMO] Admin MFA E2E',
       role: 'ADMIN',
+      mfaRequired: true,
+      hasFactor: true,
+    },
+    {
+      email: 'tesouraria@e2e.test',
+      name: '[DEMO] Tesouraria E2E',
+      role: 'FINANCE',
       mfaRequired: true,
       hasFactor: true,
     },
@@ -295,6 +303,7 @@ export function permissionsOf(user, session) {
   const self = ['self:read', 'self:sessions', 'self:update'];
   if (user.role === 'MEMBER') return [...self, 'proposal:create', 'group:create'];
   if (session.aal !== 'aal2') return self;
+  if (user.role === 'FINANCE') return [...self, 'finance:manage'];
   return user.role === 'ADMIN'
     ? [
         ...self,
@@ -309,6 +318,7 @@ export function permissionsOf(user, session) {
         'event:manage',
         'volunteer:manage',
         'data:manage',
+        'finance:manage',
       ]
     : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage', 'data:manage'];
 }

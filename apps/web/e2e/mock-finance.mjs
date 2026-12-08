@@ -1,8 +1,10 @@
 /**
- * Transparência simulada para os E2E (entrega 3.2b): entradas confirmadas e anuladas, o
- * resumo do ano e o CSV, no formato exato do contrato. As regras (quatro olhos, nomes,
- * contas exatas) são testadas na API.
+ * Transparência simulada para os E2E (entregas 3.2b e 3.2c): entradas confirmadas e
+ * anuladas, o resumo do ano e o CSV, e a gestão no painel (finance:manage, quatro olhos),
+ * no formato exato do contrato. As regras completas são testadas na API.
  */
+import { randomUUID } from 'node:crypto';
+import { permissionsOf, sessionOf } from './mock-auth.mjs';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const YEAR = 2026;
 
@@ -65,6 +67,8 @@ const entries = [
     voidReason: '[DEMO] Lançada em duplicado.',
   },
 ].map((e) => ({
+  preparedBy: { id: 'tesouraria-demo', name: '[DEMO] Tesouraria' },
+  confirmedBy: { id: 'admin-demo', name: '[DEMO] Administração' },
   document: null,
   status: 'published',
   voidReason: null,
@@ -74,6 +78,109 @@ const entries = [
   publishedAt: `${e.date}T12:00:00.000Z`,
   isDemo: true,
 }));
+
+const fail = (status, code, details = []) => ({
+  status,
+  body: { error: { code, message: 'x', details, requestId: 'e2e' } },
+});
+
+/** Na gestão: o estado (também por confirmar) e quem preparou e confirmou. */
+const adminView = (e, userId) => ({
+  ...e,
+  status: e.status,
+  publishedAt: e.status === 'pending' ? null : e.publishedAt,
+  preparedBy: e.preparedBy ? { name: e.preparedBy.name } : null,
+  confirmedBy: e.confirmedBy ? { name: e.confirmedBy.name } : null,
+  canConfirm: e.status === 'pending' && e.preparedBy?.id !== userId,
+  createdAt: '2026-03-01T10:00:00.000Z',
+  updatedAt: '2026-03-01T10:00:00.000Z',
+});
+const publicView = ({ preparedBy: _p, confirmedBy: _c, ...e }) => e;
+
+function handleAdmin(method, pathname, searchParams, headers, body) {
+  const m = /^\/api\/v1\/admin\/finance\/entries(?:\/([0-9a-f-]{36})(?:\/(confirm|void))?)?$/.exec(
+    pathname,
+  );
+  if (!m) return undefined;
+  const current = sessionOf(headers);
+  if (!current) return fail(401, 'UNAUTHORIZED');
+  if (!permissionsOf(current.user, current.session).includes('finance:manage')) {
+    return fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
+  }
+  const me = { id: current.user.id, name: current.user.name };
+  const [, id, action] = m;
+  const conflict = (issue) => fail(409, 'CONFLICT', [{ path: 'entry', issue }]);
+  if (!id && method === 'GET') {
+    const status = searchParams.get('status');
+    const list = entries
+      .filter((e) => !status || e.status === status)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return { status: 200, body: { data: list.map((e) => adminView(e, me.id)), nextCursor: null } };
+  }
+  if (!id && method === 'POST') {
+    const e = {
+      id: randomUUID(),
+      kind: body.kind,
+      category: body.category ?? null,
+      date: body.date,
+      amount: Number(body.amount).toFixed(2),
+      currency: 'CVE',
+      counterparty: {
+        kind: body.counterpartyKind ?? null,
+        name:
+          body.counterpartyKind === 'organization' && body.kind !== 'donation'
+            ? body.counterpartyName
+            : null,
+      },
+      description: body.description,
+      document: null,
+      status: 'pending',
+      voidReason: null,
+      voidedAt: null,
+      publishedAt: null,
+      isDemo: true,
+      preparedBy: me,
+      confirmedBy: null,
+    };
+    entries.push(e);
+    return { status: 201, body: adminView(e, me.id) };
+  }
+  const e = entries.find((x) => x.id === id);
+  if (!e) return fail(404, 'NOT_FOUND');
+  if (method === 'GET' && !action) return { status: 200, body: adminView(e, me.id) };
+  if (method === 'PATCH' && !action) {
+    if (e.status !== 'pending') return conflict('locked');
+    if (body.description) e.description = body.description;
+    if (body.amount) e.amount = Number(body.amount).toFixed(2);
+    e.preparedBy = me;
+    return { status: 200, body: adminView(e, me.id) };
+  }
+  if (method === 'POST' && action === 'confirm') {
+    if (e.status !== 'pending') return conflict('already_confirmed');
+    if (e.preparedBy?.id === me.id) return conflict('same_person');
+    Object.assign(e, {
+      status: 'published',
+      confirmedBy: me,
+      publishedAt: new Date().toISOString(),
+    });
+    return { status: 200, body: adminView(e, me.id) };
+  }
+  if (method === 'POST' && action === 'void') {
+    if (e.status !== 'published') return conflict('not_published');
+    Object.assign(e, {
+      status: 'voided',
+      voidReason: body.reason,
+      voidedAt: new Date().toISOString(),
+    });
+    return { status: 200, body: adminView(e, me.id) };
+  }
+  if (method === 'DELETE' && !action) {
+    if (e.status !== 'pending') return conflict('locked');
+    entries.splice(entries.indexOf(e), 1);
+    return { status: 204, body: null };
+  }
+  return undefined;
+}
 
 const cents = (v) => Math.round(Number(v) * 100);
 const money = (c) => (c / 100).toFixed(2);
@@ -135,17 +242,19 @@ function summary() {
   };
 }
 
-export function handleFinance(method, pathname, searchParams) {
+export function handleFinance(method, pathname, searchParams, headers, body) {
+  const admin = handleAdmin(method, pathname, searchParams, headers, body);
+  if (admin) return admin;
   if (method !== 'GET' || !pathname.startsWith('/api/v1/finance')) return undefined;
   if (pathname === '/api/v1/finance/summary') return { status: 200, body: summary() };
   if (pathname === '/api/v1/finance/entries') {
     const kind = searchParams.get('kind');
     const limit = Number(searchParams.get('limit') ?? 20);
     const list = entries
-      .filter((e) => !kind || e.kind === kind)
+      .filter((e) => e.status !== 'pending' && (!kind || e.kind === kind))
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, limit);
-    return { status: 200, body: { data: list, nextCursor: null } };
+    return { status: 200, body: { data: list.map(publicView), nextCursor: null } };
   }
   if (pathname === '/api/v1/finance/entries.csv') {
     return {

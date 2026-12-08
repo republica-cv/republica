@@ -63,6 +63,8 @@ export const PANEL_PERMISSIONS = [
   'consultation:manage',
   // Observatório (3.1): editores e analistas.
   'data:manage',
+  // Transparência (3.2): a tesouraria.
+  'finance:manage',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>
