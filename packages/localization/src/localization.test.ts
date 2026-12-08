@@ -12,7 +12,14 @@ import {
   getMessages,
   UI_LOCALES,
 } from './index';
-import { formatEventDay, formatEventWhen, isoToZonedInput, zonedInputToIso } from './format';
+import {
+  formatEventDay,
+  formatEventWhen,
+  formatIndicatorValue,
+  formatPeriod,
+  isoToZonedInput,
+  zonedInputToIso,
+} from './format';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -71,6 +78,26 @@ describe('formatFileSize', () => {
     expect(formatFileSize(38 * 1024, 'en')).toBe('38 kB');
     expect(formatFileSize(1_258_291, 'pt-PT')).toBe('1,2 MB');
     expect(formatFileSize(1_258_291, 'en')).toBe('1.2 MB');
+  });
+});
+
+describe('Observatório (3.1): valores e períodos', () => {
+  const quarter = (q: number, y: number) => `T${q} ${y}`;
+  it('valor com as casas decimais e a unidade', () => {
+    expect(formatIndicatorValue(12.1, 1, '%', 'pt-PT')).toBe('12,1%');
+    expect(formatIndicatorValue(12.1, 1, '%', 'en')).toBe('12.1%');
+    expect(formatIndicatorValue(61000, 0, 'hóspedes', 'en')).toBe('61,000 hóspedes');
+  });
+
+  it('ano, trimestre (das mensagens) e mês (Intl)', () => {
+    expect(formatPeriod('2024', 'year', 'pt-PT', { style: 'long', quarter })).toBe('2024');
+    expect(formatPeriod('2024-T2', 'quarter', 'pt-PT', { style: 'short', quarter })).toBe(
+      'T2 2024',
+    );
+    expect(formatPeriod('2024-03', 'month', 'en', { style: 'long', quarter })).toBe('March 2024');
+    expect(formatPeriod('2024-03', 'month', 'pt-PT', { style: 'long', quarter })).toBe(
+      'março de 2024',
+    );
   });
 });
 

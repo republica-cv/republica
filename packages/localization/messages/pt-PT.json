@@ -2087,6 +2087,59 @@
     },
     "footer": "REPÚBLICA · Espaço cívico"
   },
+  "observatory": {
+    "title": "Observatório",
+    "intro": "Indicadores sobre Cabo Verde, cada um com a fonte, a metodologia e a data. Nunca publicamos números sem fonte.",
+    "themes": {
+      "label": "Temas",
+      "all": "Todos",
+      "population": "População",
+      "employment": "Emprego",
+      "unemployment": "Desemprego",
+      "inflation": "Inflação",
+      "debt": "Dívida",
+      "budget": "Orçamento",
+      "education": "Educação",
+      "health": "Saúde",
+      "housing": "Habitação",
+      "energy": "Energia",
+      "water": "Água",
+      "agriculture": "Agricultura",
+      "fisheries": "Pesca",
+      "tourism": "Turismo",
+      "productivity": "Produtividade",
+      "environment": "Ambiente"
+    },
+    "frequency": {
+      "year": "Anual",
+      "quarter": "Trimestral",
+      "month": "Mensal"
+    },
+    "quarter": {
+      "long": "{quarter}.º trimestre de {year}",
+      "short": "T{quarter} {year}"
+    },
+    "latest": "Valor mais recente, {period}",
+    "change": "{direction, select, up {Mais {amount}} down {Menos {amount}} other {Sem alteração}} face a {period}",
+    "pp": "p.p.",
+    "source": "Fonte",
+    "sourceLink": "{name} (abre o site da fonte)",
+    "methodology": "Metodologia",
+    "updated": "Última atualização: {date}",
+    "history": "Histórico",
+    "chart": "{title}: {count, plural, one {# valor} other {# valores}}, de {from} a {to}. Use as setas para percorrer os períodos.",
+    "table": {
+      "show": "Ver todos os valores em tabela ({count})",
+      "caption": "Valores de {title}",
+      "period": "Período",
+      "value": "Valor",
+      "note": "Nota"
+    },
+    "csv": "Descarregar os valores (CSV)",
+    "demo": "Indicador de demonstração: os números e a fonte são fictícios.",
+    "empty": "Ainda não há indicadores publicados.",
+    "error": "Não foi possível carregar os indicadores. Tente de novo mais tarde."
+  },
   "share": {
     "label": "Partilhar",
     "copy": "Copiar a ligação",

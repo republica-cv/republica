@@ -153,6 +153,7 @@ const TAILWIND_COLOR_ALIASES: Record<string, string> = {
   'sidebar-fg-muted': 'sidebar-text-muted',
   'sidebar-active-bg': 'sidebar-active',
   ...Object.fromEntries(([1, 2, 3, 4, 5, 6] as const).map((n) => [`cat-${n}`, `category-${n}`])),
+  chart: 'chart-series',
 };
 
 for (const target of Object.values(TAILWIND_COLOR_ALIASES)) {

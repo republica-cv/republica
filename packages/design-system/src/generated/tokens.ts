@@ -24,6 +24,7 @@ export const tokens = {
       "verde-300": "#5FD38D",
       "ambar-700": "#8A5D00",
       "ar-750": "#1B7FA8",
+      "ar-600": "#3D9FCC",
       "dourado-750": "#A87410",
       "terra-300": "#C98B6C",
       "agua-300": "#6FA8DC",
@@ -54,7 +55,8 @@ export const tokens = {
       "category-3": "#276B43",
       "category-4": "#E6532D",
       "category-5": "#1B7FA8",
-      "category-6": "#A87410"
+      "category-6": "#A87410",
+      "chart-series": "#1261A0"
     },
     "dark": {
       "bg-primary": "#0B1B33",
@@ -80,7 +82,8 @@ export const tokens = {
       "category-3": "#5FD38D",
       "category-4": "#F3B43F",
       "category-5": "#E6532D",
-      "category-6": "#6FA8DC"
+      "category-6": "#6FA8DC",
+      "chart-series": "#3D9FCC"
     }
   },
   "font": {

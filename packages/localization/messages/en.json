@@ -2087,6 +2087,59 @@
     },
     "footer": "REPÚBLICA · Civic space"
   },
+  "observatory": {
+    "title": "Observatory",
+    "intro": "Indicators about Cabo Verde, each with its source, methodology and date. We never publish numbers without a source.",
+    "themes": {
+      "label": "Themes",
+      "all": "All",
+      "population": "Population",
+      "employment": "Employment",
+      "unemployment": "Unemployment",
+      "inflation": "Inflation",
+      "debt": "Debt",
+      "budget": "Budget",
+      "education": "Education",
+      "health": "Health",
+      "housing": "Housing",
+      "energy": "Energy",
+      "water": "Water",
+      "agriculture": "Agriculture",
+      "fisheries": "Fisheries",
+      "tourism": "Tourism",
+      "productivity": "Productivity",
+      "environment": "Environment"
+    },
+    "frequency": {
+      "year": "Yearly",
+      "quarter": "Quarterly",
+      "month": "Monthly"
+    },
+    "quarter": {
+      "long": "Q{quarter} {year}",
+      "short": "Q{quarter} {year}"
+    },
+    "latest": "Latest value, {period}",
+    "change": "{direction, select, up {Up {amount}} down {Down {amount}} other {No change}} since {period}",
+    "pp": "pp",
+    "source": "Source",
+    "sourceLink": "{name} (opens the source's website)",
+    "methodology": "Methodology",
+    "updated": "Last updated: {date}",
+    "history": "History",
+    "chart": "{title}: {count, plural, one {# value} other {# values}}, from {from} to {to}. Use the arrow keys to move through the periods.",
+    "table": {
+      "show": "See all values in a table ({count})",
+      "caption": "Values of {title}",
+      "period": "Period",
+      "value": "Value",
+      "note": "Note"
+    },
+    "csv": "Download the values (CSV)",
+    "demo": "Demonstration indicator: the numbers and the source are fictitious.",
+    "empty": "There are no published indicators yet.",
+    "error": "The indicators could not be loaded. Please try again later."
+  },
   "share": {
     "label": "Share",
     "copy": "Copy link",

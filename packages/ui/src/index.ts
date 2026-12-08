@@ -19,3 +19,5 @@ export {
   TextField,
   type SelectOption,
 } from './components/form';
+export { LineChart, type ChartPoint, type ChartTick } from './components/line-chart';
+export { labelIndices, niceScale } from './lib/chart';

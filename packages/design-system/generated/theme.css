@@ -30,6 +30,7 @@
   --color-cat-4: var(--color-category-4);
   --color-cat-5: var(--color-category-5);
   --color-cat-6: var(--color-category-6);
+  --color-chart: var(--color-chart-series);
 }
 
 @theme {

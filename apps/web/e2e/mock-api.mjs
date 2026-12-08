@@ -24,6 +24,7 @@ import { handleConsultations } from './mock-consultations.mjs';
 import { handleAgora } from './mock-agora.mjs';
 import { handleEvents } from './mock-events.mjs';
 import { handleVolunteering } from './mock-volunteering.mjs';
+import { handleIndicators } from './mock-indicators.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -390,6 +391,7 @@ createServer(async (req, res) => {
     handleAgora(method, pathname, searchParams, req.headers, payload) ??
     handleEvents(method, pathname, searchParams, req.headers, payload) ??
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
+    handleIndicators(method, pathname, searchParams) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
@@ -401,7 +403,7 @@ createServer(async (req, res) => {
     handleCms(method, pathname, searchParams, req.headers, payload, raw);
   if (auth) {
     res.statusCode = auth.status;
-    // Respostas que não são JSON (ex.: o calendário .ics da agenda).
+    // Respostas que não são JSON (ex.: o calendário .ics da agenda, o CSV dos indicadores).
     if (auth.contentType) {
       res.setHeader('content-type', auth.contentType);
       res.end(auth.body);
