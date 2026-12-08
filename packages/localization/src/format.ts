@@ -232,3 +232,13 @@ export function indicatorChange(
     }),
   };
 }
+
+/** Montante exato em escudos ("1500,50 CVE"), da string decimal da API ("1500.50"). */
+export function formatAmount(value: string, locale: string, currency = 'CVE'): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value));
+}

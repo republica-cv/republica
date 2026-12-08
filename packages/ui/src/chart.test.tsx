@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { labelIndices, LineChart, niceScale } from './index';
+import { BarList, labelIndices, LineChart, niceScale } from './index';
 
 afterEach(cleanup);
 
@@ -44,6 +44,31 @@ describe('gráfico de linha', () => {
     expect(chart.getAttribute('aria-valuetext')).toBe('2023: 11 %');
     expect(screen.getByText('11 %')).toBeTruthy();
     // O contraste é validado nos tokens; o jsdom não calcula estilos Tailwind.
+    const { violations } = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('barras: lista com rótulo e valor; a barra é decorativa', async () => {
+    const { container } = render(
+      <BarList
+        label="Despesas por categoria"
+        items={[
+          { key: 'rent', label: 'Renda', value: 30000, display: '30 000,00 CVE' },
+          {
+            key: 'travel',
+            label: 'Deslocações',
+            value: 8200,
+            display: '8200,00 CVE',
+            detail: '1 entrada',
+          },
+        ]}
+      />,
+    );
+    const list = screen.getByRole('list', { name: 'Despesas por categoria' });
+    expect(list.querySelectorAll('li')).toHaveLength(2);
+    expect(screen.getByText('Renda')).toBeTruthy();
     const { violations } = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false } },
     });

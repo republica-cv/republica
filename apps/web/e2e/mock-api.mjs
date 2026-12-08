@@ -25,6 +25,7 @@ import { handleAgora } from './mock-agora.mjs';
 import { handleEvents } from './mock-events.mjs';
 import { handleVolunteering } from './mock-volunteering.mjs';
 import { handleIndicators } from './mock-indicators.mjs';
+import { handleFinance } from './mock-finance.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -392,6 +393,7 @@ createServer(async (req, res) => {
     handleEvents(method, pathname, searchParams, req.headers, payload) ??
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
     handleIndicators(method, pathname, searchParams, req.headers, payload) ??
+    handleFinance(method, pathname, searchParams) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
