@@ -52,6 +52,7 @@
   --color-category-4: #E6532D;
   --color-category-5: #1B7FA8;
   --color-category-6: #A87410;
+  --color-chart-series: #1261A0;
 }
 
 /* Tema escuro: segue o sistema, a menos que o utilizador tenha escolhido claro. */
@@ -82,6 +83,7 @@
     --color-category-4: #F3B43F;
     --color-category-5: #E6532D;
     --color-category-6: #6FA8DC;
+    --color-chart-series: #3D9FCC;
   }
 }
 
@@ -111,6 +113,7 @@
   --color-category-4: #F3B43F;
   --color-category-5: #E6532D;
   --color-category-6: #6FA8DC;
+  --color-chart-series: #3D9FCC;
 }
 
 @media (prefers-reduced-motion: reduce) {

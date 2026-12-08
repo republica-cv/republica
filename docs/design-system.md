@@ -28,6 +28,7 @@ Os nomes Tailwind são aliases dos tokens semânticos. São diferentes dos nomes
 | `positive`, `caution`, `negative`                                | `success`, `warning`, `danger`             |
 | `sidebar`, `sidebar-fg`, `sidebar-fg-muted`, `sidebar-active-bg` | `sidebar-*`                                |
 | `cat-1` … `cat-6`                                                | `category-1` … `category-6`                |
+| `chart`                                                          | `chart-series`                             |
 
 Tipografia: `text-h1` … `text-h6`, `text-body-lg`, `text-body`, `text-body-sm`, `text-caption` (tamanho, altura de linha e peso). Fontes: `font-heading`, `font-body`, `font-editorial`. Espaçamento: a escala por defeito do Tailwind (`p-1` = 4px … `p-16` = 64px) coincide com os tokens.
 
@@ -50,6 +51,16 @@ Tipografia: `text-h1` … `text-h6`, `text-body-lg`, `text-body`, `text-body-sm`
 | 6         | Dourado escuro `#A87410` | Água clara `#6FA8DC`  |
 
 O Ar e o Dourado originais não atingem 3:1 sobre branco, e a Terra e a Água não o atingem sobre navy; daí as variantes.
+
+### Gráficos de uma série (Observatório, 3.1)
+
+A linha e a área de um gráfico com uma só série usam `chart-series`: Água `#1261A0` no tema claro e Ar `#3D9FCC` (`ar-600`) no escuro. Ambas foram validadas: banda de luminosidade, croma e contraste ≥ 3:1 sobre a superfície. O Ar original (`#68C5E8`) fica demasiado claro para uma linha em fundo navy. O componente é o `LineChart` de `@republica/ui`:
+
+- linha de 2px e área a 10% só quando a escala começa no zero;
+- grelha em linhas finas e só o último valor rotulado;
+- dica ao passar o rato ou com as setas do teclado (`role="slider"`);
+- sem legenda (o título diz o que é);
+- a página mostra sempre também a tabela de todos os valores.
 
 Componentes React Native (`packages/mobile-ui`) são criados na entrega 1.9, com os mesmos tokens.
 

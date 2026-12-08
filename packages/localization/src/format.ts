@@ -158,3 +158,45 @@ export function formatEventDay(
     month: new Intl.DateTimeFormat(locale, { month: 'short', timeZone }).format(date),
   };
 }
+
+/**
+ * Valor de um indicador do Observatório (3.1) com as casas decimais do indicador e a
+ * unidade ("12,1%", "61 000 hóspedes"). A unidade é a da fonte, escrita pela equipa.
+ */
+export function formatIndicatorValue(
+  value: number,
+  decimals: number,
+  unit: string,
+  locale: string,
+): string {
+  const number = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+  return unit === '%' ? `${number}%` : `${number} ${unit}`;
+}
+
+/**
+ * Período de um valor (`2024`, `2024-T2`, `2024-03`) no idioma de quem lê. O nome do
+ * trimestre vem das mensagens (o Intl não tem trimestres); os meses vêm do Intl.
+ */
+export function formatPeriod(
+  period: string,
+  frequency: 'year' | 'quarter' | 'month',
+  locale: string,
+  options: { style: 'long' | 'short'; quarter: (quarter: number, year: number) => string },
+): string {
+  const quarter = /^(\d{4})-T([1-4])$/.exec(period);
+  if (frequency === 'quarter' && quarter) {
+    return options.quarter(Number(quarter[2]), Number(quarter[1]));
+  }
+  const month = /^(\d{4})-(\d{2})$/.exec(period);
+  if (frequency === 'month' && month) {
+    return new Intl.DateTimeFormat(locale, {
+      month: options.style === 'long' ? 'long' : 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));
+  }
+  return period;
+}

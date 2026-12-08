@@ -73,6 +73,10 @@
     },
     "category-6": {
       "$value": "{color.dourado-750}"
+    },
+    "chart-series": {
+      "$value": "{color.agua}",
+      "$description": "Série única de um gráfico (Observatório): linha e área"
     }
   },
   "dark": {
@@ -148,6 +152,10 @@
     },
     "category-6": {
       "$value": "{color.agua-300}"
+    },
+    "chart-series": {
+      "$value": "{color.ar-600}",
+      "$description": "Série única de um gráfico em fundo escuro"
     }
   }
 }
