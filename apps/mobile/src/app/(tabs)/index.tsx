@@ -10,11 +10,14 @@ import { ProposalCard } from '@/components/proposal-card';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Body, Editorial, Heading } from '@/components/text';
 import { useApi } from '@/lib/api';
+import { useFlag } from '@/lib/flags';
 import { radius, space, useTheme } from '@/theme';
 
 /** Início: hero, propostas recentes e números reais da plataforma (como a web). */
 export default function HomeScreen() {
   const t = useTranslations('home');
+  const tData = useTranslations('observatory');
+  const observatory = useFlag('observatory');
   const api = useApi();
   const locale = useLocale();
   const { colors } = useTheme();
@@ -72,6 +75,29 @@ export default function HomeScreen() {
           <EmptyState />
         ) : (
           proposals.data.map((p) => <ProposalCard key={p.id} proposal={p} />)
+        )}
+
+        {observatory && (
+          <Link href="/dados" asChild>
+            <Pressable
+              accessibilityRole="link"
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.85 : 1,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                borderRadius: radius.lg,
+                padding: space[4],
+                gap: space[2],
+              })}
+            >
+              <Heading level="h5">{tData('title')}</Heading>
+              <Body muted>{tData('intro')}</Body>
+              <Body strong style={{ color: colors['accent-secondary'] }}>
+                {tData('homeLink')}
+              </Body>
+            </Pressable>
+          </Link>
         )}
 
         {/* Números reais: se a API falhar, a secção não aparece (nunca números inventados). */}

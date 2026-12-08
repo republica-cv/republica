@@ -44,6 +44,10 @@ Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000.
 
 - **Tabs inferiores:** Início · Propostas · Ágora · Pesquisa · Perfil.
 - **"Mais":** Participar, Território, Dados, Media, Transparência, Agenda, Documentos.
+- **Observatório (3.1d):** `/dados`, fora da barra de separadores. Abre-se no Início (com a flag `observatory`) e pelas ligações. A lista por tema e cada indicador aberto ficam no dispositivo (SQLite) e veem-se sem rede, com a data da cópia. Cada indicador mostra:
+  - o valor em destaque e a variação neutra;
+  - uma linha de tendência decorativa (`react-native-svg`, cor `chart-series`), porque os valores estão na lista que o leitor de ecrã lê;
+  - a fonte, a metodologia, o CSV e o botão para partilhar.
 - **Stack** por tab; **bottom sheets** para filtros e ações; gestos nativos.
 
 ## Deep links
@@ -64,6 +68,7 @@ As ligações partilhadas são sempre as do site (`https://republica.cv/agenda/<
 | Evento       | `/agenda/<slug>`                | `/agora/eventos/<slug>`      | `/agenda/<slug>`       |
 | Voluntariado | `/participar/voluntario/<slug>` | `/agora/voluntariado/<slug>` | `/voluntariado/<slug>` |
 | Consulta     | `/agora/consultas/<id>`         | `/agora/consultas/<id>`      | `/consultas/<id>`      |
+| Indicador    | `/dados/<slug>`                 | `/dados/<slug>`              | `/dados/<slug>`        |
 
 - **Abrir:** `src/app/+native-intent.tsx` traduz a ligação do site para o ecrã da app; uma ligação nossa sem ecrã na app (notícias, documentos) abre o início.
 - **Só estes caminhos abrem na app** (`app-links.json`, igual a `APP_LINK_PREFIXES`; um teste confirma). O resto continua no navegador.

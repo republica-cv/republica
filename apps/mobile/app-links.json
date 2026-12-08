@@ -6,6 +6,7 @@
     "/agora/grupos",
     "/agenda",
     "/participar/voluntario",
-    "/agora/consultas"
+    "/agora/consultas",
+    "/dados"
   ]
 }

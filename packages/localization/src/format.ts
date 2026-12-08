@@ -200,3 +200,35 @@ export function formatPeriod(
   }
   return period;
 }
+
+/**
+ * Variação face ao valor anterior de um indicador, sem juízo (subir não é bom nem mau em
+ * si: depende do indicador). Numa percentagem, a diferença é em pontos percentuais.
+ */
+export function indicatorChange(
+  i: {
+    latest: { period: string; value: number } | null;
+    previous: { period: string; value: number } | null;
+    decimals: number;
+    unit: string;
+    frequency: 'year' | 'quarter' | 'month';
+  },
+  locale: string,
+  options: { pp: string; quarter: (quarter: number, year: number) => string },
+): { direction: 'up' | 'down' | 'same'; amount: string; period: string } | null {
+  if (!i.latest || !i.previous) return null;
+  const rounded = Number((i.latest.value - i.previous.value).toFixed(i.decimals));
+  return {
+    direction: rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'same',
+    amount: formatIndicatorValue(
+      Math.abs(rounded),
+      i.decimals,
+      i.unit === '%' ? options.pp : i.unit,
+      locale,
+    ),
+    period: formatPeriod(i.previous.period, i.frequency, locale, {
+      style: 'long',
+      quarter: options.quarter,
+    }),
+  };
+}

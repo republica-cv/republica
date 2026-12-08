@@ -1,4 +1,8 @@
-import { formatIndicatorValue, formatPeriod } from '@republica/localization/format';
+import {
+  formatIndicatorValue,
+  formatPeriod,
+  indicatorChange,
+} from '@republica/localization/format';
 import { indicatorChart, type ChartPoint, type ChartTick } from '@republica/ui';
 import {
   INDICATOR_THEMES,
@@ -38,25 +42,9 @@ export function periodLabel(
 export const valueLabel = (i: Shape, value: number, locale: string) =>
   formatIndicatorValue(value, i.decimals, i.unit, locale);
 
-/**
- * Variação face ao valor anterior, sem juízo (subir não é bom nem mau em si: depende do
- * indicador). Numa percentagem, a diferença é em pontos percentuais.
- */
-export function change(i: IndicatorSummary, locale: string, text: ObservatoryText) {
-  if (!i.latest || !i.previous) return null;
-  const diff = i.latest.value - i.previous.value;
-  const rounded = Number(diff.toFixed(i.decimals));
-  return {
-    direction: rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'same',
-    amount: formatIndicatorValue(
-      Math.abs(rounded),
-      i.decimals,
-      i.unit === '%' ? text.pp : i.unit,
-      locale,
-    ),
-    period: periodLabel(i, i.previous.period, locale, text),
-  } as const;
-}
+/** Variação face ao valor anterior (texto neutro; numa percentagem, em pontos percentuais). */
+export const change = (i: IndicatorSummary, locale: string, text: ObservatoryText) =>
+  indicatorChange(i, locale, { pp: text.pp, quarter: (q, y) => text.quarter('long', q, y) });
 
 /** Pontos e escala do gráfico, já formatados no idioma de quem lê. */
 export const chartData = (

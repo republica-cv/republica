@@ -1,6 +1,7 @@
 import { cn } from '@republica/ui';
 import { Link } from '@tanstack/react-router';
 import {
+  BarChart3,
   Bell,
   CalendarDays,
   ClipboardList,
@@ -51,6 +52,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const polls = useFlag('polls');
   // Consultas (2.7c): só com a flag `consultations`.
   const consultations = useFlag('consultations');
+  // Observatório (3.1d): só com a flag `observatory`.
+  const observatory = useFlag('observatory');
   const sections = [
     ...(agora
       ? [
@@ -65,6 +68,9 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
     ...(polls ? [{ to: '/sondagens' as const, label: t('polls.title'), icon: Vote }] : []),
     ...(consultations
       ? [{ to: '/consultas' as const, label: t('consultations.title'), icon: ClipboardList }]
+      : []),
+    ...(observatory
+      ? [{ to: '/dados' as const, label: t('observatory.title'), icon: BarChart3 }]
       : []),
   ];
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.

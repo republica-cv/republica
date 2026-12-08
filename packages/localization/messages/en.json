@@ -2229,7 +2229,10 @@
     "csv": "Download the values (CSV)",
     "demo": "Demonstration indicator: the numbers and the source are fictitious.",
     "empty": "There are no published indicators yet.",
-    "error": "The indicators could not be loaded. Please try again later."
+    "error": "The indicators could not be loaded. Please try again later.",
+    "offline": "No connection: showing the values saved on {date}.",
+    "homeLink": "See the indicators",
+    "values": "Values"
   },
   "share": {
     "label": "Share",
