@@ -2229,7 +2229,10 @@
     "csv": "Descarregar os valores (CSV)",
     "demo": "Indicador de demonstração: os números e a fonte são fictícios.",
     "empty": "Ainda não há indicadores publicados.",
-    "error": "Não foi possível carregar os indicadores. Tente de novo mais tarde."
+    "error": "Não foi possível carregar os indicadores. Tente de novo mais tarde.",
+    "offline": "Sem ligação: a mostrar os valores guardados a {date}.",
+    "homeLink": "Ver os indicadores",
+    "values": "Valores"
   },
   "share": {
     "label": "Partilhar",

@@ -46,6 +46,12 @@ describe('ligações partilháveis', () => {
         `/agora/consultas/${id}`,
         `/consultas/${id}`,
       ],
+      [
+        { kind: 'indicator', slug: 'desemprego' },
+        '/dados/desemprego',
+        '/dados/desemprego',
+        '/dados/desemprego',
+      ],
       [{ kind: 'news', slug: 'noticia' }, '/media/noticias/noticia', null, null],
       [{ kind: 'document', slug: 'estatutos' }, '/documentos/estatutos', null, null],
     ];
@@ -96,6 +102,7 @@ describe('ligações partilháveis', () => {
       '/agora/consultas',
       '/agora/debates',
       '/agora/grupos',
+      '/dados',
       '/participar/voluntario',
       '/propostas',
     ]);

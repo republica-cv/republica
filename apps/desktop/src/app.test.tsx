@@ -1029,3 +1029,67 @@ describe('ligações (2.11b)', () => {
     );
   });
 });
+
+const INDICATOR = {
+  id: '00000000-0000-4000-8000-0000000000c1',
+  slug: 'taxa-de-desemprego',
+  theme: 'unemployment',
+  title: '[DEMO] Taxa de desemprego',
+  description: null,
+  unit: '%',
+  decimals: 1,
+  frequency: 'year',
+  source: { name: '[DEMO] Fonte', url: 'https://example.org/fonte' },
+  methodology: '[DEMO] Valores inventados para os testes.',
+  latest: { period: '2023', value: 12.3, note: 'provisório' },
+  previous: { period: '2022', value: 13, note: null },
+  valuesCount: 2,
+  updatedAt: '2026-12-01T10:00:00.000Z',
+  publishedAt: '2026-12-01T10:00:00.000Z',
+  isDemo: true,
+};
+
+/** Observatório simulado (flag `observatory` ligada). */
+function mockObservatory() {
+  const base = mockApi();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      const json = (body: unknown) =>
+        new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+      if (url.pathname === '/api/v1/flags') return json({ flags: { observatory: true } });
+      if (url.pathname === '/api/v1/indicators') return json({ data: [INDICATOR] });
+      if (url.pathname === `/api/v1/indicators/${INDICATOR.slug}`) {
+        return json({
+          ...INDICATOR,
+          values: [
+            { period: '2022', value: 13, note: null },
+            { period: '2023', value: 12.3, note: 'provisório' },
+          ],
+        });
+      }
+      return base(input);
+    }),
+  );
+}
+
+describe('Observatório (3.1d)', () => {
+  it('na sidebar com a flag; o indicador com a variação, o gráfico e a tabela', async () => {
+    mockObservatory();
+    const router = await renderApp('/dados');
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Observatório' })).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(await screen.findByText('Menos 0,7 p.p. face a 2022')).toBeTruthy();
+    await userEvent.click(screen.getByRole('link', { name: '[DEMO] Taxa de desemprego' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dados/taxa-de-desemprego'));
+
+    const chart = await screen.findByRole('slider', { name: /de 2022 a 2023/ });
+    expect(chart.getAttribute('aria-valuetext')).toBe('2023: 12,3% (provisório)');
+    const table = screen.getByRole('table', { name: 'Valores de [DEMO] Taxa de desemprego' });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Copiar a ligação' })).toBeTruthy();
+  });
+});

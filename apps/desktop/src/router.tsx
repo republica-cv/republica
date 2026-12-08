@@ -14,6 +14,7 @@ import { useSystemLinks } from '@/lib/links';
 import { ProfilePage, SignInPage } from '@/pages/account';
 import { AgendaPage, EventPage } from '@/pages/agenda';
 import { OpportunityPage, VolunteeringPage } from '@/pages/volunteering';
+import { IndicatorPage, ObservatoryPage } from '@/pages/observatory';
 import {
   DebatePage,
   DebatesPage,
@@ -165,6 +166,18 @@ const opportunityRoute = createRoute({
   component: OpportunityPage,
 });
 
+// Observatório (3.1d).
+const observatoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/dados',
+  component: ObservatoryPage,
+});
+const indicatorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/dados/$slug',
+  component: IndicatorPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -183,6 +196,8 @@ const routeTree = rootRoute.addChildren([
   eventRoute,
   volunteeringRoute,
   opportunityRoute,
+  observatoryRoute,
+  indicatorRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

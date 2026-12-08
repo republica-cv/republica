@@ -54,6 +54,8 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Search color={color} size={size} />,
         }}
       />
+      {/* Observatório (3.1d): fora da barra; abre-se do Início e por ligação. */}
+      <Tabs.Screen name="dados" options={{ href: null, headerShown: false }} />
       <Tabs.Screen
         name="perfil"
         options={{

@@ -16,6 +16,7 @@ export type LinkTarget =
   | { kind: 'news'; slug: string }
   | { kind: 'article'; slug: string }
   | { kind: 'document'; slug: string }
+  | { kind: 'indicator'; slug: string }
   | { kind: 'consultation'; id: string }
   | { kind: 'poll'; id: string };
 
@@ -31,6 +32,7 @@ const WEB: Record<Kind, string> = {
   news: '/media/noticias',
   article: '/media/artigos',
   document: '/documentos',
+  indicator: '/dados',
   consultation: '/agora/consultas',
   poll: '/agora/sondagens',
 };
@@ -43,6 +45,7 @@ const MOBILE: Partial<Record<Kind, string>> = {
   event: '/agora/eventos',
   opportunity: '/agora/voluntariado',
   consultation: '/agora/consultas',
+  indicator: '/dados',
 };
 
 /** Computador (TanStack Router): idem. */
@@ -53,6 +56,7 @@ const DESKTOP: Partial<Record<Kind, string>> = {
   event: '/agenda',
   opportunity: '/voluntariado',
   consultation: '/consultas',
+  indicator: '/dados',
 };
 
 /** Identificador das apps (iOS e Android); o mesmo de apps/mobile/app.json. */

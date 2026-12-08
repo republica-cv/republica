@@ -17,6 +17,7 @@ import {
   formatEventWhen,
   formatIndicatorValue,
   formatPeriod,
+  indicatorChange,
   isoToZonedInput,
   zonedInputToIso,
 } from './format';
@@ -87,6 +88,30 @@ describe('Observatório (3.1): valores e períodos', () => {
     expect(formatIndicatorValue(12.1, 1, '%', 'pt-PT')).toBe('12,1%');
     expect(formatIndicatorValue(12.1, 1, '%', 'en')).toBe('12.1%');
     expect(formatIndicatorValue(61000, 0, 'hóspedes', 'en')).toBe('61,000 hóspedes');
+  });
+
+  it('variação neutra; numa percentagem, em pontos percentuais', () => {
+    const base = { decimals: 1, frequency: 'year' as const };
+    const pct = {
+      ...base,
+      unit: '%',
+      latest: { period: '2023', value: 12.3 },
+      previous: { period: '2022', value: 13 },
+    };
+    expect(indicatorChange(pct, 'pt-PT', { pp: 'p.p.', quarter })).toEqual({
+      direction: 'down',
+      amount: '0,7 p.p.',
+      period: '2022',
+    });
+    expect(
+      indicatorChange({ ...pct, latest: { period: '2023', value: 13.04 } }, 'pt-PT', {
+        pp: 'p.p.',
+        quarter,
+      })?.direction,
+    ).toBe('same');
+    expect(
+      indicatorChange({ ...pct, previous: null }, 'pt-PT', { pp: 'p.p.', quarter }),
+    ).toBeNull();
   });
 
   it('ano, trimestre (das mensagens) e mês (Intl)', () => {
