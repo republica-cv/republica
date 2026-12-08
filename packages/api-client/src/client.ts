@@ -1,4 +1,6 @@
 import {
+  adminIndicatorListSchema,
+  adminIndicatorSchema,
   apiErrorSchema,
   cmsDocumentSchema,
   cmsDocumentSummarySchema,
@@ -123,6 +125,13 @@ import {
   type MachineLocale,
   type PostListQuery,
   type ProposalListQuery,
+  indicatorListSchema,
+  indicatorSchema,
+  type AdminIndicatorListQuery,
+  type IndicatorCreate,
+  type IndicatorListQuery,
+  type IndicatorUpdate,
+  type IndicatorValuesPut,
 } from '@republica/validation';
 import { z } from 'zod';
 
@@ -313,6 +322,13 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       get: (slug: string) =>
         request(opportunitySchema, `/volunteering/opportunities/${encodeURIComponent(slug)}`),
+    },
+
+    /** Observatório (3.1): indicadores publicados, sempre com fonte e metodologia. */
+    indicators: {
+      list: (q: IndicatorListQuery = {}) =>
+        request(indicatorListSchema, '/indicators', { query: { theme: q.theme } }),
+      get: (slug: string) => request(indicatorSchema, `/indicators/${encodeURIComponent(slug)}`),
     },
 
     posts: {
@@ -734,6 +750,37 @@ export function createApiClient(options: ApiClientOptions) {
             query: { limit: q.limit, cursor: q.cursor },
           }),
       },
+      /** Observatório (3.1): editores e analistas (data:manage). */
+      indicators: {
+        list: (q: AdminIndicatorListQuery = {}) =>
+          request(adminIndicatorListSchema, '/admin/indicators', {
+            query: { status: q.status, theme: q.theme },
+          }),
+        get: (id: string) =>
+          request(adminIndicatorSchema, `/admin/indicators/${encodeURIComponent(id)}`),
+        create: (body: IndicatorCreate) =>
+          request(adminIndicatorSchema, '/admin/indicators', { method: 'POST', body }),
+        update: (id: string, body: IndicatorUpdate) =>
+          request(adminIndicatorSchema, `/admin/indicators/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        putValues: (id: string, body: IndicatorValuesPut) =>
+          request(adminIndicatorSchema, `/admin/indicators/${encodeURIComponent(id)}/values`, {
+            method: 'PUT',
+            body,
+          }),
+        publish: (id: string) =>
+          request(adminIndicatorSchema, `/admin/indicators/${encodeURIComponent(id)}/publish`, {
+            method: 'POST',
+          }),
+        archive: (id: string) =>
+          request(adminIndicatorSchema, `/admin/indicators/${encodeURIComponent(id)}/archive`, {
+            method: 'POST',
+          }),
+        remove: (id: string) =>
+          request(z.null(), `/admin/indicators/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      },
       /** Moderação da Ágora (2.8): debates e grupos (comment:moderate). */
       agora: {
         debates: (q: { view?: 'reported' | 'hidden'; cursor?: string; limit?: number } = {}) =>
@@ -885,6 +932,11 @@ export function documentFileUrl(
  */
 export function eventCalendarUrl(baseUrl: string, slug: string): string {
   return `${baseUrl.replace(/\/$/, '')}/api/v1/events/${encodeURIComponent(slug)}/calendar.ics`;
+}
+
+/** Histórico de um indicador em CSV (ligação direta: cada linha leva a fonte). */
+export function indicatorCsvUrl(baseUrl: string, slug: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/indicators/${encodeURIComponent(slug)}/values.csv`;
 }
 
 /** Filtros das listas do CMS. */

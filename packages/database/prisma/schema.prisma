@@ -183,6 +183,7 @@ model User {
   eventRegistrations         EventRegistration[]
   volunteer                  Volunteer?
   volunteerOpportunities     VolunteerOpportunity[]      @relation("VolunteerOpportunityAuthor")
+  indicatorsAuthored         Indicator[]                 @relation("IndicatorAuthor")
   volunteerApplications      VolunteerApplication[]
 
   @@map("users")
@@ -1482,4 +1483,94 @@ model VolunteerApplication {
   @@unique([opportunityId, userId])
   @@index([userId])
   @@map("volunteer_applications")
+}
+
+// ───────────────────────── Observatório (3.1) ─────────────────────────
+
+/// Temas do Observatório (especificação §18).
+enum IndicatorTheme {
+  population
+  employment
+  unemployment
+  inflation
+  debt
+  budget
+  education
+  health
+  housing
+  energy
+  water
+  agriculture
+  fisheries
+  tourism
+  productivity
+  environment
+
+  @@map("indicator_theme")
+}
+
+/// De quanto em quanto tempo a fonte publica um valor.
+enum IndicatorFrequency {
+  year
+  quarter
+  month
+
+  @@map("indicator_frequency")
+}
+
+enum IndicatorStatus {
+  draft
+  published
+  archived
+
+  @@map("indicator_status")
+}
+
+/// Indicador do Observatório. Nunca publicado sem fonte, metodologia e pelo menos um valor
+/// (a API recusa; os CHECK garantem que os campos não ficam vazios).
+model Indicator {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String             @unique @db.VarChar(120)
+  theme       IndicatorTheme
+  title       String             @db.VarChar(200)
+  description String?            @db.VarChar(2000)
+  /// Unidade tal como se mostra ("%", "pessoas", "milhões de CVE").
+  unit        String             @db.VarChar(40)
+  /// Casas decimais a mostrar.
+  decimals    Int                @default(1) @db.SmallInt
+  frequency   IndicatorFrequency @default(year)
+  sourceName  String             @map("source_name") @db.VarChar(200)
+  /// Página da fonte (só https).
+  sourceUrl   String             @map("source_url") @db.VarChar(500)
+  methodology String             @db.VarChar(4000)
+  status      IndicatorStatus    @default(draft)
+  authorId    String?            @map("author_id") @db.Uuid
+  isDemo      Boolean            @default(false) @map("is_demo")
+  publishedAt DateTime?          @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  author User?            @relation("IndicatorAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  values IndicatorValue[]
+
+  @@index([status, theme])
+  @@index([authorId])
+  @@map("indicators")
+}
+
+/// Um valor de um indicador num período (início do ano, trimestre ou mês).
+model IndicatorValue {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  indicatorId String   @map("indicator_id") @db.Uuid
+  periodStart DateTime @map("period_start") @db.Date
+  value       Decimal  @db.Decimal(20, 6)
+  /// Nota da fonte sobre este valor (provisório, revisto, quebra de série…).
+  note        String?  @db.VarChar(300)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  indicator Indicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+
+  @@unique([indicatorId, periodStart])
+  @@map("indicator_values")
 }

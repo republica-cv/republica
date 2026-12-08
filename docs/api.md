@@ -105,6 +105,22 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Observatório (entrega 3.1a)
+
+Indicadores com fonte (especificação §18). **Nunca números sem fonte:** fonte (nome e página `https`) e metodologia são obrigatórias desde o rascunho (também com `CHECK` na base de dados), e só se publica com pelo menos um valor. Gerem-nos **editores e analistas** (`data:manage`, no painel).
+
+| Rota                                                                      | Função                                                                                                                                                                                  |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /indicators?theme=`                                                  | Indicadores publicados (acesso `public`): valor atual e anterior (para a variação), fonte, metodologia, unidade, casas decimais, número de valores e última atualização                 |
+| `GET /indicators/:slug`                                                   | Um indicador com o histórico (do mais antigo para o mais recente)                                                                                                                       |
+| `GET /indicators/:slug/values.csv`                                        | O histórico em CSV (`indicator,period,value,unit,source,source_url,note`): a fonte vai em cada linha                                                                                    |
+| `GET\|POST /admin/indicators`, `GET\|PATCH\|DELETE /admin/indicators/:id` | Gestão: rascunhos, publicados e arquivados. A frequência só muda sem valores (`409 has_values`); só se apaga um rascunho nunca publicado (`409 locked`)                                 |
+| `PUT /admin/indicators/:id/values`                                        | Substitui o histórico (até 600 valores, sem períodos repetidos). Período na forma da frequência: `2024` (ano), `2024-T2` (trimestre), `2024-03` (mês); outra forma: `400 period_format` |
+| `POST /admin/indicators/:id/publish\|archive`                             | Publicar (sem valores: `400 values`) ou arquivar (sai do Observatório; o histórico fica guardado)                                                                                       |
+
+- Temas (`theme`): os 16 da especificação (população, emprego, desemprego, inflação, dívida, orçamento, educação, saúde, habitação, energia, água, agricultura, pesca, turismo, produtividade, ambiente).
+- Cada mudança fica na auditoria (`indicator.create`, `.update`, `.values` com o histórico antes e depois, `.publish`, `.archive`, `.delete`).
+
 ## Voluntariado (entrega 2.10a)
 
 Voluntariado com matching. **Qualquer conta se regista como voluntária** (`volunteer:join`); **a equipa e a coordenação local criam oportunidades** (`volunteer:manage`), cada coordenação só no seu território (ilha ou concelho) e as nacionais só a equipa nacional. O perfil nunca é público e a localização fica ao nível do concelho (ou do país da diáspora).

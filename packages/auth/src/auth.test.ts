@@ -65,6 +65,11 @@ describe('catálogo', () => {
     },
   );
 
+  it('os indicadores do Observatório são da administração, dos editores e dos analistas', () => {
+    const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes('data:manage'));
+    expect(managers.sort()).toEqual(['ADMIN', 'ANALYST', 'EDITOR', 'SUPER_ADMIN']);
+  });
+
   it('todos os utilizadores podem gerir a própria conta', () => {
     for (const role of ROLES) {
       expect(ROLE_PERMISSIONS[role]).toEqual(
