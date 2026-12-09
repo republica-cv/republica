@@ -12,13 +12,7 @@ import {
   type IndicatorTheme,
 } from '@republica/validation';
 import { useRouter } from 'expo-router';
-import {
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  WifiOff,
-} from 'lucide-react-native';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
@@ -26,6 +20,7 @@ import { useLocale, useTranslations } from 'use-intl';
 import { config } from '@/lib/config';
 import { radius, space, touchMin, useTheme } from '@/theme';
 import { Button } from './button';
+import { OfflineNote as SharedOfflineNote } from './offline-note';
 import { ShareButton } from './share';
 import { Body, Editorial, Heading } from './text';
 
@@ -70,18 +65,10 @@ function Card({ children }: { children: ReactNode }) {
 function OfflineNote({ since }: { since: string | null }) {
   const t = useTranslations('observatory');
   const locale = useLocale();
-  const { colors } = useTheme();
-  if (!since) return null;
   return (
-    <View
-      accessibilityRole="alert"
-      style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}
-    >
-      <WifiOff color={colors['text-secondary']} size={18} aria-hidden />
-      <Body size="body-sm" muted style={{ flex: 1 }}>
-        {t('offline', { date: formatDate(since, locale) ?? '' })}
-      </Body>
-    </View>
+    <SharedOfflineNote
+      message={since ? t('offline', { date: formatDate(since, locale) ?? '' }) : null}
+    />
   );
 }
 

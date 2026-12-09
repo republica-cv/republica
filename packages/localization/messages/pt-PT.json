@@ -2379,7 +2379,9 @@
     "emptyKind": "Não há entradas deste tipo em {year}.",
     "noEntries": "Sem entradas.",
     "error": "Não foi possível carregar as contas. Tente de novo mais tarde.",
-    "demo": "Contas de demonstração: os valores são fictícios."
+    "demo": "Contas de demonstração: os valores são fictícios.",
+    "offline": "Sem ligação: a mostrar o resumo guardado a {date}.",
+    "open": "Ver as contas"
   },
   "share": {
     "label": "Partilhar",

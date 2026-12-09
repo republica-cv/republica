@@ -15,6 +15,7 @@ import { ProfilePage, SignInPage } from '@/pages/account';
 import { AgendaPage, EventPage } from '@/pages/agenda';
 import { OpportunityPage, VolunteeringPage } from '@/pages/volunteering';
 import { IndicatorPage, ObservatoryPage } from '@/pages/observatory';
+import { TransparencyPage } from '@/pages/transparency';
 import {
   DebatePage,
   DebatesPage,
@@ -178,6 +179,13 @@ const indicatorRoute = createRoute({
   component: IndicatorPage,
 });
 
+// Transparência (3.2d).
+const transparencyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/transparencia',
+  component: TransparencyPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -198,6 +206,7 @@ const routeTree = rootRoute.addChildren([
   opportunityRoute,
   observatoryRoute,
   indicatorRoute,
+  transparencyRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 
