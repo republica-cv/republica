@@ -1093,3 +1093,72 @@ describe('Observatório (3.1d)', () => {
     expect(screen.getByRole('button', { name: 'Copiar a ligação' })).toBeTruthy();
   });
 });
+
+const FINANCE_SUMMARY = {
+  year: 2026,
+  currency: 'CVE',
+  years: [2026],
+  totals: { revenue: '45000.00', expense: '38200.00', donation: '35000.00', contract: '0.00' },
+  months: Array.from({ length: 12 }, (_, i) => ({
+    month: String(i + 1).padStart(2, '0'),
+    revenue: '0.00',
+    expense: '0.00',
+    donation: '0.00',
+  })),
+  byCategory: [{ kind: 'expense', category: 'rent', total: '30000.00' }],
+  donations: {
+    person: { count: 1, total: '10000.00' },
+    organization: { count: 1, total: '25000.00' },
+  },
+  suppliers: [{ name: '[DEMO] Imobiliária', total: '30000.00', count: 1 }],
+};
+
+describe('Transparência (3.2d)', () => {
+  it('na sidebar com a flag; totais, categorias e doações sem nomes', async () => {
+    const base = mockApi();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const json = (body: unknown) =>
+          new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+        if (url.pathname === '/api/v1/flags') return json({ flags: { transparency: true } });
+        if (url.pathname === '/api/v1/finance/summary') return json(FINANCE_SUMMARY);
+        if (url.pathname === '/api/v1/finance/entries') {
+          return json({
+            data: [
+              {
+                id: '00000000-0000-4000-8000-0000000000d9',
+                kind: 'donation',
+                category: null,
+                date: '2026-03-02',
+                amount: '25000.00',
+                currency: 'CVE',
+                counterparty: { kind: 'organization', name: null },
+                description: '[DEMO] Doação',
+                document: null,
+                status: 'published',
+                voidReason: null,
+                voidedAt: null,
+                publishedAt: '2026-03-03T10:00:00.000Z',
+                isDemo: true,
+              },
+            ],
+            nextCursor: null,
+          });
+        }
+        return base(input);
+      }),
+    );
+    await renderApp('/transparencia');
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Transparência' })).getAttribute(
+        'aria-current',
+      ),
+    ).toBe('page');
+    expect(await screen.findByText(/38\s200,00\sCVE/)).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Despesas por categoria' })).toBeTruthy();
+    expect(await screen.findByText('Quem: Empresa ou instituição')).toBeTruthy();
+  });
+});

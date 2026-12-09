@@ -2379,7 +2379,9 @@
     "emptyKind": "There are no entries of this type in {year}.",
     "noEntries": "No entries.",
     "error": "The accounts could not be loaded. Please try again later.",
-    "demo": "Demonstration accounts: the amounts are fictitious."
+    "demo": "Demonstration accounts: the amounts are fictitious.",
+    "offline": "No connection: showing the summary saved on {date}.",
+    "open": "See the accounts"
   },
   "share": {
     "label": "Share",

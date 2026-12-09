@@ -49,6 +49,7 @@ Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000.
   - uma linha de tendência decorativa (`react-native-svg`, cor `chart-series`), porque os valores estão na lista que o leitor de ecrã lê;
   - a fonte, a metodologia, o CSV e o botão para partilhar.
 - **Stack** por tab; **bottom sheets** para filtros e ações; gestos nativos.
+- **Transparência (3.2d):** `/transparencia`, fora da barra, aberta do Início (com a flag `transparency`). Mostra o resumo do ano: totais, despesas por categoria em barras (decorativas; rótulo e valor em texto), doações por tipo de doador e as entradas mais recentes, com as anuladas e o motivo. Nunca há nomes de doadores nem de pessoas singulares. O resumo fica no dispositivo e vê-se sem rede.
 
 ## Deep links
 

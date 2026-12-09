@@ -11,6 +11,7 @@ import {
   FileText,
   House,
   LogIn,
+  Scale,
   Search,
   UserRound,
   Users,
@@ -54,6 +55,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const consultations = useFlag('consultations');
   // Observatório (3.1d): só com a flag `observatory`.
   const observatory = useFlag('observatory');
+  // Transparência (3.2d): só com a flag `transparency`.
+  const transparency = useFlag('transparency');
   const sections = [
     ...(agora
       ? [
@@ -71,6 +74,9 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
       : []),
     ...(observatory
       ? [{ to: '/dados' as const, label: t('observatory.title'), icon: BarChart3 }]
+      : []),
+    ...(transparency
+      ? [{ to: '/transparencia' as const, label: t('transparency.title'), icon: Scale }]
       : []),
   ];
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.

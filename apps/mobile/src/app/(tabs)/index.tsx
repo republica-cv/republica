@@ -18,6 +18,8 @@ export default function HomeScreen() {
   const t = useTranslations('home');
   const tData = useTranslations('observatory');
   const observatory = useFlag('observatory');
+  const tFinance = useTranslations('transparency');
+  const transparency = useFlag('transparency');
   const api = useApi();
   const locale = useLocale();
   const { colors } = useTheme();
@@ -95,6 +97,28 @@ export default function HomeScreen() {
               <Body muted>{tData('intro')}</Body>
               <Body strong style={{ color: colors['accent-secondary'] }}>
                 {tData('homeLink')}
+              </Body>
+            </Pressable>
+          </Link>
+        )}
+        {transparency && (
+          <Link href="/transparencia" asChild>
+            <Pressable
+              accessibilityRole="link"
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.85 : 1,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                borderRadius: radius.lg,
+                padding: space[4],
+                gap: space[2],
+              })}
+            >
+              <Heading level="h5">{tFinance('title')}</Heading>
+              <Body muted>{tFinance('intro')}</Body>
+              <Body strong style={{ color: colors['accent-secondary'] }}>
+                {tFinance('open')}
               </Body>
             </Pressable>
           </Link>
