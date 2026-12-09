@@ -1,4 +1,8 @@
 import {
+  adminChapterListSchema,
+  adminChapterSchema,
+  adminCommunityListSchema,
+  adminCommunitySchema,
   adminFinanceEntryPageSchema,
   adminFinanceEntrySchema,
   adminIndicatorListSchema,
@@ -141,6 +145,18 @@ import {
   type FinanceEntryUpdate,
   type FinanceListQuery,
   type FinanceVoid,
+  chapterDetailSchema,
+  chapterListSchema,
+  communityListSchema,
+  communitySchema,
+  territorySummarySchema,
+  type ChapterCreate,
+  type ChapterListQuery,
+  type ChapterUpdate,
+  type CommunityCreate,
+  type CommunityListQuery,
+  type CommunityUpdate,
+  type TerritoryUnitStatus,
 } from '@republica/validation';
 import { z } from 'zod';
 
@@ -331,6 +347,24 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       get: (slug: string) =>
         request(opportunitySchema, `/volunteering/opportunities/${encodeURIComponent(slug)}`),
+    },
+
+    /** Território (3.3): ilhas, concelhos e núcleos publicados. */
+    territorySummary: () => request(territorySummarySchema, '/territory/summary'),
+    chapters: {
+      list: (q: ChapterListQuery = {}) =>
+        request(chapterListSchema, '/territory/chapters', {
+          query: { region: q.region, municipality: q.municipality },
+        }),
+      get: (slug: string) =>
+        request(chapterDetailSchema, `/territory/chapters/${encodeURIComponent(slug)}`),
+    },
+    /** Diáspora (3.3): comunidades publicadas por país. */
+    communities: {
+      list: (q: CommunityListQuery = {}) =>
+        request(communityListSchema, '/diaspora/communities', { query: { country: q.country } }),
+      get: (slug: string) =>
+        request(communitySchema, `/diaspora/communities/${encodeURIComponent(slug)}`),
     },
 
     /** Transparência (3.2): entradas confirmadas e o resumo de um ano. */
@@ -768,6 +802,65 @@ export function createApiClient(options: ApiClientOptions) {
           request(eventAttendeePageSchema, `/admin/events/${encodeURIComponent(id)}/attendees`, {
             query: { limit: q.limit, cursor: q.cursor },
           }),
+      },
+      /** Território (3.3): núcleos no meu território; comunidades (equipa nacional). */
+      chapters: {
+        list: (q: { status?: TerritoryUnitStatus } = {}) =>
+          request(adminChapterListSchema, '/admin/territory/chapters', {
+            query: { status: q.status },
+          }),
+        get: (id: string) =>
+          request(adminChapterSchema, `/admin/territory/chapters/${encodeURIComponent(id)}`),
+        create: (body: ChapterCreate) =>
+          request(adminChapterSchema, '/admin/territory/chapters', { method: 'POST', body }),
+        update: (id: string, body: ChapterUpdate) =>
+          request(adminChapterSchema, `/admin/territory/chapters/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        publish: (id: string) =>
+          request(
+            adminChapterSchema,
+            `/admin/territory/chapters/${encodeURIComponent(id)}/publish`,
+            { method: 'POST' },
+          ),
+        archive: (id: string) =>
+          request(
+            adminChapterSchema,
+            `/admin/territory/chapters/${encodeURIComponent(id)}/archive`,
+            { method: 'POST' },
+          ),
+        remove: (id: string) =>
+          request(z.null(), `/admin/territory/chapters/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+          }),
+      },
+      communities: {
+        list: (q: { status?: TerritoryUnitStatus } = {}) =>
+          request(adminCommunityListSchema, '/admin/diaspora/communities', {
+            query: { status: q.status },
+          }),
+        get: (id: string) =>
+          request(adminCommunitySchema, `/admin/diaspora/communities/${encodeURIComponent(id)}`),
+        create: (body: CommunityCreate) =>
+          request(adminCommunitySchema, '/admin/diaspora/communities', { method: 'POST', body }),
+        update: (id: string, body: CommunityUpdate) =>
+          request(adminCommunitySchema, `/admin/diaspora/communities/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body,
+          }),
+        publish: (id: string) =>
+          request(
+            adminCommunitySchema,
+            `/admin/diaspora/communities/${encodeURIComponent(id)}/publish`,
+            { method: 'POST' },
+          ),
+        archive: (id: string) =>
+          request(
+            adminCommunitySchema,
+            `/admin/diaspora/communities/${encodeURIComponent(id)}/archive`,
+            { method: 'POST' },
+          ),
       },
       /** Transparência (3.2): a tesouraria lança, outra pessoa confirma (finance:manage). */
       finance: {

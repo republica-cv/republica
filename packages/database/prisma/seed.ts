@@ -134,6 +134,13 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Território e Diáspora (3.3): fora de produção até haver núcleos e comunidades reais.
+  {
+    key: 'territory',
+    description: 'Território e Diáspora: núcleos locais e comunidades (3.3)',
+    enabled: true,
+    rules: { environments: ['development', 'test', 'staging'] },
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.
@@ -333,6 +340,8 @@ async function seedDemo() {
   await db.volunteerOpportunity.deleteMany({ where: { isDemo: true } });
   await db.indicator.deleteMany({ where: { isDemo: true } }); // valores em cascata
   await db.financeEntry.deleteMany({ where: { isDemo: true } });
+  await db.localChapter.deleteMany({ where: { isDemo: true } });
+  await db.diasporaCommunity.deleteMany({ where: { isDemo: true } });
   await db.volunteer.deleteMany({ where: { isDemo: true } });
   await db.post.deleteMany({ where: { isDemo: true } });
   await db.document.deleteMany({ where: { isDemo: true } });
@@ -1135,6 +1144,67 @@ async function seedDemoFinance() {
   }
 }
 
+/**
+ * Território e Diáspora (3.3): núcleos e comunidades DEMO, publicados. Só funções e
+ * emails fictícios (example.org) — nunca pessoas.
+ */
+async function seedDemoTerritory() {
+  const municipality = async (slug: string) =>
+    (await db.municipality.findUniqueOrThrow({ where: { slug }, select: { id: true } })).id;
+  const chapters = [
+    {
+      slug: 'demo-nucleo-da-praia',
+      name: '[DEMO] Núcleo da Praia',
+      municipality: 'praia',
+      email: 'praia.demo@example.org',
+    },
+    {
+      slug: 'demo-nucleo-de-sao-vicente',
+      name: '[DEMO] Núcleo de São Vicente',
+      municipality: 'sao-vicente',
+      email: 'saovicente.demo@example.org',
+    },
+    { slug: 'demo-nucleo-do-sal', name: '[DEMO] Núcleo do Sal', municipality: 'sal', email: null },
+  ];
+  for (const c of chapters) {
+    await db.localChapter.create({
+      data: {
+        slug: c.slug,
+        name: c.name,
+        municipalityId: await municipality(c.municipality),
+        description: `[DEMO] Núcleo local de demonstração. ${DEMO_NOTE}`,
+        email: c.email,
+        functions: ['Coordenação', 'Comunicação', 'Voluntariado'],
+        status: 'published',
+        publishedAt: new Date(),
+        isDemo: true,
+      },
+    });
+  }
+  const communities = [
+    { slug: 'demo-comunidade-em-portugal', name: '[DEMO] Comunidade em Portugal', country: 'PT' },
+    {
+      slug: 'demo-comunidade-nos-estados-unidos',
+      name: '[DEMO] Comunidade nos Estados Unidos',
+      country: 'US',
+    },
+    { slug: 'demo-comunidade-em-franca', name: '[DEMO] Comunidade em França', country: 'FR' },
+  ];
+  for (const c of communities) {
+    await db.diasporaCommunity.create({
+      data: {
+        ...c,
+        description: `[DEMO] Comunidade da diáspora de demonstração. ${DEMO_NOTE}`,
+        email: `${c.country.toLowerCase()}.demo@example.org`,
+        functions: ['Coordenação', 'Comunicação'],
+        status: 'published',
+        publishedAt: new Date(),
+        isDemo: true,
+      },
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
@@ -1145,6 +1215,7 @@ async function main() {
   await seedDemoVolunteering();
   await seedDemoObservatory();
   await seedDemoFinance();
+  await seedDemoTerritory();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -1162,6 +1233,8 @@ async function main() {
     oportunidadesDemo: await db.volunteerOpportunity.count({ where: { isDemo: true } }),
     indicadoresDemo: await db.indicator.count({ where: { isDemo: true } }),
     entradasFinanceirasDemo: await db.financeEntry.count({ where: { isDemo: true } }),
+    nucleosDemo: await db.localChapter.count({ where: { isDemo: true } }),
+    comunidadesDemo: await db.diasporaCommunity.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);

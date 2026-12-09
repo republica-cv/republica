@@ -105,6 +105,23 @@ Dentro da app e por email, com preferências por categoria (`replies`, `membersh
 
 Por defeito: tudo dentro da app; por email, adesão, moderação e segurança (as respostas por email ligam-se no perfil). Os emails só levam texto nosso e dados editoriais (título da proposta, motivo, nota de quem decidiu), nunca o que outra pessoa escreveu. Uma falha no envio fica no log e não desfaz a ação. Sem SMTP (staging/produção), ficam só dentro da app; em desenvolvimento, o email vai para o log.
 
+## Território e Diáspora (entrega 3.3a)
+
+Núcleos locais (por concelho) e comunidades da diáspora (por país). **Sem pessoas:** cada núcleo ou comunidade mostra só funções (ex.: «Coordenação») e um email genérico, nunca nomes, contactos pessoais nem a localização de membros. Gerem-nos a equipa e a coordenação regional (`territory:manage`): cada coordenação só os núcleos das suas ilhas; as comunidades são da equipa nacional.
+
+| Rota                                                                                                             | Função                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /territory/summary`                                                                                         | Ilhas e concelhos com o número de núcleos publicados; diáspora (número de comunidades e países)                     |
+| `GET /territory/chapters?region=&municipality=`                                                                  | Núcleos publicados                                                                                                  |
+| `GET /territory/chapters/:slug`                                                                                  | Um núcleo com os eventos que vêm aí, as propostas e as oportunidades de voluntariado do seu concelho                |
+| `GET /diaspora/communities?country=`                                                                             | Comunidades publicadas                                                                                              |
+| `GET /diaspora/communities/:slug`                                                                                | Uma comunidade                                                                                                      |
+| `GET\|POST /admin/territory/chapters`, `GET\|PATCH\|DELETE /admin/territory/chapters/:id`                        | Núcleos do meu território (fora dele: 404; criar fora: `400 out_of_scope`). Só se apaga um rascunho nunca publicado |
+| `POST /admin/territory/chapters/:id/publish\|archive`                                                            | Publicar e arquivar                                                                                                 |
+| `GET\|POST /admin/diaspora/communities`, `GET\|PATCH /admin/diaspora/communities/:id`, `POST …/publish\|archive` | Comunidades (só a equipa nacional: a coordenação regional recebe 403)                                               |
+
+Auditoria: `chapter.*` e `community.*`.
+
 ## Transparência (entrega 3.2a)
 
 Receitas, despesas, doações e contratos, em CVE (especificação §17). **Quatro olhos:** quem tem `finance:manage` lança; **outra pessoa** com a mesma permissão confirma, e só então a entrada fica pública (a base de dados também recusa quem confirma o que preparou). **Sem nomes de pessoas:** as doações levam só o tipo de doador (particular ou empresa) e as pessoas singulares aparecem só como tal; as organizações que recebem aparecem com o nome. Anular deixa a entrada visível, com o motivo.
