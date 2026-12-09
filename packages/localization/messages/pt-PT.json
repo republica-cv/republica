@@ -442,7 +442,8 @@
       "consultations": "Consultas",
       "events": "Eventos",
       "volunteering": "Voluntariado",
-      "data": "Observatório"
+      "data": "Observatório",
+      "finance": "Tesouraria"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -1215,6 +1216,85 @@
         "not_published": "Só se arquiva um indicador publicado.",
         "period_format": "Há períodos que não têm a forma da frequência.",
         "noValues": "Escreva pelo menos um valor."
+      }
+    },
+    "finance": {
+      "title": "Tesouraria",
+      "intro": "Receitas, despesas, doações e contratos. Cada entrada só fica pública depois de confirmada por outra pessoa da tesouraria.",
+      "new": "Nova entrada",
+      "filter": "Estado das entradas",
+      "filters": {
+        "all": "Todas",
+        "pending": "Por confirmar",
+        "published": "Publicadas",
+        "voided": "Anuladas"
+      },
+      "status": {
+        "pending": "Por confirmar",
+        "published": "Publicada",
+        "voided": "Anulada"
+      },
+      "empty": "Ainda não há entradas.",
+      "error": "Não foi possível carregar as entradas.",
+      "toConfirm": "Pode confirmar",
+      "preparedBy": "Preparada por {name}",
+      "confirmedBy": "Confirmada por {name}",
+      "noName": "conta sem nome",
+      "sections": {
+        "entry": "Entrada",
+        "who": "Quem paga ou recebe",
+        "whoHint": "As organizações aparecem com o nome. As pessoas singulares e os doadores nunca aparecem com nome.",
+        "support": "Documento de suporte",
+        "supportHint": "Opcional: um documento já publicado (sem dados pessoais).",
+        "publication": "Publicação"
+      },
+      "fields": {
+        "kind": "Tipo",
+        "category": "Categoria",
+        "categoryHint": "Nas doações, deixe em branco.",
+        "date": "Data do movimento",
+        "amount": "Valor (CVE)",
+        "amountHint": "Com vírgula ou ponto para os cêntimos (ex.: 1500,50).",
+        "counterpartyKind": "Quem",
+        "counterpartyName": "Nome da organização",
+        "counterpartyNameHint": "Só para organizações (não para doações).",
+        "description": "Descrição",
+        "document": "Documento",
+        "noDocument": "Sem documento",
+        "noCounterparty": "Vários ou não se aplica",
+        "noCategory": "Sem categoria (doação)"
+      },
+      "counterparty": {
+        "organization": "Organização (empresa ou instituição)",
+        "person": "Pessoa singular (sem nome)"
+      },
+      "create": "Lançar a entrada",
+      "creating": "A lançar…",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "confirm": "Confirmar e publicar",
+      "confirmHint": "Confirme só depois de verificar o valor, a data e o documento.",
+      "samePerson": "Foi a sua conta que preparou esta entrada: outra pessoa da tesouraria tem de a confirmar.",
+      "delete": "Apagar a entrada",
+      "void": "Anular",
+      "voidHint": "A entrada continua visível no site, riscada e com o motivo.",
+      "voidReason": "Motivo da anulação",
+      "voidConfirm": "Anular a entrada",
+      "viewOnSite": "Ver no site",
+      "done": {
+        "created": "Entrada lançada. Falta a confirmação de outra pessoa.",
+        "saved": "Entrada guardada. Falta a confirmação de outra pessoa.",
+        "confirmed": "Entrada confirmada e publicada.",
+        "voided": "Entrada anulada.",
+        "deleted": "Entrada apagada."
+      },
+      "errors": {
+        "same_person": "Foi a sua conta que preparou esta entrada: outra pessoa tem de a confirmar.",
+        "already_confirmed": "Esta entrada já foi confirmada.",
+        "not_published": "Só se anula uma entrada publicada.",
+        "locked": "Uma entrada confirmada não se edita nem se apaga: anule-a.",
+        "reasonRequired": "Escreva o motivo da anulação (pelo menos 5 caracteres).",
+        "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações e nas pessoas singulares não há nome; nas organizações, o nome é obrigatório."
       }
     }
   },

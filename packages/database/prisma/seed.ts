@@ -200,6 +200,14 @@ const DEMO_USERS: { id: string; name: string; role: Role; island: string; munici
       island: 'santo-antao',
       municipality: 'porto-novo',
     },
+    // Transparência (3.2): lança entradas; a confirmação é de outra pessoa (Ana).
+    {
+      id: demoId(6),
+      name: '[DEMO] Filipa Tesoureira',
+      role: 'FINANCE',
+      island: 'santiago',
+      municipality: 'praia',
+    },
   ];
 
 const DEVICE_PLATFORMS: { platform: Platform; name: string }[] = [
@@ -1117,6 +1125,8 @@ async function seedDemoFinance() {
         ...e,
         description: `[DEMO] ${e.description}. ${DEMO_NOTE}`,
         status: 'published',
+        // Quatro olhos: preparada pela tesouraria, confirmada pela administração.
+        preparedById: demoId(6),
         confirmedById: demoId(1),
         confirmedAt: new Date(),
         isDemo: true,
