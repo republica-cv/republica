@@ -149,6 +149,19 @@ describe.skipIf(!databaseUrl)('Território e Diáspora (integração)', () => {
       proposals: expect.any(Array),
       opportunities: expect.any(Array),
     });
+    const praiaList = await call(
+      null,
+      'GET',
+      '/territory/chapters?region=santiago&municipality=praia',
+    );
+    expect(praiaList.body.data.map((c: { id: string }) => c.id)).toContain(id);
+    // Um concelho de outra ilha não dá os núcleos da ilha pedida.
+    const mismatch = await call(
+      null,
+      'GET',
+      '/territory/chapters?region=santiago&municipality=sal',
+    );
+    expect(mismatch.body.data).toEqual([]);
     const summary = await call(null, 'GET', '/territory/summary');
     const santiago = summary.body.regions.find((r: { slug: string }) => r.slug === 'santiago');
     expect(

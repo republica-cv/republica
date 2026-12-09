@@ -14,6 +14,7 @@ import {
 } from './index';
 import {
   formatEventDay,
+  formatEventStart,
   formatEventWhen,
   formatAmount,
   formatIndicatorValue,
@@ -187,5 +188,8 @@ describe('horas dos eventos (2.9), no fuso do evento', () => {
     expect(formatEventDay('2026-12-11T00:30:00.000Z', 'pt-PT', 'Atlantic/Cape_Verde').day).toBe(
       '10',
     );
+    const start = formatEventStart('2026-12-10T19:00:00.000Z', 'pt-PT', 'Atlantic/Cape_Verde');
+    expect(start).toContain('10 de dezembro de 2026');
+    expect(start).toContain('18:00');
   });
 });

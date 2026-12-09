@@ -146,6 +146,22 @@ export function formatEventWhen(
     : `${format.format(start)} – ${format.format(end)}`;
 }
 
+/**
+ * Quando começa um evento, na hora local do evento e com o fuso ("10 de dezembro de 2026,
+ * 18:00 GMT-1"): para listas curtas sem a hora de fim (ex.: um núcleo local, 3.3).
+ */
+export function formatEventStart(startsAt: string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+    timeZoneName: 'short',
+  }).format(new Date(startsAt));
+}
+
 /** Dia e mês abreviado de um evento, no seu fuso (para o selo da data na lista). */
 export function formatEventDay(
   iso: string,

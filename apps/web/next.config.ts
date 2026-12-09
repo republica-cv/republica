@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   // Packages do monorepo consumidos como código-fonte TypeScript.
   transpilePackages: [
     '@republica/ui',
+    '@republica/geo',
     '@republica/design-system',
     '@republica/localization',
     '@republica/api-client',

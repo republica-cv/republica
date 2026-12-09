@@ -695,6 +695,12 @@ importers:
         specifier: workspace:^
         version: link:../config
 
+  packages/geo:
+    devDependencies:
+      '@republica/config':
+        specifier: workspace:^
+        version: link:../config
+
   packages/localization:
     dependencies:
       '@formatjs/icu-messageformat-parser':
@@ -732,6 +738,9 @@ importers:
       '@republica/design-system':
         specifier: workspace:^
         version: link:../design-system
+      '@republica/geo':
+        specifier: workspace:^
+        version: link:../geo
       '@republica/localization':
         specifier: workspace:^
         version: link:../localization

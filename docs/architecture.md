@@ -66,6 +66,7 @@ republica/
 │   ├── ai/             interface provider-agnostic e RAG         (ADR-009)
 │   ├── analytics/      eventos sem dados pessoais
 │   ├── deep-links/     mapa de rotas partilhado
+│   ├── geo/            mapa de Cabo Verde (ilhas e concelhos, Natural Earth), sem terceiros
 │   ├── identity/       adapter de verificação de identidade (KYC)   (ADR-013)
 │   ├── feature-flags/  avaliação de flags
 │   └── config/         tsconfig, eslint, variáveis de ambiente

@@ -52,6 +52,18 @@ describe('ligações partilháveis', () => {
         '/dados/desemprego',
         '/dados/desemprego',
       ],
+      [
+        { kind: 'chapter', slug: 'nucleo-da-praia' },
+        '/territorio/nucleos/nucleo-da-praia',
+        null,
+        null,
+      ],
+      [
+        { kind: 'community', slug: 'comunidade-em-portugal' },
+        '/diaspora/comunidade-em-portugal',
+        null,
+        null,
+      ],
       [{ kind: 'news', slug: 'noticia' }, '/media/noticias/noticia', null, null],
       [{ kind: 'document', slug: 'estatutos' }, '/documentos/estatutos', null, null],
     ];
@@ -65,6 +77,11 @@ describe('ligações partilháveis', () => {
     expect(shareUrl('https://republica.cv/', { kind: 'event', slug: 'encontro' })).toBe(
       'https://republica.cv/agenda/encontro',
     );
+  });
+
+  it('uma ilha ou um concelho do território não é um núcleo', () => {
+    expect(parseLink('/territorio/santiago')).toBeNull();
+    expect(parseLink('/territorio/santiago/praia')).toBeNull();
   });
 
   it('aceita o site oficial, o esquema da app e ignora idioma, pesquisa e âncora', () => {

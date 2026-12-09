@@ -26,6 +26,7 @@ import { handleEvents } from './mock-events.mjs';
 import { handleVolunteering } from './mock-volunteering.mjs';
 import { handleIndicators } from './mock-indicators.mjs';
 import { handleFinance } from './mock-finance.mjs';
+import { handleTerritory } from './mock-territory.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
 setStorageBase(`http://localhost:${PORT}`);
@@ -394,6 +395,7 @@ createServer(async (req, res) => {
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
     handleIndicators(method, pathname, searchParams, req.headers, payload) ??
     handleFinance(method, pathname, searchParams, req.headers, payload) ??
+    handleTerritory(method, pathname, searchParams) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
