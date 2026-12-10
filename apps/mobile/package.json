@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "@jest/globals": "~30.5.2",
-    "@react-native/jest-preset": "^0.88.1",
+    "@react-native/jest-preset": "^0.88.2",
     "@republica/config": "workspace:^",
     "@testing-library/react-native": "^14.1.1",
     "@types/react": "~19.3.3",
