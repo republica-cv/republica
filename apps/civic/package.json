@@ -30,8 +30,8 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@republica/config": "workspace:^",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.3.0",

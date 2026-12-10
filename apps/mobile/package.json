@@ -49,10 +49,10 @@
     "@jest/globals": "~30.5.2",
     "@react-native/jest-preset": "^0.88.1",
     "@republica/config": "workspace:^",
-    "@testing-library/react-native": "^14.1.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/react": "~19.3.0",
     "jest": "~30.5.2",
-    "jest-expo": "~58.0.15",
+    "jest-expo": "~58.0.16",
     "typescript": "^6.0.3"
   },
   "jest": {
