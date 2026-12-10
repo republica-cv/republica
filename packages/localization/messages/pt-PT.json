@@ -442,6 +442,7 @@
       "consultations": "Consultas",
       "events": "Eventos",
       "volunteering": "Voluntariado",
+      "territory": "Território",
       "data": "Observatório",
       "finance": "Tesouraria"
     },
@@ -627,7 +628,9 @@
         "timeZone": "Escolha um fuso horário da lista.",
         "volunteerAreas": "Escolha pelo menos uma área.",
         "volunteerSkills": "Até 10 competências, cada uma com 2 a 40 caracteres, sem repetir.",
-        "outOfScope": "Esse concelho está fora do seu território."
+        "outOfScope": "Esse concelho está fora do seu território.",
+        "territoryFunctions": "Até 10 funções, cada uma com até 60 caracteres, sem repetir.",
+        "invalidEmail": "Email inválido."
       },
       "files": {
         "title": "Ficheiros (PDF)",
@@ -1126,6 +1129,85 @@
         "locked": "Uma oportunidade publicada não se apaga: feche-a.",
         "already_notified": "Os voluntários compatíveis já foram avisados.",
         "not_open": "Só se avisam voluntários de oportunidades abertas."
+      }
+    },
+    "territory": {
+      "title": "Território",
+      "intro": {
+        "chapter": "Núcleos locais do seu território. Mostram só as funções da equipa e um email do núcleo, nunca pessoas.",
+        "community": "Comunidades da diáspora, geridas pela equipa nacional. Mostram só as funções da equipa e um email da comunidade."
+      },
+      "tabs": {
+        "label": "Território",
+        "chapter": "Núcleos locais",
+        "community": "Comunidades da diáspora"
+      },
+      "new": {
+        "chapter": "Novo núcleo",
+        "community": "Nova comunidade"
+      },
+      "filter": "Estado",
+      "filters": {
+        "all": "Todos",
+        "draft": "Rascunhos",
+        "published": "Publicados",
+        "archived": "Arquivados"
+      },
+      "status": {
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "archived": "Arquivado"
+      },
+      "empty": {
+        "chapter": "Não há núcleos neste estado.",
+        "community": "Não há comunidades neste estado."
+      },
+      "error": "Não foi possível carregar a lista. Tente novamente.",
+      "sections": {
+        "chapter": "Núcleo",
+        "community": "Comunidade",
+        "team": "Equipa e contacto",
+        "teamHint": "Sem pessoas: só as funções da equipa e um email genérico, que se mostram no site."
+      },
+      "fields": {
+        "name": "Nome",
+        "municipality": "Concelho",
+        "country": "País",
+        "choose": "Escolha…",
+        "description": "Descrição (opcional)",
+        "functions": "Funções da equipa (opcional)",
+        "functionsHint": "Por exemplo «Coordenação, Comunicação». Só funções, nunca nomes de pessoas. Separadas por vírgulas, até 10.",
+        "email": {
+          "chapter": "Email do núcleo (opcional)",
+          "community": "Email da comunidade (opcional)"
+        },
+        "emailHint": "Um email genérico (ex.: praia@…), nunca o de uma pessoa."
+      },
+      "create": "Criar rascunho",
+      "creating": "A criar…",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "publish": "Publicar",
+      "publishHint": {
+        "chapter": "Fica visível no site e nas apps, no mapa do território.",
+        "community": "Fica visível no site e nas apps, na página da diáspora."
+      },
+      "archive": "Arquivar",
+      "archiveHint": "Deixa de aparecer no site e nas apps. Pode voltar a publicar mais tarde.",
+      "delete": "Apagar rascunho",
+      "viewOnSite": "Ver no site",
+      "done": {
+        "created": "Rascunho criado. Pode continuar a editar.",
+        "saved": "Alterações guardadas.",
+        "published": "Publicado.",
+        "archived": "Arquivado.",
+        "deleted": "Rascunho apagado."
+      },
+      "errors": {
+        "national": "Só a equipa nacional gere as comunidades da diáspora.",
+        "already_published": "Já está publicado.",
+        "not_published": "Só se arquiva o que está publicado.",
+        "locked": "Já foi publicado: arquive em vez de apagar."
       }
     },
     "observatory": {

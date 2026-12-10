@@ -442,6 +442,7 @@
       "consultations": "Consultations",
       "events": "Events",
       "volunteering": "Volunteering",
+      "territory": "Territory",
       "data": "Observatory",
       "finance": "Treasury"
     },
@@ -627,7 +628,9 @@
         "timeZone": "Choose a time zone from the list.",
         "volunteerAreas": "Choose at least one area.",
         "volunteerSkills": "Up to 10 skills, each with 2 to 40 characters, without repeats.",
-        "outOfScope": "That municipality is outside your territory."
+        "outOfScope": "That municipality is outside your territory.",
+        "territoryFunctions": "Up to 10 roles, each up to 60 characters, without repeating.",
+        "invalidEmail": "Invalid email."
       },
       "files": {
         "title": "Files (PDF)",
@@ -1126,6 +1129,85 @@
         "locked": "A published opportunity cannot be deleted: close it.",
         "already_notified": "Matching volunteers have already been notified.",
         "not_open": "Only open opportunities can notify volunteers."
+      }
+    },
+    "territory": {
+      "title": "Territory",
+      "intro": {
+        "chapter": "Local chapters in your territory. They show only the team's roles and a chapter email, never people.",
+        "community": "Diaspora communities, managed by the national team. They show only the team's roles and a community email."
+      },
+      "tabs": {
+        "label": "Territory",
+        "chapter": "Local chapters",
+        "community": "Diaspora communities"
+      },
+      "new": {
+        "chapter": "New chapter",
+        "community": "New community"
+      },
+      "filter": "Status",
+      "filters": {
+        "all": "All",
+        "draft": "Drafts",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "empty": {
+        "chapter": "There are no chapters with this status.",
+        "community": "There are no communities with this status."
+      },
+      "error": "The list could not be loaded. Please try again.",
+      "sections": {
+        "chapter": "Chapter",
+        "community": "Community",
+        "team": "Team and contact",
+        "teamHint": "No people: only the team's roles and a generic email, shown on the site."
+      },
+      "fields": {
+        "name": "Name",
+        "municipality": "Municipality",
+        "country": "Country",
+        "choose": "Choose…",
+        "description": "Description (optional)",
+        "functions": "Team roles (optional)",
+        "functionsHint": "For example “Coordination, Communication”. Roles only, never people's names. Separated by commas, up to 10.",
+        "email": {
+          "chapter": "Chapter email (optional)",
+          "community": "Community email (optional)"
+        },
+        "emailHint": "A generic email (e.g. praia@…), never a person's."
+      },
+      "create": "Create draft",
+      "creating": "Creating…",
+      "save": "Save",
+      "saving": "Saving…",
+      "publish": "Publish",
+      "publishHint": {
+        "chapter": "It becomes visible on the site and in the apps, on the territory map.",
+        "community": "It becomes visible on the site and in the apps, on the diaspora page."
+      },
+      "archive": "Archive",
+      "archiveHint": "It stops appearing on the site and in the apps. You can publish it again later.",
+      "delete": "Delete draft",
+      "viewOnSite": "View on the site",
+      "done": {
+        "created": "Draft created. You can keep editing.",
+        "saved": "Changes saved.",
+        "published": "Published.",
+        "archived": "Archived.",
+        "deleted": "Draft deleted."
+      },
+      "errors": {
+        "national": "Only the national team manages the diaspora communities.",
+        "already_published": "It is already published.",
+        "not_published": "Only published items can be archived.",
+        "locked": "It has been published: archive it instead of deleting."
       }
     },
     "observatory": {

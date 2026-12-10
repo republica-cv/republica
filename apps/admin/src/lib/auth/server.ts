@@ -65,6 +65,8 @@ export const PANEL_PERMISSIONS = [
   'data:manage',
   // Transparência (3.2): a tesouraria.
   'finance:manage',
+  // Território (3.3): a equipa e a coordenação regional.
+  'territory:manage',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>

@@ -395,7 +395,7 @@ createServer(async (req, res) => {
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
     handleIndicators(method, pathname, searchParams, req.headers, payload) ??
     handleFinance(method, pathname, searchParams, req.headers, payload) ??
-    handleTerritory(method, pathname, searchParams) ??
+    handleTerritory(method, pathname, searchParams, req.headers, payload) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??
     handleEndorsements(method, pathname, req.headers, proposals) ??
     handleMembership(method, pathname, searchParams, req.headers, payload) ??
