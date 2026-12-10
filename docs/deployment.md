@@ -91,13 +91,15 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `SUPABASE_SECRET_KEY`                                                                       |  ✓  |     |        |        | do `.env.local` (registo de contas, ADR-016)                                                                                |
 | `TURNSTILE_SECRET_KEY`                                                                      |  ✓  |     |        |        | `TURNSTILE_SECRET_KEY_STAGING` do `.env.local` (sem ela, o registo responde 503)                                            |
 | `TURNSTILE_SITE_KEY`                                                                        |     |  ✓  |        |        | `TURNSTILE_SITE_KEY_STAGING` do `.env.local` (pública)                                                                      |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        |        | Resend: `smtp.resend.com`, `465`, `resend`, `RESEND_API_KEY_STAGING` do `.env.local`, `REPÚBLICA <no-reply@republica.cv>`   |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        |        | Resend: `smtp.resend.com`, `2587`, `resend`, `RESEND_API_KEY_STAGING` do `.env.local`, `REPÚBLICA <no-reply@republica.cv>`  |
 | `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    |   ✓    | `https://api.staging.republica.cv`                                                                                          |
 | `ADMIN_URL`                                                                                 |     |     |   ✓    |        | `https://admin.staging.republica.cv`                                                                                        |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`                                                      |     |  ✓  |        |        | das contas das lojas, quando existirem (sem eles, os ficheiros de `/.well-known` respondem 404 e as ligações abrem no site) |
 | `CIVIC_URL`                                                                                 |     |  ✓  |        |   ✓    | `https://civica.staging.republica.cv`                                                                                       |
 
 A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na API (nunca na web nem no painel).
+
+**Porta do email:** a Railway bloqueia as portas normais de SMTP (25, 465 e 587) nas contas em teste: o envio dava «Connection timeout». Por isso usa-se a porta alternativa **2587** do Resend (STARTTLS, que a API exige em qualquer porta que não seja a 465).
 
 As chaves só da staging ficam no `.env.local` com o sufixo `_STAGING` (`RESEND_API_KEY_STAGING`, `TURNSTILE_SITE_KEY_STAGING`, `TURNSTILE_SECRET_KEY_STAGING`), e daí passam para as variáveis da Railway e da Vercel. Assim, em desenvolvimento, `SMTP_*` e `TURNSTILE_*` continuam vazios: os emails ficam no log da API e o registo não pede CAPTCHA.
 
