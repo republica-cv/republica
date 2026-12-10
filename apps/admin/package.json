@@ -13,18 +13,18 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/sora": "^5.3.0",
-    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@republica/api-client": "workspace:^",
     "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",
     "@republica/ui": "workspace:^",
     "@republica/validation": "workspace:^",
-    "lucide-react": "^1.73.0",
-    "next": "^16.4.6",
-    "next-intl": "^4.15.1",
+    "lucide-react": "^1.88.0",
+    "next": "^16.5.0",
+    "next-intl": "^4.16.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
@@ -35,7 +35,7 @@
     "@playwright/test": "^1.65.2",
     "@republica/config": "workspace:^",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5"
   }
