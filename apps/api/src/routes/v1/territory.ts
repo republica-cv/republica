@@ -317,8 +317,13 @@ export const territoryRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: bool
       const rows = await db.localChapter.findMany({
         where: {
           status: 'published',
-          ...(municipality && { municipality: { slug: municipality } }),
-          ...(region && { municipality: { region: { slug: region } } }),
+          // Ilha e concelho juntos: as duas condições (não uma a apagar a outra).
+          ...((municipality ?? region) && {
+            municipality: {
+              ...(municipality && { slug: municipality }),
+              ...(region && { region: { slug: region } }),
+            },
+          }),
         },
         select: chapterSelect,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],

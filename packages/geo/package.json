@@ -1,0 +1,19 @@
+{
+  "name": "@republica/geo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mapa de Cabo Verde (ilhas e concelhos) a partir do Natural Earth, sem serviços de terceiros.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:map": "node scripts/build-cape-verde.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^"
+  }
+}

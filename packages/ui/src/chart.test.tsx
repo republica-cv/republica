@@ -1,7 +1,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BarList, labelIndices, LineChart, niceScale } from './index';
+import {
+  BarList,
+  IslandsMap,
+  labelIndices,
+  LineChart,
+  niceScale,
+  type MapLinkProps,
+} from './index';
 
 afterEach(cleanup);
 
@@ -73,5 +80,48 @@ describe('gráfico de linha', () => {
       rules: { 'color-contrast': { enabled: false } },
     });
     expect(violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+/** Mapa das ilhas (Território, 3.3b). */
+describe('mapa das ilhas', () => {
+  const props = {
+    names: { santiago: 'Santiago', praia: 'Praia', sal: 'Sal' },
+    active: new Set(['praia']),
+    hrefOf: (m: string, i: string) => `/territorio/${i}/${m}`,
+    renderLink: ({ href, className, tabIndex, children }: MapLinkProps) => (
+      <a href={href} className={className} tabIndex={tabIndex}>
+        {children}
+      </a>
+    ),
+    legend: { active: 'Concelho com núcleo', inactive: 'Sem núcleo', current: 'Este concelho' },
+  };
+
+  it('arquipélago: um atalho fora do teclado e dos leitores de ecrã; legenda em texto', async () => {
+    const { container } = render(<IslandsMap {...props} />);
+    const hidden = container.querySelector('[aria-hidden="true"]');
+    const links = [...(hidden?.querySelectorAll('a') ?? [])];
+    // 22 concelhos e os nomes das 9 ilhas, todos com tabindex=-1.
+    expect(links).toHaveLength(31);
+    expect(links.every((a) => a.getAttribute('tabindex') === '-1')).toBe(true);
+    expect(
+      container.querySelector('a[href="/territorio/santiago/praia"] path')?.getAttribute('class'),
+    ).toContain('fill-chart');
+    expect(screen.getByText('Concelho com núcleo')).toBeTruthy();
+    // Sem concelho em destaque, a legenda não o mostra.
+    expect(screen.queryByText('Este concelho')).toBeNull();
+    const { violations } = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('uma ilha: só os seus concelhos, com o atual em destaque', () => {
+    const { container } = render(<IslandsMap {...props} island="santiago" current="praia" />);
+    expect(container.querySelectorAll('svg a')).toHaveLength(9);
+    expect(
+      container.querySelector('a[href="/territorio/santiago/praia"] path')?.getAttribute('class'),
+    ).toContain('fill-brand');
+    expect(screen.getByText('Este concelho')).toBeTruthy();
   });
 });

@@ -17,6 +17,8 @@ export type LinkTarget =
   | { kind: 'article'; slug: string }
   | { kind: 'document'; slug: string }
   | { kind: 'indicator'; slug: string }
+  | { kind: 'chapter'; slug: string }
+  | { kind: 'community'; slug: string }
   | { kind: 'consultation'; id: string }
   | { kind: 'poll'; id: string };
 
@@ -33,6 +35,8 @@ const WEB: Record<Kind, string> = {
   article: '/media/artigos',
   document: '/documentos',
   indicator: '/dados',
+  chapter: '/territorio/nucleos',
+  community: '/diaspora',
   consultation: '/agora/consultas',
   poll: '/agora/sondagens',
 };

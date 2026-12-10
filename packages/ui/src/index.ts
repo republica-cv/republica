@@ -23,3 +23,4 @@ export { LineChart, type ChartPoint, type ChartTick } from './components/line-ch
 export { labelIndices, niceScale } from './lib/chart';
 export { indicatorChart, type QuarterLabel } from './lib/indicator-chart';
 export { BarList, type BarItem } from './components/bar-list';
+export { IslandsMap, type IslandsMapProps, type MapLinkProps } from './components/islands-map';
