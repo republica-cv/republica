@@ -15,6 +15,14 @@ import { ProfilePage, SignInPage } from '@/pages/account';
 import { AgendaPage, EventPage } from '@/pages/agenda';
 import { OpportunityPage, VolunteeringPage } from '@/pages/volunteering';
 import { IndicatorPage, ObservatoryPage } from '@/pages/observatory';
+import {
+  ChapterPage,
+  CommunityPage,
+  DiasporaPage,
+  IslandPage,
+  MunicipalityPage,
+  TerritoryPage,
+} from '@/pages/territory';
 import { TransparencyPage } from '@/pages/transparency';
 import {
   DebatePage,
@@ -186,6 +194,38 @@ const transparencyRoute = createRoute({
   component: TransparencyPage,
 });
 
+// Território e Diáspora (3.3d).
+const territoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/territorio',
+  component: TerritoryPage,
+});
+const islandRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/territorio/$ilha',
+  component: IslandPage,
+});
+const municipalityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/territorio/$ilha/$concelho',
+  component: MunicipalityPage,
+});
+const chapterRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/territorio/nucleos/$slug',
+  component: ChapterPage,
+});
+const diasporaRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/diaspora',
+  component: DiasporaPage,
+});
+const communityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/diaspora/$slug',
+  component: CommunityPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -207,6 +247,12 @@ const routeTree = rootRoute.addChildren([
   observatoryRoute,
   indicatorRoute,
   transparencyRoute,
+  territoryRoute,
+  islandRoute,
+  municipalityRoute,
+  chapterRoute,
+  diasporaRoute,
+  communityRoute,
   proposalsRoute.addChildren([proposalsIndexRoute, proposalRoute]),
 ]);
 

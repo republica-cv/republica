@@ -1162,3 +1162,75 @@ describe('Transparência (3.2d)', () => {
     expect(await screen.findByText('Quem: Empresa ou instituição')).toBeTruthy();
   });
 });
+
+const TERRITORY_SUMMARY = {
+  regions: [
+    {
+      slug: 'santiago',
+      name: 'Santiago',
+      chapters: 1,
+      municipalities: [
+        { slug: 'praia', name: 'Praia', chapters: 1 },
+        { slug: 'tarrafal', name: 'Tarrafal', chapters: 0 },
+      ],
+    },
+    {
+      slug: 'sal',
+      name: 'Sal',
+      chapters: 0,
+      municipalities: [{ slug: 'sal', name: 'Sal', chapters: 0 }],
+    },
+  ],
+  diaspora: { communities: 1, countries: ['PT'] },
+};
+const CHAPTER = {
+  id: '00000000-0000-4000-8000-0000000000e1',
+  slug: 'nucleo-da-praia',
+  name: '[DEMO] Núcleo da Praia',
+  description: null,
+  email: 'praia.demo@example.org',
+  functions: ['Coordenação', 'Comunicação'],
+  municipality: { slug: 'praia', name: 'Praia' },
+  region: { slug: 'santiago', name: 'Santiago' },
+  publishedAt: '2026-11-20T10:00:00.000Z',
+  isDemo: true,
+};
+
+describe('Território (3.3d)', () => {
+  it('na sidebar com a flag; ilhas com os núcleos; um núcleo sem pessoas', async () => {
+    const base = mockApi();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const json = (body: unknown) =>
+          new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+        if (url.pathname === '/api/v1/flags') return json({ flags: { territory: true } });
+        if (url.pathname === '/api/v1/territory/summary') return json(TERRITORY_SUMMARY);
+        if (url.pathname === '/api/v1/territory/chapters') return json({ data: [CHAPTER] });
+        if (url.pathname === '/api/v1/territory/chapters/nucleo-da-praia') {
+          return json({ ...CHAPTER, events: [], proposals: [], opportunities: [] });
+        }
+        return base(input);
+      }),
+    );
+    const router = await renderApp('/territorio');
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    expect(
+      (await within(nav).findByRole('link', { name: 'Território' })).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(await screen.findByText('Concelho com núcleo')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('link', { name: 'Santiago' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/territorio/santiago'));
+    expect(await screen.findByRole('list', { name: 'Núcleos em Praia' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: '[DEMO] Núcleo da Praia' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/territorio/nucleos/nucleo-da-praia'),
+    );
+    expect(await screen.findByText('Mostramos as funções, não as pessoas.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'praia.demo@example.org' }).getAttribute('href')).toBe(
+      'mailto:praia.demo@example.org',
+    );
+    expect(screen.getByText('Não há eventos marcados.')).toBeTruthy();
+  });
+});

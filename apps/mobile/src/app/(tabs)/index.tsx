@@ -20,6 +20,8 @@ export default function HomeScreen() {
   const observatory = useFlag('observatory');
   const tFinance = useTranslations('transparency');
   const transparency = useFlag('transparency');
+  const tTerritory = useTranslations('territory');
+  const territory = useFlag('territory');
   const api = useApi();
   const locale = useLocale();
   const { colors } = useTheme();
@@ -119,6 +121,29 @@ export default function HomeScreen() {
               <Body muted>{tFinance('intro')}</Body>
               <Body strong style={{ color: colors['accent-secondary'] }}>
                 {tFinance('open')}
+              </Body>
+            </Pressable>
+          </Link>
+        )}
+
+        {territory && (
+          <Link href="/territorio" asChild>
+            <Pressable
+              accessibilityRole="link"
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.85 : 1,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                borderRadius: radius.lg,
+                padding: space[4],
+                gap: space[2],
+              })}
+            >
+              <Heading level="h5">{tTerritory('title')}</Heading>
+              <Body muted>{tTerritory('intro')}</Body>
+              <Body strong style={{ color: colors['accent-secondary'] }}>
+                {tTerritory('open')}
               </Body>
             </Pressable>
           </Link>

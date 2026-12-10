@@ -55,14 +55,14 @@ describe('ligações partilháveis', () => {
       [
         { kind: 'chapter', slug: 'nucleo-da-praia' },
         '/territorio/nucleos/nucleo-da-praia',
-        null,
-        null,
+        '/territorio/nucleos/nucleo-da-praia',
+        '/territorio/nucleos/nucleo-da-praia',
       ],
       [
         { kind: 'community', slug: 'comunidade-em-portugal' },
         '/diaspora/comunidade-em-portugal',
-        null,
-        null,
+        '/diaspora/comunidade-em-portugal',
+        '/diaspora/comunidade-em-portugal',
       ],
       [{ kind: 'news', slug: 'noticia' }, '/media/noticias/noticia', null, null],
       [{ kind: 'document', slug: 'estatutos' }, '/documentos/estatutos', null, null],
@@ -120,8 +120,10 @@ describe('ligações partilháveis', () => {
       '/agora/debates',
       '/agora/grupos',
       '/dados',
+      '/diaspora',
       '/participar/voluntario',
       '/propostas',
+      '/territorio/nucleos',
     ]);
   });
 });

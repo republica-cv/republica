@@ -2468,6 +2468,7 @@
   "territory": {
     "title": "Territory",
     "intro": "The movement's local chapters, island by island and municipality by municipality, and the diaspora communities.",
+    "open": "See the territory",
     "privacy": "Each chapter shows only the team's roles and a chapter email: never names, personal contacts or where members live.",
     "map": "Map of the islands",
     "mapSource": "Map drawn from Natural Earth (public domain).",
@@ -2498,6 +2499,8 @@
     "where": "{municipality}, {island} island",
     "demo": "Demonstration chapter: the data is fictitious.",
     "error": "The territory could not be loaded. Please try again later.",
+    "offline": "No connection: showing the territory saved on {date}.",
+    "offlineDetail": "No connection: showing the chapter saved on {date}. Events, proposals and volunteering show up when you are back online.",
     "diaspora": {
       "title": "Diaspora",
       "intro": "The movement's communities in the Cape Verdean diaspora, country by country.",

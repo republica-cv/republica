@@ -50,6 +50,8 @@ const MOBILE: Partial<Record<Kind, string>> = {
   opportunity: '/agora/voluntariado',
   consultation: '/agora/consultas',
   indicator: '/dados',
+  chapter: '/territorio/nucleos',
+  community: '/diaspora',
 };
 
 /** Computador (TanStack Router): idem. */
@@ -61,6 +63,8 @@ const DESKTOP: Partial<Record<Kind, string>> = {
   opportunity: '/voluntariado',
   consultation: '/consultas',
   indicator: '/dados',
+  chapter: '/territorio/nucleos',
+  community: '/diaspora',
 };
 
 /** Identificador das apps (iOS e Android); o mesmo de apps/mobile/app.json. */

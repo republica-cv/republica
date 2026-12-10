@@ -20,6 +20,7 @@
     "@republica/deep-links": "workspace:^",
     "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
+    "@republica/geo": "workspace:^",
     "@republica/localization": "workspace:^",
     "@republica/offline": "workspace:^",
     "@republica/validation": "workspace:^",
