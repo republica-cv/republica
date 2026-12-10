@@ -8,7 +8,9 @@
  * - editor@e2e.test: papel EDITOR com segundo fator já ativo;
  * - admin.novo@e2e.test: papel ADMIN sem segundo fator (cada login recomeça sem fator);
  * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags);
- * - tesouraria@e2e.test: papel FINANCE com segundo fator já ativo (Transparência, 3.2c).
+ * - tesouraria@e2e.test: papel FINANCE com segundo fator já ativo (Transparência, 3.2c);
+ * - coordenacao@e2e.test: papel REGIONAL_ADMIN da ilha de Santiago, com segundo fator já
+ *   ativo (Território, 3.3c).
  *
  * Registo (ADR-016): POST /api/v1/auth/register cria uma conta por confirmar e põe o
  * "email" numa caixa de saída simulada (GET /__e2e/outbox?to=…); a ligação confirma-se
@@ -37,6 +39,14 @@ const users = new Map(
       email: 'tesouraria@e2e.test',
       name: '[DEMO] Tesouraria E2E',
       role: 'FINANCE',
+      mfaRequired: true,
+      hasFactor: true,
+    },
+    {
+      email: 'coordenacao@e2e.test',
+      name: '[DEMO] Coordenação de Santiago E2E',
+      role: 'REGIONAL_ADMIN',
+      scopeRegion: 'santiago',
       mfaRequired: true,
       hasFactor: true,
     },
@@ -304,6 +314,9 @@ export function permissionsOf(user, session) {
   if (user.role === 'MEMBER') return [...self, 'proposal:create', 'group:create'];
   if (session.aal !== 'aal2') return self;
   if (user.role === 'FINANCE') return [...self, 'finance:manage'];
+  if (user.role === 'REGIONAL_ADMIN') {
+    return [...self, 'proposal:create', 'member:manage', 'volunteer:manage', 'territory:manage'];
+  }
   return user.role === 'ADMIN'
     ? [
         ...self,
@@ -319,6 +332,7 @@ export function permissionsOf(user, session) {
         'volunteer:manage',
         'data:manage',
         'finance:manage',
+        'territory:manage',
       ]
     : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage', 'data:manage'];
 }
@@ -341,7 +355,9 @@ export function handleMe(method, pathname, headers) {
       body: {
         id: user.id,
         profile: { displayName: user.name, bio: null, municipality: null },
-        roles: [{ role: user.role, scopeRegion: null, scopeMunicipality: null }],
+        roles: [
+          { role: user.role, scopeRegion: user.scopeRegion ?? null, scopeMunicipality: null },
+        ],
         permissions: permissionsOf(user, session),
         mfa: { required: user.mfaRequired, aal: session.aal },
         preferences: { locale: 'pt-PT', theme: 'system', reducedMotion: false, fontScale: 1 },
