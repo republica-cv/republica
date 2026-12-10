@@ -52,7 +52,26 @@ Primeira versão online: dados **DEMO**, escondida do Google (`APP_ENV=staging` 
 | Painel  | Vercel, projeto `republica-admin` (Root Directory `apps/admin`) | `admin.staging.republica.cv`  | Integração Git da Vercel                                                  |
 | Cívica  | Vercel, projeto `republica-civic` (Root Directory `apps/civic`) | `civica.staging.republica.cv` | Integração Git da Vercel                                                  |
 
-**Configuração em código:** `railway.json` (imagem `apps/api/Dockerfile`, verificação de saúde em `/ready`, reinício automático) e `.github/workflows/deploy-staging.yml` (migrações → deploy da API → verificação de `/ready`).
+**Configuração:** o deploy é feito por `.github/workflows/deploy-staging.yml` (migrações → deploy da API → verificação de `/ready`). A Railway descontinuou o `railway.json` («Config as Code»), por isso as definições do serviço `api` ficam no próprio serviço (ambiente `staging`):
+
+- imagem a partir de `apps/api/Dockerfile` (campo _Dockerfile Path_ e variável `RAILWAY_DOCKERFILE_PATH`);
+- verificação de saúde em `/ready` (120 s);
+- reinício em falha (5 tentativas);
+- região EU West (Amsterdão), perto da base de dados do Supabase (Frankfurt).
+
+### Contas (desde 2026-12-10)
+
+Tudo o que é do projeto está na conta dedicada `republicacaboverde@gmail.com`, exceto a Railway.
+
+| Serviço    | Conta                                                                                                                   | O quê                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| GitHub     | Organização **`republica-cv`** (criada pela conta `republicacaboverde`; Owners: `republicacaboverde` e `sukUpirastore`) | Repositório **público** `republica-cv/republica`                                       |
+| Vercel     | `republicacaboverde@gmail.com` (Hobby)                                                                                  | Projetos `republica-web`, `republica-admin` e `republica-civic`, ligados à organização |
+| Railway    | `ark7zion` (Trial; Hobby quando o teste acabar)                                                                         | Projeto `republica`, serviço `api`, ambiente `staging`                                 |
+| Resend     | `republicacaboverde@gmail.com`                                                                                          | Domínio `republica.cv` (região eu-west-1)                                              |
+| Cloudflare | `republicacaboverde@gmail.com`                                                                                          | Turnstile: widget «República staging», só para `staging.republica.cv`                  |
+
+O repositório é público desde 2026-12-10: qualquer pessoa pode ler e copiar o código, mas só os membros da organização o alteram. Antes de o tornar público, verificou-se todo o histórico (todas as branches) à procura de segredos: nenhum valor do `.env.local` aparece em nenhum commit. Por ser público, o GitHub Actions é gratuito e sem limite, e a proteção do `main` não exige plano pago.
 
 ### Variáveis por serviço
 
@@ -70,15 +89,17 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `TRUST_PROXY`                                                                               |  ✓  |     |        |        | `true`                                                                                                                      |
 | `PUBLIC_WEB_URL`                                                                            |  ✓  |  ✓  |   ✓    |   ✓    | `https://staging.republica.cv`                                                                                              |
 | `SUPABASE_SECRET_KEY`                                                                       |  ✓  |     |        |        | do `.env.local` (registo de contas, ADR-016)                                                                                |
-| `TURNSTILE_SECRET_KEY`                                                                      |  ✓  |     |        |        | do painel da Cloudflare (sem ela, o registo responde 503)                                                                   |
-| `TURNSTILE_SITE_KEY`                                                                        |     |  ✓  |        |        | do painel da Cloudflare (pública)                                                                                           |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        |        | do fornecedor de email (sem eles, o registo responde 503)                                                                   |
+| `TURNSTILE_SECRET_KEY`                                                                      |  ✓  |     |        |        | `TURNSTILE_SECRET_KEY_STAGING` do `.env.local` (sem ela, o registo responde 503)                                            |
+| `TURNSTILE_SITE_KEY`                                                                        |     |  ✓  |        |        | `TURNSTILE_SITE_KEY_STAGING` do `.env.local` (pública)                                                                      |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        |        | Resend: `smtp.resend.com`, `465`, `resend`, `RESEND_API_KEY_STAGING` do `.env.local`, `REPÚBLICA <no-reply@republica.cv>`   |
 | `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    |   ✓    | `https://api.staging.republica.cv`                                                                                          |
 | `ADMIN_URL`                                                                                 |     |     |   ✓    |        | `https://admin.staging.republica.cv`                                                                                        |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`                                                      |     |  ✓  |        |        | das contas das lojas, quando existirem (sem eles, os ficheiros de `/.well-known` respondem 404 e as ligações abrem no site) |
 | `CIVIC_URL`                                                                                 |     |  ✓  |        |   ✓    | `https://civica.staging.republica.cv`                                                                                       |
 
 A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na API (nunca na web nem no painel).
+
+As chaves só da staging ficam no `.env.local` com o sufixo `_STAGING` (`RESEND_API_KEY_STAGING`, `TURNSTILE_SITE_KEY_STAGING`, `TURNSTILE_SECRET_KEY_STAGING`), e daí passam para as variáveis da Railway e da Vercel. Assim, em desenvolvimento, `SMTP_*` e `TURNSTILE_*` continuam vazios: os emails ficam no log da API e o registo não pede CAPTCHA.
 
 ### GitHub
 
@@ -87,11 +108,23 @@ A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na A
 
 ### DNS (Namecheap → Advanced DNS)
 
-Registos `CNAME` para `staging`, `admin.staging`, `civica.staging` e `api.staging`, com os destinos que a Vercel e o Railway indicam ao associar cada domínio. O HTTPS é emitido automaticamente por cada fornecedor.
+| Tipo  | Host                          | Destino                                            | Para quê                                                                                       |
+| ----- | ----------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| CNAME | `api.staging`                 | `p8btjnj5.up.railway.app`                          | API (Railway)                                                                                  |
+| TXT   | `_railway-verify.api.staging` | `railway-verify=…`                                 | Prova à Railway que o domínio é nosso (só aparece no painel da Railway, em _Show DNS records_) |
+| CNAME | `staging`                     | `1aa6c893a09972c9.vercel-dns-017.com`              | Site (Vercel)                                                                                  |
+| CNAME | `admin.staging`               | `194a873b3a2d0148.vercel-dns-017.com`              | Painel (Vercel)                                                                                |
+| CNAME | `civica.staging`              | `86a0005e4a621432.vercel-dns-017.com`              | Espaço cívico (Vercel)                                                                         |
+| CNAME | `send`, `rsend`               | `send.forge.rmta.net`, `rsend-euw1.forge.rmta.net` | Envio de email (Resend)                                                                        |
+| TXT   | `resend._domainkey`           | `p=MIGfMA0…`                                       | Assinatura DKIM dos emails (Resend)                                                            |
+| TXT   | `_dmarc`                      | `v=DMARC1; p=none;`                                | Política DMARC                                                                                 |
+
+O HTTPS é emitido automaticamente pela Vercel e pela Railway.
 
 ### Supabase
 
-Em Authentication → URL Configuration, acrescentar `https://staging.republica.cv/auth/callback` às Redirect URLs (recuperação de password).
+- **Authentication → URL Configuration:** _Site URL_ `https://staging.republica.cv`; _Redirect URLs_ `https://staging.republica.cv/auth/callback` e `http://localhost:3010/auth/callback` (recuperação de password). Na produção acrescenta-se `https://republica.cv/auth/callback`.
+- **Authentication → Sign In / Providers:** _Allow new users to sign up_ **desligado** ([ADR-016](architecture-decisions/ADR-016-registo-de-contas.md)): as contas só se criam pelo registo da API, com Turnstile e limites.
 
 ### Manter o projeto Supabase ativo
 
@@ -112,7 +145,7 @@ PR / push
 
 Pipelines separados por área (`web`, `api`, `mobile`, `desktop`, `packages`, `infrastructure`), disparados por filtros de caminho.
 
-**Regra:** sem merge no `main` com checks a falhar. O job **CI verde** junta todos os resultados; a proteção aplica-se com `scripts/github/protect-main.sh` (ver [contributing.md](contributing.md#proteção-do-main)). Em repositório privado exige GitHub Pro.
+**Regra:** sem merge no `main` com checks a falhar. O job **CI verde** junta todos os resultados; a proteção está ativa desde 2026-12-10 (`scripts/github/protect-main.sh`, ver [contributing.md](contributing.md#proteção-do-main)).
 
 ## Migrações de base de dados
 
