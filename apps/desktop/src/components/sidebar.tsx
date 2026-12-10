@@ -11,6 +11,7 @@ import {
   FileText,
   House,
   LogIn,
+  MapPin,
   Scale,
   Search,
   UserRound,
@@ -57,6 +58,8 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const observatory = useFlag('observatory');
   // Transparência (3.2d): só com a flag `transparency`.
   const transparency = useFlag('transparency');
+  // Território e Diáspora (3.3d): só com a flag `territory`.
+  const territory = useFlag('territory');
   const sections = [
     ...(agora
       ? [
@@ -77,6 +80,9 @@ export function Sidebar({ onOpenPalette }: { onOpenPalette: () => void }) {
       : []),
     ...(transparency
       ? [{ to: '/transparencia' as const, label: t('transparency.title'), icon: Scale }]
+      : []),
+    ...(territory
+      ? [{ to: '/territorio' as const, label: t('territory.title'), icon: MapPin }]
       : []),
   ];
   // Com sessão, o Perfil; sem sessão (ou a meio do login), Entrar.

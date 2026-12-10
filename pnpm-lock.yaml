@@ -415,6 +415,9 @@ importers:
       '@republica/design-system':
         specifier: workspace:^
         version: link:../../packages/design-system
+      '@republica/geo':
+        specifier: workspace:^
+        version: link:../../packages/geo
       '@republica/localization':
         specifier: workspace:^
         version: link:../../packages/localization

@@ -57,6 +57,9 @@ export default function TabsLayout() {
       {/* Observatório (3.1d): fora da barra; abre-se do Início e por ligação. */}
       <Tabs.Screen name="dados" options={{ href: null, headerShown: false }} />
       <Tabs.Screen name="transparencia" options={{ href: null, headerShown: false }} />
+      {/* Território e Diáspora (3.3d): idem. */}
+      <Tabs.Screen name="territorio" options={{ href: null, headerShown: false }} />
+      <Tabs.Screen name="diaspora" options={{ href: null, headerShown: false }} />
       <Tabs.Screen
         name="perfil"
         options={{

@@ -2468,6 +2468,7 @@
   "territory": {
     "title": "Território",
     "intro": "Os núcleos locais do movimento, ilha a ilha e concelho a concelho, e as comunidades da diáspora.",
+    "open": "Ver o território",
     "privacy": "Cada núcleo mostra só as funções da equipa e um email do núcleo: nunca nomes, contactos pessoais nem onde vivem os membros.",
     "map": "Mapa das ilhas",
     "mapSource": "Mapa desenhado a partir do Natural Earth (domínio público).",
@@ -2498,6 +2499,8 @@
     "where": "{municipality}, ilha de {island}",
     "demo": "Núcleo de demonstração: os dados são fictícios.",
     "error": "O território não pôde ser carregado. Tente mais tarde.",
+    "offline": "Sem ligação: a mostrar o território guardado a {date}.",
+    "offlineDetail": "Sem ligação: a mostrar o núcleo guardado a {date}. Os eventos, as propostas e o voluntariado veem-se quando voltar a ligação.",
     "diaspora": {
       "title": "Diáspora",
       "intro": "As comunidades do movimento na diáspora cabo-verdiana, país a país.",
