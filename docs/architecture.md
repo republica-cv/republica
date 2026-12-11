@@ -117,7 +117,7 @@ Início · Ideias · Propostas · Ágora · Participar · Território · Dados �
 | Hierarquia territorial | Nacional → Ilha → Concelho (município) → Freguesia → Núcleo local; Diáspora → País → Comunidade                               |
 | Hosting                | **Vercel** (web e admin) + **Railway** (API em Docker). Ver [deployment.md](deployment.md)                                    |
 | Erros e crashes        | **Sentry** (web, API, mobile, desktop)                                                                                        |
-| Repositório            | GitHub privado                                                                                                                |
+| Repositório            | GitHub público (`republica-cv/republica`)                                                                                     |
 | Domínio                | **republica.cv** (ver [deployment.md](deployment.md#domínios))                                                                |
 
 ## 8. Questões em aberto
