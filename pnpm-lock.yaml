@@ -457,8 +457,8 @@ importers:
         specifier: ~58.0.15
         version: 58.0.15(expo@58.1.2)(typescript@6.0.3)
       expo-sqlite:
-        specifier: ~58.0.18
-        version: 58.0.18(expo@58.1.2)(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        specifier: ~59.0.0
+        version: 59.0.0(expo@58.1.2)(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       expo-status-bar:
         specifier: ~58.0.5
         version: 58.0.5(expo@58.1.2)(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
@@ -5319,8 +5319,8 @@ packages:
     peerDependencies:
       expo: '*'
 
-  expo-sqlite@58.0.18:
-    resolution: {integrity: sha512-EbRG/tb4Q+M28sZUY+58TSRrj/bK3RBOoGG8xXeobOJnMuBCMhstoKZlTJpu79ydzqURO5TXdbVhqk9suh39rQ==}
+  expo-sqlite@59.0.0:
+    resolution: {integrity: sha512-S0wjekE6mz7SnjU95ygFyLpf4FviCnA3KRvofYXwvPpC/x/JTH5wBw/zsZQRApihSlyp845jfJukU1kmnBXyDw==}
     peerDependencies:
       expo: '*'
       react: '*'
@@ -13344,7 +13344,7 @@ snapshots:
       - supports-color
       - typescript
 
-  expo-sqlite@58.0.18(expo@58.1.2)(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1):
+  expo-sqlite@59.0.0(expo@58.1.2)(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1):
     dependencies:
       await-lock: 2.2.2
       expo: 58.1.2(@babel/core@7.29.17)(@expo/metro-runtime@58.0.19)(expo-router@58.0.35)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
