@@ -13,8 +13,9 @@ import { getPathname, redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { config } from '../config';
 import { SESSION_HINT_COOKIE, SESSION_HINT_OPTIONS } from './cookies';
-import { DEFAULT_AFTER_SIGN_IN, safeNext, verifyPath } from './paths';
-import { authedApi, getAuth, getMe } from './server';
+import { DEFAULT_AFTER_SIGN_IN, safeNext } from './paths';
+import { afterSignIn } from './after-sign-in';
+import { authedApi, getAuth } from './server';
 
 /**
  * Server Actions de autenticação. Correm só no servidor (o Next verifica a origem
@@ -73,20 +74,6 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
 
   const target = await afterSignIn(next);
   return redirect({ href: target, locale });
-}
-
-/** Depois do login: segundo fator, ativação obrigatória do MFA, ou destino pedido. */
-async function afterSignIn(next: string): Promise<string> {
-  const auth = await getAuth();
-  const status = await auth.mfaStatus();
-  if (status.ok && status.data.current === 'aal1' && status.data.next === 'aal2') {
-    return verifyPath(next);
-  }
-  const me = await getMe(routing.defaultLocale);
-  if (me?.mfa.required && status.ok && status.data.factors.length === 0) {
-    return '/perfil/seguranca';
-  }
-  return next;
 }
 
 export async function verifyTotpAction(_: FormState, form: FormData): Promise<FormState> {

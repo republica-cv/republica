@@ -20,6 +20,23 @@ export interface AccountProvider {
   createUnconfirmed(input: { email: string; displayName: string }): Promise<CreateAccountResult>;
   /** Desfaz uma criação (ex.: a BD falhou a seguir). */
   remove(userId: string): Promise<void>;
+
+  // ── Entrar com Google (ADR-017): o email já foi confirmado pela Google. ──
+
+  /** A conta com este email (exato, sem distinguir maiúsculas), ou null. */
+  findByEmail(email: string): Promise<{ userId: string; confirmed: boolean } | null>;
+  /** Cria a conta já confirmada, sem password conhecida (pode definir uma depois). */
+  createConfirmed(input: {
+    email: string;
+    displayName: string;
+  }): Promise<{ kind: 'created'; userId: string } | { kind: 'exists' }>;
+  /** Marca o email como confirmado (conta criada pelo formulário e nunca confirmada). */
+  confirmEmail(userId: string): Promise<void>;
+  /**
+   * Token de uso único para abrir a sessão de uma conta existente. Nunca é enviado por
+   * email: a web troca-o logo por uma sessão (cookies httpOnly).
+   */
+  signInToken(email: string): Promise<string>;
 }
 
 export class AccountProviderError extends Error {
@@ -88,6 +105,74 @@ export function createSupabaseAccountProvider(options: {
         signal: signal(),
       });
       if (!res.ok && res.status !== 404) throw new AccountProviderError(res.status);
+    },
+
+    async findByEmail(email) {
+      const wanted = email.trim().toLowerCase();
+      // O filtro procura por parte do email; confirma-se a igualdade exata a seguir.
+      const url = new URL(`${options.url}/auth/v1/admin/users`);
+      url.searchParams.set('filter', wanted);
+      url.searchParams.set('per_page', '50');
+      const res = await http(url, { headers, signal: signal() });
+      if (!res.ok) throw new AccountProviderError(res.status);
+      const body = (await res.json()) as {
+        users?: { id?: unknown; email?: unknown; email_confirmed_at?: unknown }[];
+      };
+      const user = (body.users ?? []).find(
+        (u) => typeof u.email === 'string' && u.email.toLowerCase() === wanted,
+      );
+      return user && typeof user.id === 'string'
+        ? { userId: user.id, confirmed: typeof user.email_confirmed_at === 'string' }
+        : null;
+    },
+
+    async createConfirmed({ email, displayName }) {
+      const res = await http(`${options.url}/auth/v1/admin/users`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          email,
+          email_confirm: true,
+          // Aleatória e nunca guardada (o fornecedor exige uma): entra-se com o Google,
+          // ou define-se uma password própria pela recuperação.
+          password: randomBytes(32).toString('base64url'),
+          user_metadata: { display_name: displayName },
+        }),
+        signal: signal(),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        id?: unknown;
+        error_code?: unknown;
+        code?: unknown;
+      };
+      if (res.ok && typeof body.id === 'string') return { kind: 'created', userId: body.id };
+      const code = typeof body.error_code === 'string' ? body.error_code : String(body.code ?? '');
+      if (res.status === 422 && EXISTS_CODES.has(code)) return { kind: 'exists' };
+      throw new AccountProviderError(res.status);
+    },
+
+    async confirmEmail(userId) {
+      const res = await http(`${options.url}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ email_confirm: true }),
+        signal: signal(),
+      });
+      if (!res.ok) throw new AccountProviderError(res.status);
+    },
+
+    async signInToken(email) {
+      const res = await http(`${options.url}/auth/v1/admin/generate_link`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ type: 'magiclink', email }),
+        signal: signal(),
+      });
+      const body = (await res.json().catch(() => ({}))) as { hashed_token?: unknown };
+      if (!res.ok || typeof body.hashed_token !== 'string') {
+        throw new AccountProviderError(res.status);
+      }
+      return body.hashed_token;
     },
   };
 }

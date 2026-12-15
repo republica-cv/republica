@@ -41,6 +41,9 @@ const envSchema = z.object({
   SUPABASE_SECRET_KEY: optional(z.string().min(20)),
   /** Turnstile (Cloudflare) no registo. Sem ela, só fora de staging/produção se aceita sem CAPTCHA. */
   TURNSTILE_SECRET_KEY: optional(z.string().min(1)),
+  /** Entrar com Google (ADR-017): cliente OAuth «Web». Sem os dois, o botão fica indisponível. */
+  GOOGLE_OAUTH_CLIENT_ID: optional(z.string().min(10)),
+  GOOGLE_OAUTH_CLIENT_SECRET: optional(z.string().min(10)),
   /** Envio de email (SMTP). Sem servidor, em desenvolvimento os emails vão para o log. */
   SMTP_HOST: optional(z.string().min(1)),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
@@ -81,6 +84,8 @@ export interface AppConfig {
   supabaseAdmin: { url: string; secretKey: string } | null;
   /** Segredo do Turnstile; null = sem verificação (só permitido fora de staging/produção). */
   turnstileSecret: string | null;
+  /** Entrar com Google (ADR-017); null sem o cliente OAuth. */
+  googleOAuth: { clientId: string; clientSecret: string } | null;
   /** null = sem SMTP (em desenvolvimento, os emails vão para o log). */
   smtp: { host: string; port: number; user: string | null; password: string | null } | null;
   emailFrom: string;
@@ -126,6 +131,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ? { url: e.SUPABASE_URL.replace(/\/$/, ''), secretKey: e.SUPABASE_SECRET_KEY }
       : null,
     turnstileSecret: e.TURNSTILE_SECRET_KEY ?? null,
+    googleOAuth:
+      e.GOOGLE_OAUTH_CLIENT_ID && e.GOOGLE_OAUTH_CLIENT_SECRET
+        ? { clientId: e.GOOGLE_OAUTH_CLIENT_ID, clientSecret: e.GOOGLE_OAUTH_CLIENT_SECRET }
+        : null,
     smtp: e.SMTP_HOST
       ? {
           host: e.SMTP_HOST,

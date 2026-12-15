@@ -62,6 +62,11 @@ beforeEach(() => {
       return outcome;
     }),
     remove: vi.fn(async () => undefined),
+    // Entrar com Google (testado em google-auth.test.ts).
+    findByEmail: vi.fn(async () => null),
+    createConfirmed: vi.fn(async () => ({ kind: 'exists' as const })),
+    confirmEmail: vi.fn(async () => undefined),
+    signInToken: vi.fn(async () => 'nao-usado'),
   };
 });
 

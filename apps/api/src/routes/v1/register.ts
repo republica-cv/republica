@@ -2,6 +2,7 @@ import type { Database } from '@republica/database';
 import {
   apiErrorSchema,
   LEGAL_TEXT_VERSION,
+  type Locale,
   registerResponseSchema,
   registerSchema,
   type RegisterResponse,
@@ -44,6 +45,66 @@ export function createEmailThrottle(now: () => number = Date.now) {
   };
 }
 export type EmailThrottle = ReturnType<typeof createEmailThrottle>;
+
+/**
+ * A conta local de quem se regista (ADR-016 e ADR-017): perfil, preferências, papel `USER`,
+ * consentimentos com a versão do texto e auditoria. Idempotente (pedidos repetidos).
+ */
+export async function provisionAccount(
+  db: Database,
+  input: {
+    userId: string;
+    displayName: string;
+    locale: Locale;
+    requestId: string;
+    /** Como a conta foi criada (fica na auditoria). */
+    method: 'email' | 'google';
+  },
+) {
+  const { userId, displayName, locale } = input;
+  await db.$transaction(async (tx) => {
+    await tx.user.upsert({ where: { id: userId }, create: { id: userId }, update: {} });
+    // Conta por confirmar: vale o último pedido (quem confirmar pode mudar o nome).
+    await tx.profile.upsert({
+      where: { userId },
+      create: { userId, displayName },
+      update: { displayName },
+    });
+    await tx.userPreferences.upsert({
+      where: { userId },
+      create: { userId, locale },
+      update: {},
+    });
+    const hasUserRole = await tx.userRole.findFirst({
+      where: { userId, roleKey: 'USER', revokedAt: null },
+      select: { id: true },
+    });
+    if (!hasUserRole) await tx.userRole.create({ data: { userId, roleKey: 'USER' } });
+    for (const type of ['terms', 'privacy'] as const) {
+      const given = await tx.consent.findFirst({
+        where: { userId, type, textVersion: LEGAL_TEXT_VERSION, revokedAt: null },
+        select: { id: true },
+      });
+      if (!given) {
+        await tx.consent.create({ data: { userId, type, textVersion: LEGAL_TEXT_VERSION } });
+      }
+    }
+    await tx.auditLog.create({
+      data: {
+        actorId: userId,
+        action: 'user.register',
+        entityType: 'user',
+        entityId: userId,
+        after: {
+          consents: ['terms', 'privacy'],
+          textVersion: LEGAL_TEXT_VERSION,
+          ...(input.method === 'google' && { method: 'google' }),
+        },
+        requestId: input.requestId,
+      },
+    });
+  });
+}
 
 /**
  * Registo público (ADR-016). A resposta é **sempre a mesma** (`check_email`), exista ou
@@ -108,44 +169,12 @@ export const registerRoutes: FastifyPluginAsyncZod<{
       }
 
       try {
-        await db.$transaction(async (tx) => {
-          const userId = result.userId;
-          await tx.user.upsert({ where: { id: userId }, create: { id: userId }, update: {} });
-          // Conta por confirmar: vale o último pedido (quem confirmar pode mudar o nome).
-          await tx.profile.upsert({
-            where: { userId },
-            create: { userId, displayName },
-            update: { displayName },
-          });
-          await tx.userPreferences.upsert({
-            where: { userId },
-            create: { userId, locale },
-            update: {},
-          });
-          const hasUserRole = await tx.userRole.findFirst({
-            where: { userId, roleKey: 'USER', revokedAt: null },
-            select: { id: true },
-          });
-          if (!hasUserRole) await tx.userRole.create({ data: { userId, roleKey: 'USER' } });
-          for (const type of ['terms', 'privacy'] as const) {
-            const given = await tx.consent.findFirst({
-              where: { userId, type, textVersion: LEGAL_TEXT_VERSION, revokedAt: null },
-              select: { id: true },
-            });
-            if (!given) {
-              await tx.consent.create({ data: { userId, type, textVersion: LEGAL_TEXT_VERSION } });
-            }
-          }
-          await tx.auditLog.create({
-            data: {
-              actorId: userId,
-              action: 'user.register',
-              entityType: 'user',
-              entityId: userId,
-              after: { consents: ['terms', 'privacy'], textVersion: LEGAL_TEXT_VERSION },
-              requestId: request.id,
-            },
-          });
+        await provisionAccount(db, {
+          userId: result.userId,
+          displayName,
+          locale,
+          requestId: request.id,
+          method: 'email',
         });
       } catch (error) {
         // Sem a conta local, a do fornecedor não deve ficar: desfaz e pede para tentar de novo.

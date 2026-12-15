@@ -112,6 +112,8 @@ As contas novas são criadas pela API, com CAPTCHA e limites ([ADR-016](architec
 
 O login, a recuperação de password e o registo pela API continuam a funcionar.
 
+O fornecedor **Google** desta página também fica **desligado**. «Continuar com Google» é tratado pela nossa API, com o cliente OAuth da Google Cloud ([ADR-017](architecture-decisions/ADR-017-entrar-com-google.md)). O Supabase não precisa de o conhecer.
+
 ## Passo 8 — Armazenamento de ficheiros (PDFs dos documentos)
 
 Os PDFs ficam num espaço **privado**: ninguém os abre diretamente. A API entrega-os só quando o documento está publicado, através de ligações temporárias (5 minutos).

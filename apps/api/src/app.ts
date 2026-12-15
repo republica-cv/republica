@@ -15,6 +15,11 @@ import {
 } from 'fastify-type-provider-zod';
 import { createSupabaseAccountProvider, type AccountProvider } from './auth/accounts.ts';
 import { createTurnstileVerifier, noCaptcha, type CaptchaVerifier } from './auth/captcha.ts';
+import {
+  createGoogleAuthClient,
+  createSignupTickets,
+  type GoogleAuthClient,
+} from './auth/google.ts';
 import { createAuthService, type AuthService } from './auth/service.ts';
 import { createSupabaseSessionStore, type AuthSessionStore } from './auth/sessions.ts';
 import { createTokenVerifier } from './auth/token.ts';
@@ -45,6 +50,7 @@ import { indicatorRoutes } from './routes/v1/indicators.ts';
 import { financeRoutes } from './routes/v1/finance.ts';
 import { territoryRoutes } from './routes/v1/territory.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
+import { googleAuthRoutes } from './routes/v1/google-auth.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
 import { createS3FileStore, type FileStore } from './storage/file-store.ts';
@@ -69,6 +75,8 @@ export interface AppDependencies {
   accounts?: AccountProvider | null;
   /** CAPTCHA do registo (por defeito: Turnstile; sem chave, só fora de staging/produção). */
   captcha?: CaptchaVerifier | null;
+  /** Entrar com Google (por defeito: cliente OAuth da configuração; sem ele, indisponível). */
+  google?: GoogleAuthClient | null;
   /** Email (por defeito: SMTP; sem SMTP, log em desenvolvimento e indisponível no resto). */
   email?: EmailSender | null;
   /** Notificações (por defeito: dentro da app + email com o mesmo envio). */
@@ -200,13 +208,14 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(moderationRoutes, { prefix: '/api/v1', db, notifier });
   // Registo (ADR-016). Em staging e produção, sem Turnstile ou SMTP fica indisponível (503).
   const strict = config.appEnv === 'staging' || config.appEnv === 'production';
+  const accounts =
+    deps.accounts !== undefined
+      ? deps.accounts
+      : config.supabaseAdmin && createSupabaseAccountProvider(config.supabaseAdmin);
   await app.register(registerRoutes, {
     prefix: '/api/v1',
     db,
-    accounts:
-      deps.accounts !== undefined
-        ? deps.accounts
-        : config.supabaseAdmin && createSupabaseAccountProvider(config.supabaseAdmin),
+    accounts,
     captcha:
       deps.captcha !== undefined
         ? deps.captcha
@@ -218,6 +227,20 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     email,
     publicWebUrl: config.publicWebUrl,
     throttle: createEmailThrottle(),
+  });
+  // Entrar com Google (ADR-017). O bilhete das contas novas assina-se com uma chave derivada
+  // da chave secreta do Supabase (sem ela, não há contas a criar nem bilhetes).
+  await app.register(googleAuthRoutes, {
+    prefix: '/api/v1',
+    db,
+    google:
+      deps.google !== undefined
+        ? deps.google
+        : config.googleOAuth && createGoogleAuthClient(config.googleOAuth),
+    accounts,
+    tickets: config.supabaseAdmin ? createSignupTickets(config.supabaseAdmin.secretKey) : null,
+    publicWebUrl: config.publicWebUrl,
+    allowLocalhost: !strict,
   });
   await app.register(flagRoutes, { prefix: '/api/v1', db, environment: config.appEnv });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.

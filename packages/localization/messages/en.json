@@ -364,6 +364,20 @@
       "displayNameInvalid": "Enter a name with 2 to 120 characters.",
       "captcha": "We could not confirm you are not a robot. Please try again.",
       "captchaRequired": "Wait for the abuse protection check and try again."
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "or": "or",
+      "signUpTitle": "Create an account with Google",
+      "signUpIntro": "You only need to accept the terms. The account uses the email of your Google account, already confirmed by Google.",
+      "emailNote": "This is your Google account's email. You don't need to confirm it.",
+      "submit": "Create account and sign in",
+      "submitting": "Creating the account…",
+      "errors": {
+        "erro": "Signing in with Google didn't work. Please try again.",
+        "email": "Your Google account's email isn't confirmed. Confirm it with Google or create the account with the form.",
+        "expirou": "The time to create the account ran out. Press “Continue with Google” again."
+      }
     }
   },
   "account": {

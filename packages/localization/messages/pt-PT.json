@@ -364,6 +364,20 @@
       "displayNameInvalid": "Indique um nome com 2 a 120 caracteres.",
       "captcha": "Não foi possível confirmar que não é um robô. Tente de novo.",
       "captchaRequired": "Aguarde pela verificação contra abusos e tente de novo."
+    },
+    "google": {
+      "continue": "Continuar com Google",
+      "or": "ou",
+      "signUpTitle": "Criar conta com Google",
+      "signUpIntro": "Falta só aceitar os termos. A conta fica com o email da sua conta Google, já confirmado pela Google.",
+      "emailNote": "É o email da sua conta Google. Não precisa de o confirmar.",
+      "submit": "Criar conta e entrar",
+      "submitting": "A criar a conta…",
+      "errors": {
+        "erro": "Não foi possível entrar com o Google. Tente de novo.",
+        "email": "O email da sua conta Google não está confirmado. Confirme-o na Google ou crie a conta com o formulário.",
+        "expirou": "O tempo para criar a conta terminou. Carregue de novo em «Continuar com Google»."
+      }
     }
   },
   "account": {
