@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AUTH_CLIENT_NAMESPACES, AuthCard, privateMetadata } from '@/components/auth/auth-card';
+import { GoogleButton } from '@/components/auth/google-button';
 import { RegisterForm } from '@/components/auth/register-form';
 import { ClientMessages } from '@/i18n/client-messages';
 import { Link, redirect } from '@/i18n/navigation';
@@ -36,6 +37,7 @@ export default async function RegisterPage({ params }: PageProps<'/[locale]/cria
         </p>
       }
     >
+      <GoogleButton next="/perfil" />
       <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
         <RegisterForm apiUrl={config.publicApiUrl} siteKey={config.turnstileSiteKey} />
       </ClientMessages>

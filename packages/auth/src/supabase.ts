@@ -139,6 +139,12 @@ export function createSupabaseAuthGateway(client: SupabaseClient): AuthGateway {
         return error ? fail(error) : ok(undefined);
       }),
 
+    signInWithLinkToken: (token) =>
+      guard(async () => {
+        const { error } = await auth.verifyOtp({ token_hash: token, type: 'magiclink' });
+        return error ? fail(error) : ok(undefined);
+      }),
+
     updatePassword: (password) =>
       guard(async () => {
         const { error } = await auth.updateUser({ password });

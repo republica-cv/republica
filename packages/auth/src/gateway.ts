@@ -66,5 +66,10 @@ export interface AuthGateway {
    * para a pessoa escolher a password. O token só serve uma vez.
    */
   confirmEmail(token: string): Promise<AuthResult>;
+  /**
+   * Abre a sessão com o token de uso único que a API devolve ao entrar com Google
+   * (ADR-017). Só no servidor da web (o token nunca vai para o navegador).
+   */
+  signInWithLinkToken?(token: string): Promise<AuthResult>;
   updatePassword(password: string): Promise<AuthResult>;
 }

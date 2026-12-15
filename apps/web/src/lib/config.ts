@@ -19,6 +19,8 @@ export const config = {
   supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY ?? '',
   /** Turnstile (Cloudflare), chave pública do registo. Vazia: sem CAPTCHA (só fora de staging/produção). */
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '',
+  /** Entrar com Google (ADR-017): ID público do cliente OAuth. Vazio: sem o botão. */
+  googleClientId: process.env.GOOGLE_OAUTH_CLIENT_ID ?? '',
   /** Espaço cívico (2.12, civica.republica.cv). Vazio: o site não liga para ele. */
   civicUrl: (process.env.CIVIC_URL ?? '').replace(/\/$/, ''),
   /** Segundos de cache das páginas públicas (ISR). */

@@ -33,6 +33,7 @@ import {
   adminFlagSchema,
   flagsResponseSchema,
   registerResponseSchema,
+  googleAuthResponseSchema,
   endorsementStateSchema,
   notificationPageSchema,
   notificationPreferencesSchema,
@@ -107,6 +108,8 @@ import {
   type Platform,
   type UpdateFlag,
   type Register,
+  type GoogleSignIn,
+  type GoogleSignUp,
   type MarkRead,
   type UpdateNotificationPreferences,
   type CreateComment,
@@ -682,6 +685,11 @@ export function createApiClient(options: ApiClientOptions) {
     auth: {
       register: (body: Register) =>
         request(registerResponseSchema, '/auth/register', { method: 'POST', body }),
+      /** Entrar com Google (ADR-017): só a partir do servidor da web. */
+      google: (body: GoogleSignIn) =>
+        request(googleAuthResponseSchema, '/auth/google', { method: 'POST', body }),
+      googleSignUp: (body: GoogleSignUp) =>
+        request(googleAuthResponseSchema, '/auth/google/complete', { method: 'POST', body }),
     },
 
     /** Feature flags para quem pede (com ou sem sessão), docs/feature-flags.md. */

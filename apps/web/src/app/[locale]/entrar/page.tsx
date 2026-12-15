@@ -4,10 +4,14 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AuthCard, privateMetadata } from '@/components/auth/auth-card';
 import { FormMessage } from '@/components/auth/fields';
 import { SignInForm } from '@/components/auth/forms';
+import { GoogleButton } from '@/components/auth/google-button';
 import { Link, redirect } from '@/i18n/navigation';
 import { safeNext } from '@/lib/auth/paths';
 import { getMe } from '@/lib/auth/server';
 import { searchParam } from '@/lib/seo';
+
+/** Motivos de falha ao entrar com Google (`?google=…`, ADR-017). */
+const GOOGLE_FAILURES = ['erro', 'email', 'expirou'] as const;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/entrar'>) {
   const { locale } = await params;
@@ -23,6 +27,8 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
   // Já com sessão: segue para o destino.
   if (await getMe(locale)) redirect({ href: next, locale });
   const t = await getTranslations('auth.signIn');
+  const tg = await getTranslations('auth.google');
+  const googleFailure = GOOGLE_FAILURES.find((f) => f === searchParam(query, 'google'));
 
   return (
     <AuthCard
@@ -55,6 +61,8 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
         <FormMessage tone="success">{t('passwordChanged')}</FormMessage>
       )}
       {searchParam(query, 'link') && <FormMessage tone="error">{t('linkInvalid')}</FormMessage>}
+      {googleFailure && <FormMessage tone="error">{tg(`errors.${googleFailure}`)}</FormMessage>}
+      <GoogleButton next={next} />
       <ClientMessages namespaces={AUTH_CLIENT_NAMESPACES}>
         <SignInForm next={next} />
       </ClientMessages>
