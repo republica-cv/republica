@@ -91,8 +91,8 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `SUPABASE_SECRET_KEY`                                                                       |  ✓  |     |        |        | do `.env.local` (registo de contas, ADR-016)                                                                                |
 | `TURNSTILE_SECRET_KEY`                                                                      |  ✓  |     |        |        | `TURNSTILE_SECRET_KEY_STAGING` do `.env.local` (sem ela, o registo responde 503)                                            |
 | `TURNSTILE_SITE_KEY`                                                                        |     |  ✓  |        |        | `TURNSTILE_SITE_KEY_STAGING` do `.env.local` (pública)                                                                      |
-| `GOOGLE_OAUTH_CLIENT_ID`                                                                    |  ✓  |  ✓  |        |        | `GOOGLE_OAUTH_CLIENT_ID_STAGING` do `.env.local` (público; sem ele, não há «Continuar com Google», ADR-017)                 |
-| `GOOGLE_OAUTH_CLIENT_SECRET`                                                                |  ✓  |     |        |        | `GOOGLE_OAUTH_CLIENT_SECRET_STAGING` do `.env.local`                                                                        |
+| `GOOGLE_OAUTH_CLIENT_ID`                                                                    |  ✓  |  ✓  |        |        | `GOOGLE_OAUTH_CLIENT_ID` do `.env.local` (público; sem ele, não há «Continuar com Google», ADR-017)                         |
+| `GOOGLE_OAUTH_CLIENT_SECRET`                                                                |  ✓  |     |        |        | `GOOGLE_OAUTH_CLIENT_SECRET` do `.env.local` (o mesmo cliente «REPÚBLICA web» serve o desenvolvimento e a staging)          |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                        |  ✓  |     |        |        | Resend: `smtp.resend.com`, `2587`, `resend`, `RESEND_API_KEY_STAGING` do `.env.local`, `REPÚBLICA <no-reply@republica.cv>`  |
 | `PUBLIC_API_URL`, `API_INTERNAL_URL`                                                        |     |  ✓  |   ✓    |   ✓    | `https://api.staging.republica.cv`                                                                                          |
 | `ADMIN_URL`                                                                                 |     |     |   ✓    |        | `https://admin.staging.republica.cv`                                                                                        |
@@ -103,7 +103,7 @@ A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na A
 
 **Porta do email:** a Railway bloqueia as portas normais de SMTP (25, 465 e 587) nas contas em teste: o envio dava «Connection timeout». Por isso usa-se a porta alternativa **2587** do Resend (STARTTLS, que a API exige em qualquer porta que não seja a 465).
 
-As chaves só da staging ficam no `.env.local` com o sufixo `_STAGING` (`RESEND_API_KEY_STAGING`, `TURNSTILE_SITE_KEY_STAGING`, `TURNSTILE_SECRET_KEY_STAGING`, `GOOGLE_OAUTH_CLIENT_ID_STAGING`, `GOOGLE_OAUTH_CLIENT_SECRET_STAGING`), e daí passam para as variáveis da Railway e da Vercel. Assim, em desenvolvimento, `SMTP_*` e `TURNSTILE_*` continuam vazios: os emails ficam no log da API e o registo não pede CAPTCHA.
+As chaves só da staging ficam no `.env.local` com o sufixo `_STAGING` (`RESEND_API_KEY_STAGING`, `TURNSTILE_SITE_KEY_STAGING`, `TURNSTILE_SECRET_KEY_STAGING`), e daí passam para as variáveis da Railway e da Vercel. Assim, em desenvolvimento, `SMTP_*` e `TURNSTILE_*` continuam vazios: os emails ficam no log da API e o registo não pede CAPTCHA.
 
 ### GitHub
 
