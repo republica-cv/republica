@@ -15,6 +15,7 @@ Uma plataforma política é um alvo provável de ataques, desinformação e tent
 | Autenticação | Supabase Auth (bcrypt), MFA TOTP (obrigatório para papéis administrativos), verificação de email                                                      |
 | Sessões      | JWT de curta duração + refresh token rotativo; revogação por dispositivo; alerta de login num novo dispositivo                                        |
 | Autorização  | RBAC verificado na API em todas as rotas; testes automáticos de permissões                                                                            |
+| Organizações | Papéis por organização: um papel de uma organização só conta nela; a equipa da plataforma não vê membros nem contas das organizações (ADR-019)        |
 | Validação    | Zod em todas as entradas; Prisma com consultas parametrizadas (sem SQL injection)                                                                     |
 | XSS          | React escapa por defeito; conteúdo rico do CMS sanitizado no servidor; sem `dangerouslySetInnerHTML` sem sanitização                                  |
 | CSRF         | Cookies `SameSite=Lax`, `httpOnly` e `Secure` + verificação de `Origin` nas mutações da web                                                           |

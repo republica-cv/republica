@@ -47,6 +47,15 @@ describe('createApiClient', () => {
     );
   });
 
+  it('Organizações: lista por tipo e a página de uma (ADR-019)', async () => {
+    const fetch = fakeFetch(200, { data: [] });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.organizations.list({ kind: 'party' })).toEqual({ data: [] });
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/organizations?kind=party');
+    await api.organizations.list();
+    expect(fetch.mock.calls[1]?.[0]).toBe('http://x/api/v1/organizations');
+  });
+
   it('omite parâmetros indefinidos e codifica o slug', async () => {
     const fetch = fakeFetch(200, { data: [], nextCursor: null });
     const api = createApiClient({ baseUrl: 'http://x', fetch });

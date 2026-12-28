@@ -153,6 +153,10 @@ import {
   communityListSchema,
   communitySchema,
   territorySummarySchema,
+  myOrganizationsSchema,
+  organizationListSchema,
+  organizationSchema,
+  type OrganizationListQuery,
   type ChapterCreate,
   type ChapterListQuery,
   type ChapterUpdate,
@@ -350,6 +354,14 @@ export function createApiClient(options: ApiClientOptions) {
         }),
       get: (slug: string) =>
         request(opportunitySchema, `/volunteering/opportunities/${encodeURIComponent(slug)}`),
+    },
+
+    /** Organizações verificadas (ADR-019): partidos e associações, por ordem alfabética. */
+    organizations: {
+      list: (q: OrganizationListQuery = {}) =>
+        request(organizationListSchema, '/organizations', { query: { kind: q.kind } }),
+      get: (slug: string) =>
+        request(organizationSchema, `/organizations/${encodeURIComponent(slug)}`),
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */
@@ -649,6 +661,8 @@ export function createApiClient(options: ApiClientOptions) {
             },
           ),
       },
+      /** As minhas organizações (filiado ou simpatizante), ADR-019. */
+      organizations: () => request(myOrganizationsSchema, '/me/organizations'),
       /** Ser membro (2.2): pedir, ver o estado, cancelar e o acolhimento. */
       membership: {
         get: () => request(myMembershipSchema, '/me/membership'),

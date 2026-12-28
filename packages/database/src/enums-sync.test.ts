@@ -13,6 +13,9 @@ import {
   GROUP_ROLES,
   MEMBERSHIP_STATUSES,
   NOTIFICATION_CATEGORIES,
+  ORGANIZATION_KINDS,
+  ORGANIZATION_MEMBER_KINDS,
+  ORGANIZATION_STATUSES,
   POLL_AUDIENCES,
   POLL_RESULTS_VISIBILITIES,
   POLL_STATUSES,
@@ -39,6 +42,9 @@ import {
   GroupRole,
   MembershipStatus,
   NotificationCategory,
+  OrganizationKind,
+  OrganizationMemberKind,
+  OrganizationStatus,
   PollAudience,
   PollResultsVisibility,
   PollStatus,
@@ -75,6 +81,9 @@ describe.each([
   ['VolunteerAvailability', VOLUNTEER_AVAILABILITIES, VolunteerAvailability],
   ['VolunteerOpportunityStatus', VOLUNTEER_OPPORTUNITY_STATUSES, VolunteerOpportunityStatus],
   ['VolunteerApplicationStatus', VOLUNTEER_APPLICATION_STATUSES, VolunteerApplicationStatus],
+  ['OrganizationKind', ORGANIZATION_KINDS, OrganizationKind],
+  ['OrganizationStatus', ORGANIZATION_STATUSES, OrganizationStatus],
+  ['OrganizationMemberKind', ORGANIZATION_MEMBER_KINDS, OrganizationMemberKind],
 ] as const)('enum %s', (_name, contract, prismaEnum) => {
   it('coincide entre validation e base de dados', () => {
     expect([...contract].sort()).toEqual(Object.values(prismaEnum).sort());

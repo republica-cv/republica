@@ -307,7 +307,21 @@ Nível 1 de voto ([voting.md](voting.md#apoio)). Os resumos e detalhes públicos
 
 Só propostas públicas; as outras dão `404` (não se revela que existem). Não há lista de quem apoiou nem auditoria (o apoio é só da pessoa).
 
+## Organizações (entrega 3B.1, ADR-019)
+
+A plataforma é neutra: partidos e associações verificados têm bases, e a REPÚBLICA é uma delas (a organização n.º 1). O público só vê as organizações verificadas, por ordem alfabética, e nunca as pessoas, o comprovativo do registo ou quem verificou.
+
+| Rota                       | Função                                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /organizations?kind=` | Organizações verificadas (`party`, `association` ou todas), por ordem alfabética (acesso `public`)                                                     |
+| `GET /organizations/:slug` | Uma organização verificada. Pedido por verificar, recusado ou suspenso: `404`                                                                          |
+| `GET /me/organizations`    | As minhas ligações (filiado ou simpatizante, pendentes e aprovadas). Só a própria pessoa as vê; nenhuma organização sabe de que outras alguém é membro |
+
+**Papéis por organização:** um papel com `scope_organization_id` só autoriza nos recursos dessa organização, e um papel da plataforma só nos da plataforma. Por isso, **a equipa da plataforma não entra nas organizações**. As rotas atuais ainda não indicam a organização e continuam a ser as da REPÚBLICA.
+
 ## Membros (entrega 2.2a)
+
+As rotas abaixo são as **adesões à REPÚBLICA** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.
 
 Ser membro revela uma opinião política (dado sensível): só a própria pessoa e quem aprova veem o pedido, com consentimento explícito (`consents.type = membership`). Tudo fica em `audit_logs`.
 

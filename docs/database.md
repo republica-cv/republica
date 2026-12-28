@@ -94,6 +94,22 @@ Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam 
 
 `regions`, `municipalities`, `parishes`, `local_chapters`, `diaspora_communities`.
 
+### Organizações (ADR-019, entrega 3B.1)
+
+- **`organizations`** guarda partidos e associações com base na plataforma.
+  - Tipo `party` ou `association`; o tipo não muda depois de criado (trigger).
+  - Estado: `requested` → `verified` ou `rejected`, e depois `suspended` ou `archived`.
+  - Cor de destaque (`#RRGGBB`), contactos genéricos e plano (`free`).
+  - Comprovativo do registo no armazenamento privado.
+  - A REPÚBLICA é a organização n.º 1, com o id fixo `00000000-0000-4000-9000-000000000001` (`REPUBLICA_ORGANIZATION_ID`), criada pela migração.
+- **`organization_members`** substitui `memberships`, que fica só para consulta até as apps mudarem.
+  - Filiado (`member`) ou simpatizante (`supporter`). O estado é o mesmo das adesões.
+  - Território: um concelho ou um país da diáspora (obrigatório nos filiados).
+  - `org_kind` é copiado da organização por trigger. Com ele, um índice único parcial garante **uma só filiação partidária ativa por pessoa** (art. 14.º da Lei n.º 102/V/99). Simpatizante de quantas organizações quiser; filiado em quantas associações quiser.
+- **`user_roles.scope_organization_id`:** um papel com organização só conta nos recursos dela, e um sem organização é da plataforma.
+- **`organization_id`** nos módulos das organizações: propostas, notícias, documentos, núcleos, comunidades da diáspora, sondagens, consultas, eventos, voluntariado e entradas financeiras.
+  - Por omissão é a REPÚBLICA, enquanto as rotas não indicarem a organização. Cada módulo passa a indicá-la na sua entrega (3B.6 a 3B.9).
+
 ### Transparência e dados
 
 `donations`, `expenses`, `suppliers`, `contracts`, `financial_reports`, `datasets`, `indicators`, `indicator_values` (cada valor com fonte, data e metodologia obrigatórias).

@@ -16,6 +16,7 @@ import {
   type AdminMembership,
   type Membership,
   type MembershipStatus,
+  REPUBLICA_ORGANIZATION_ID,
   type OnboardingStep,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -46,7 +47,13 @@ const select = {
   municipality: { select: { id: true, slug: true, name: true, regionId: true } },
   user: { select: { profile: { select: { displayName: true } } } },
 } as const;
-type Row = Prisma.MembershipGetPayload<{ select: typeof select }>;
+type Row = Prisma.OrganizationMemberGetPayload<{ select: typeof select }>;
+
+/** As adesões destas rotas são as da REPÚBLICA, a organização n.º 1 (ADR-019). */
+const ORG = REPUBLICA_ORGANIZATION_ID;
+const key = (userId: string) => ({
+  organizationId_userId: { organizationId: ORG, userId },
+});
 
 const territoryOf = (row: Row) => ({
   municipality: row.municipality
@@ -81,7 +88,7 @@ const toAdmin = (row: Row): AdminMembership => ({
 });
 
 /** Âmbito de quem gere membros: tudo, ou só as ilhas/concelhos dos papéis com âmbito. */
-export function manageScope(p: Principal): Prisma.MembershipWhereInput | null {
+export function manageScope(p: Principal): Prisma.OrganizationMemberWhereInput | null {
   const regionIds: string[] = [];
   const municipalityIds: string[] = [];
   for (const grant of p.roles) {
@@ -129,7 +136,7 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
     },
     async (request, reply) => {
       const { userId } = requirePrincipal(request);
-      const row = await db.membership.findUnique({ where: { userId }, select });
+      const row = await db.organizationMember.findUnique({ where: key(userId), select });
       reply.header('cache-control', 'private, no-store');
       return { membership: row ? toMembership(row) : null };
     },
@@ -163,8 +170,8 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
       };
 
       const row = await db.$transaction(async (tx) => {
-        const current = await tx.membership.findUnique({
-          where: { userId },
+        const current = await tx.organizationMember.findUnique({
+          where: key(userId),
           select: { status: true },
         });
         if (current && ACTIVE.includes(current.status)) throw new ApiHttpError('CONFLICT');
@@ -177,9 +184,9 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
           decisionNote: null,
           onboarding: {},
         };
-        const saved = await tx.membership.upsert({
-          where: { userId },
-          create: { userId, ...fresh },
+        const saved = await tx.organizationMember.upsert({
+          where: key(userId),
+          create: { organizationId: ORG, userId, kind: 'member', ...fresh },
           update: fresh,
           select,
         });
@@ -216,14 +223,14 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
     async (request, reply) => {
       const { userId } = requirePrincipal(request);
       await db.$transaction(async (tx) => {
-        const current = await tx.membership.findUnique({
-          where: { userId },
+        const current = await tx.organizationMember.findUnique({
+          where: key(userId),
           select: { status: true },
         });
         // Idempotente: sem pedido ativo, não há nada a cancelar.
         if (!current || !ACTIVE.includes(current.status)) return;
         const now = new Date();
-        await tx.membership.update({ where: { userId }, data: { status: 'cancelled' } });
+        await tx.organizationMember.update({ where: key(userId), data: { status: 'cancelled' } });
         await tx.userRole.updateMany({
           where: { userId, roleKey: 'MEMBER', revokedAt: null },
           data: { revokedAt: now },
@@ -261,12 +268,12 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
     },
     async (request) => {
       const { userId } = requirePrincipal(request);
-      const current = await db.membership.findUnique({ where: { userId }, select });
+      const current = await db.organizationMember.findUnique({ where: key(userId), select });
       if (!current || current.status !== 'approved') throw new ApiHttpError('NOT_FOUND');
       const done = (current.onboarding ?? {}) as Record<string, string>;
       if (done[request.body.step]) return toMembership(current);
-      const row = await db.membership.update({
-        where: { userId },
+      const row = await db.organizationMember.update({
+        where: key(userId),
         data: { onboarding: { ...done, [request.body.step]: new Date().toISOString() } },
         select,
       });
@@ -294,13 +301,13 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
       reply.header('cache-control', 'private, no-store');
       if (!scope) return { data: [], nextCursor: null };
 
-      let after: Prisma.MembershipWhereInput = {};
+      let after: Prisma.OrganizationMemberWhereInput = {};
       if (cursor) {
         const { publishedAt: at, id } = decodeCursor(cursor);
         after = { OR: [{ requestedAt: { lt: at } }, { requestedAt: at, userId: { lt: id } }] };
       }
-      const rows = await db.membership.findMany({
-        where: { AND: [{ status }, scope, after] },
+      const rows = await db.organizationMember.findMany({
+        where: { AND: [{ organizationId: ORG, kind: 'member', status }, scope, after] },
         select,
         orderBy: [{ requestedAt: 'desc' }, { userId: 'desc' }],
         take: limit + 1,
@@ -335,7 +342,7 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
       const { decision, note } = request.body;
 
       const row = await db.$transaction(async (tx) => {
-        const current = await tx.membership.findUnique({ where: { userId }, select });
+        const current = await tx.organizationMember.findUnique({ where: key(userId), select });
         // Fora do âmbito: 404 (ser membro é um dado sensível; não se revela que existe).
         if (!current || !authorize(p, 'member:manage', scopeOf(current)).allowed) {
           throw new ApiHttpError('NOT_FOUND');
@@ -345,8 +352,8 @@ export const membershipRoutes: FastifyPluginAsyncZod<{ db: Database; notifier: N
         if (current.status !== 'pending') throw new ApiHttpError('CONFLICT');
 
         const approve = decision === 'approve';
-        const saved = await tx.membership.update({
-          where: { userId },
+        const saved = await tx.organizationMember.update({
+          where: key(userId),
           data: {
             status: approve ? 'approved' : 'rejected',
             decidedAt: new Date(),

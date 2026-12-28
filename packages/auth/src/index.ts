@@ -10,6 +10,8 @@ export {
   authorize,
   effectivePermissions,
   needsMfa,
+  organizationPermissions,
+  organizationRoles,
   type AssuranceLevel,
   type AuthorizationResult,
   type Principal,

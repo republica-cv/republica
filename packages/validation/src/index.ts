@@ -23,3 +23,4 @@ export * from './indicators';
 export * from './indicator-import';
 export * from './finance';
 export * from './territory';
+export * from './organizations';
