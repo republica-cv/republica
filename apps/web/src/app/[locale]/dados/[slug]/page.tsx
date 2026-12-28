@@ -1,8 +1,8 @@
-import { ApiClientError, indicatorCsvUrl } from '@republica/api-client';
+import { ApiClientError, indicatorCsvUrl, indicatorReportUrl } from '@republica/api-client';
 import { formatDate } from '@republica/localization/format';
 import { buttonVariants, Card, ErrorState, LineChart } from '@republica/ui';
 import { slugSchema, type Indicator } from '@republica/validation';
-import { Download, ExternalLink, FlaskConical } from 'lucide-react';
+import { Download, ExternalLink, FileText, FlaskConical } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -178,7 +178,7 @@ export default async function IndicatorPage({ params }: PageProps<'/[locale]/dad
               </table>
             </div>
           </details>
-          <div>
+          <div className="flex flex-wrap gap-3">
             <a
               href={indicatorCsvUrl(config.publicApiUrl, i.slug)}
               download
@@ -186,6 +186,15 @@ export default async function IndicatorPage({ params }: PageProps<'/[locale]/dad
             >
               <Download aria-hidden />
               {t('csv')}
+            </a>
+            <a
+              href={indicatorReportUrl(config.publicApiUrl, i.slug, locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+            >
+              <FileText aria-hidden />
+              {t('pdf')}
             </a>
           </div>
         </Section>

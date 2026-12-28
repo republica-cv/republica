@@ -1,4 +1,4 @@
-import { ApiClientError, indicatorCsvUrl } from '@republica/api-client';
+import { ApiClientError, indicatorCsvUrl, indicatorReportUrl } from '@republica/api-client';
 import {
   formatDate,
   formatIndicatorValue,
@@ -15,7 +15,14 @@ import {
 } from '@republica/validation';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Download, ExternalLink } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Download,
+  ExternalLink,
+  FileText,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { LoadError } from '@/components/content';
@@ -224,15 +231,26 @@ function IndicatorView({ i }: { i: Indicator }) {
               ))}
             </tbody>
           </table>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="gap-2 self-start"
-            onClick={() => void openExternal(indicatorCsvUrl(config.apiUrl, i.slug))}
-          >
-            <Download aria-hidden className="size-4" />
-            {t('csv')}
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="gap-2"
+              onClick={() => void openExternal(indicatorCsvUrl(config.apiUrl, i.slug))}
+            >
+              <Download aria-hidden className="size-4" />
+              {t('csv')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="gap-2"
+              onClick={() => void openExternal(indicatorReportUrl(config.apiUrl, i.slug, f.locale))}
+            >
+              <FileText aria-hidden className="size-4" />
+              {t('pdf')}
+            </Button>
+          </div>
         </section>
       )}
 

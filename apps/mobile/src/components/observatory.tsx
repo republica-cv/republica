@@ -1,4 +1,4 @@
-import { indicatorCsvUrl } from '@republica/api-client';
+import { indicatorCsvUrl, indicatorReportUrl } from '@republica/api-client';
 import {
   formatDate,
   formatIndicatorValue,
@@ -300,6 +300,11 @@ export function IndicatorDetail({
           label={t('csv')}
           variant="secondary"
           onPress={() => void Linking.openURL(indicatorCsvUrl(config.apiUrl, i.slug))}
+        />
+        <Button
+          label={t('pdf')}
+          variant="secondary"
+          onPress={() => void Linking.openURL(indicatorReportUrl(config.apiUrl, i.slug, locale))}
         />
         <ShareButton target={{ kind: 'indicator', slug: i.slug }} title={i.title} />
       </View>

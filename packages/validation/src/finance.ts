@@ -128,6 +128,10 @@ export type FinanceSummary = z.infer<typeof financeSummarySchema>;
 export const financeSummaryQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });
+/** Relatório do ano em PDF (ADR-018). Um idioma sem tradução nossa cai no português. */
+export const financeReportQuerySchema = financeSummaryQuerySchema.extend({
+  locale: z.string().max(16).optional(),
+});
 
 // ───────────────────────── Gestão (finance:manage) ─────────────────────────
 

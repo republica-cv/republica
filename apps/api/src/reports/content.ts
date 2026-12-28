@@ -1,0 +1,271 @@
+import { DEFAULT_LOCALE, getMessages, isUiLocale, type UiLocale } from '@republica/localization';
+import {
+  formatAmount,
+  formatDate,
+  formatIndicatorValue,
+  formatNumber,
+  formatPeriod,
+  indicatorChange,
+} from '@republica/localization/format';
+import {
+  FINANCE_CURRENCY,
+  FINANCE_KINDS,
+  type FinanceSummary,
+  type Indicator,
+} from '@republica/validation';
+import { createTranslator } from 'use-intl/core';
+import { messageLocale } from '../lib/messages.ts';
+import type { Block, Report } from './render.ts';
+
+/**
+ * Conteúdo dos relatórios em PDF (ADR-018): o que a página pública mostra, escrito no
+ * idioma de quem lê, com os textos de @republica/localization. Separado do desenho para
+ * se poder testar sem abrir o PDF.
+ */
+
+/**
+ * Só os idiomas com tradução nossa; um idioma automático (`fr`…) cai no português (um
+ * documento para guardar não leva tradução automática). Sem `locale`, segue o navegador.
+ */
+export function reportLocale(requested: string | undefined, acceptLanguage?: string): UiLocale {
+  if (requested) return isUiLocale(requested) ? requested : DEFAULT_LOCALE;
+  return messageLocale(acceptLanguage);
+}
+
+function translator(locale: UiLocale) {
+  return createTranslator({
+    locale,
+    messages: getMessages(locale),
+    timeZone: 'Atlantic/Cape_Verde',
+  });
+}
+
+/** Endereço da página no site, com o prefixo do idioma (`/en/…`; o português não tem). */
+const pageUrl = (webUrl: string, locale: UiLocale, path: string) =>
+  `${webUrl}${locale === DEFAULT_LOCALE ? '' : `/${locale}`}${path}`;
+
+interface Context {
+  locale: UiLocale;
+  webUrl: string;
+  now: Date;
+}
+
+function closing(t: ReturnType<typeof translator>, ctx: Context, url: string): Block {
+  const date = formatDate(ctx.now.toISOString(), ctx.locale) ?? '';
+  return { type: 'paragraph', text: t('reports.generated', { date, url }), muted: true, link: url };
+}
+
+// ───────────────────────── Transparência ─────────────────────────
+
+export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean }): Report {
+  const t = translator(ctx.locale);
+  const { locale } = ctx;
+  const amount = (v: string) => formatAmount(v, locale, FINANCE_CURRENCY);
+  const twoDecimals = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const monthName = (m: string) =>
+    new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(s.year, Number(m) - 1, 1)),
+    );
+  const year = s.year;
+
+  const blocks: Block[] = [
+    { type: 'paragraph', text: t('transparency.intro') },
+    { type: 'paragraph', text: t('transparency.privacy'), muted: true },
+  ];
+  if (ctx.demo) blocks.push({ type: 'notice', text: t('transparency.demo') });
+
+  blocks.push(
+    { type: 'heading', text: t('transparency.totals', { year }) },
+    {
+      type: 'table',
+      columns: [
+        { header: t('reports.finance.kind'), width: 0.6 },
+        { header: t('reports.finance.total'), width: 0.4, align: 'right' },
+      ],
+      rows: FINANCE_KINDS.map((k) => [t(`transparency.kinds.${k}`), amount(s.totals[k])]),
+    },
+  );
+
+  for (const kind of ['revenue', 'expense'] as const) {
+    const label = t(`transparency.kinds.${kind}`);
+    const rows = s.byCategory.filter((c) => c.kind === kind);
+    blocks.push({ type: 'heading', text: t('transparency.byCategory', { kind: label }) });
+    if (rows.length === 0) {
+      blocks.push({ type: 'paragraph', text: t('transparency.noEntries'), muted: true });
+      continue;
+    }
+    blocks.push({
+      type: 'table',
+      columns: [
+        { header: t('reports.finance.category'), width: 0.45 },
+        { header: t('reports.finance.total'), width: 0.55, align: 'right' },
+      ],
+      rows: rows.map((c) => [t(`transparency.categories.${c.category}`), amount(c.total)]),
+      bars: rows.map((c) => Number(c.total)),
+    });
+  }
+
+  // Doações por tipo de doador: nunca nomes (também não chegam ao resumo).
+  blocks.push(
+    { type: 'heading', text: t('transparency.donations') },
+    {
+      type: 'table',
+      columns: [
+        { header: t('reports.finance.donor'), width: 0.45 },
+        { header: t('transparency.kinds.donation'), width: 0.2, align: 'right' },
+        { header: t('reports.finance.total'), width: 0.35, align: 'right' },
+      ],
+      rows: (['person', 'organization'] as const).map((who) => [
+        t(
+          who === 'person'
+            ? 'transparency.counterparty.donorPerson'
+            : 'transparency.counterparty.donorOrganization',
+        ),
+        formatNumber(s.donations[who].count, locale),
+        amount(s.donations[who].total),
+      ]),
+    },
+  );
+
+  blocks.push({ type: 'heading', text: t('transparency.suppliers') });
+  if (s.suppliers.length === 0) {
+    blocks.push({ type: 'paragraph', text: t('transparency.noEntries'), muted: true });
+  } else {
+    blocks.push({
+      type: 'table',
+      columns: [
+        { header: t('reports.finance.organization'), width: 0.45 },
+        { header: t('reports.finance.count'), width: 0.15, align: 'right' },
+        { header: t('reports.finance.total'), width: 0.4, align: 'right' },
+      ],
+      rows: s.suppliers.map((o) => [o.name, formatNumber(o.count, locale), amount(o.total)]),
+      bars: s.suppliers.map((o) => Number(o.total)),
+    });
+  }
+
+  const monthlyKinds = ['revenue', 'expense', 'donation'] as const;
+  blocks.push(
+    { type: 'heading', text: t('transparency.monthly') },
+    {
+      type: 'table',
+      columns: [
+        { header: t('transparency.month'), width: 0.28 },
+        ...monthlyKinds.map((k) => ({
+          header: `${t(`transparency.kinds.${k}`)} (${FINANCE_CURRENCY})`,
+          width: 0.24,
+          align: 'right' as const,
+        })),
+      ],
+      rows: s.months.map((m) => [
+        monthName(m.month),
+        ...monthlyKinds.map((k) => twoDecimals.format(Number(m[k]))),
+      ]),
+    },
+  );
+
+  const entries = pageUrl(ctx.webUrl, locale, `/transparencia/entradas?ano=${year}`);
+  blocks.push(
+    {
+      type: 'paragraph',
+      text: t('reports.finance.entries', { year, url: entries }),
+      muted: true,
+      link: entries,
+    },
+    closing(t, ctx, pageUrl(ctx.webUrl, locale, `/transparencia?ano=${year}`)),
+  );
+
+  return {
+    locale,
+    title: t('reports.finance.title', { year }),
+    kicker: `${t('reports.brand')} · ${t('transparency.title')}`,
+    blocks,
+    page: (page, pages) => t('reports.page', { page, pages }),
+  };
+}
+
+// ───────────────────────── Observatório ─────────────────────────
+
+export function indicatorReport(i: Indicator, ctx: Context): Report {
+  const t = translator(ctx.locale);
+  const { locale } = ctx;
+  const quarter = (style: 'long' | 'short') => (q: number, year: number) =>
+    t(`observatory.quarter.${style}`, { quarter: q, year });
+  const period = (p: string, style: 'long' | 'short' = 'long') =>
+    formatPeriod(p, i.frequency, locale, { style, quarter: quarter(style) });
+  const value = (v: number) => formatIndicatorValue(v, i.decimals, i.unit, locale);
+
+  const blocks: Block[] = i.description ? [{ type: 'paragraph', text: i.description }] : [];
+  if (i.isDemo) blocks.push({ type: 'notice', text: t('observatory.demo') });
+
+  if (i.latest) {
+    const change = indicatorChange(i, locale, {
+      pp: t('observatory.pp'),
+      quarter: quarter('long'),
+    });
+    blocks.push({
+      type: 'figure',
+      label: t('observatory.latest', { period: period(i.latest.period) }),
+      value: value(i.latest.value),
+      ...(change && { detail: t('observatory.change', change) }),
+    });
+  }
+
+  const first = i.values[0];
+  const last = i.values.at(-1);
+  if (first && last) {
+    blocks.push({
+      type: 'lineChart',
+      alt: t('reports.indicator.chartAlt', {
+        title: i.title,
+        count: i.values.length,
+        from: period(first.period),
+        to: period(last.period),
+      }),
+      points: i.values.map((v) => ({ label: period(v.period, 'short'), value: v.value })),
+      decimals: i.decimals,
+      format: (v, digits) => {
+        const n = new Intl.NumberFormat(locale, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }).format(v);
+        return i.unit === '%' ? `${n}%` : n;
+      },
+    });
+  }
+
+  blocks.push(
+    { type: 'heading', text: t('observatory.source') },
+    { type: 'paragraph', text: i.source.name },
+    { type: 'paragraph', text: i.source.url, muted: true, link: i.source.url },
+    { type: 'heading', text: t('observatory.methodology') },
+    { type: 'paragraph', text: i.methodology },
+    { type: 'heading', text: t('reports.indicator.values') },
+    {
+      type: 'table',
+      columns: [
+        { header: t('observatory.table.period'), width: 0.3 },
+        { header: t('observatory.table.value'), width: 0.3, align: 'right' },
+        { header: t('observatory.table.note'), width: 0.4 },
+      ],
+      // Do mais recente para o mais antigo, como no site.
+      rows: [...i.values].reverse().map((v) => [period(v.period), value(v.value), v.note ?? '']),
+    },
+    {
+      type: 'paragraph',
+      text: t('observatory.updated', { date: formatDate(i.updatedAt, locale) ?? '' }),
+      muted: true,
+    },
+    closing(t, ctx, pageUrl(ctx.webUrl, locale, `/dados/${encodeURIComponent(i.slug)}`)),
+  );
+
+  return {
+    locale,
+    title: i.title,
+    kicker: `${t('reports.brand')} · ${t('observatory.title')} · ${t(`observatory.themes.${i.theme}`)}`,
+    blocks,
+    page: (page, pages) => t('reports.page', { page, pages }),
+  };
+}

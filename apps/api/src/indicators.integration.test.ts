@@ -156,6 +156,13 @@ describe.skipIf(!databaseUrl)('Observatório (integração)', () => {
       isDemo: true,
     });
 
+    // Relatório em PDF (ADR-018); um idioma automático cai no português.
+    const pdf = await call(null, 'GET', `/indicators/${slug}/report.pdf?locale=fr`);
+    expect(pdf.status).toBe(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(String(pdf.body)).toContain('/Lang (pt-PT)');
+    expect((await call(null, 'GET', '/indicators/nao-existe/report.pdf')).status).toBe(404);
+
     // CSV: a fonte em cada linha; texto com vírgulas e aspas bem escapado.
     const csv = await call(null, 'GET', `/indicators/${slug}/values.csv`);
     expect(csv.headers['content-type']).toContain('text/csv');

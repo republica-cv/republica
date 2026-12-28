@@ -1,9 +1,12 @@
+import { financeReportUrl } from '@republica/api-client';
 import { formatAmount, formatDate } from '@republica/localization/format';
 import { FINANCE_KINDS, type FinanceEntry, type FinanceSummary } from '@republica/validation';
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
+import { config } from '@/lib/config';
 import { radius, space, useTheme } from '@/theme';
+import { Button } from './button';
 import { OfflineNote } from './offline-note';
 import { Body, Heading } from './text';
 
@@ -177,6 +180,12 @@ export function TransparencySummary({
           ))}
         </View>
       )}
+
+      <Button
+        label={t('pdf', { year: s.year })}
+        variant="secondary"
+        onPress={() => void Linking.openURL(financeReportUrl(config.apiUrl, s.year, locale))}
+      />
     </View>
   );
 }
