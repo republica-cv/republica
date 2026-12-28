@@ -51,6 +51,7 @@ import { financeRoutes } from './routes/v1/finance.ts';
 import { territoryRoutes } from './routes/v1/territory.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { organizationRoutes } from './routes/v1/organizations.ts';
+import { consoleRoutes } from './routes/v1/console.ts';
 import { googleAuthRoutes } from './routes/v1/google-auth.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -245,6 +246,8 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     publicWebUrl: config.publicWebUrl,
     allowLocalhost: !strict,
   });
+  // Painel das organizações (ADR-019, 3B.3a): perfil e equipa de cada organização.
+  await app.register(consoleRoutes, { prefix: '/api/v1', db, accounts });
   await app.register(flagRoutes, { prefix: '/api/v1', db, environment: config.appEnv });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';

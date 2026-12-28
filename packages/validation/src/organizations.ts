@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { slugSchema } from './common';
 import { membershipStatusSchema } from './membership';
+import { organizationTeamRoleSchema } from './roles';
 
 /**
  * Organizações (ADR-019): partidos e associações com bases na plataforma. A REPÚBLICA é a
@@ -66,3 +67,70 @@ export const myOrganizationSchema = z.object({
 });
 export const myOrganizationsSchema = z.object({ data: z.array(myOrganizationSchema) });
 export type MyOrganizations = z.infer<typeof myOrganizationsSchema>;
+
+// ───────────────────────── Painel das organizações (3B.3) ─────────────────────────
+
+/** Uma organização vista pela sua equipa: estado, plano, os meus papéis e permissões. */
+export const consoleOrganizationSchema = organizationSchema.extend({
+  status: organizationStatusSchema,
+  plan: z.enum(['free']),
+  verifiedAt: z.string().nullable(),
+  /** Os meus papéis nesta organização. */
+  roles: z.array(z.string()),
+  /** As minhas permissões efetivas nesta organização (para o painel mostrar o que posso fazer). */
+  permissions: z.array(z.string()),
+});
+export type ConsoleOrganization = z.infer<typeof consoleOrganizationSchema>;
+export const consoleOrganizationListSchema = z.object({
+  data: z.array(consoleOrganizationSchema),
+});
+
+const optionalText = (max: number) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z.string().trim().max(max).nullable(),
+  );
+
+/**
+ * O que a equipa muda no perfil. O nome e o tipo identificam a organização verificada e só a
+ * equipa da plataforma os muda (3B.4).
+ */
+export const organizationProfileUpdateSchema = z.object({
+  acronym: optionalText(20).optional(),
+  description: optionalText(2000).optional(),
+  accentColor: z.preprocess((v) => (v === '' ? null : v), accentColorSchema.nullable()).optional(),
+  contactEmail: z
+    .preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+      z.email().max(200).nullable(),
+    )
+    .optional(),
+  website: z
+    .preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+      z
+        .url({ protocol: /^https?$/ })
+        .max(300)
+        .nullable(),
+    )
+    .optional(),
+});
+export type OrganizationProfileUpdate = z.infer<typeof organizationProfileUpdateSchema>;
+
+export const teamMemberSchema = z.object({
+  grantId: z.uuid(),
+  userId: z.uuid(),
+  displayName: z.string().nullable(),
+  role: z.string(),
+  grantedAt: z.string(),
+});
+export type TeamMember = z.infer<typeof teamMemberSchema>;
+export const teamListSchema = z.object({ data: z.array(teamMemberSchema) });
+
+export const teamAddSchema = z.object({
+  /** A pessoa já tem de ter conta na plataforma (e ter entrado pelo menos uma vez). */
+  email: z.email().max(200),
+  role: organizationTeamRoleSchema,
+});
+export type TeamAdd = z.infer<typeof teamAddSchema>;
+export const teamGrantParamsSchema = z.object({ slug: slugSchema, grantId: z.uuid() });

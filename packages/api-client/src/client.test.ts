@@ -56,6 +56,22 @@ describe('createApiClient', () => {
     expect(fetch.mock.calls[1]?.[0]).toBe('http://x/api/v1/organizations');
   });
 
+  it('Painel das organizações: perfil e equipa pela organização (ADR-019)', async () => {
+    const fetch = fakeFetch(200, { data: [] });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.console.team.list('demo-partido')).toEqual({ data: [] });
+    expect(fetch.mock.calls[0]?.[0]).toBe(
+      'http://x/api/v1/console/organizations/demo-partido/team',
+    );
+    await api.console.organizations().catch(() => undefined);
+    expect(fetch.mock.calls[1]?.[0]).toBe('http://x/api/v1/console/organizations');
+    await api.console.updateProfile('demo-partido', { acronym: 'DP' }).catch(() => undefined);
+    const [url, init] = fetch.mock.calls[2] ?? [];
+    expect(url).toBe('http://x/api/v1/console/organizations/demo-partido');
+    expect(init?.method).toBe('PATCH');
+    expect(JSON.parse(String(init?.body))).toEqual({ acronym: 'DP' });
+  });
+
   it('omite parâmetros indefinidos e codifica o slug', async () => {
     const fetch = fakeFetch(200, { data: [], nextCursor: null });
     const api = createApiClient({ baseUrl: 'http://x', fetch });

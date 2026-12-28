@@ -156,7 +156,13 @@ import {
   myOrganizationsSchema,
   organizationListSchema,
   organizationSchema,
+  consoleOrganizationListSchema,
+  consoleOrganizationSchema,
+  teamListSchema,
+  teamMemberSchema,
   type OrganizationListQuery,
+  type OrganizationProfileUpdate,
+  type TeamAdd,
   type ChapterCreate,
   type ChapterListQuery,
   type ChapterUpdate,
@@ -362,6 +368,36 @@ export function createApiClient(options: ApiClientOptions) {
         request(organizationListSchema, '/organizations', { query: { kind: q.kind } }),
       get: (slug: string) =>
         request(organizationSchema, `/organizations/${encodeURIComponent(slug)}`),
+    },
+
+    /**
+     * Painel das organizações (ADR-019, 3B.3): só as organizações onde a pessoa tem papel.
+     * A API decide tudo pelo papel na organização (os da plataforma não contam).
+     */
+    console: {
+      organizations: () => request(consoleOrganizationListSchema, '/console/organizations'),
+      organization: (slug: string) =>
+        request(consoleOrganizationSchema, `/console/organizations/${encodeURIComponent(slug)}`),
+      updateProfile: (slug: string, body: OrganizationProfileUpdate) =>
+        request(consoleOrganizationSchema, `/console/organizations/${encodeURIComponent(slug)}`, {
+          method: 'PATCH',
+          body,
+        }),
+      team: {
+        list: (slug: string) =>
+          request(teamListSchema, `/console/organizations/${encodeURIComponent(slug)}/team`),
+        add: (slug: string, body: TeamAdd) =>
+          request(teamMemberSchema, `/console/organizations/${encodeURIComponent(slug)}/team`, {
+            method: 'POST',
+            body,
+          }),
+        remove: (slug: string, grantId: string) =>
+          request(
+            z.null(),
+            `/console/organizations/${encodeURIComponent(slug)}/team/${encodeURIComponent(grantId)}`,
+            { method: 'DELETE' },
+          ),
+      },
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */

@@ -39,6 +39,7 @@ export const PERMISSIONS = {
   'member:manage': 'Gerir adesões de membros',
   'volunteer:manage': 'Gerir voluntários e oportunidades',
   'territory:manage': 'Gerir núcleos locais e território',
+  'organization:manage': 'Gerir o perfil e a equipa de uma organização (ADR-019)',
 
   // Administração
   'user:read': 'Ver utilizadores (dados mínimos)',
@@ -131,6 +132,9 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ELECTION_COMMISSION: [...SELF, ...PARTICIPATION, 'election:manage'],
   ELECTION_TRUSTEE: [...SELF, ...PARTICIPATION, 'election:trustee'],
   IDENTITY_REVIEWER: [...SELF, ...PARTICIPATION, 'identity:review'],
+  // Direção de uma organização: perfil, equipa e adesões. Só conta com âmbito de
+  // organização (um papel sem organização é da plataforma, ADR-019).
+  ORG_ADMIN: [...SELF, ...PARTICIPATION, 'organization:manage', 'member:manage'],
 };
 
 /** Papéis cujas permissões são limitadas a uma ilha ou concelho (user_roles.scope_*). */

@@ -319,6 +319,21 @@ A plataforma é neutra: partidos e associações verificados têm bases, e a REP
 
 **Papéis por organização:** um papel com `scope_organization_id` só autoriza nos recursos dessa organização, e um papel da plataforma só nos da plataforma. Por isso, **a equipa da plataforma não entra nas organizações**. As rotas atuais ainda não indicam a organização e continuam a ser as da REPÚBLICA.
 
+### Painel das organizações (entrega 3B.3a)
+
+Para a equipa de cada organização (`apps/console`, na 3B.3b). Tudo se decide com o papel **na organização**: quem não tem papel nela recebe `404` (não se revela que existe), incluindo a equipa da plataforma. O papel `ORG_ADMIN` (direção) dá `organization:manage` e pede o segundo fator: com sessão `aal1`, a organização responde `MFA_REQUIRED`. Uma organização suspensa ou arquivada fica só de leitura (`409`, `details: [{ path: 'organization', issue: <estado> }]`).
+
+| Rota                                                | Função                                                                                                                                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /console/organizations`                        | As organizações onde tenho papel, com o estado, os meus papéis e permissões nelas                                                                                            |
+| `GET /console/organizations/:slug`                  | Uma delas                                                                                                                                                                    |
+| `PATCH /console/organizations/:slug`                | Mudar sigla, descrição, cor (`#RRGGBB`), email de contacto e site; campo vazio limpa o valor; o nome e o tipo ficam como foram verificados (`organization:manage`, auditado) |
+| `GET /console/organizations/:slug/team`             | A equipa: papéis ativos na organização, com o nome de cada pessoa (`organization:manage`)                                                                                    |
+| `POST /console/organizations/:slug/team`            | Dar um papel (`ORG_ADMIN`, `EDITOR` ou `FINANCE`) a quem já tem conta confirmada, pelo email; sem conta: `400` `no_account`; já tem: `409` (30 por hora, auditado)           |
+| `DELETE /console/organizations/:slug/team/:grantId` | Retirar um papel; a última direção nunca sai (`409` `last_admin`) (auditado)                                                                                                 |
+
+A cor da organização usa-se através de `accentTones` (`@republica/design-system`): tons para texto e faixas que passam WCAG AA nos dois temas, seja qual for a cor escolhida.
+
 ## Membros (entrega 2.2a)
 
 As rotas abaixo são as **adesões à REPÚBLICA** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.

@@ -44,6 +44,7 @@ const ROLE_DESCRIPTIONS: Record<Role, string> = {
   ELECTION_COMMISSION: 'Comissão eleitoral (votação vinculativa)',
   ELECTION_TRUSTEE: 'Guardião de chave eleitoral',
   IDENTITY_REVIEWER: 'Revisão de verificações de identidade',
+  ORG_ADMIN: 'Direção de uma organização: perfil, equipa e adesões (ADR-019)',
 };
 
 // ─────────────── Referência: ilhas e concelhos de Cabo Verde ───────────────
@@ -1211,6 +1212,55 @@ async function seedDemoTerritory() {
   }
 }
 
+/**
+ * Organizações DEMO (ADR-019, 3B.3): um partido e uma associação fictícios, verificados,
+ * com o Bruno (DEMO) na direção dos dois, para testar o painel das organizações (pede o
+ * segundo fator). Os papéis anteriores já saíram com os dos utilizadores DEMO (seedDemo).
+ */
+async function seedDemoOrganizations() {
+  const organizations = [
+    {
+      slug: 'demo-partido-exemplo',
+      kind: 'party' as const,
+      name: '[DEMO] Partido Exemplo',
+      acronym: 'DEMO-PE',
+      accentColor: '#7A3E9D',
+      description: `[DEMO] Partido fictício para testar o painel das organizações. ${DEMO_NOTE}`,
+      contactEmail: 'partido.demo@example.org',
+    },
+    {
+      slug: 'demo-associacao-exemplo',
+      kind: 'association' as const,
+      name: '[DEMO] Associação Exemplo',
+      acronym: 'DEMO-AE',
+      accentColor: '#0E7C86',
+      description: `[DEMO] Associação fictícia para testar o painel das organizações. ${DEMO_NOTE}`,
+      contactEmail: 'associacao.demo@example.org',
+    },
+  ];
+  for (const { slug, kind, ...data } of organizations) {
+    const verified = {
+      status: 'verified' as const,
+      verifiedAt: new Date(),
+      verifiedById: demoId(1),
+    };
+    const org = await db.organization.upsert({
+      where: { slug },
+      create: { slug, kind, ...data, ...verified, isDemo: true },
+      update: { ...data, ...verified, isDemo: true },
+      select: { id: true },
+    });
+    await db.userRole.create({
+      data: {
+        userId: demoId(2),
+        roleKey: 'ORG_ADMIN',
+        scopeOrganizationId: org.id,
+        grantedById: demoId(1),
+      },
+    });
+  }
+}
+
 async function main() {
   await seedReference();
   await seedDemo();
@@ -1222,6 +1272,7 @@ async function main() {
   await seedDemoObservatory();
   await seedDemoFinance();
   await seedDemoTerritory();
+  await seedDemoOrganizations();
   const counts = {
     papéis: await db.role.count(),
     ilhas: await db.region.count(),
@@ -1241,6 +1292,7 @@ async function main() {
     entradasFinanceirasDemo: await db.financeEntry.count({ where: { isDemo: true } }),
     nucleosDemo: await db.localChapter.count({ where: { isDemo: true } }),
     comunidadesDemo: await db.diasporaCommunity.count({ where: { isDemo: true } }),
+    organizaçõesDemo: await db.organization.count({ where: { isDemo: true } }),
     featureFlags: await db.featureFlag.count(),
   };
   console.warn('Seed concluído:', counts);
