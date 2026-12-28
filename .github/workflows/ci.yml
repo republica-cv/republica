@@ -128,6 +128,17 @@ jobs:
           CI: 'true'
           CIVIC_URL: http://localhost:3102
 
+      - name: Build de produção do painel das organizações (console)
+        run: pnpm --filter @republica/console build
+        env:
+          CONSOLE_URL: http://localhost:3103
+
+      - name: Testes E2E do painel das organizações (porta, isolamento, perfil, equipa, axe)
+        run: pnpm --filter @republica/console test:e2e
+        env:
+          CI: 'true'
+          CONSOLE_URL: http://localhost:3103
+
       - name: Lighthouse (acessibilidade e boas práticas bloqueiam; desempenho avisa)
         run: |
           pnpm --filter @republica/web exec next start --port 3100 &
@@ -143,6 +154,7 @@ jobs:
             apps/web/playwright-report
             apps/admin/playwright-report
             apps/civic/playwright-report
+            apps/console/playwright-report
             .lighthouseci
           retention-days: 7
           if-no-files-found: ignore

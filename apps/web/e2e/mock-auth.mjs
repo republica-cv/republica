@@ -10,7 +10,9 @@
  * - admin@e2e.test: papel ADMIN com segundo fator já ativo (gere as feature flags);
  * - tesouraria@e2e.test: papel FINANCE com segundo fator já ativo (Transparência, 3.2c);
  * - coordenacao@e2e.test: papel REGIONAL_ADMIN da ilha de Santiago, com segundo fator já
- *   ativo (Território, 3.3c).
+ *   ativo (Território, 3.3c);
+ * - direcao@e2e.test: sem papéis na plataforma; direção de um partido DEMO e edição numa
+ *   associação DEMO (painel das organizações, 3B.3b), com segundo fator já ativo.
  *
  * Registo (ADR-016): POST /api/v1/auth/register cria uma conta por confirmar e põe o
  * "email" numa caixa de saída simulada (GET /__e2e/outbox?to=…); a ligação confirma-se
@@ -47,6 +49,14 @@ const users = new Map(
       name: '[DEMO] Coordenação de Santiago E2E',
       role: 'REGIONAL_ADMIN',
       scopeRegion: 'santiago',
+      mfaRequired: true,
+      hasFactor: true,
+    },
+    // Os papéis nas organizações pedem o segundo fator (mfa.required), como na API.
+    {
+      email: 'direcao@e2e.test',
+      name: '[DEMO] Direção E2E',
+      role: 'USER',
       mfaRequired: true,
       hasFactor: true,
     },
@@ -99,6 +109,12 @@ export function handleRegister(method, pathname, body) {
     sent.push({ kind: 'confirm', token });
   }
   return { status: 202, body: { status: 'check_email' } };
+}
+
+/** Conta com este email (painel das organizações: dar um papel), ou null. */
+export function accountByEmail(email) {
+  const user = users.get(String(email).trim().toLowerCase());
+  return user ? { id: user.id, name: user.name } : null;
 }
 
 /** Último email "enviado" para um endereço (só nos testes). */
@@ -312,6 +328,7 @@ const EDITORIAL = [
 export function permissionsOf(user, session) {
   const self = ['self:read', 'self:sessions', 'self:update'];
   if (user.role === 'MEMBER') return [...self, 'proposal:create', 'group:create'];
+  if (user.role === 'USER') return self;
   if (session.aal !== 'aal2') return self;
   if (user.role === 'FINANCE') return [...self, 'finance:manage'];
   if (user.role === 'REGIONAL_ADMIN') {

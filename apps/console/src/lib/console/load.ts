@@ -1,0 +1,41 @@
+import 'server-only';
+import { ApiClientError } from '@republica/api-client';
+import type { ConsoleOrganization } from '@republica/validation';
+import { notFound, redirect } from 'next/navigation';
+import { cache } from 'react';
+import { signInPath, verifyPath } from '../auth/paths';
+import { authedApi } from '../auth/server';
+
+/**
+ * Uma organização onde a pessoa tem papel (a API decide). Sem papel ou inexistente: 404
+ * (não se revela que existe); papel à espera do segundo fator: verificar o código.
+ * Outro erro (API em baixo): null, e a página mostra o estado de erro.
+ */
+export const loadOrganization = cache(async (slug: string): Promise<ConsoleOrganization | null> => {
+  try {
+    return await (await authedApi()).console.organization(slug);
+  } catch (e) {
+    if (e instanceof ApiClientError) {
+      if (e.code === 'NOT_FOUND' || e.code === 'VALIDATION_ERROR') notFound();
+      if (e.code === 'MFA_REQUIRED') redirect(verifyPath(`/${slug}`));
+      if (e.code === 'UNAUTHORIZED') redirect(signInPath(`/${slug}`));
+    }
+    return null;
+  }
+});
+
+/** As organizações onde a pessoa tem papel, ou null se a API não respondeu. */
+export const loadOrganizations = cache(async (): Promise<ConsoleOrganization[] | null> => {
+  try {
+    return (await (await authedApi()).console.organizations()).data;
+  } catch {
+    return null;
+  }
+});
+
+/** Perfil e equipa: só a direção (`organization:manage`). A API volta a verificar. */
+export const canManage = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('organization:manage');
+
+/** Só as organizações verificadas aceitam mudanças (suspensas e arquivadas: só leitura). */
+export const isWritable = (org: Pick<ConsoleOrganization, 'status'>) => org.status === 'verified';

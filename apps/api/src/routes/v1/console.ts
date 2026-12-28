@@ -248,8 +248,14 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
     {
       config: {
         access: 'authenticated',
-        // Procurar contas por email: limite próprio (a lista de quem tem conta não se adivinha).
-        rateLimit: { max: 30, timeWindow: '1 hour' },
+        // Procurar contas por email: limite próprio (a lista de quem tem conta não se adivinha),
+        // por pessoa: o painel chama a API a partir do servidor, e o IP seria o dele.
+        rateLimit: {
+          max: 30,
+          timeWindow: '1 hour',
+          hook: 'preHandler',
+          keyGenerator: (request) => request.principal?.userId ?? request.ip,
+        },
       },
       schema: {
         tags: ['organizações'],

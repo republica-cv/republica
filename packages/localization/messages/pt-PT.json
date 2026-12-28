@@ -1395,6 +1395,137 @@
       }
     }
   },
+  "console": {
+    "meta": {
+      "title": "Gestão das organizações",
+      "template": "{title} · Gestão das organizações"
+    },
+    "signIn": {
+      "intro": "Painel das organizações na plataforma REPÚBLICA: o perfil e a equipa de cada partido ou associação."
+    },
+    "user": {
+      "signedInAs": "Sessão de {name}",
+      "signOut": "Terminar sessão",
+      "noName": "Sem nome"
+    },
+    "nav": {
+      "label": "Navegação da organização",
+      "overview": "Início",
+      "profile": "Perfil",
+      "team": "Equipa",
+      "switch": "Mudar de organização",
+      "viewSite": "Ver a plataforma"
+    },
+    "kind": {
+      "party": "Partido",
+      "association": "Associação"
+    },
+    "status": {
+      "requested": "Pedido por verificar",
+      "verified": "Verificada",
+      "rejected": "Recusada",
+      "suspended": "Suspensa",
+      "archived": "Arquivada"
+    },
+    "plan": {
+      "free": "Gratuito"
+    },
+    "readOnly": "Esta organização não está ativa ({status}). Pode consultar, mas não fazer mudanças. Para saber mais, fale com a equipa da plataforma.",
+    "select": {
+      "title": "As suas organizações",
+      "intro": "Escolha a organização que quer gerir.",
+      "empty": "Ainda não tem um papel em nenhuma organização. A direção de uma organização pode dar-lhe acesso pelo email da sua conta.",
+      "roles": "Os seus papéis: {roles}",
+      "error": "Não foi possível carregar as suas organizações. Tente de novo dentro de momentos."
+    },
+    "overview": {
+      "kind": "Tipo",
+      "status": "Estado",
+      "plan": "Plano",
+      "verifiedAt": "Verificada a",
+      "roles": "Os seus papéis",
+      "next": "O que pode fazer aqui",
+      "profileLink": "Rever o perfil público (sigla, descrição, cor e contactos)",
+      "teamLink": "Gerir a equipa (quem tem acesso a este painel)"
+    },
+    "profile": {
+      "title": "Perfil",
+      "intro": "O que aparece na página pública da organização. O nome e o tipo são os que foram verificados: para os mudar, fale com a equipa da plataforma.",
+      "name": "Nome",
+      "sections": {
+        "identity": "Identificação",
+        "color": "Cor",
+        "contacts": "Contactos"
+      },
+      "fields": {
+        "acronym": "Sigla",
+        "description": "Descrição",
+        "accentColor": "Cor da organização",
+        "accentColorHint": "No formato #RRGGBB (por exemplo, #7A3E9D). Os tons do texto ajustam-se para ficarem legíveis nos temas claro e escuro.",
+        "picker": "Escolher a cor",
+        "contactEmail": "Email de contacto",
+        "website": "Site",
+        "websiteHint": "Começa por https://"
+      },
+      "preview": {
+        "title": "Pré-visualização",
+        "hint": "A cor usa-se em títulos, ligações e faixas, nunca no texto principal nem nos botões.",
+        "light": "Tema claro",
+        "dark": "Tema escuro",
+        "link": "Uma ligação da organização",
+        "band": "Faixa com o nome",
+        "none": "Sem cor: a organização usa as cores da plataforma."
+      },
+      "save": "Guardar o perfil",
+      "saving": "A guardar…",
+      "saved": "Perfil guardado."
+    },
+    "team": {
+      "title": "Equipa",
+      "intro": "Quem gere a organização neste painel. Todos os papéis pedem o segundo fator na entrada.",
+      "name": "Nome",
+      "role": "Papel",
+      "since": "Desde",
+      "you": "(você)",
+      "remove": "Retirar",
+      "removeLabel": "Retirar o papel {role} a {name}",
+      "removing": "A retirar…",
+      "lastAdmin": "Única pessoa na direção",
+      "roles": {
+        "ORG_ADMIN": "Direção: perfil, equipa e adesões",
+        "EDITOR": "Edição: notícias, documentos e eventos",
+        "FINANCE": "Tesouraria: contas da organização"
+      },
+      "add": {
+        "title": "Dar um papel",
+        "hint": "A pessoa já tem de ter uma conta confirmada na plataforma. Não é enviado nenhum convite: na próxima entrada, a organização aparece-lhe aqui.",
+        "email": "Email da conta",
+        "role": "Papel",
+        "submit": "Dar o papel",
+        "pending": "A dar o papel…",
+        "done": "Papel atribuído."
+      }
+    },
+    "errors": {
+      "form": "Reveja os campos assinalados.",
+      "invalid": "Valor inválido.",
+      "required": "Campo obrigatório.",
+      "tooLong": "Texto demasiado longo.",
+      "invalidEmail": "Indique um email válido.",
+      "invalidUrl": "Indique um endereço completo, a começar por https://.",
+      "invalidColor": "Indique uma cor no formato #RRGGBB.",
+      "noChanges": "Não há alterações para guardar.",
+      "no_account": "Não há nenhuma conta confirmada com este email.",
+      "exists": "Esta pessoa já tem este papel.",
+      "last_admin": "A organização precisa de pelo menos uma pessoa na direção.",
+      "readOnly": "Esta organização não está ativa: não aceita mudanças.",
+      "rateLimited": "Demasiadas tentativas. Tente de novo mais tarde.",
+      "notFound": "Já não existe. Atualize a página.",
+      "mfa": "A sessão precisa do segundo fator. Entre de novo.",
+      "unavailable": "Não foi possível guardar. Tente de novo dentro de momentos.",
+      "load": "Não foi possível carregar esta organização. Tente de novo dentro de momentos."
+    }
+  },
   "pwa": {
     "offlinePage": {
       "title": "Está sem ligação",
