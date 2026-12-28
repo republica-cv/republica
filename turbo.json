@@ -12,6 +12,7 @@
         "API_INTERNAL_URL",
         "ADMIN_URL",
         "CIVIC_URL",
+        "CONSOLE_URL",
         "SUPABASE_URL",
         "SUPABASE_PUBLISHABLE_KEY",
         "TURNSTILE_SITE_KEY",

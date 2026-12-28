@@ -1,0 +1,159 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Painel das organizações (3B.3b) contra a API simulada (apps/web/e2e/mock-console.mjs).
+ * Contas do Supabase Auth simulado: password comum, código TOTP válido "123456".
+ * direcao@e2e.test dirige o [DEMO] Partido E2E e só edita na [DEMO] Associação E2E (suspensa).
+ */
+const PASSWORD = 'e2e-password-123';
+const PARTY = '/demo-partido-e2e';
+const ASSOCIATION = '/demo-associacao-e2e';
+
+async function signIn(page: Page, email: string) {
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}
+
+async function verify(page: Page) {
+  await page.getByLabel('Código de 6 dígitos').fill('123456');
+  await page.getByRole('button', { name: 'Verificar' }).click();
+}
+
+async function signInAsDirection(page: Page, path = '/') {
+  await page.goto(path);
+  await signIn(page, 'direcao@e2e.test');
+  await verify(page);
+}
+
+async function expectNoA11yViolations(page: Page) {
+  // Depois de uma navegação do lado do cliente, o Next põe o título a seguir ao conteúdo.
+  await expect(page).toHaveTitle(/\S/);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+}
+
+test.describe('porta do painel das organizações', () => {
+  test('sem sessão: login com segundo fator e regresso à organização; privado e noindex', async ({
+    page,
+  }) => {
+    const res = await page.goto(PARTY);
+    await expect(page).toHaveURL(/\/entrar\?next=%2Fdemo-partido-e2e$/);
+    expect(res?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrar');
+    await expectNoA11yViolations(page);
+
+    await signIn(page, 'direcao@e2e.test');
+    await expect(page).toHaveURL(/\/entrar\/verificar\?next=%2Fdemo-partido-e2e$/);
+    await verify(page);
+    await expect(page).toHaveURL(/\/demo-partido-e2e$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Partido E2E');
+  });
+
+  test('a equipa da plataforma não vê organizações; quem não tem papel também não', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await signIn(page, 'admin@e2e.test');
+    await verify(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('As suas organizações');
+    await expect(page.getByText('Ainda não tem um papel em nenhuma organização.')).toBeVisible();
+    // A organização dos outros: nem se sabe que existe.
+    await page.goto(PARTY);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
+  });
+});
+
+test.describe('uma organização', () => {
+  test('seletor das organizações e início do partido, com a cor dele', async ({ page }) => {
+    await signInAsDirection(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('As suas organizações');
+    await expectNoA11yViolations(page);
+    await expect(page.getByRole('link', { name: /\[DEMO\] Associação E2E/ })).toBeVisible();
+    await page.getByRole('link', { name: /\[DEMO\] Partido E2E/ }).click();
+
+    await expect(page).toHaveURL(/\/demo-partido-e2e$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Partido E2E');
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await expect(nav.getByRole('link', { name: 'Perfil' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Equipa' })).toBeVisible();
+    await expect(page.getByText('Direção da organização')).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('associação suspensa onde só edita: só leitura, sem perfil nem equipa', async ({ page }) => {
+    await signInAsDirection(page, ASSOCIATION);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Associação E2E');
+    await expect(page.getByText(/não está ativa \(suspensa\)/)).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await expect(nav.getByRole('link', { name: 'Perfil' })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await page.goto(`${ASSOCIATION}/equipa`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
+  });
+
+  test('perfil: muda a sigla e a cor, com pré-visualização; cor inválida assinalada', async ({
+    page,
+  }) => {
+    await signInAsDirection(page, `${PARTY}/perfil`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Perfil');
+    await expect(page.getByText('Pré-visualização')).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await page.getByLabel('Cor da organização').fill('azul');
+    await expect(
+      page.getByText('Sem cor: a organização usa as cores da plataforma.'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar o perfil' }).click();
+    await expect(page.getByText('Indique uma cor no formato #RRGGBB.')).toBeVisible();
+    // O que foi escrito não se perde.
+    await expect(page.getByLabel('Cor da organização')).toHaveValue('azul');
+
+    await page.getByLabel('Sigla').fill('PE2E');
+    await page.getByLabel('Cor da organização').fill('#ffff00');
+    await expect(page.getByText('Pré-visualização')).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar o perfil' }).click();
+    await expect(page.getByText('Perfil guardado.')).toBeVisible();
+    await expect(page.getByLabel('Sigla')).toHaveValue('PE2E');
+    await expect(page.getByLabel('Cor da organização')).toHaveValue('#FFFF00');
+    // A faixa da organização mostra a sigla nova.
+    await expect(page.locator('aside').getByText('PE2E')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Guardar o perfil' }).click();
+    await expect(page.getByText('Não há alterações para guardar.')).toBeVisible();
+  });
+
+  test('equipa: dar e retirar um papel; a única pessoa na direção não sai', async ({
+    page,
+  }, testInfo) => {
+    await signInAsDirection(page, `${PARTY}/equipa`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Equipa');
+    await expect(page.getByText('Única pessoa na direção')).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await page.getByLabel('Email da conta').fill('ninguem@e2e.test');
+    await page.getByRole('button', { name: 'Dar o papel' }).click();
+    await expect(page.getByText('Não há nenhuma conta confirmada com este email.')).toBeVisible();
+
+    // Cada projeto (computador, telemóvel) usa uma conta diferente; a cópia é por sessão.
+    const [email, name] =
+      testInfo.project.name === 'mobile'
+        ? ['tesouraria@e2e.test', '[DEMO] Tesouraria E2E']
+        : ['membro@e2e.test', '[DEMO] Membro E2E'];
+    await page.getByLabel('Email da conta').fill(email);
+    await page.getByRole('button', { name: 'Dar o papel' }).click();
+    await expect(page.getByText('Papel atribuído.')).toBeVisible();
+    await expect(page.getByText(name)).toBeVisible();
+
+    await page.getByLabel('Email da conta').fill(email);
+    await page.getByRole('button', { name: 'Dar o papel' }).click();
+    await expect(page.getByText('Esta pessoa já tem este papel.')).toBeVisible();
+
+    await page.getByRole('button', { name: `Retirar o papel Editor a ${name}` }).click();
+    await expect(page.getByText(name)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+  });
+});

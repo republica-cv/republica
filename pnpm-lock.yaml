@@ -308,6 +308,82 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
+  apps/console:
+    dependencies:
+      '@fontsource-variable/inter':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/sora':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/cormorant-garamond':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@republica/api-client':
+        specifier: workspace:^
+        version: link:../../packages/api-client
+      '@republica/auth':
+        specifier: workspace:^
+        version: link:../../packages/auth
+      '@republica/design-system':
+        specifier: workspace:^
+        version: link:../../packages/design-system
+      '@republica/localization':
+        specifier: workspace:^
+        version: link:../../packages/localization
+      '@republica/management':
+        specifier: workspace:^
+        version: link:../../packages/management
+      '@republica/ui':
+        specifier: workspace:^
+        version: link:../../packages/ui
+      '@republica/validation':
+        specifier: workspace:^
+        version: link:../../packages/validation
+      lucide-react:
+        specifier: ^1.96.0
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      next:
+        specifier: ^16.5.3
+        version: 16.5.3(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-intl:
+        specifier: ^4.17.5
+        version: 4.17.5(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@playwright/test@1.66.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
+      zod:
+        specifier: ^4.6.6
+        version: 4.6.7
+    devDependencies:
+      '@axe-core/playwright':
+        specifier: ^4.14.1
+        version: 4.14.1(playwright-core@1.66.1)
+      '@playwright/test':
+        specifier: ^1.66.1
+        version: 1.66.1
+      '@republica/config':
+        specifier: workspace:^
+        version: link:../../packages/config
+      '@tailwindcss/postcss':
+        specifier: ^4.3.5
+        version: 4.3.5
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
+
   apps/desktop:
     dependencies:
       '@fontsource-variable/inter':

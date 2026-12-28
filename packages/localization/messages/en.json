@@ -1395,6 +1395,137 @@
       }
     }
   },
+  "console": {
+    "meta": {
+      "title": "Organisation management",
+      "template": "{title} · Organisation management"
+    },
+    "signIn": {
+      "intro": "Organisations' panel on the REPÚBLICA platform: the profile and team of each party or association."
+    },
+    "user": {
+      "signedInAs": "Signed in as {name}",
+      "signOut": "Sign out",
+      "noName": "No name"
+    },
+    "nav": {
+      "label": "Organisation navigation",
+      "overview": "Home",
+      "profile": "Profile",
+      "team": "Team",
+      "switch": "Switch organisation",
+      "viewSite": "View the platform"
+    },
+    "kind": {
+      "party": "Party",
+      "association": "Association"
+    },
+    "status": {
+      "requested": "Awaiting verification",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "suspended": "Suspended",
+      "archived": "Archived"
+    },
+    "plan": {
+      "free": "Free"
+    },
+    "readOnly": "This organisation is not active ({status}). You can view it but not make changes. To find out more, contact the platform team.",
+    "select": {
+      "title": "Your organisations",
+      "intro": "Choose the organisation you want to manage.",
+      "empty": "You don't have a role in any organisation yet. An organisation's management can give you access using your account email.",
+      "roles": "Your roles: {roles}",
+      "error": "Your organisations could not be loaded. Please try again in a moment."
+    },
+    "overview": {
+      "kind": "Type",
+      "status": "Status",
+      "plan": "Plan",
+      "verifiedAt": "Verified on",
+      "roles": "Your roles",
+      "next": "What you can do here",
+      "profileLink": "Review the public profile (acronym, description, colour and contacts)",
+      "teamLink": "Manage the team (who has access to this panel)"
+    },
+    "profile": {
+      "title": "Profile",
+      "intro": "What appears on the organisation's public page. The name and type are the verified ones: to change them, contact the platform team.",
+      "name": "Name",
+      "sections": {
+        "identity": "Identification",
+        "color": "Colour",
+        "contacts": "Contacts"
+      },
+      "fields": {
+        "acronym": "Acronym",
+        "description": "Description",
+        "accentColor": "Organisation colour",
+        "accentColorHint": "In #RRGGBB format (for example, #7A3E9D). Text tones adjust so they stay readable in the light and dark themes.",
+        "picker": "Pick the colour",
+        "contactEmail": "Contact email",
+        "website": "Website",
+        "websiteHint": "Starts with https://"
+      },
+      "preview": {
+        "title": "Preview",
+        "hint": "The colour is used in headings, links and bands, never in body text or action buttons.",
+        "light": "Light theme",
+        "dark": "Dark theme",
+        "link": "An organisation link",
+        "band": "Band with the name",
+        "none": "No colour: the organisation uses the platform colours."
+      },
+      "save": "Save the profile",
+      "saving": "Saving…",
+      "saved": "Profile saved."
+    },
+    "team": {
+      "title": "Team",
+      "intro": "Who manages the organisation in this panel. Every role requires the second factor when signing in.",
+      "name": "Name",
+      "role": "Role",
+      "since": "Since",
+      "you": "(you)",
+      "remove": "Remove",
+      "removeLabel": "Remove the {role} role from {name}",
+      "removing": "Removing…",
+      "lastAdmin": "Only person in management",
+      "roles": {
+        "ORG_ADMIN": "Management: profile, team and memberships",
+        "EDITOR": "Editing: news, documents and events",
+        "FINANCE": "Treasury: the organisation's accounts"
+      },
+      "add": {
+        "title": "Give a role",
+        "hint": "The person must already have a confirmed account on the platform. No invitation is sent: next time they sign in, the organisation appears here.",
+        "email": "Account email",
+        "role": "Role",
+        "submit": "Give the role",
+        "pending": "Giving the role…",
+        "done": "Role given."
+      }
+    },
+    "errors": {
+      "form": "Please review the highlighted fields.",
+      "invalid": "Invalid value.",
+      "required": "Required field.",
+      "tooLong": "Text too long.",
+      "invalidEmail": "Enter a valid email.",
+      "invalidUrl": "Enter a full address starting with https://.",
+      "invalidColor": "Enter a colour in #RRGGBB format.",
+      "noChanges": "There are no changes to save.",
+      "no_account": "There is no confirmed account with this email.",
+      "exists": "This person already has this role.",
+      "last_admin": "The organisation needs at least one person in management.",
+      "readOnly": "This organisation is not active: it does not accept changes.",
+      "rateLimited": "Too many attempts. Please try again later.",
+      "notFound": "It no longer exists. Refresh the page.",
+      "mfa": "The session needs the second factor. Please sign in again.",
+      "unavailable": "Could not save. Please try again in a moment.",
+      "load": "This organisation could not be loaded. Please try again in a moment."
+    }
+  },
   "pwa": {
     "offlinePage": {
       "title": "You are offline",
