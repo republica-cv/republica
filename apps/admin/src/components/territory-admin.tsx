@@ -20,10 +20,17 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { canSee, isNational } from '@/lib/access';
 import { config } from '@/lib/config';
-import { territoryCommandAction, type UnitKind } from '@/lib/territory/actions';
+import {
+  createChapterAction,
+  createCommunityAction,
+  territoryCommandAction,
+  updateChapterAction,
+  updateCommunityAction,
+  type UnitKind,
+} from '@/lib/territory/actions';
 import { countryName, diasporaCountries, loadScopedTerritory } from '@/lib/territory/load';
-import { TerritoryForm } from './territory-form';
-import { TerritoryStatusBadge } from './territory-status';
+import { TerritoryForm } from '@republica/management/components/territory-form';
+import { TerritoryStatusBadge } from '@republica/management/components/territory-status';
 
 export const PATHS: Record<UnitKind, string> = {
   chapter: '/territorio',
@@ -222,9 +229,19 @@ export async function NewUnitPage({ kind, me }: { kind: UnitKind; me: Me | null 
       {!access(me, kind) || !me ? (
         <ErrorState message={te('errors.forbidden')} />
       ) : kind === 'chapter' ? (
-        <TerritoryForm kind="chapter" unit={null} territory={await loadScopedTerritory(me)} />
+        <TerritoryForm
+          kind="chapter"
+          unit={null}
+          territory={await loadScopedTerritory(me)}
+          action={createChapterAction}
+        />
       ) : (
-        <TerritoryForm kind="community" unit={null} countries={diasporaCountries()} />
+        <TerritoryForm
+          kind="community"
+          unit={null}
+          countries={diasporaCountries()}
+          action={createCommunityAction}
+        />
       )}
     </div>
   );
@@ -316,10 +333,20 @@ export async function UnitPage({
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
           {kind === 'chapter' && 'municipality' in unit ? (
-            <TerritoryForm kind="chapter" unit={unit} territory={await loadScopedTerritory(me)} />
+            <TerritoryForm
+              kind="chapter"
+              unit={unit}
+              territory={await loadScopedTerritory(me)}
+              action={updateChapterAction}
+            />
           ) : (
             'country' in unit && (
-              <TerritoryForm kind="community" unit={unit} countries={diasporaCountries()} />
+              <TerritoryForm
+                kind="community"
+                unit={unit}
+                countries={diasporaCountries()}
+                action={updateCommunityAction}
+              />
             )
           )}
         </div>

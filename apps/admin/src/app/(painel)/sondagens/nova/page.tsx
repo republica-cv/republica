@@ -3,9 +3,10 @@ import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { PollForm } from '@/components/poll-form';
+import { PollForm } from '@republica/management/components/poll-form';
 import { canSee } from '@/lib/access';
 import { getMe } from '@/lib/auth/server';
+import { createPollAction } from '@/lib/polls/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.polls');
@@ -27,7 +28,11 @@ export default async function NewPollPage() {
         {te('back')}
       </Link>
       <h1 className="font-editorial text-h2 text-fg">{t('new')}</h1>
-      {allowed ? <PollForm poll={null} /> : <ErrorState message={te('errors.forbidden')} />}
+      {allowed ? (
+        <PollForm poll={null} action={createPollAction} />
+      ) : (
+        <ErrorState message={te('errors.forbidden')} />
+      )}
     </div>
   );
 }

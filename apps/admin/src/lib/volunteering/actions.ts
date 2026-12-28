@@ -4,7 +4,13 @@ import { ApiClientError } from '@republica/api-client';
 import { idSchema, opportunityCreateSchema } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
 
 /**
  * Oportunidades de voluntariado no painel (entrega 2.10b). Validação local com os mesmos

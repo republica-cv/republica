@@ -44,7 +44,7 @@ republica/
 ├── apps/
 │   ├── api/          Fastify: REST /api/v1, OpenAPI, workers      (ADR-003)
 │   ├── web/          Next.js App Router: site público, PWA, SEO
-│   ├── admin/        Next.js: painel interno e CMS
+│   ├── admin/        Next.js: painel da plataforma e CMS (só a equipa da plataforma, ADR-019)
 │   ├── mobile/       Expo + Expo Router                          (ADR-006)
 │   ├── desktop/      Tauri 2 + Vite + React                       (ADR-005)
 │   ├── civic/        consultas, assembleias e cabine de voto (fases 2 e 2B)  (ADR-012)
@@ -52,6 +52,7 @@ republica/
 ├── packages/
 │   ├── design-system/  tokens JSON → CSS vars, preset Tailwind, tema RN (ADR-008)
 │   ├── ui/             componentes React DOM (web, admin, desktop)
+│   ├── management/     ecrãs de gestão partilhados pelos painéis da plataforma e das organizações (ADR-019)
 │   ├── mobile-ui/      componentes React Native
 │   ├── desktop-ui/     sidebar, command palette, atalhos
 │   ├── types/          tipos de domínio partilhados

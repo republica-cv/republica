@@ -6,12 +6,13 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { PollForm } from '@/components/poll-form';
-import { PollPhaseBadge } from '@/components/poll-phase';
+import { PollForm } from '@republica/management/components/poll-form';
+import { PollPhaseBadge } from '@republica/management/components/poll-phase';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404 } from '@/lib/cms/load';
 import { pollCommandAction } from '@/lib/polls/actions';
+import { updatePollAction } from '@/lib/polls/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.polls');
@@ -192,7 +193,11 @@ export default async function PollPage({ params, searchParams }: PageProps<'/son
 
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
-          {poll.phase === 'draft' ? <PollForm poll={poll} /> : <Summary poll={poll} />}
+          {poll.phase === 'draft' ? (
+            <PollForm poll={poll} action={updatePollAction} />
+          ) : (
+            <Summary poll={poll} />
+          )}
         </div>
         <div className="order-1 flex flex-col gap-6 desktop:order-2">
           {poll.phase === 'draft' && (

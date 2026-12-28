@@ -3,10 +3,11 @@ import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { FinanceForm } from '@/components/finance-form';
+import { FinanceForm } from '@republica/management/components/finance-form';
 import { canSee } from '@/lib/access';
 import { getMe } from '@/lib/auth/server';
 import { loadPublishedDocuments } from '@/lib/finance/documents';
+import { createFinanceAction } from '@/lib/finance/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.finance');
@@ -30,7 +31,11 @@ export default async function NewFinancePage() {
       </Link>
       <h1 className="font-editorial text-h2 text-fg">{t('new')}</h1>
       {allowed ? (
-        <FinanceForm entry={null} documents={await loadPublishedDocuments()} />
+        <FinanceForm
+          entry={null}
+          documents={await loadPublishedDocuments()}
+          action={createFinanceAction}
+        />
       ) : (
         <ErrorState message={te('errors.forbidden')} />
       )}

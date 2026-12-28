@@ -4,14 +4,13 @@ import { FormMessage, SubmitButton, TextField } from '@republica/ui';
 import { PASSWORD_MAX, PASSWORD_MIN } from '@republica/validation/constants';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import {
-  confirmMfaEnrollAction,
-  signInAction,
-  startMfaEnrollAction,
-  verifyTotpAction,
-  type EnrollState,
-  type FormState,
-} from '@/lib/auth/actions';
+import type {
+  AuthAction,
+  ConfirmEnrollAction,
+  EnrollState,
+  FormState,
+  StartEnrollAction,
+} from '../auth-state';
 
 /** Traduz uma chave de `auth.errors.*` (mesmas mensagens do site). */
 function useAuthError() {
@@ -22,10 +21,10 @@ function useAuthError() {
 
 const initial: FormState = {};
 
-export function SignInForm({ next }: { next: string }) {
+export function SignInForm({ next, action: signIn }: { next: string; action: AuthAction }) {
   const t = useTranslations('auth');
   const error = useAuthError();
-  const [state, action] = useActionState(signInAction, initial);
+  const [state, action] = useActionState(signIn, initial);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
@@ -52,10 +51,10 @@ export function SignInForm({ next }: { next: string }) {
   );
 }
 
-export function VerifyForm({ next }: { next: string }) {
+export function VerifyForm({ next, action: verify }: { next: string; action: AuthAction }) {
   const t = useTranslations('auth');
   const error = useAuthError();
-  const [state, action] = useActionState(verifyTotpAction, initial);
+  const [state, action] = useActionState(verify, initial);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
@@ -76,12 +75,18 @@ export function VerifyForm({ next }: { next: string }) {
 }
 
 /** Ativação do TOTP: código QR e confirmação com o primeiro código. */
-export function MfaEnroll() {
+export function MfaEnroll({
+  startAction,
+  confirmAction,
+}: {
+  startAction: StartEnrollAction;
+  confirmAction: ConfirmEnrollAction;
+}) {
   const t = useTranslations('mfaSetup');
   const tAuth = useTranslations('auth');
   const error = useAuthError();
-  const [started, start] = useActionState(startMfaEnrollAction, {} as EnrollState);
-  const [confirmed, confirm] = useActionState(confirmMfaEnrollAction, {} as EnrollState);
+  const [started, start] = useActionState(startAction, {} as EnrollState);
+  const [confirmed, confirm] = useActionState(confirmAction, {} as EnrollState);
   const enrollment = started.enrollment;
 
   if (!enrollment) {

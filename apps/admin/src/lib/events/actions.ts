@@ -9,8 +9,14 @@ import {
 } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
-import { eventFieldErrors, eventFromForm, eventToFields } from './form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
+import { eventFieldErrors, eventFromForm, eventToFields } from '@republica/management/events';
 
 /**
  * Eventos no painel (entrega 2.9b). Validação local com os mesmos esquemas Zod da API

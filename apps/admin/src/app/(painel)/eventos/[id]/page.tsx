@@ -6,13 +6,14 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { EventForm } from '@/components/event-form';
-import { EventStatusBadge } from '@/components/event-status';
+import { EventForm } from '@republica/management/components/event-form';
+import { EventStatusBadge } from '@republica/management/components/event-status';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404, loadTerritory } from '@/lib/cms/load';
 import { config } from '@/lib/config';
 import { eventCommandAction } from '@/lib/events/actions';
+import { updateEventAction } from '@/lib/events/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.events');
@@ -155,7 +156,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/ev
               </p>
             </Panel>
           ) : (
-            <EventForm event={event} territory={await loadTerritory()} />
+            <EventForm event={event} territory={await loadTerritory()} action={updateEventAction} />
           )}
         </div>
         <div className="order-1 flex flex-col gap-6 desktop:order-2">

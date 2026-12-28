@@ -20,6 +20,12 @@ export interface EditorState {
   created?: string | undefined;
 }
 
+/**
+ * Server Action de um formulário de gestão. Cada painel passa a sua: o da plataforma liga
+ * às rotas da plataforma, o das organizações às rotas da organização (ADR-019).
+ */
+export type EditorAction = (state: EditorState, form: FormData) => Promise<EditorState>;
+
 export const INDICATOR_ROWS = 5;
 export const SOURCE_ROWS = 5;
 

@@ -16,10 +16,9 @@ import {
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import type { EditorState } from '@/lib/cms/form';
-import { createEventAction, updateEventAction } from '@/lib/events/actions';
-import { EVENT_TIME_ZONES, eventToFields } from '@/lib/events/form';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { EVENT_TIME_ZONES, eventToFields } from '../events/form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
 /**
  * Criar ou editar um evento (rascunho ou publicado). As horas escrevem-se na hora local do
@@ -29,15 +28,15 @@ import { EditorError, Section, useEditor } from './editor/shared';
 export function EventForm({
   event,
   territory,
+  action,
 }: {
   event: AdminEvent | null;
   territory: Territory;
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
 }) {
   const t = useTranslations('admin.events');
-  const [state, formAction] = useActionState(
-    event ? updateEventAction : createEventAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const saved = eventToFields(event);
   const field = (name: string) => value(name, saved[name]);

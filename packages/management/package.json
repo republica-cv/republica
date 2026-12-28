@@ -1,0 +1,43 @@
+{
+  "name": "@republica/management",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ecrãs de gestão partilhados pelos painéis da plataforma e das organizações (ADR-019).",
+  "exports": {
+    "./form": "./src/form.ts",
+    "./auth": "./src/auth-state.ts",
+    "./events": "./src/events/form.ts",
+    "./polls": "./src/polls/form.ts",
+    "./consultations": "./src/consultations/form.ts",
+    "./components/*": "./src/components/*.tsx"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@republica/api-client": "workspace:^",
+    "@republica/auth": "workspace:^",
+    "@republica/localization": "workspace:^",
+    "@republica/ui": "workspace:^",
+    "@republica/validation": "workspace:^",
+    "lucide-react": "^1.96.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@republica/config": "workspace:^",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "next": "^16.5.3",
+    "next-intl": "^4.17.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "next": "^16.0.0",
+    "next-intl": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

@@ -4,8 +4,14 @@ import { ApiClientError } from '@republica/api-client';
 import { consultationCreateSchema, idSchema } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
-import { consultationFromForm, formFieldErrors } from './form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
+import { consultationFromForm, formFieldErrors } from '@republica/management/consultations';
 
 /**
  * Consultas no painel (entrega 2.7b). Validação local com os mesmos esquemas Zod da API

@@ -3,7 +3,7 @@ import { ShieldX } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { AuthCard } from '@/components/auth-card';
+import { AuthCard } from '@republica/management/components/auth-card';
 import { signOutAction } from '@/lib/auth/actions';
 import { signInPath } from '@/lib/auth/paths';
 import { getMe, hasPanelAccess } from '@/lib/auth/server';

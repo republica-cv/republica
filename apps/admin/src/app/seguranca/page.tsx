@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { MfaEnroll } from '@/components/auth';
-import { AuthCard } from '@/components/auth-card';
+import { MfaEnroll } from '@republica/management/components/auth';
+import { AuthCard } from '@republica/management/components/auth-card';
 import { signInPath, verifyPath } from '@/lib/auth/paths';
 import { getAuth, getMe } from '@/lib/auth/server';
+import { confirmMfaEnrollAction, startMfaEnrollAction } from '@/lib/auth/actions';
 
 const PATH = '/seguranca';
 
@@ -28,7 +29,7 @@ export default async function SecurityPage() {
       {me.mfa.required && (
         <p className="rounded-md bg-caution/10 p-3 text-body-sm text-fg">{t('required')}</p>
       )}
-      <MfaEnroll />
+      <MfaEnroll startAction={startMfaEnrollAction} confirmAction={confirmMfaEnrollAction} />
     </AuthCard>
   );
 }

@@ -5,13 +5,14 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { OpportunityForm } from '@/components/opportunity-form';
-import { OpportunityStatusBadge } from '@/components/opportunity-status';
+import { OpportunityForm } from '@republica/management/components/opportunity-form';
+import { OpportunityStatusBadge } from '@republica/management/components/opportunity-status';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404, loadTerritory } from '@/lib/cms/load';
 import { config } from '@/lib/config';
 import { opportunityCommandAction } from '@/lib/volunteering/actions';
+import { updateOpportunityAction } from '@/lib/volunteering/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.volunteering');
@@ -140,7 +141,11 @@ export default async function OpportunityPage({
 
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
-          <OpportunityForm opportunity={o} territory={await loadTerritory()} />
+          <OpportunityForm
+            opportunity={o}
+            territory={await loadTerritory()}
+            action={updateOpportunityAction}
+          />
         </div>
         <div className="order-1 flex flex-col gap-6 desktop:order-2">
           {o.status !== 'open' ? (

@@ -1,5 +1,5 @@
 import type { AdminPoll } from '@republica/validation';
-import { text } from '../cms/form';
+import { text } from '../form';
 
 /**
  * Formulário das sondagens (entrega 2.6b): FormData → dados da API. As opções escrevem-se

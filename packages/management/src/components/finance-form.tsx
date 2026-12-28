@@ -11,9 +11,8 @@ import {
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import type { EditorState } from '@/lib/cms/form';
-import { createFinanceAction, updateFinanceAction } from '@/lib/finance/actions';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
 /**
  * Lançar ou editar uma entrada (só enquanto está por confirmar). Funciona sem JavaScript:
@@ -23,17 +22,17 @@ import { EditorError, Section, useEditor } from './editor/shared';
 export function FinanceForm({
   entry,
   documents,
+  action,
 }: {
   entry: AdminFinanceEntry | null;
   documents: { slug: string; title: string }[];
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
 }) {
   const t = useTranslations('admin.finance');
   const tPublic = useTranslations('transparency');
   const tErrors = useTranslations('admin.finance.errors');
-  const [state, formAction] = useActionState(
-    entry ? updateFinanceAction : createFinanceAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const message = state.error && tErrors.has(state.error) ? tErrors(state.error) : general;
   const field = (name: string, saved: string | null | undefined) => value(name, saved);

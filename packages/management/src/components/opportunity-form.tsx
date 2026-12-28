@@ -12,9 +12,8 @@ import {
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState, useId } from 'react';
-import type { EditorState } from '@/lib/cms/form';
-import { createOpportunityAction, updateOpportunityAction } from '@/lib/volunteering/actions';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
 /** Valores do formulário a partir da oportunidade guardada. */
 function toFields(o: AdminOpportunity | null): Record<string, string> {
@@ -80,16 +79,16 @@ function Checks({
 export function OpportunityForm({
   opportunity,
   territory,
+  action,
 }: {
   opportunity: AdminOpportunity | null;
   territory: Territory;
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
 }) {
   const t = useTranslations('admin.volunteering');
   const tv = useTranslations('volunteering');
-  const [state, formAction] = useActionState(
-    opportunity ? updateOpportunityAction : createOpportunityAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const saved = toFields(opportunity);
   const field = (name: string) => value(name, saved[name]);

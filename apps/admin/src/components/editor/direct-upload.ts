@@ -1,5 +1,5 @@
 import { completeDocumentUploadAction, prepareDocumentUploadAction } from '@/lib/cms/actions';
-import { fileError, pdfProblem, type EditorState } from '@/lib/cms/form';
+import { fileError, pdfProblem, type EditorState } from '@republica/management/form';
 
 /**
  * Envia o PDF de uma versão diretamente do navegador para o storage (o ficheiro não

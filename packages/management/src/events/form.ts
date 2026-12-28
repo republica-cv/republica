@@ -1,6 +1,6 @@
 import { isoToZonedInput, zonedInputToIso } from '@republica/localization/format';
 import { EVENT_DEFAULT_TIME_ZONE, type AdminEvent } from '@republica/validation';
-import { text } from '../cms/form';
+import { text } from '../form';
 
 /**
  * Formulário dos eventos (entrega 2.9b): FormData → dados da API. As horas escrevem-se na

@@ -3,6 +3,7 @@
 
 /* Classes usadas pelos componentes partilhados. */
 @source '../../../../packages/ui/src';
+@source '../../../../packages/management/src';
 
 /* Fontes self-hosted pelo next/font (variáveis definidas no <html>). */
 :root {

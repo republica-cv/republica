@@ -3,7 +3,7 @@
 import { FormMessage, SubmitButton, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import type { EditorState } from '@/lib/cms/form';
+import type { EditorState } from '../form';
 
 /** Erros do editor: geral (topo) e por campo, a partir do estado da ação ou do URL. */
 export function useEditor(state: EditorState, initialFields: Record<string, string> = {}) {

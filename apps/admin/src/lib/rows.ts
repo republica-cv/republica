@@ -1,7 +1,7 @@
 import 'server-only';
 import type { ApiClient } from '@republica/api-client';
 import { getTranslations } from 'next-intl/server';
-import type { Row } from '@/components/content-list';
+import type { Row } from '@republica/management/components/content-list';
 
 /**
  * Converte as listas do CMS em linhas para o ecrã (textos já traduzidos).
