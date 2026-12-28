@@ -37,9 +37,12 @@ export default async function ObservatoryPage({
 }: PageProps<'/[locale]/dados'>) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Ler o endereço antes da flag: assim a página é sempre dinâmica. Se a flag viesse primeiro
+  // e a API falhasse durante a build, o 404 ficava guardado como página estática.
+  const query = await searchParams;
   if (!isFlagOn(await getPublicFlags(), 'observatory')) notFound();
   const t = await getTranslations('observatory');
-  const requested = searchParam(await searchParams, 'tema');
+  const requested = searchParam(query, 'tema');
   const theme = isTheme(requested) ? requested : null;
   const list = await load(() => serverApi(locale).indicators.list());
 

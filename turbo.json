@@ -4,7 +4,21 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "env": [
+        "APP_ENV",
+        "PUBLIC_WEB_URL",
+        "PUBLIC_API_URL",
+        "API_INTERNAL_URL",
+        "ADMIN_URL",
+        "CIVIC_URL",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "TURNSTILE_SITE_KEY",
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "APPLE_TEAM_ID",
+        "ANDROID_CERT_SHA256"
+      ]
     },
     "lint": {},
     "typecheck": {
