@@ -1,4 +1,10 @@
-import { DEFAULT_LOCALE, getMessages, isUiLocale, type UiLocale } from '@republica/localization';
+import {
+  DEFAULT_LOCALE,
+  getMessages,
+  isUiLocale,
+  type Messages,
+  type UiLocale,
+} from '@republica/localization';
 import {
   formatAmount,
   formatDate,
@@ -13,7 +19,7 @@ import {
   type FinanceSummary,
   type Indicator,
 } from '@republica/validation';
-import { createTranslator } from 'use-intl/core';
+import { IntlMessageFormat } from 'intl-messageformat';
 import { messageLocale } from '../lib/messages.ts';
 import type { Block, Report } from './render.ts';
 
@@ -32,12 +38,30 @@ export function reportLocale(requested: string | undefined, acceptLanguage?: str
   return messageLocale(acceptLanguage);
 }
 
+/** As chaves (com pontos) das mensagens que os relatórios usam. */
+type Leaves<T, P extends string = ''> = {
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+}[keyof T & string];
+type ReportKey = Leaves<Pick<Messages, 'reports' | 'transparency' | 'observatory'>>;
+
+/**
+ * Mensagens ICU (plurais e seleções, como no site) com o `intl-messageformat`, o motor
+ * que o `use-intl` usa por baixo. O `use-intl` importa o React, que a imagem da API não tem.
+ */
 function translator(locale: UiLocale) {
-  return createTranslator({
-    locale,
-    messages: getMessages(locale),
-    timeZone: 'Atlantic/Cape_Verde',
-  });
+  const messages = getMessages(locale);
+  const cache = new Map<string, IntlMessageFormat>();
+  return (key: ReportKey, values?: Record<string, string | number>): string => {
+    let format = cache.get(key);
+    if (!format) {
+      const text = key
+        .split('.')
+        .reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages);
+      format = new IntlMessageFormat(String(text), locale);
+      cache.set(key, format);
+    }
+    return String(format.format(values));
+  };
 }
 
 /** Endereço da página no site, com o prefixo do idioma (`/en/…`; o português não tem). */
