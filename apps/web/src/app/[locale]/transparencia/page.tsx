@@ -52,9 +52,12 @@ export default async function TransparencyPage({
 }: PageProps<'/[locale]/transparencia'>) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Ler o endereço antes da flag: assim a página é sempre dinâmica. Se a flag viesse primeiro
+  // e a API falhasse durante a build, o 404 ficava guardado como página estática.
+  const query = await searchParams;
   if (!isFlagOn(await getPublicFlags(), 'transparency')) notFound();
   const t = await getTranslations('transparency');
-  const requested = Number(searchParam(await searchParams, 'ano'));
+  const requested = Number(searchParam(query, 'ano'));
   const api = serverApi(locale);
   const summary = await load(() =>
     api.finance.summary(Number.isInteger(requested) && requested > 1999 ? requested : undefined),

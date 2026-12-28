@@ -36,9 +36,11 @@ export default async function EntriesPage({
 }: PageProps<'/[locale]/transparencia/entradas'>) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Ler o endereço antes da flag: assim a página é sempre dinâmica. Se a flag viesse primeiro
+  // e a API falhasse durante a build, o 404 ficava guardado como página estática.
+  const query = await searchParams;
   if (!isFlagOn(await getPublicFlags(), 'transparency')) notFound();
   const t = await getTranslations('transparency');
-  const query = await searchParams;
   const tipo = searchParam(query, 'tipo');
   const kind = isKind(tipo) ? tipo : undefined;
   const cursor = searchParam(query, 'cursor');
