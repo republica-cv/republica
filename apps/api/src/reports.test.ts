@@ -60,8 +60,8 @@ const texts = (blocks: Block[]) =>
   blocks.flatMap((b) =>
     b.type === 'table'
       ? [...b.columns.map((c) => c.header), ...b.rows.flat()]
-      : b.type === 'figure'
-        ? [b.label, b.value, b.detail ?? '']
+      : b.type === 'summary'
+        ? b.items.flatMap((i) => [i.label, i.value, i.detail ?? ''])
         : b.type === 'lineChart'
           ? [b.alt]
           : [b.text],
@@ -90,7 +90,15 @@ describe('relatório da Transparência', () => {
   it('as secções da página, montantes exatos e doações só por tipo de doador', () => {
     const r = financeReport(summary, { locale: 'pt-PT', webUrl, now, demo: false });
     expect(r.title).toBe('Contas de 2026');
-    expect(r.kicker).toBe('REPÚBLICA · Transparência');
+    // Documento formal: a marca, o tipo de documento e os dados do documento.
+    expect(r.brand).toEqual({ name: 'REPÚBLICA', tagline: 'Liberdade • Evolução • Prosperidade' });
+    expect(r.documentType).toBe('Relatório de Transparência');
+    expect(r.site).toBe('republica.cv');
+    expect(r.meta.map((m) => m.value)).toEqual([
+      '1 de janeiro a 31 de dezembro de 2026',
+      'Escudo cabo-verdiano (CVE)',
+      '28/12/2026',
+    ]);
     const all = texts(r.blocks);
     expect(all).toContain(formatAmount('1834500.00', 'pt-PT'));
     expect(all).toEqual(expect.arrayContaining(['Particular', 'Empresa ou instituição', '42']));
@@ -117,7 +125,19 @@ describe('relatório de um indicador', () => {
   it('valor mais recente, gráfico com texto alternativo e todos os valores do mais recente', () => {
     const r = indicatorReport(indicator, { locale: 'pt-PT', webUrl, now });
     expect(r.title).toBe('[DEMO] Taxa de desemprego');
+    expect(r.documentType).toBe('Ficha de indicador · Observatório');
+    expect(r.meta.map((m) => m.label)).toEqual([
+      'Tema',
+      'Unidade',
+      'Periodicidade',
+      'Atualizado em',
+      'Emitido em',
+    ]);
     expect(r.blocks[0]).toMatchObject({ type: 'notice' });
+    expect(r.blocks[1]).toMatchObject({
+      type: 'summary',
+      items: [{ label: 'Valor mais recente, 2.º trimestre de 2025', value: '12,5%' }],
+    });
     const chart = r.blocks.find((b) => b.type === 'lineChart');
     expect(chart?.type === 'lineChart' && chart.alt).toContain('6 valores');
     expect(chart?.type === 'lineChart' && chart.format(12, 0)).toBe('12%');
@@ -156,7 +176,7 @@ describe('renderPdf', () => {
   it('um indicador sem valores não tem gráfico, e o PDF sai na mesma', async () => {
     const empty = { ...indicator, values: [], latest: null, previous: null, valuesCount: 0 };
     const report = indicatorReport(empty, { locale: 'pt-PT', webUrl, now });
-    expect(report.blocks.some((b) => b.type === 'lineChart' || b.type === 'figure')).toBe(false);
+    expect(report.blocks.some((b) => b.type === 'lineChart' || b.type === 'summary')).toBe(false);
     expect((await renderPdf(report)).subarray(0, 8).toString()).toBe('%PDF-1.7');
   });
 });

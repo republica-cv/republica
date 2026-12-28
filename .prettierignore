@@ -18,3 +18,4 @@ apps/mobile/expo-env.d.ts
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/tauri.generated.conf.json
+apps/api/src/reports/symbol.ts
