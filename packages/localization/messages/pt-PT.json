@@ -2414,22 +2414,35 @@
   "reports": {
     "brand": "REPÚBLICA",
     "page": "Página {page} de {pages}",
-    "generated": "Gerado em {date}. Versão em linha: {url}",
-    "demo": "DEMO",
     "finance": {
       "title": "Contas de {year}",
-      "kind": "Tipo",
       "category": "Categoria",
       "total": "Total",
       "donor": "Tipo de doador",
       "count": "Entradas",
       "organization": "Organização",
-      "entries": "Todas as entradas de {year}, com a descrição e o documento de suporte: {url}"
+      "entries": "Todas as entradas de {year}, com a descrição e o documento de suporte: {url}",
+      "type": "Relatório de Transparência",
+      "subtitle": "Receitas, despesas, doações e contratos confirmados por duas pessoas da tesouraria.",
+      "summary": "Resumo do ano",
+      "period": "Período",
+      "periodValue": "1 de janeiro a 31 de dezembro de {year}",
+      "currency": "Moeda",
+      "currencyValue": "Escudo cabo-verdiano (CVE)"
     },
     "indicator": {
       "chartAlt": "Gráfico de linha de {title}: {count, plural, one {# valor} other {# valores}}, de {from} a {to}. Os valores estão na tabela «Todos os valores».",
-      "values": "Todos os valores"
-    }
+      "values": "Todos os valores",
+      "type": "Ficha de indicador",
+      "unit": "Unidade",
+      "frequency": "Periodicidade",
+      "source": "Fonte",
+      "updated": "Atualizado em",
+      "theme": "Tema"
+    },
+    "issued": "Emitido em",
+    "about": "Sobre este documento",
+    "notice": "Documento gerado automaticamente a partir dos dados publicados no site. A versão em linha está sempre atualizada: {url}"
   },
   "transparency": {
     "title": "Transparência",

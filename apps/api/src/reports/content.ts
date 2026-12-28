@@ -42,7 +42,7 @@ export function reportLocale(requested: string | undefined, acceptLanguage?: str
 type Leaves<T, P extends string = ''> = {
   [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
 }[keyof T & string];
-type ReportKey = Leaves<Pick<Messages, 'reports' | 'transparency' | 'observatory'>>;
+type ReportKey = Leaves<Pick<Messages, 'meta' | 'reports' | 'transparency' | 'observatory'>>;
 
 /**
  * Mensagens ICU (plurais e seleções, como no site) com o `intl-messageformat`, o motor
@@ -74,9 +74,28 @@ interface Context {
   now: Date;
 }
 
-function closing(t: ReturnType<typeof translator>, ctx: Context, url: string): Block {
-  const date = formatDate(ctx.now.toISOString(), ctx.locale) ?? '';
-  return { type: 'paragraph', text: t('reports.generated', { date, url }), muted: true, link: url };
+type T = ReturnType<typeof translator>;
+
+/** O que é comum aos dois relatórios: a marca, o site e o rodapé. */
+const common = (t: T, ctx: Context) => ({
+  locale: ctx.locale,
+  brand: { name: t('reports.brand'), tagline: t('meta.tagline') },
+  site: new URL(ctx.webUrl).host,
+  page: (page: number, pages: number) => t('reports.page', { page, pages }),
+});
+
+const issued = (t: T, ctx: Context) => ({
+  label: t('reports.issued'),
+  value: formatDate(ctx.now.toISOString(), ctx.locale) ?? '',
+});
+
+/** «Sobre este documento»: de onde vêm os dados e a ligação para a versão em linha. */
+function about(t: T, url: string, before: Block[] = []): Block[] {
+  return [
+    { type: 'heading', text: t('reports.about') },
+    ...before,
+    { type: 'paragraph', text: t('reports.notice', { url }), muted: true, link: url },
+  ];
 }
 
 // ───────────────────────── Transparência ─────────────────────────
@@ -95,22 +114,19 @@ export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean 
     );
   const year = s.year;
 
-  const blocks: Block[] = [
-    { type: 'paragraph', text: t('transparency.intro') },
-    { type: 'paragraph', text: t('transparency.privacy'), muted: true },
-  ];
+  const blocks: Block[] = [];
   if (ctx.demo) blocks.push({ type: 'notice', text: t('transparency.demo') });
 
   blocks.push(
-    { type: 'heading', text: t('transparency.totals', { year }) },
+    { type: 'heading', text: t('reports.finance.summary') },
     {
-      type: 'table',
-      columns: [
-        { header: t('reports.finance.kind'), width: 0.6 },
-        { header: t('reports.finance.total'), width: 0.4, align: 'right' },
-      ],
-      rows: FINANCE_KINDS.map((k) => [t(`transparency.kinds.${k}`), amount(s.totals[k])]),
+      type: 'summary',
+      items: FINANCE_KINDS.map((k) => ({
+        label: t(`transparency.kinds.${k}`),
+        value: amount(s.totals[k]),
+      })),
     },
+    { type: 'paragraph', text: t('transparency.privacy'), muted: true },
   );
 
   for (const kind of ['revenue', 'expense'] as const) {
@@ -192,21 +208,27 @@ export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean 
 
   const entries = pageUrl(ctx.webUrl, locale, `/transparencia/entradas?ano=${year}`);
   blocks.push(
-    {
-      type: 'paragraph',
-      text: t('reports.finance.entries', { year, url: entries }),
-      muted: true,
-      link: entries,
-    },
-    closing(t, ctx, pageUrl(ctx.webUrl, locale, `/transparencia?ano=${year}`)),
+    ...about(t, pageUrl(ctx.webUrl, locale, `/transparencia?ano=${year}`), [
+      {
+        type: 'paragraph',
+        text: t('reports.finance.entries', { year, url: entries }),
+        muted: true,
+        link: entries,
+      },
+    ]),
   );
 
   return {
-    locale,
+    ...common(t, ctx),
     title: t('reports.finance.title', { year }),
-    kicker: `${t('reports.brand')} · ${t('transparency.title')}`,
+    subtitle: t('reports.finance.subtitle'),
+    documentType: t('reports.finance.type'),
+    meta: [
+      { label: t('reports.finance.period'), value: t('reports.finance.periodValue', { year }) },
+      { label: t('reports.finance.currency'), value: t('reports.finance.currencyValue') },
+      issued(t, ctx),
+    ],
     blocks,
-    page: (page, pages) => t('reports.page', { page, pages }),
   };
 }
 
@@ -221,7 +243,7 @@ export function indicatorReport(i: Indicator, ctx: Context): Report {
     formatPeriod(p, i.frequency, locale, { style, quarter: quarter(style) });
   const value = (v: number) => formatIndicatorValue(v, i.decimals, i.unit, locale);
 
-  const blocks: Block[] = i.description ? [{ type: 'paragraph', text: i.description }] : [];
+  const blocks: Block[] = [];
   if (i.isDemo) blocks.push({ type: 'notice', text: t('observatory.demo') });
 
   if (i.latest) {
@@ -230,10 +252,14 @@ export function indicatorReport(i: Indicator, ctx: Context): Report {
       quarter: quarter('long'),
     });
     blocks.push({
-      type: 'figure',
-      label: t('observatory.latest', { period: period(i.latest.period) }),
-      value: value(i.latest.value),
-      ...(change && { detail: t('observatory.change', change) }),
+      type: 'summary',
+      items: [
+        {
+          label: t('observatory.latest', { period: period(i.latest.period) }),
+          value: value(i.latest.value),
+          ...(change && { detail: t('observatory.change', change) }),
+        },
+      ],
     });
   }
 
@@ -277,19 +303,21 @@ export function indicatorReport(i: Indicator, ctx: Context): Report {
       // Do mais recente para o mais antigo, como no site.
       rows: [...i.values].reverse().map((v) => [period(v.period), value(v.value), v.note ?? '']),
     },
-    {
-      type: 'paragraph',
-      text: t('observatory.updated', { date: formatDate(i.updatedAt, locale) ?? '' }),
-      muted: true,
-    },
-    closing(t, ctx, pageUrl(ctx.webUrl, locale, `/dados/${encodeURIComponent(i.slug)}`)),
+    ...about(t, pageUrl(ctx.webUrl, locale, `/dados/${encodeURIComponent(i.slug)}`)),
   );
 
   return {
-    locale,
+    ...common(t, ctx),
     title: i.title,
-    kicker: `${t('reports.brand')} · ${t('observatory.title')} · ${t(`observatory.themes.${i.theme}`)}`,
+    ...(i.description && { subtitle: i.description }),
+    documentType: `${t('reports.indicator.type')} · ${t('observatory.title')}`,
+    meta: [
+      { label: t('reports.indicator.theme'), value: t(`observatory.themes.${i.theme}`) },
+      { label: t('reports.indicator.unit'), value: i.unit },
+      { label: t('reports.indicator.frequency'), value: t(`observatory.frequency.${i.frequency}`) },
+      { label: t('reports.indicator.updated'), value: formatDate(i.updatedAt, locale) ?? '' },
+      issued(t, ctx),
+    ],
     blocks,
-    page: (page, pages) => t('reports.page', { page, pages }),
   };
 }

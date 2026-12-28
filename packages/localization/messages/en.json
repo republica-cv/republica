@@ -2414,22 +2414,35 @@
   "reports": {
     "brand": "REPÚBLICA",
     "page": "Page {page} of {pages}",
-    "generated": "Generated on {date}. Online version: {url}",
-    "demo": "DEMO",
     "finance": {
       "title": "{year} accounts",
-      "kind": "Type",
       "category": "Category",
       "total": "Total",
       "donor": "Donor type",
       "count": "Entries",
       "organization": "Organisation",
-      "entries": "All {year} entries, with the description and supporting document: {url}"
+      "entries": "All {year} entries, with the description and supporting document: {url}",
+      "type": "Transparency report",
+      "subtitle": "Revenue, expenses, donations and contracts confirmed by two members of the treasury.",
+      "summary": "Year summary",
+      "period": "Period",
+      "periodValue": "1 January to 31 December {year}",
+      "currency": "Currency",
+      "currencyValue": "Cape Verdean escudo (CVE)"
     },
     "indicator": {
       "chartAlt": "Line chart of {title}: {count, plural, one {# value} other {# values}}, from {from} to {to}. The values are in the \"All values\" table.",
-      "values": "All values"
-    }
+      "values": "All values",
+      "type": "Indicator sheet",
+      "unit": "Unit",
+      "frequency": "Frequency",
+      "source": "Source",
+      "updated": "Updated on",
+      "theme": "Theme"
+    },
+    "issued": "Issued on",
+    "about": "About this document",
+    "notice": "Document generated automatically from the data published on the website. The online version is always up to date: {url}"
   },
   "transparency": {
     "title": "Transparency",
