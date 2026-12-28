@@ -29,6 +29,13 @@ updates:
       # Os tipos acompanham a versão do Node em uso (Node 24): sobem com o runtime, não sozinhos.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # O SDK do Expo fixa estas versões (bundledNativeModules.json): sobem com o SDK.
+      - dependency-name: react-native
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: '@react-native/*'
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: '@react-native-community/netinfo'
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: github-actions
     directory: /

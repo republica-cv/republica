@@ -47,7 +47,7 @@ function CheckboxGroup({
                 name={name}
                 value={value}
                 defaultChecked={checked.includes(value)}
-                className="size-5 accent-primary"
+                className="size-6 accent-primary"
               />
               {label}
             </label>
@@ -141,7 +141,7 @@ export function FlagCard({ flag }: { flag: AdminFlag }) {
             name="enabled"
             defaultChecked={values.enabled}
             aria-describedby={`${flag.key}-enabled-dica`}
-            className="size-5 accent-primary"
+            className="size-6 accent-primary"
           />
           {t('enabled')}
         </label>

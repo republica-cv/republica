@@ -48,7 +48,7 @@ export function ReportForm({
         <legend className="mb-1 text-body-sm font-semibold text-fg">{title}</legend>
         {REPORT_CATEGORIES.map((c) => (
           <label key={c} className="flex min-h-11 items-center gap-2 text-body-sm text-fg">
-            <input type="radio" name="category" value={c} className="size-5 accent-primary" />
+            <input type="radio" name="category" value={c} className="size-6 accent-primary" />
             {t(`categories.${c}`)}
           </label>
         ))}

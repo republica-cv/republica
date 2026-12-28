@@ -67,7 +67,7 @@ export default async function NotificationPreferencesPage({
                         name={`${p.category}:${channel}`}
                         defaultChecked={p[channel]}
                         disabled={p.locked}
-                        className="size-5 accent-primary"
+                        className="size-6 accent-primary"
                       />
                       {t(`preferences.${channel}`)}
                     </label>

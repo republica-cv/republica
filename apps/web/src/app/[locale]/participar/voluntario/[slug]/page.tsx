@@ -150,7 +150,7 @@ export default async function OpportunityPage({
             name="consent"
             required
             aria-invalid={error === 'consent' ? true : undefined}
-            className="mt-1 size-5 shrink-0 accent-primary"
+            className="mt-1 size-6 shrink-0 accent-primary"
           />
           {t('apply.consent')}
         </label>

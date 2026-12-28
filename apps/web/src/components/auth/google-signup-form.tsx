@@ -65,7 +65,7 @@ export function GoogleSignUpForm({ email, displayName }: { email: string; displa
                 ? 'campo-acceptTerms-dica campo-acceptTerms-erro'
                 : 'campo-acceptTerms-dica'
             }
-            className="mt-1 size-5 shrink-0 accent-primary"
+            className="mt-1 size-6 shrink-0 accent-primary"
           />
           <label htmlFor="campo-acceptTerms" className="text-body-sm text-fg">
             {t.rich('register.terms', {

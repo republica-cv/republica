@@ -38,7 +38,7 @@ function Consent({
           defaultChecked={checked}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-erro` : undefined}
-          className="mt-1 size-5 shrink-0 accent-primary"
+          className="mt-1 size-6 shrink-0 accent-primary"
         />
         <label htmlFor={id} className="text-body-sm text-fg">
           {label}

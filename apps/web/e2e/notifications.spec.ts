@@ -7,6 +7,8 @@ import { API, apiAccount, signIn } from './accounts';
  * resposta de outra pessoa notifica quem comentou. Cada teste usa as suas contas.
  */
 async function expectNoA11yViolations(page: Page) {
+  // Depois de uma navegação do lado do cliente, o Next põe o título a seguir ao conteúdo.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

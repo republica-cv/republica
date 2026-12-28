@@ -269,7 +269,7 @@ function OpportunityView({ opportunity: initial }: { opportunity: Opportunity })
           className="rounded-md border border-line bg-canvas px-3 py-2 text-body text-fg"
         />
         <label className="flex items-start gap-2 text-body-sm text-fg">
-          <input type="checkbox" name="consent" className="mt-1 size-5 shrink-0 accent-primary" />
+          <input type="checkbox" name="consent" className="mt-1 size-6 shrink-0 accent-primary" />
           {t('apply.consent')}
         </label>
         {missingConsent && <FormMessage tone="error">{t('errors.consent')}</FormMessage>}

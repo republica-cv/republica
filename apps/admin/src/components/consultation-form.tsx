@@ -179,7 +179,7 @@ export function ConsultationForm({
                       type="checkbox"
                       name={name('required')}
                       defaultChecked={field(name('required')) !== 'false'}
-                      className="size-5 accent-brand"
+                      className="size-6 accent-brand"
                     />
                     {t('fields.required')}
                   </label>
