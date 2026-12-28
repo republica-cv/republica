@@ -71,6 +71,10 @@ test.describe('Observatório', () => {
     const csv = page.getByRole('link', { name: 'Descarregar os valores (CSV)' });
     const href = await csv.getAttribute('href');
     expect(href).toBe(`${API}/api/v1/indicators/e2e-taxa-de-desemprego/values.csv`);
+    await expect(page.getByRole('link', { name: 'Relatório do indicador (PDF)' })).toHaveAttribute(
+      'href',
+      `${API}/api/v1/indicators/e2e-taxa-de-desemprego/report.pdf?locale=pt-PT`,
+    );
     const body = await (await request.get(href ?? '')).text();
     expect(body.split('\r\n')[0]).toBe('indicator,period,value,unit,source,source_url,note');
   });
