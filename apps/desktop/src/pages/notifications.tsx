@@ -41,6 +41,7 @@ function useNotificationText() {
       group: n.data.groupName ?? '',
       event: n.data.eventTitle ?? '',
       opportunity: n.data.opportunityTitle ?? '',
+      organization: n.data.organizationName ?? '',
       note: n.data.note ?? '',
       reason: n.data.reason && reasons.has(n.data.reason) ? reasons(n.data.reason) : '',
     });

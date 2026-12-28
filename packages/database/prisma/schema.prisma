@@ -193,6 +193,7 @@ model User {
   organizationMemberships    OrganizationMember[]        @relation("OrganizationMembers")
   organizationDecisions      OrganizationMember[]        @relation("OrganizationMemberDecisions")
   organizationsVerified      Organization[]              @relation("OrganizationVerifications")
+  organizationsRequested     Organization[]              @relation("OrganizationRequests")
 
   @@map("users")
 }
@@ -975,6 +976,8 @@ enum NotificationCategory {
   events
   /// Voluntariado: oportunidades compatíveis e resposta às candidaturas (2.10).
   volunteering
+  /// A decisão da equipa da plataforma sobre a minha organização (ADR-019, 3B.4).
+  organizations
 
   @@map("notification_category")
 }
@@ -1839,11 +1842,17 @@ model Organization {
   plan                 OrganizationPlan   @default(free)
   verifiedAt           DateTime?          @map("verified_at") @db.Timestamptz(3)
   verifiedById         String?            @map("verified_by_id") @db.Uuid
+  /// Quem fez o pedido (fica na direção). A equipa da plataforma não o vê (ADR-019).
+  requestedById        String?            @map("requested_by_id") @db.Uuid
+  /// Motivo da última decisão (recusa, suspensão ou arquivo); a organização vê-o.
+  statusReason         String?            @map("status_reason") @db.VarChar(500)
+  statusChangedAt      DateTime?          @map("status_changed_at") @db.Timestamptz(3)
   isDemo               Boolean            @default(false) @map("is_demo")
   createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   verifiedBy                         User?                  @relation("OrganizationVerifications", fields: [verifiedById], references: [id], onDelete: SetNull)
+  requestedBy                        User?                  @relation("OrganizationRequests", fields: [requestedById], references: [id], onDelete: SetNull)
   members                            OrganizationMember[]
   roles                              UserRole[]
   organizationProposals              Proposal[]
@@ -1858,6 +1867,7 @@ model Organization {
   organizationFinanceEntries         FinanceEntry[]
 
   @@index([status, kind, name])
+  @@index([requestedById, status])
   @@map("organizations")
 }
 

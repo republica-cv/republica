@@ -158,6 +158,12 @@ import {
   organizationSchema,
   consoleOrganizationListSchema,
   consoleOrganizationSchema,
+  adminOrganizationListSchema,
+  adminOrganizationSchema,
+  organizationRequestResultSchema,
+  type AdminOrganizationListQuery,
+  type OrganizationDecision,
+  type OrganizationRequest,
   teamListSchema,
   teamMemberSchema,
   type OrganizationListQuery,
@@ -699,6 +705,22 @@ export function createApiClient(options: ApiClientOptions) {
       },
       /** As minhas organizações (filiado ou simpatizante), ADR-019. */
       organizations: () => request(myOrganizationsSchema, '/me/organizations'),
+      /**
+       * Registar uma organização (3B.4): primeiro o comprovativo (envio direto do PDF para o
+       * armazenamento privado), depois o pedido com o `uploadId`.
+       */
+      organizationRequests: {
+        proofUpload: (sizeBytes: number) =>
+          request(documentUploadTicketSchema, '/me/organization-requests/proof', {
+            method: 'POST',
+            body: { sizeBytes },
+          }),
+        create: (body: OrganizationRequest) =>
+          request(organizationRequestResultSchema, '/me/organization-requests', {
+            method: 'POST',
+            body,
+          }),
+      },
       /** Ser membro (2.2): pedir, ver o estado, cancelar e o acolhimento. */
       membership: {
         get: () => request(myMembershipSchema, '/me/membership'),
@@ -747,6 +769,23 @@ export function createApiClient(options: ApiClientOptions) {
 
     /** Gestão (permissão feature_flag:manage). */
     admin: {
+      /** Organizações e pedidos (3B.4): organization:verify; nunca pessoas. */
+      organizations: {
+        list: (q: AdminOrganizationListQuery = {}) =>
+          request(adminOrganizationListSchema, '/admin/organizations', {
+            query: { status: q.status, kind: q.kind },
+          }),
+        get: (slug: string) =>
+          request(adminOrganizationSchema, `/admin/organizations/${encodeURIComponent(slug)}`),
+        proof: (slug: string) =>
+          request(fileLinkSchema, `/admin/organizations/${encodeURIComponent(slug)}/proof`),
+        decide: (slug: string, body: OrganizationDecision) =>
+          request(
+            adminOrganizationSchema,
+            `/admin/organizations/${encodeURIComponent(slug)}/decision`,
+            { method: 'POST', body },
+          ),
+      },
       /** Moderação humana (2.4): comment:moderate; suspender exige user:manage. */
       moderation: {
         list: (q: { view?: 'reported' | 'hidden'; cursor?: string; limit?: number } = {}) =>

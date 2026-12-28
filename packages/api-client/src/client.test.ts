@@ -72,6 +72,21 @@ describe('createApiClient', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ acronym: 'DP' });
   });
 
+  it('Pedido e verificação das organizações (3B.4)', async () => {
+    const fetch = fakeFetch(200, { data: [] });
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    expect(await api.admin.organizations.list({ status: 'requested' })).toEqual({ data: [] });
+    expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/admin/organizations?status=requested');
+    await api.admin.organizations
+      .decide('demo-partido', { action: 'verify' })
+      .catch(() => undefined);
+    const [url, init] = fetch.mock.calls[1] ?? [];
+    expect(url).toBe('http://x/api/v1/admin/organizations/demo-partido/decision');
+    expect(init?.method).toBe('POST');
+    await api.me.organizationRequests.proofUpload(1024).catch(() => undefined);
+    expect(fetch.mock.calls[2]?.[0]).toBe('http://x/api/v1/me/organization-requests/proof');
+  });
+
   it('omite parâmetros indefinidos e codifica o slug', async () => {
     const fetch = fakeFetch(200, { data: [], nextCursor: null });
     const api = createApiClient({ baseUrl: 'http://x', fetch });

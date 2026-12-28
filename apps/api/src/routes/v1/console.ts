@@ -48,6 +48,7 @@ const select = {
   status: true,
   plan: true,
   verifiedAt: true,
+  statusReason: true,
 } as const satisfies Prisma.OrganizationSelect;
 type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 

@@ -83,6 +83,14 @@ const fill = (text: string, params: Record<string, string>) =>
  * motivo, nota de quem decidiu): nunca o que outra pessoa escreveu (nem o nome de quem
  * respondeu), para o email não servir para enviar mensagens de terceiros.
  */
+/** Notificações com o motivo escrito por quem decidiu (a pessoa vê-o também na app). */
+const WITH_NOTE = new Set<NotificationType>([
+  'membership.rejected',
+  'organization.rejected',
+  'organization.suspended',
+  'organization.archived',
+]);
+
 export function notificationEmail(
   locale: string,
   to: string,
@@ -107,13 +115,15 @@ export function notificationEmail(
     event: data.eventTitle ?? '',
     // As oportunidades de voluntariado também são escritas pela equipa (2.10).
     opportunity: data.opportunityTitle ?? '',
+    // O nome é da própria organização de quem recebe (a direção, 3B.4).
+    organization: data.organizationName ?? '',
     reason: data.reason ? (reasons[data.reason] ?? data.reason) : '',
     note: data.note ?? '',
   };
   return render(locale, to, fill(text.subject, params), [
     m.greeting,
     fill(text.body, params),
-    ...(type === 'membership.rejected' && data.note ? [fill(m.noteLine, params)] : []),
+    ...(WITH_NOTE.has(type) && data.note ? [fill(m.noteLine, params)] : []),
     ...(link ? [{ href: link, label: m.open }] : []),
     m.manage,
   ]);

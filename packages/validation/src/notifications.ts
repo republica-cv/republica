@@ -17,6 +17,7 @@ export const NOTIFICATION_CATEGORIES = [
   'following',
   'events',
   'volunteering',
+  'organizations',
 ] as const;
 export const notificationCategorySchema = z.enum(NOTIFICATION_CATEGORIES);
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
@@ -39,6 +40,11 @@ export const NOTIFICATION_TYPES = {
   'volunteer.applied': 'volunteering',
   'volunteer.accepted': 'volunteering',
   'volunteer.declined': 'volunteering',
+  'organization.verified': 'organizations',
+  'organization.rejected': 'organizations',
+  'organization.suspended': 'organizations',
+  'organization.reactivated': 'organizations',
+  'organization.archived': 'organizations',
   'account.suspended': 'security',
   'account.reactivated': 'security',
 } as const satisfies Record<string, NotificationCategory>;
@@ -63,6 +69,8 @@ export const NOTIFICATION_DEFAULTS: Record<
   events: { inApp: true, email: true, locked: false },
   // Voluntariado (2.10): oportunidades compatíveis e resposta às candidaturas.
   volunteering: { inApp: true, email: true, locked: false },
+  // A decisão sobre a minha organização (3B.4): também por email (a base fica ativa ou não).
+  organizations: { inApp: true, email: true, locked: false },
 };
 
 /** Dados para o texto e a ligação (nunca dados de outras pessoas além do nome público). */
@@ -86,6 +94,9 @@ export const notificationDataSchema = z.object({
   /** Oportunidade de voluntariado (2.10): título escrito pela equipa. */
   opportunitySlug: z.string().optional(),
   opportunityTitle: z.string().optional(),
+  /** Organização (3B.4): o nome é da própria organização de quem recebe. */
+  organizationSlug: z.string().optional(),
+  organizationName: z.string().optional(),
 });
 export type NotificationData = z.infer<typeof notificationDataSchema>;
 

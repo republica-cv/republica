@@ -38,7 +38,18 @@ export async function preferenceOf(
 }
 
 /** Para onde a notificação leva, no site. */
-export function linkFor(type: NotificationType, data: NotificationData, webUrl: string) {
+export function linkFor(
+  type: NotificationType,
+  data: NotificationData,
+  webUrl: string,
+  consoleUrl: string | null = null,
+) {
+  // A decisão sobre uma organização (3B.4): leva ao painel das organizações.
+  if (type.startsWith('organization.')) {
+    return consoleUrl && data.organizationSlug
+      ? `${consoleUrl}/${encodeURIComponent(data.organizationSlug)}`
+      : null;
+  }
   if (type.startsWith('membership.')) return `${webUrl}/participar/membro`;
   if (type === 'account.reactivated') return `${webUrl}/entrar`;
   if (type === 'account.suspended') return null;
@@ -56,9 +67,11 @@ export function createNotifier(options: {
   /** null: sem email (staging/produção sem SMTP); só dentro da app. */
   email: EmailSender | null;
   publicWebUrl: string;
+  /** Painel das organizações (ligações das notificações das organizações). */
+  consoleUrl?: string | null;
   log: FastifyBaseLogger;
 }): Notifier {
-  const { db, email, publicWebUrl, log } = options;
+  const { db, email, publicWebUrl, consoleUrl = null, log } = options;
 
   async function deliver({ userId, type, data }: NotifyEvent) {
     const category = NOTIFICATION_TYPES[type];
@@ -83,7 +96,7 @@ export function createNotifier(options: {
         account.email,
         type,
         data,
-        linkFor(type, data, publicWebUrl),
+        linkFor(type, data, publicWebUrl, consoleUrl),
       ),
     );
   }
