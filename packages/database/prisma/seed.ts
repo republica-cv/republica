@@ -141,6 +141,12 @@ const FEATURE_FLAGS = [
     enabled: true,
     rules: { environments: ['development', 'test', 'staging'] },
   },
+  // Organizações (3B): a interface pública entra na 3B.5; até lá, desligada.
+  {
+    key: 'organizations',
+    description: 'Organizações: bases de partidos e associações (Fase 3B)',
+    enabled: false,
+  },
   { key: 'ai.assistant', description: 'Assistente da República (Fase 4)', enabled: false },
   { key: 'voting.binding', description: 'Votação vinculativa (Fase 2B)', enabled: false },
   // Comentários (2.4): fora de produção até haver regras de participação publicadas.

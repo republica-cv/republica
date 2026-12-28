@@ -9,6 +9,8 @@ export interface RoleGrant {
   /** Âmbito territorial (só para papéis em SCOPED_ROLES). */
   scopeRegionId?: string | null;
   scopeMunicipalityId?: string | null;
+  /** Organização do papel (ADR-019). Sem organização, o papel é da plataforma. */
+  scopeOrganizationId?: string | null;
 }
 
 /** Quem faz o pedido, já autenticado e com os papéis lidos da BD (nunca do token). */
@@ -19,10 +21,15 @@ export interface Principal {
   roles: readonly RoleGrant[];
 }
 
-/** Território do recurso, para papéis com âmbito. */
+/** Território (e organização) do recurso, para papéis com âmbito. */
 export interface ResourceScope {
   regionId?: string | null;
   municipalityId?: string | null;
+  /**
+   * Organização dona do recurso (ADR-019). Sem organização, o recurso é da plataforma (ou
+   * de uma rota que ainda não indica a organização).
+   */
+  organizationId?: string | null;
 }
 
 export type AuthorizationResult =
@@ -34,6 +41,9 @@ export type AuthorizationResult =
 const requiresMfa = (role: Role) => ROLES_REQUIRING_MFA.includes(role);
 
 function grantCoversScope(grant: RoleGrant, scope: ResourceScope | undefined): boolean {
+  // Organização: um papel de uma organização só conta nos recursos dela, e um papel da
+  // plataforma só nos da plataforma (a equipa da plataforma não entra nas organizações).
+  if ((grant.scopeOrganizationId ?? null) !== (scope?.organizationId ?? null)) return false;
   if (!SCOPED_ROLES.includes(grant.role)) return true;
   // Papel com âmbito sem âmbito definido não concede nada (falha fechada).
   if (!grant.scopeRegionId && !grant.scopeMunicipalityId) return false;
@@ -49,6 +59,8 @@ function grantCoversScope(grant: RoleGrant, scope: ResourceScope | undefined): b
  * 1. A permissão tem de vir de pelo menos um papel do utilizador.
  * 2. Papéis administrativos (ROLES_REQUIRING_MFA) só contam numa sessão aal2.
  * 3. Papéis com âmbito (ilha/concelho) só contam dentro desse âmbito.
+ * 4. Papéis de uma organização só contam nos recursos dela; os da plataforma, só nos da
+ *    plataforma (ADR-019).
  */
 export function authorize(
   principal: Principal,
@@ -71,12 +83,23 @@ export function authorize(
 }
 
 /**
- * Papéis que contam nesta sessão: os administrativos só com MFA, e os de âmbito só com
- * âmbito definido (falha fechada). Usado nas permissões efetivas e nas feature flags.
+ * Papéis da plataforma que contam nesta sessão: os administrativos só com MFA, e os de
+ * âmbito só com âmbito definido (falha fechada). Usado nas permissões efetivas e nas
+ * feature flags. Os papéis das organizações ficam de fora (ver `organizationRoles`).
  */
 export function activeRoles(principal: Principal): Role[] {
+  return activeIn(principal, null);
+}
+
+/** Papéis que contam nesta sessão dentro de uma organização (ADR-019). */
+export function organizationRoles(principal: Principal, organizationId: string): Role[] {
+  return activeIn(principal, organizationId);
+}
+
+function activeIn(principal: Principal, organizationId: string | null): Role[] {
   const result = new Set<Role>();
   for (const grant of principal.roles) {
+    if ((grant.scopeOrganizationId ?? null) !== organizationId) continue;
     if (requiresMfa(grant.role) && principal.aal !== 'aal2') continue;
     if (SCOPED_ROLES.includes(grant.role) && !grant.scopeRegionId && !grant.scopeMunicipalityId) {
       continue;
@@ -86,10 +109,25 @@ export function activeRoles(principal: Principal): Role[] {
   return [...result];
 }
 
-/** Permissões efetivas nesta sessão (para o cliente adaptar a UI). Ignora âmbitos. */
+/**
+ * Permissões efetivas nesta sessão, na plataforma (para o cliente adaptar a UI). Ignora
+ * âmbitos territoriais; os papéis das organizações ficam de fora.
+ */
 export function effectivePermissions(principal: Principal): Permission[] {
+  return permissionsOf(activeRoles(principal));
+}
+
+/** Permissões efetivas dentro de uma organização (para o painel das organizações). */
+export function organizationPermissions(
+  principal: Principal,
+  organizationId: string,
+): Permission[] {
+  return permissionsOf(organizationRoles(principal, organizationId));
+}
+
+function permissionsOf(roles: Role[]): Permission[] {
   const result = new Set<Permission>();
-  for (const role of activeRoles(principal)) {
+  for (const role of roles) {
     for (const p of ROLE_PERMISSIONS[role]) result.add(p);
   }
   return [...result].sort();

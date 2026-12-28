@@ -190,6 +190,9 @@ model User {
   localChaptersCreated       LocalChapter[]              @relation("LocalChapterCreatedBy")
   diasporaCommunitiesCreated DiasporaCommunity[]         @relation("DiasporaCommunityCreatedBy")
   volunteerApplications      VolunteerApplication[]
+  organizationMemberships    OrganizationMember[]        @relation("OrganizationMembers")
+  organizationDecisions      OrganizationMember[]        @relation("OrganizationMemberDecisions")
+  organizationsVerified      Organization[]              @relation("OrganizationVerifications")
 
   @@map("users")
 }
@@ -258,6 +261,8 @@ model UserRole {
   roleKey             String    @map("role_key") @db.VarChar(40)
   scopeRegionId       String?   @map("scope_region_id") @db.Uuid
   scopeMunicipalityId String?   @map("scope_municipality_id") @db.Uuid
+  /// Organização do papel (ADR-019); sem organização, o papel é da plataforma.
+  scopeOrganizationId String?   @map("scope_organization_id") @db.Uuid
   grantedById         String?   @map("granted_by_id") @db.Uuid
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -268,9 +273,11 @@ model UserRole {
   grantedBy         User?         @relation("UserRoleGrants", fields: [grantedById], references: [id], onDelete: SetNull)
   scopeRegion       Region?       @relation(fields: [scopeRegionId], references: [id], onDelete: Cascade)
   scopeMunicipality Municipality? @relation(fields: [scopeMunicipalityId], references: [id], onDelete: Cascade)
+  scopeOrganization Organization? @relation(fields: [scopeOrganizationId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([roleKey])
+  @@index([scopeOrganizationId])
   @@map("user_roles")
 }
 
@@ -389,6 +396,7 @@ model Municipality {
   events                 Event[]
   volunteers             Volunteer[]
   volunteerOpportunities VolunteerOpportunity[]
+  organizationMembers    OrganizationMember[]
 
   @@index([regionId])
   @@map("municipalities")
@@ -442,9 +450,15 @@ model LocalChapter {
   parish       Parish?      @relation(fields: [parishId], references: [id], onDelete: SetNull)
   createdBy    User?        @relation("LocalChapterCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([municipalityId])
   @@index([status])
   @@index([createdById])
+  @@index([organizationId])
   @@map("local_chapters")
 }
 
@@ -467,8 +481,14 @@ model DiasporaCommunity {
 
   createdBy User? @relation("DiasporaCommunityCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([country, status])
   @@index([createdById])
+  @@index([organizationId])
   @@map("diaspora_communities")
 }
 
@@ -520,12 +540,18 @@ model Proposal {
 
   consultations Consultation[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
   @@index([status, publishedAt])
   @@index([municipalityId, status])
   @@index([sector, status])
   @@index([authorId])
+  @@index([organizationId])
   @@map("proposals")
 }
 
@@ -571,10 +597,16 @@ model Post {
 
   author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
   @@index([type, status, publishedAt])
   @@index([category, status])
+  @@index([organizationId])
   @@map("posts")
 }
 
@@ -605,10 +637,16 @@ model Document {
   /// Entradas financeiras que o usam como suporte (Transparência, 3.2).
   financeEntries FinanceEntry[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@unique([slug, locale])
   @@unique([translationGroupId, locale])
   @@index([category, status, publishedAt])
   @@index([tags], type: Gin)
+  @@index([organizationId])
   @@map("documents")
 }
 
@@ -1029,9 +1067,15 @@ model Poll {
   participations PollParticipation[]
   answers        PollAnswer[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([status, publishedAt])
   @@index([status, updatedAt])
   @@index([authorId])
+  @@index([organizationId])
   @@map("polls")
 }
 
@@ -1140,12 +1184,18 @@ model Consultation {
   participations    ConsultationParticipation[]
   answers           ConsultationAnswer[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([status, publishedAt])
   @@index([status, updatedAt])
   @@index([proposalId])
   @@index([authorId])
   @@index([scopeRegionId])
   @@index([scopeMunicipalityId])
+  @@index([organizationId])
   @@map("consultations")
 }
 
@@ -1385,10 +1435,16 @@ model Event {
   author        User?               @relation("EventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   registrations EventRegistration[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([status, startsAt])
   @@index([status, updatedAt])
   @@index([municipalityId])
   @@index([authorId])
+  @@index([organizationId])
   @@map("events")
 }
 
@@ -1509,10 +1565,16 @@ model VolunteerOpportunity {
   createdBy    User?                  @relation("VolunteerOpportunityAuthor", fields: [createdById], references: [id], onDelete: SetNull)
   applications VolunteerApplication[]
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([status, publishedAt])
   @@index([status, updatedAt])
   @@index([municipalityId])
   @@index([createdById])
+  @@index([organizationId])
   @@map("volunteer_opportunities")
 }
 
@@ -1703,11 +1765,135 @@ model FinanceEntry {
   confirmedBy User?     @relation("FinanceConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
   voidedBy    User?     @relation("FinanceVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
 
+  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
+  /// a indicar a organização.
+  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@index([status, occurredOn])
   @@index([kind, status, occurredOn])
   @@index([documentId])
   @@index([preparedById])
   @@index([confirmedById])
   @@index([voidedById])
+  @@index([organizationId])
   @@map("finance_entries")
+}
+
+// ───────────────────── Organizações (ADR-019, Fase 3B) ─────────────────────
+
+/// Partido político ou associação. O tipo não muda depois de criado (trigger na migração).
+enum OrganizationKind {
+  party
+  association
+
+  @@map("organization_kind")
+}
+
+enum OrganizationStatus {
+  /// Pedido à espera da verificação pela equipa da plataforma.
+  requested
+  verified
+  rejected
+  suspended
+  archived
+
+  @@map("organization_status")
+}
+
+/// Hoje todas grátis e iguais; o plano pago tem ADR próprio (ADR-019).
+enum OrganizationPlan {
+  free
+
+  @@map("organization_plan")
+}
+
+enum OrganizationMemberKind {
+  /// Filiado (num partido, só um: art. 14.º da Lei n.º 102/V/99).
+  member
+  /// Simpatizante: segue e recebe novidades, não vota.
+  supporter
+
+  @@map("organization_member_kind")
+}
+
+/// Base de uma organização na plataforma (ADR-019). Nunca guarda pessoas: contactos
+/// genéricos. O comprovativo do registo fica no armazenamento privado; só a equipa da
+/// plataforma o vê.
+model Organization {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                 String             @unique @db.VarChar(80)
+  kind                 OrganizationKind
+  name                 String             @db.VarChar(120)
+  acronym              String?            @db.VarChar(20)
+  description          String?            @db.VarChar(2000)
+  /// Cor de destaque (#RRGGBB); os tons acessíveis calculam-se a partir dela.
+  accentColor          String?            @map("accent_color") @db.Char(7)
+  symbolKey            String?            @map("symbol_key") @db.VarChar(300)
+  contactEmail         String?            @map("contact_email") @db.VarChar(200)
+  website              String?            @db.VarChar(300)
+  status               OrganizationStatus @default(requested)
+  /// Ex.: decisão do Tribunal Constitucional publicada no B.O. (partidos).
+  registrationRef      String?            @map("registration_ref") @db.VarChar(300)
+  registrationProofKey String?            @map("registration_proof_key") @db.VarChar(300)
+  plan                 OrganizationPlan   @default(free)
+  verifiedAt           DateTime?          @map("verified_at") @db.Timestamptz(3)
+  verifiedById         String?            @map("verified_by_id") @db.Uuid
+  isDemo               Boolean            @default(false) @map("is_demo")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  verifiedBy                         User?                  @relation("OrganizationVerifications", fields: [verifiedById], references: [id], onDelete: SetNull)
+  members                            OrganizationMember[]
+  roles                              UserRole[]
+  organizationProposals              Proposal[]
+  organizationPosts                  Post[]
+  organizationDocuments              Document[]
+  organizationLocalChapters          LocalChapter[]
+  organizationDiasporaCommunities    DiasporaCommunity[]
+  organizationPolls                  Poll[]
+  organizationConsultations          Consultation[]
+  organizationEvents                 Event[]
+  organizationVolunteerOpportunities VolunteerOpportunity[]
+  organizationFinanceEntries         FinanceEntry[]
+
+  @@index([status, kind, name])
+  @@map("organizations")
+}
+
+/// Filiado ou simpatizante de uma organização (substitui `memberships`, ADR-019). Dado
+/// sensível (art. 8.º da Lei n.º 133/V/2001): só a própria pessoa e quem gere os membros
+/// dessa organização o veem, com consentimento. `org_kind` copia o tipo da organização
+/// (trigger) para a BD garantir uma só filiação partidária ativa por pessoa.
+model OrganizationMember {
+  organizationId  String                 @map("organization_id") @db.Uuid
+  userId          String                 @map("user_id") @db.Uuid
+  /// Copiado da organização pelo trigger (o valor por omissão é sempre substituído).
+  orgKind         OrganizationKind       @default(association) @map("org_kind")
+  kind            OrganizationMemberKind @default(member)
+  status          MembershipStatus       @default(pending)
+  /// Concelho em Cabo Verde OU país da diáspora (ISO 3166-1 alfa-2): exatamente um nos
+  /// filiados, no máximo um nos simpatizantes (restrição na migração).
+  municipalityId  String?                @map("municipality_id") @db.Uuid
+  diasporaCountry String?                @map("diaspora_country") @db.Char(2)
+  requestedAt     DateTime               @default(now()) @map("requested_at") @db.Timestamptz(3)
+  decidedAt       DateTime?              @map("decided_at") @db.Timestamptz(3)
+  decidedById     String?                @map("decided_by_id") @db.Uuid
+  decisionNote    String?                @map("decision_note") @db.VarChar(500)
+  /// Passos do acolhimento já feitos: { "<passo>": "<data ISO>" }.
+  onboarding      Json                   @default("{}")
+  isDemo          Boolean                @default(false) @map("is_demo")
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation("OrganizationMembers", fields: [userId], references: [id], onDelete: Cascade)
+  decidedBy    User?         @relation("OrganizationMemberDecisions", fields: [decidedById], references: [id], onDelete: SetNull)
+  municipality Municipality? @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, userId])
+  @@index([organizationId, status, municipalityId])
+  @@index([organizationId, status, requestedAt])
+  @@index([userId])
+  @@map("organization_members")
 }

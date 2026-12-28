@@ -50,6 +50,7 @@ import { indicatorRoutes } from './routes/v1/indicators.ts';
 import { financeRoutes } from './routes/v1/finance.ts';
 import { territoryRoutes } from './routes/v1/territory.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
+import { organizationRoutes } from './routes/v1/organizations.ts';
 import { googleAuthRoutes } from './routes/v1/google-auth.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -203,6 +204,8 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     deps.notifier ?? createNotifier({ db, email, publicWebUrl: config.publicWebUrl, log: app.log });
   await app.register(notificationRoutes, { prefix: '/api/v1', db });
   await app.register(membershipRoutes, { prefix: '/api/v1', db, notifier });
+  // Organizações (ADR-019): partidos e associações com bases na plataforma.
+  await app.register(organizationRoutes, { prefix: '/api/v1', db });
   await app.register(endorsementRoutes, { prefix: '/api/v1', db });
   await app.register(commentRoutes, { prefix: '/api/v1', db, notifier });
   await app.register(moderationRoutes, { prefix: '/api/v1', db, notifier });

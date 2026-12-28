@@ -109,7 +109,12 @@ export function createAuthService({ db, verifyToken, sessions }: AuthServiceDeps
 
       const grants = await db.userRole.findMany({
         where: { userId: claims.userId, revokedAt: null },
-        select: { roleKey: true, scopeRegionId: true, scopeMunicipalityId: true },
+        select: {
+          roleKey: true,
+          scopeRegionId: true,
+          scopeMunicipalityId: true,
+          scopeOrganizationId: true,
+        },
       });
 
       const principal: Principal = {
@@ -120,6 +125,7 @@ export function createAuthService({ db, verifyToken, sessions }: AuthServiceDeps
           role: g.roleKey as Role,
           scopeRegionId: g.scopeRegionId,
           scopeMunicipalityId: g.scopeMunicipalityId,
+          scopeOrganizationId: g.scopeOrganizationId,
         })),
       };
 

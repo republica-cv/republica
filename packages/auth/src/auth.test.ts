@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   activeRoles,
   ALL_PERMISSIONS,
+  organizationPermissions,
+  organizationRoles,
   authorize,
   effectivePermissions,
   needsMfa,
@@ -187,5 +189,60 @@ describe('activeRoles', () => {
     expect(activeRoles(principal(['ADMIN', 'MEMBER']))).toEqual(['MEMBER']);
     expect(activeRoles(principal(['ADMIN', 'MEMBER'], 'aal2'))).toEqual(['ADMIN', 'MEMBER']);
     expect(activeRoles(principal([{ role: 'LOCAL_COORDINATOR' }]))).toEqual([]);
+  });
+});
+
+describe('papéis por organização (ADR-019)', () => {
+  const PARTIDO_A = 'org-partido-a';
+  const PARTIDO_B = 'org-partido-b';
+  const editorA = { role: 'EDITOR', scopeOrganizationId: PARTIDO_A } as const;
+  const coordA = {
+    role: 'LOCAL_COORDINATOR',
+    scopeOrganizationId: PARTIDO_A,
+    scopeMunicipalityId: PRAIA,
+  } as const;
+
+  it('um papel de uma organização só conta nos recursos dela', () => {
+    const p = principal([editorA], 'aal2');
+    expect(authorize(p, 'post:publish', { organizationId: PARTIDO_A }).allowed).toBe(true);
+    expect(authorize(p, 'post:publish', { organizationId: PARTIDO_B }).allowed).toBe(false);
+    // Nem nos da plataforma (nem nas rotas que ainda não indicam a organização).
+    expect(authorize(p, 'post:publish').allowed).toBe(false);
+  });
+
+  it('a equipa da plataforma não entra nas organizações', () => {
+    const admin = principal(['ADMIN'], 'aal2');
+    expect(authorize(admin, 'member:manage').allowed).toBe(true);
+    expect(authorize(admin, 'member:manage', { organizationId: PARTIDO_A }).allowed).toBe(false);
+  });
+
+  it('organização e território juntos: o coordenador só no seu concelho e na sua organização', () => {
+    const p = principal([coordA]);
+    const praiaA = { organizationId: PARTIDO_A, municipalityId: PRAIA };
+    expect(authorize(p, 'member:manage', praiaA).allowed).toBe(true);
+    expect(
+      authorize(p, 'member:manage', { organizationId: PARTIDO_A, municipalityId: SAO_FILIPE })
+        .allowed,
+    ).toBe(false);
+    expect(
+      authorize(p, 'member:manage', { organizationId: PARTIDO_B, municipalityId: PRAIA }).allowed,
+    ).toBe(false);
+  });
+
+  it('as permissões e os papéis da plataforma não incluem os das organizações', () => {
+    const p = principal(['MEMBER', editorA], 'aal2');
+    expect(activeRoles(p)).toEqual(['MEMBER']);
+    expect(effectivePermissions(p)).not.toContain('post:publish');
+    expect(organizationRoles(p, PARTIDO_A)).toEqual(['EDITOR']);
+    expect(organizationPermissions(p, PARTIDO_A)).toContain('post:publish');
+    expect(organizationRoles(p, PARTIDO_B)).toEqual([]);
+  });
+
+  it('os papéis administrativos de uma organização também pedem MFA', () => {
+    const p = principal([editorA]);
+    expect(authorize(p, 'post:publish', { organizationId: PARTIDO_A })).toEqual({
+      allowed: false,
+      reason: 'MFA_REQUIRED',
+    });
   });
 });

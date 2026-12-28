@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  accentColorSchema,
+  REPUBLICA_ORGANIZATION_ID,
   createCommentSchema,
   createReportSchema,
   debateCreateSchema,
@@ -239,5 +241,17 @@ describe('eventos (2.9)', () => {
     expect(eventCreateSchema.parse(base).timeZone).toBe('Atlantic/Cape_Verde');
     expect(eventUpdateSchema.safeParse({}).success).toBe(false);
     expect(eventUpdateSchema.safeParse({ capacity: 0 }).success).toBe(false);
+  });
+});
+
+describe('organizações (ADR-019)', () => {
+  it('cor de destaque em #RRGGBB, guardada em maiúsculas', () => {
+    expect(accentColorSchema.parse(' #1261a0 ')).toBe('#1261A0');
+    expect(accentColorSchema.safeParse('#126').success).toBe(false);
+    expect(accentColorSchema.safeParse('azul').success).toBe(false);
+  });
+
+  it('o id da REPÚBLICA é um UUID fixo', () => {
+    expect(REPUBLICA_ORGANIZATION_ID).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
