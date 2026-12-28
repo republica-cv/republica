@@ -1,6 +1,6 @@
 # ADR-019 — Organizações: bases de partidos e associações numa plataforma neutra
 
-- **Estado:** Proposto (2026-12-28)
+- **Estado:** Aceite (2026-12-28)
 - **Data:** 2026-12-28
 
 ## Problema
