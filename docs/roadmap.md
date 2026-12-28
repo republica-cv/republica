@@ -128,6 +128,36 @@ Decidido em 2026-12-07 e 2026-12-09: primeiro o Observatório; editores e analis
 | ✅ 3.3d | Território e Diáspora no telemóvel e no computador: o mesmo mapa das ilhas (`react-native-svg` no telemóvel, `IslandsMap` no computador), ilha, núcleo e diáspora; no telemóvel também sem rede; as ligações de núcleos e comunidades abrem nas apps                                                                                                                                                         | Testes: território guardado e visto sem rede, núcleo sem pessoas com eventos do concelho, diáspora por país; computador: barra lateral, ilha e núcleo                                 |
 | ✅ 3.4  | Relatórios em PDF ([ADR-018](architecture-decisions/ADR-018-relatorios-pdf.md)): o ano da Transparência e cada indicador do Observatório, gerados na API em `pt-PT` ou `en`, etiquetados (PDF/UA), com a letra Inter, a fonte e a data; botão ao lado do CSV no site, no telemóvel e no computador                                                                                                           | Um PDF do ano abre em qualquer aparelho e lê-se com um leitor de ecrã                                                                                                                 |
 
+## Fase 3B — Organizações (bases de partidos e associações)
+
+A REPÚBLICA não é um partido: é uma **plataforma neutra** onde partidos e associações têm as suas bases ([ADR-019](architecture-decisions/ADR-019-organizacoes-bases.md)). O movimento REPÚBLICA passa a ser uma base igual às outras. Decidido em 2026-12-28:
+
+- partidos e associações verificados pela equipa;
+- uma filiação partidária, com simpatizantes à parte;
+- página pública mais espaço privado;
+- a cor de cada organização com o contraste validado;
+- grátis agora, com um plano pago depois;
+- dois painéis separados.
+
+| #     | Entrega                                                                                                                                                                                                                                                                         | Critério de pronto                                                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 3B.1  | Fundações na API: `organizations`, `organization_members` (filiação partidária única na BD), papéis com `scope_organization_id`, `organization_id` nos módulos; a REPÚBLICA como organização n.º 1, com tudo o que já existe; autorização por organização; flag `organizations` | Duas organizações de teste sem fugas entre si em todas as rotas; a REPÚBLICA funciona como hoje |
+| 3B.2  | Pacote partilhado `packages/management`: os ecrãs de gestão do painel atual (formulários, listas, estados) saem do `apps/admin` sem mudar comportamento                                                                                                                         | E2E do painel verdes, sem diferenças visíveis                                                   |
+| 3B.3  | Painel das organizações (`apps/console`, `gestao.republica.cv`): entrada com segundo fator, seletor de organização, perfil (nome, sigla, símbolo, cor com contraste validado) e equipa (papéis na organização)                                                                  | Uma organização gere o seu perfil e a sua equipa sem ver nada das outras                        |
+| 3B.4  | Pedido e verificação: «Registar a minha organização» (tipo, dados, comprovativo do registo no armazenamento privado); no painel da plataforma, rever, verificar, recusar e suspender; plano `free`                                                                              | Um pedido vai de ponta a ponta até à base ativa                                                 |
+| 3B.5  | Plataforma neutra: `/organizacoes` (ordem alfabética, partidos e associações), `/organizacoes/<slug>` com a cor da organização, e a página inicial e o menu da plataforma («Sobre a plataforma»); a REPÚBLICA na lista, como as outras                                          | Nenhuma organização em destaque; a REPÚBLICA aparece como base                                  |
+| 3B.6  | Filiados e simpatizantes: aderir ou seguir; nos partidos, declaração de nacionalidade e idade (art. 13.º) e filiação única (art. 14.º); consentimento por organização; aprovação no painel da organização; espaço do membro                                                     | «Já tem uma filiação partidária ativa» sem revelar onde; a equipa da plataforma não vê membros  |
+| 3B.7  | Consultas e sondagens internas por organização (só membros, por território), com os resultados no espaço da organização                                                                                                                                                         | Um membro de outra organização não vê nem responde                                              |
+| 3B.8  | Eventos e comunicação por organização: agenda, notícias e documentos, na página pública e no espaço privado                                                                                                                                                                     | Publicar no painel da organização → aparece só na página dela                                   |
+| 3B.9  | Contas por organização: tesouraria (confirmação por duas pessoas), transparência e PDF com o símbolo e a cor da organização; avisos da lei nos partidos (acima de 10 000$00 só por banco; anónimos até 100 000$00 e 2%; singulares até 500 000$00)                              | O relatório de um partido sai com a identidade dele e as regras da lei                          |
+| 3B.10 | Telemóvel e computador: organizações, aderir e seguir, espaço do membro, consultas, sondagens e eventos da organização                                                                                                                                                          | O mesmo fluxo nas três plataformas                                                              |
+
+**Antes de abrir a partidos reais** (sem bloquear o desenvolvimento), é preciso:
+
+- o parecer jurídico sobre a forma jurídica da plataforma, os donativos em espécie, o contrato de subcontratação e os comprovativos;
+- a notificação à CNPD;
+- os termos para as organizações.
+
 ## Fase 4 — IA
 
 Ingestão de documentos oficiais, embeddings em pgvector, Assistente da República com citações, pesquisa semântica, resumos, sincronização de conversas, controlos de privacidade.
