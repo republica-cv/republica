@@ -75,3 +75,20 @@ export function accentTones(color: string): AccentTones {
     onFill,
   };
 }
+
+/**
+ * Variáveis CSS com os tons, para as classes `org-text` e `org-band` de
+ * `@republica/design-system/accent.css`. Sem cor, nada: ficam as cores da plataforma.
+ */
+export function accentVariables(
+  color: string | null | undefined,
+): Record<string, string> | undefined {
+  if (!color) return undefined;
+  const tones = accentTones(color);
+  return {
+    '--org-text-light': tones.text.light,
+    '--org-text-dark': tones.text.dark,
+    '--org-fill': tones.fill,
+    '--org-on-fill': tones.onFill,
+  };
+}

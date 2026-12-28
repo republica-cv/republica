@@ -19,6 +19,7 @@ const WEB_ENV = [
   'APPLE_TEAM_ID',
   'ANDROID_CERT_SHA256',
   'CIVIC_URL',
+  'CONSOLE_URL',
 ];
 const rootEnv = join(import.meta.dirname, '..', '..', '.env.local');
 if (existsSync(rootEnv)) {

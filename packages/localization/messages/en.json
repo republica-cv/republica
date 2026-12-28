@@ -1442,7 +1442,7 @@
           "archive": "Confirm archiving"
         },
         "none": "No decisions are possible in this status.",
-        "protected": "REPÚBLICA is organisation no. 1: its status does not change while the current routes depend on it."
+        "protected": "This is organisation no. 1: its status does not change while the platform’s current routes depend on it."
       },
       "done": {
         "verify": "Organisation verified. Its management has been notified.",
@@ -2835,6 +2835,33 @@
       "empty": "There are no published diaspora communities yet.",
       "demo": "Demonstration community: the data is fictitious.",
       "error": "The communities could not be loaded. Please try again later."
+    }
+  },
+  "organizations": {
+    "title": "Organisations",
+    "intro": "Parties and associations with a base on the platform, in alphabetical order. The platform treats them all equally: the same features and no highlights.",
+    "filter": "Type of organisation",
+    "all": "All",
+    "parties": "Parties",
+    "associations": "Associations",
+    "kind": {
+      "party": "Party",
+      "association": "Association"
+    },
+    "empty": "There are no verified organisations yet.",
+    "emptyKind": "There are no verified organisations of this type yet.",
+    "error": "The organisations could not be loaded. Please try again in a moment.",
+    "organization": "Organisation",
+    "verified": "Verified by the platform team",
+    "contact": "Contacts",
+    "email": "Email",
+    "website": "Website",
+    "noContact": "This organisation has no public contacts yet.",
+    "demo": "Demonstration organisation (DEMO).",
+    "register": {
+      "title": "Your organisation is not here yet?",
+      "body": "Parties and associations can request a base on the platform. The platform team verifies the registration before activating it.",
+      "cta": "Register an organisation"
     }
   },
   "share": {

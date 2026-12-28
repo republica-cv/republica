@@ -4,10 +4,11 @@ import { membershipStatusSchema } from './membership';
 import { organizationTeamRoleSchema } from './roles';
 
 /**
- * Organizações (ADR-019): partidos e associações com bases na plataforma. A REPÚBLICA é a
- * organização n.º 1 (id fixo, igual em todos os ambientes: criada pela migração).
+ * Organizações (ADR-019): partidos e associações com bases na REPÚBLICA (a plataforma). A
+ * organização n.º 1 é o Movimento Libertário: id fixo, igual em todos os ambientes, criada
+ * pela migração; o conteúdo e as adesões de antes da 3B são dela.
  */
-export const REPUBLICA_ORGANIZATION_ID = '00000000-0000-4000-9000-000000000001';
+export const FIRST_ORGANIZATION_ID = '00000000-0000-4000-9000-000000000001';
 
 export const ORGANIZATION_KINDS = ['party', 'association'] as const;
 export const organizationKindSchema = z.enum(ORGANIZATION_KINDS);
@@ -144,6 +145,8 @@ export const teamGrantParamsSchema = z.object({ slug: slugSchema, grantId: z.uui
  * organizações (`gestao.republica.cv/<slug>`) ou podem vir a ser.
  */
 export const RESERVED_ORGANIZATION_SLUGS = [
+  // O nome da plataforma: nenhuma organização o usa.
+  'republica',
   'entrar',
   'seguranca',
   'registar',
@@ -201,6 +204,8 @@ export const adminOrganizationSchema = organizationSchema.extend({
   requestedAt: z.string(),
   verifiedAt: z.string().nullable(),
   statusChangedAt: z.string().nullable(),
+  /** A organização n.º 1: não muda de estado enquanto as rotas atuais dependerem dela. */
+  protected: z.boolean(),
 });
 export type AdminOrganization = z.infer<typeof adminOrganizationSchema>;
 export const adminOrganizationListSchema = z.object({ data: z.array(adminOrganizationSchema) });

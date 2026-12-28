@@ -23,6 +23,8 @@ export const config = {
   googleClientId: process.env.GOOGLE_OAUTH_CLIENT_ID ?? '',
   /** Espaço cívico (2.12, civica.republica.cv). Vazio: o site não liga para ele. */
   civicUrl: (process.env.CIVIC_URL ?? '').replace(/\/$/, ''),
+  /** Painel das organizações (ADR-019, gestao.republica.cv). Vazio: sem a ligação para registar. */
+  consoleUrl: (process.env.CONSOLE_URL ?? '').replace(/\/$/, ''),
   /** Segundos de cache das páginas públicas (ISR). */
   revalidateSeconds: 60,
   /**

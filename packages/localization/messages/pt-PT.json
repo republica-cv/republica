@@ -1442,7 +1442,7 @@
           "archive": "Confirmar o arquivo"
         },
         "none": "Não há decisões possíveis neste estado.",
-        "protected": "A REPÚBLICA é a organização n.º 1: o estado dela não muda enquanto as rotas atuais dependerem dela."
+        "protected": "Esta é a organização n.º 1: o estado dela não muda enquanto as rotas atuais da plataforma dependerem dela."
       },
       "done": {
         "verify": "Organização verificada. A direção foi avisada.",
@@ -2835,6 +2835,33 @@
       "empty": "Ainda não há comunidades da diáspora publicadas.",
       "demo": "Comunidade de demonstração: os dados são fictícios.",
       "error": "As comunidades não puderam ser carregadas. Tente mais tarde."
+    }
+  },
+  "organizations": {
+    "title": "Organizações",
+    "intro": "Partidos e associações com base na plataforma, por ordem alfabética. A plataforma trata todas por igual: as mesmas funcionalidades e nenhum destaque.",
+    "filter": "Tipo de organização",
+    "all": "Todas",
+    "parties": "Partidos",
+    "associations": "Associações",
+    "kind": {
+      "party": "Partido",
+      "association": "Associação"
+    },
+    "empty": "Ainda não há organizações verificadas.",
+    "emptyKind": "Ainda não há organizações verificadas deste tipo.",
+    "error": "Não foi possível carregar as organizações. Tente novamente dentro de momentos.",
+    "organization": "Organização",
+    "verified": "Verificada pela equipa da plataforma",
+    "contact": "Contactos",
+    "email": "Email",
+    "website": "Site",
+    "noContact": "Esta organização ainda não tem contactos públicos.",
+    "demo": "Organização de demonstração (DEMO).",
+    "register": {
+      "title": "A sua organização ainda não está aqui?",
+      "body": "Partidos e associações podem pedir uma base na plataforma. A equipa da plataforma verifica o registo antes de a ativar.",
+      "cta": "Registar uma organização"
     }
   },
   "share": {

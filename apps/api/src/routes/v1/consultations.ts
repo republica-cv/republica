@@ -22,7 +22,7 @@ import {
   type ConsultationAnswer,
   type ConsultationMe,
   type ConsultationQuestionResult,
-  REPUBLICA_ORGANIZATION_ID,
+  FIRST_ORGANIZATION_ID,
 } from '@republica/validation';
 import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -208,7 +208,7 @@ export const consultationRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: b
   /** Território da adesão aprovada (null: não é membro aprovado). */
   async function memberTerritory(userId: string) {
     const m = await db.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: REPUBLICA_ORGANIZATION_ID, userId } },
+      where: { organizationId_userId: { organizationId: FIRST_ORGANIZATION_ID, userId } },
       select: {
         status: true,
         municipalityId: true,

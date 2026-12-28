@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accentColorSchema,
-  REPUBLICA_ORGANIZATION_ID,
+  FIRST_ORGANIZATION_ID,
   createCommentSchema,
   createReportSchema,
   debateCreateSchema,
@@ -251,7 +251,7 @@ describe('organizações (ADR-019)', () => {
     expect(accentColorSchema.safeParse('azul').success).toBe(false);
   });
 
-  it('o id da REPÚBLICA é um UUID fixo', () => {
-    expect(REPUBLICA_ORGANIZATION_ID).toMatch(/^[0-9a-f-]{36}$/);
+  it('o id da organização n.º 1 é um UUID fixo', () => {
+    expect(FIRST_ORGANIZATION_ID).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

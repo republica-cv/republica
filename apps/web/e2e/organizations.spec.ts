@@ -1,0 +1,72 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Organizações na web (ADR-019, 3B.5a) contra a API simulada
+ * (apps/web/e2e/mock-console.mjs): os partidos e as associações verificados, por ordem
+ * alfabética e sem destaques, e a página de cada uma com a sua cor (tons acessíveis).
+ */
+
+async function expectNoA11yViolations(page: Page) {
+  await expect(page).toHaveTitle(/\S/);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+}
+
+test.describe('organizações', () => {
+  test('partidos e associações por ordem alfabética, sem destaques', async ({ page }) => {
+    await page.goto('/organizacoes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Organizações');
+
+    const parties = page.getByRole('list', { name: 'Partidos' });
+    await expect(parties.getByRole('link')).toHaveText(['[DEMO] Partido E2E']);
+    const associations = page.getByRole('list', { name: 'Associações' });
+    const names = await associations.getByRole('heading', { level: 3 }).allTextContents();
+    expect(names).toContain('Movimento Libertário');
+    expect(names.indexOf('[DEMO] Associação Alfa E2E')).toBeLessThan(
+      names.indexOf('[DEMO] Associação Zeta E2E'),
+    );
+    await expectNoA11yViolations(page);
+  });
+
+  test('a página de uma organização: a cor dela, o que faz e os contactos', async ({ page }) => {
+    await page.goto('/organizacoes');
+    await page.getByRole('link', { name: '[DEMO] Associação Zeta E2E' }).click();
+    await expect(page).toHaveURL(/\/organizacoes\/demo-associacao-zeta-e2e$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Associação Zeta E2E');
+    await expect(page.getByText('Associação · AZ')).toBeVisible();
+    await expect(page.getByText('Verificada pela equipa da plataforma')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'geral@zeta.e2e.test' })).toHaveAttribute(
+      'href',
+      'mailto:geral@zeta.e2e.test',
+    );
+    await expect(page.getByText('Organização de demonstração (DEMO).')).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('o Movimento Libertário é uma base como as outras; sem contactos, di-lo', async ({
+    page,
+  }) => {
+    await page.goto('/organizacoes/libertario');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Movimento Libertário');
+    await expect(
+      page.getByText('Esta organização ainda não tem contactos públicos.'),
+    ).toBeVisible();
+    // Uma cor amarela pura também fica legível (tons ajustados).
+    await page.goto('/organizacoes/demo-associacao-alfa-e2e');
+    await expectNoA11yViolations(page);
+  });
+
+  test('organização que não existe ou não está verificada: 404', async ({ page }) => {
+    const res = await page.goto('/organizacoes/nao-existe');
+    expect(res?.status()).toBe(404);
+  });
+
+  test('em inglês', async ({ page }) => {
+    await page.goto('/en/organizacoes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Organisations');
+    await expect(page.getByRole('heading', { name: 'Parties' })).toBeVisible();
+  });
+});

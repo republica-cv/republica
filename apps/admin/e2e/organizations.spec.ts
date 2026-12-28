@@ -61,7 +61,7 @@ test.describe('organizações no painel da plataforma', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('recusar um pedido com motivo; a REPÚBLICA não muda de estado', async ({ page }) => {
+  test('recusar um pedido com motivo; a organização n.º 1 não muda de estado', async ({ page }) => {
     await signIn(page, 'admin@e2e.test', REQUEST);
     await page.getByText('Recusar o pedido', { exact: true }).click();
     await page
@@ -74,8 +74,9 @@ test.describe('organizações no painel da plataforma', () => {
     await page.goto('/organizacoes?estado=rejected');
     await expect(page.getByRole('link', { name: /\[DEMO\] Pedido E2E/ })).toBeVisible();
 
-    await page.goto('/organizacoes/republica');
-    await expect(page.getByText(/A REPÚBLICA é a organização n\.º 1/)).toBeVisible();
+    await page.goto('/organizacoes/libertario');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Movimento Libertário');
+    await expect(page.getByText(/Esta é a organização n\.º 1/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Suspender' })).toHaveCount(0);
   });
 
