@@ -153,6 +153,7 @@ describe.skipIf(!databaseUrl)('notificações (integração)', () => {
       { category: 'following', inApp: true, email: false, locked: false },
       { category: 'events', inApp: true, email: true, locked: false },
       { category: 'volunteering', inApp: true, email: true, locked: false },
+      { category: 'organizations', inApp: true, email: true, locked: false },
     ]);
     const updated = await call('autor', 'PUT', '/me/notification-preferences', {
       data: [

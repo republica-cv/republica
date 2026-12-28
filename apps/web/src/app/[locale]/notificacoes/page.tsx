@@ -53,6 +53,7 @@ export default async function NotificationsPage({
       group: n.data.groupName ?? '',
       event: n.data.eventTitle ?? '',
       opportunity: n.data.opportunityTitle ?? '',
+      organization: n.data.organizationName ?? '',
       note: n.data.note ?? '',
       reason: n.data.reason && tReasons.has(n.data.reason) ? tReasons(n.data.reason) : '',
     });

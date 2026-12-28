@@ -40,6 +40,8 @@ export const PERMISSIONS = {
   'volunteer:manage': 'Gerir voluntários e oportunidades',
   'territory:manage': 'Gerir núcleos locais e território',
   'organization:manage': 'Gerir o perfil e a equipa de uma organização (ADR-019)',
+  'organization:verify':
+    'Rever os pedidos das organizações: verificar, recusar, suspender (ADR-019)',
 
   // Administração
   'user:read': 'Ver utilizadores (dados mínimos)',

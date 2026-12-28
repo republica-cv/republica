@@ -52,6 +52,8 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().min(3).default('REPÚBLICA <no-reply@republica.cv>'),
   /** Site público: ligações nos emails (confirmar conta, entrar). */
   PUBLIC_WEB_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3000'),
+  /** Painel das organizações (ADR-019): ligações nas notificações às direções. */
+  CONSOLE_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3003'),
   /** Tamanho máximo de um ficheiro de documento (bytes). */
   DOCUMENT_MAX_BYTES: z.coerce
     .number()
@@ -90,6 +92,7 @@ export interface AppConfig {
   smtp: { host: string; port: number; user: string | null; password: string | null } | null;
   emailFrom: string;
   publicWebUrl: string;
+  consoleUrl: string;
 }
 
 /** Lê e valida a configuração. Falha no arranque com uma mensagem clara se faltar algo. */
@@ -145,5 +148,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       : null,
     emailFrom: e.EMAIL_FROM,
     publicWebUrl: e.PUBLIC_WEB_URL.replace(/\/$/, ''),
+    consoleUrl: e.CONSOLE_URL.replace(/\/$/, ''),
   };
 }

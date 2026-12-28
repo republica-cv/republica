@@ -101,6 +101,7 @@ Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam 
   - Estado: `requested` → `verified` ou `rejected`, e depois `suspended` ou `archived`.
   - Cor de destaque (`#RRGGBB`), contactos genéricos e plano (`free`).
   - Comprovativo do registo no armazenamento privado.
+  - Quem pediu (`requested_by_id`, fica na direção), o motivo da última decisão (`status_reason`, que a organização vê) e quando foi (`status_changed_at`). A equipa da plataforma não vê quem pediu (3B.4a).
   - A REPÚBLICA é a organização n.º 1, com o id fixo `00000000-0000-4000-9000-000000000001` (`REPUBLICA_ORGANIZATION_ID`), criada pela migração.
 - **`organization_members`** substitui `memberships`, que fica só para consulta até as apps mudarem.
   - Filiado (`member`) ou simpatizante (`supporter`). O estado é o mesmo das adesões.

@@ -334,6 +334,24 @@ Para a equipa de cada organização (`apps/console`, na 3B.3b). Tudo se decide c
 
 A cor da organização usa-se através de `accentTones` (`@republica/design-system`): tons para texto e faixas que passam WCAG AA nos dois temas, seja qual for a cor escolhida.
 
+### Pedido e verificação (entrega 3B.4a)
+
+Qualquer conta pede o registo de uma organização. Quem pede fica na direção (`ORG_ADMIN`) e acompanha o pedido no painel das organizações, só de leitura até à verificação. A equipa da plataforma (`organization:verify`, só `ADMIN` e `SUPER_ADMIN`, com o segundo fator) revê o pedido: vê os dados públicos, a referência do registo e o comprovativo, **nunca pessoas** (nem quem pediu).
+
+| Rota                                       | Função                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /me/organization-requests/proof`     | Ligação assinada (5 min) para enviar o comprovativo (PDF) diretamente para o armazenamento privado; devolve o `uploadId` (20 por hora, por conta)                                                                                                                                                    |
+| `POST /me/organization-requests`           | O pedido: tipo, nome, sigla, descrição, email de contacto genérico, site, referência do registo, `proofUploadId` e `declaration: true`. A API verifica o ficheiro guardado (`upload_missing`, `not_pdf`, `too_large`); no máximo 3 pedidos por verificar por pessoa (`409 too_many_open`); 5 por dia |
+| `GET /admin/organizations?status=&kind=`   | Organizações e pedidos, os mais recentes primeiro                                                                                                                                                                                                                                                    |
+| `GET /admin/organizations/:slug`           | Uma delas                                                                                                                                                                                                                                                                                            |
+| `GET /admin/organizations/:slug/proof`     | Ligação temporária para o comprovativo (fica na auditoria: `organization.proof.view`)                                                                                                                                                                                                                |
+| `POST /admin/organizations/:slug/decision` | `verify` e `reject` (pedidos), `suspend` (verificadas), `reactivate` (suspensas), `archive`. Recusar, suspender e arquivar pedem `reason`, que a organização vê. Outra transição: `409 invalid_transition:<estado>`; a REPÚBLICA: `409 protected`                                                    |
+
+- O slug vem do nome (sem acentos), nunca é uma página do painel das organizações (`RESERVED_ORGANIZATION_SLUGS`).
+- Fora de produção, as organizações pedidas ficam marcadas DEMO.
+- **Avisos** (categoria `organizations`, também por email por defeito) à direção: `organization.verified`, `organization.rejected`, `organization.suspended`, `organization.reactivated` e `organization.archived`, com o motivo. A ligação leva ao painel das organizações (`CONSOLE_URL`).
+- **Auditoria:** o pedido, cada decisão (com o estado anterior e o motivo) e cada abertura do comprovativo.
+
 ## Membros (entrega 2.2a)
 
 As rotas abaixo são as **adesões à REPÚBLICA** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.

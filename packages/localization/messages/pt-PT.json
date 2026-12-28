@@ -1707,6 +1707,28 @@
             "subject": "Resposta à sua candidatura",
             "body": "A sua candidatura a «{opportunity}» não foi aceite desta vez. Obrigado pela disponibilidade."
           }
+        },
+        "organization": {
+          "verified": {
+            "subject": "A sua organização foi verificada",
+            "body": "A organização «{organization}» foi verificada pela equipa da plataforma. A base já está ativa: pode completar o perfil e a equipa no painel das organizações."
+          },
+          "rejected": {
+            "subject": "O pedido da sua organização não foi aceite",
+            "body": "A equipa da plataforma reviu o pedido da organização «{organization}» e não o aceitou."
+          },
+          "suspended": {
+            "subject": "A sua organização foi suspensa",
+            "body": "A organização «{organization}» foi suspensa pela equipa da plataforma. Enquanto estiver suspensa, fica só de leitura."
+          },
+          "reactivated": {
+            "subject": "A sua organização voltou a estar ativa",
+            "body": "A organização «{organization}» voltou a estar ativa na plataforma."
+          },
+          "archived": {
+            "subject": "A sua organização foi arquivada",
+            "body": "A organização «{organization}» foi arquivada pela equipa da plataforma."
+          }
         }
       },
       "aDebate": "um debate da Ágora"
@@ -1959,6 +1981,13 @@
         "applied": "Alguém se candidatou à oportunidade «{opportunity}».",
         "accepted": "A sua candidatura a «{opportunity}» foi aceite. A equipa vai contactá-lo.",
         "declined": "A sua candidatura a «{opportunity}» não foi aceite desta vez. Obrigado pela disponibilidade."
+      },
+      "organization": {
+        "verified": "A organização «{organization}» foi verificada. A base já está ativa no painel das organizações.",
+        "rejected": "O pedido da organização «{organization}» não foi aceite. Motivo: {note}",
+        "suspended": "A organização «{organization}» foi suspensa pela equipa da plataforma. Motivo: {note}",
+        "reactivated": "A organização «{organization}» voltou a estar ativa.",
+        "archived": "A organização «{organization}» foi arquivada pela equipa da plataforma. Motivo: {note}"
       }
     },
     "categories": {
@@ -1989,6 +2018,10 @@
       "volunteering": {
         "title": "Voluntariado",
         "hint": "Oportunidades que combinam com o seu perfil e a resposta às suas candidaturas."
+      },
+      "organizations": {
+        "title": "As minhas organizações",
+        "hint": "A decisão da equipa da plataforma sobre as organizações que dirijo."
       }
     },
     "preferences": {

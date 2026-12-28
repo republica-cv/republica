@@ -100,7 +100,7 @@ Os valores secretos copiam-se do `.env.local` diretamente para cada serviço; nu
 | `ADMIN_URL`                                                                                 |     |     |   ✓    |        |              | `https://admin.staging.republica.cv`                                                                                        |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`                                                      |     |  ✓  |        |        |              | das contas das lojas, quando existirem (sem eles, os ficheiros de `/.well-known` respondem 404 e as ligações abrem no site) |
 | `CIVIC_URL`                                                                                 |     |  ✓  |        |   ✓    |              | `https://civica.staging.republica.cv`                                                                                       |
-| `CONSOLE_URL`                                                                               |     |     |        |        |      ✓       | `https://gestao.staging.republica.cv`                                                                                       |
+| `CONSOLE_URL`                                                                               |  ✓  |     |        |        |      ✓       | `https://gestao.staging.republica.cv`                                                                                       |
 
 A porta da API vem do Railway (`PORT`). A secret key do Supabase só existe na API (nunca na web nem nos painéis). O painel das organizações fala com a API só a partir do servidor (Server Components e Server Actions): não precisa de entrar em `CORS_ORIGINS`.
 

@@ -75,6 +75,8 @@ export const consoleOrganizationSchema = organizationSchema.extend({
   status: organizationStatusSchema,
   plan: z.enum(['free']),
   verifiedAt: z.string().nullable(),
+  /** Motivo da última decisão da equipa da plataforma (recusa, suspensão, arquivo). */
+  statusReason: z.string().nullable(),
   /** Os meus papéis nesta organização. */
   roles: z.array(z.string()),
   /** As minhas permissões efetivas nesta organização (para o painel mostrar o que posso fazer). */
@@ -134,3 +136,107 @@ export const teamAddSchema = z.object({
 });
 export type TeamAdd = z.infer<typeof teamAddSchema>;
 export const teamGrantParamsSchema = z.object({ slug: slugSchema, grantId: z.uuid() });
+
+// ───────────────────────── Pedido e verificação (3B.4) ─────────────────────────
+
+/**
+ * Endereços que não podem ser o slug de uma organização: são páginas do painel das
+ * organizações (`gestao.republica.cv/<slug>`) ou podem vir a ser.
+ */
+export const RESERVED_ORGANIZATION_SLUGS = [
+  'entrar',
+  'seguranca',
+  'registar',
+  'sem-acesso',
+  'conta',
+  'api',
+  'admin',
+  'ajuda',
+] as const;
+
+const optionalUrl = z
+  .preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z
+      .url({ protocol: /^https?$/ })
+      .max(300)
+      .nullable(),
+  )
+  .optional();
+
+/**
+ * «Registar a minha organização»: os dados públicos, o contacto genérico (por onde a equipa
+ * da plataforma fala com a organização), a referência do registo e o comprovativo (PDF já
+ * enviado diretamente para o armazenamento privado). Quem pede fica na direção.
+ */
+export const organizationRequestSchema = z.object({
+  kind: organizationKindSchema,
+  name: z.string().trim().min(3).max(120),
+  acronym: optionalText(20).optional(),
+  description: optionalText(2000).optional(),
+  /** Um endereço da organização, nunca o de uma pessoa (a página pública mostra-o). */
+  contactEmail: z.email().max(200),
+  website: optionalUrl,
+  /** Partidos: a decisão do Tribunal Constitucional publicada no B.O.; associações: o registo. */
+  registrationRef: z.string().trim().min(3).max(300),
+  /** O envio direto do comprovativo (`POST /me/organization-requests/proof`). */
+  proofUploadId: z.uuid(),
+  /** Declaro que represento a organização e que os dados são verdadeiros. */
+  declaration: z.literal(true),
+});
+export type OrganizationRequest = z.infer<typeof organizationRequestSchema>;
+
+export const organizationRequestResultSchema = z.object({
+  slug: z.string(),
+  status: organizationStatusSchema,
+});
+
+/** O que a equipa da plataforma vê: o público, o registo e o estado. Nunca pessoas. */
+export const adminOrganizationSchema = organizationSchema.extend({
+  status: organizationStatusSchema,
+  plan: z.enum(['free']),
+  registrationRef: z.string().nullable(),
+  hasProof: z.boolean(),
+  statusReason: z.string().nullable(),
+  requestedAt: z.string(),
+  verifiedAt: z.string().nullable(),
+  statusChangedAt: z.string().nullable(),
+});
+export type AdminOrganization = z.infer<typeof adminOrganizationSchema>;
+export const adminOrganizationListSchema = z.object({ data: z.array(adminOrganizationSchema) });
+
+export const adminOrganizationListQuerySchema = z.object({
+  status: organizationStatusSchema.optional(),
+  kind: organizationKindSchema.optional(),
+});
+export type AdminOrganizationListQuery = z.infer<typeof adminOrganizationListQuerySchema>;
+
+/**
+ * Decisões da equipa da plataforma. Recusar, suspender e arquivar pedem o motivo, que a
+ * organização vê.
+ */
+export const ORGANIZATION_DECISIONS = [
+  'verify',
+  'reject',
+  'suspend',
+  'reactivate',
+  'archive',
+] as const;
+export type OrganizationDecisionAction = (typeof ORGANIZATION_DECISIONS)[number];
+export const DECISIONS_NEEDING_REASON: readonly OrganizationDecisionAction[] = [
+  'reject',
+  'suspend',
+  'archive',
+];
+
+export const organizationDecisionSchema = z
+  .object({
+    action: z.enum(ORGANIZATION_DECISIONS),
+    reason: optionalText(500).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (DECISIONS_NEEDING_REASON.includes(v.action) && !v.reason) {
+      ctx.addIssue({ code: 'custom', path: ['reason'], message: 'required' });
+    }
+  });
+export type OrganizationDecision = z.infer<typeof organizationDecisionSchema>;

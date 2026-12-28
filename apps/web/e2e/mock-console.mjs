@@ -34,6 +34,7 @@ const BASE = [
     status: 'verified',
     plan: 'free',
     verifiedAt: '2026-12-01T10:00:00.000Z',
+    statusReason: null,
     team: [{ email: 'direcao@e2e.test', role: 'ORG_ADMIN' }],
   },
   {
@@ -50,6 +51,7 @@ const BASE = [
     status: 'suspended',
     plan: 'free',
     verifiedAt: '2026-11-15T10:00:00.000Z',
+    statusReason: '[DEMO] Suspensa nos testes',
     team: [
       { email: 'direcao@e2e.test', role: 'EDITOR' },
       { email: 'outra.direcao@e2e.test', role: 'ORG_ADMIN' },

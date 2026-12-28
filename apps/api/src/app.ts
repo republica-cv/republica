@@ -52,6 +52,7 @@ import { territoryRoutes } from './routes/v1/territory.ts';
 import { membershipRoutes } from './routes/v1/membership.ts';
 import { organizationRoutes } from './routes/v1/organizations.ts';
 import { consoleRoutes } from './routes/v1/console.ts';
+import { organizationRequestRoutes } from './routes/v1/organization-requests.ts';
 import { googleAuthRoutes } from './routes/v1/google-auth.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -202,7 +203,14 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
           ? createLogSender(app.log)
           : null;
   const notifier =
-    deps.notifier ?? createNotifier({ db, email, publicWebUrl: config.publicWebUrl, log: app.log });
+    deps.notifier ??
+    createNotifier({
+      db,
+      email,
+      publicWebUrl: config.publicWebUrl,
+      consoleUrl: config.consoleUrl,
+      log: app.log,
+    });
   await app.register(notificationRoutes, { prefix: '/api/v1', db });
   await app.register(membershipRoutes, { prefix: '/api/v1', db, notifier });
   // Organizações (ADR-019): partidos e associações com bases na plataforma.
@@ -274,6 +282,15 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     isDemo,
     fileStore,
     documentMaxBytes: config.documentMaxBytes,
+  });
+  // Pedido e verificação das organizações (ADR-019, 3B.4a).
+  await app.register(organizationRequestRoutes, {
+    prefix: '/api/v1',
+    db,
+    fileStore,
+    notifier,
+    documentMaxBytes: config.documentMaxBytes,
+    isDemo,
   });
 
   return app;

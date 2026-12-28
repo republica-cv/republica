@@ -1707,6 +1707,28 @@
             "subject": "Reply to your application",
             "body": "Your application to “{opportunity}” was not accepted this time. Thank you for your availability."
           }
+        },
+        "organization": {
+          "verified": {
+            "subject": "Your organisation has been verified",
+            "body": "The organisation “{organization}” has been verified by the platform team. Its base is now active: you can complete the profile and the team in the organisations’ panel."
+          },
+          "rejected": {
+            "subject": "Your organisation’s request was not accepted",
+            "body": "The platform team reviewed the request for the organisation “{organization}” and did not accept it."
+          },
+          "suspended": {
+            "subject": "Your organisation has been suspended",
+            "body": "The organisation “{organization}” was suspended by the platform team. While suspended, it is read-only."
+          },
+          "reactivated": {
+            "subject": "Your organisation is active again",
+            "body": "The organisation “{organization}” is active again on the platform."
+          },
+          "archived": {
+            "subject": "Your organisation has been archived",
+            "body": "The organisation “{organization}” was archived by the platform team."
+          }
         }
       },
       "aDebate": "a debate in the Agora"
@@ -1959,6 +1981,13 @@
         "applied": "Someone applied to the opportunity “{opportunity}”.",
         "accepted": "Your application to “{opportunity}” was accepted. The team will contact you.",
         "declined": "Your application to “{opportunity}” was not accepted this time. Thank you for your availability."
+      },
+      "organization": {
+        "verified": "The organisation “{organization}” has been verified. Its base is now active in the organisations’ panel.",
+        "rejected": "The request for the organisation “{organization}” was not accepted. Reason: {note}",
+        "suspended": "The organisation “{organization}” was suspended by the platform team. Reason: {note}",
+        "reactivated": "The organisation “{organization}” is active again.",
+        "archived": "The organisation “{organization}” was archived by the platform team. Reason: {note}"
       }
     },
     "categories": {
@@ -1989,6 +2018,10 @@
       "volunteering": {
         "title": "Volunteering",
         "hint": "Opportunities that match your profile and replies to your applications."
+      },
+      "organizations": {
+        "title": "My organisations",
+        "hint": "The platform team’s decision about the organisations I manage."
       }
     },
     "preferences": {
