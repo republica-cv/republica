@@ -459,7 +459,8 @@
       "volunteering": "Voluntariado",
       "territory": "Território",
       "data": "Observatório",
-      "finance": "Tesouraria"
+      "finance": "Tesouraria",
+      "organizations": "Organizações"
     },
     "signIn": {
       "intro": "Painel editorial da REPÚBLICA. Acesso reservado à equipa."
@@ -1393,6 +1394,72 @@
         "reasonRequired": "Escreva o motivo da anulação (pelo menos 5 caracteres).",
         "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações e nas pessoas singulares não há nome; nas organizações, o nome é obrigatório."
       }
+    },
+    "organizations": {
+      "title": "Organizações",
+      "intro": "Pedidos de partidos e associações e as bases ativas. Aqui vê só o que é público, a referência do registo e o comprovativo: nunca os membros nem quem fez o pedido.",
+      "filter": "Estado das organizações",
+      "all": "Todas",
+      "empty": "Nenhuma organização neste estado.",
+      "error": "Não foi possível carregar as organizações. Tente novamente.",
+      "requestedAt": "Pedido a {date}",
+      "verifiedAt": "Verificada a {date}",
+      "changedAt": "Última decisão a {date}",
+      "back": "Voltar às organizações",
+      "none": "Não indicado",
+      "fields": {
+        "kind": "Tipo",
+        "status": "Estado",
+        "acronym": "Sigla",
+        "description": "Descrição",
+        "contactEmail": "Email de contacto",
+        "website": "Site",
+        "registrationRef": "Referência do registo",
+        "reason": "Motivo da última decisão",
+        "plan": "Plano"
+      },
+      "proof": {
+        "title": "Comprovativo do registo",
+        "open": "Abrir o comprovativo (PDF)",
+        "hint": "Abre numa ligação temporária. Cada abertura fica registada na auditoria.",
+        "missing": "Esta organização não tem comprovativo."
+      },
+      "decisions": {
+        "title": "Decisão",
+        "verify": "Verificar e ativar a base",
+        "reject": "Recusar o pedido",
+        "suspend": "Suspender",
+        "reactivate": "Reativar",
+        "archive": "Arquivar",
+        "reasons": {
+          "reject": "Motivo da recusa (a organização vê-o)",
+          "suspend": "Motivo da suspensão (a organização vê-o)",
+          "archive": "Motivo do arquivo (a organização vê-o)"
+        },
+        "confirm": {
+          "reject": "Confirmar a recusa",
+          "suspend": "Confirmar a suspensão",
+          "archive": "Confirmar o arquivo"
+        },
+        "none": "Não há decisões possíveis neste estado.",
+        "protected": "A REPÚBLICA é a organização n.º 1: o estado dela não muda enquanto as rotas atuais dependerem dela."
+      },
+      "done": {
+        "verify": "Organização verificada. A direção foi avisada.",
+        "reject": "Pedido recusado. A direção foi avisada.",
+        "suspend": "Organização suspensa. A direção foi avisada.",
+        "reactivate": "Organização reativada. A direção foi avisada.",
+        "archive": "Organização arquivada. A direção foi avisada."
+      },
+      "errors": {
+        "notFound": "Esta organização já não existe.",
+        "conflict": "Esta decisão já não se aplica: o estado mudou. Atualize a página.",
+        "reason": "Indique o motivo.",
+        "proof": "Não foi possível abrir o comprovativo.",
+        "forbidden": "A sua conta não tem permissão para esta ação.",
+        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
+        "unavailable": "Não foi possível concluir. Tente novamente."
+      }
     }
   },
   "console": {
@@ -1523,7 +1590,48 @@
       "notFound": "Já não existe. Atualize a página.",
       "mfa": "A sessão precisa do segundo fator. Entre de novo.",
       "unavailable": "Não foi possível guardar. Tente de novo dentro de momentos.",
-      "load": "Não foi possível carregar esta organização. Tente de novo dentro de momentos."
+      "load": "Não foi possível carregar esta organização. Tente de novo dentro de momentos.",
+      "upload_missing": "O comprovativo não chegou. Escolha o ficheiro outra vez.",
+      "not_pdf": "O comprovativo tem de ser um PDF.",
+      "too_large": "O comprovativo tem mais de 20 MB.",
+      "uploadFailed": "Não foi possível enviar o comprovativo. Verifique a ligação e tente outra vez.",
+      "fileRequired": "Escolha o comprovativo (PDF).",
+      "declaration": "Confirme a declaração para enviar o pedido.",
+      "too_many_open": "Já tem 3 pedidos por verificar. Espere pela decisão antes de fazer outro."
+    },
+    "requested": "O pedido está a ser revisto pela equipa da plataforma. Até ser verificada, a organização fica só de leitura.",
+    "reason": "Motivo: {reason}",
+    "register": {
+      "title": "Registar uma organização",
+      "intro": "Para um partido ou uma associação ter a sua base na plataforma. A equipa da plataforma verifica o pedido antes de ativar a base; até lá, pode acompanhá-lo aqui.",
+      "link": "Registar uma organização",
+      "demo": "[DEMO] Os termos para as organizações ainda estão a ser preparados com um jurista. Os pedidos feitos agora são de demonstração.",
+      "sections": {
+        "identity": "A organização",
+        "contacts": "Contactos públicos",
+        "registration": "Registo"
+      },
+      "fields": {
+        "kind": "Tipo de organização",
+        "party": "Partido político",
+        "association": "Associação",
+        "name": "Nome",
+        "nameHint": "O nome oficial, como no registo.",
+        "acronym": "Sigla",
+        "description": "Descrição",
+        "contactEmail": "Email de contacto",
+        "contactEmailHint": "Um endereço da organização, não pessoal. Aparece na página pública e é por onde a equipa da plataforma a contacta.",
+        "website": "Site",
+        "websiteHint": "Começa por https://",
+        "registrationRef": "Referência do registo",
+        "registrationRefHint": "Partidos: a decisão do Tribunal Constitucional publicada no Boletim Oficial (série, número e data). Associações: o registo da constituição.",
+        "proof": "Comprovativo do registo (PDF)",
+        "proofHint": "Até 20 MB. Só a equipa da plataforma o vê.",
+        "declaration": "Declaro que represento esta organização e que os dados são verdadeiros."
+      },
+      "noscript": "Para enviar o comprovativo, ative o JavaScript neste navegador.",
+      "submit": "Enviar o pedido",
+      "submitting": "A enviar…"
     }
   },
   "pwa": {

@@ -10,6 +10,7 @@ export const SECTION_PERMISSIONS = {
   posts: ['post:create', 'post:edit', 'post:publish'],
   documents: ['document:create', 'document:edit', 'document:publish'],
   members: ['member:manage'],
+  organizations: ['organization:verify'],
   moderation: ['comment:moderate'],
   polls: ['poll:manage'],
   consultations: ['consultation:manage'],
