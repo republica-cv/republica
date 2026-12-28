@@ -11,6 +11,7 @@ import {
   financeEntryPageSchema,
   financeEntryUpdateSchema,
   financeListQuerySchema,
+  financeReportQuerySchema,
   financeSummaryQuerySchema,
   financeSummarySchema,
   financeVoidSchema,
@@ -25,6 +26,8 @@ import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { ApiHttpError, type ErrorDetail } from '../../lib/errors.ts';
+import { financeReport, reportLocale } from '../../reports/content.ts';
+import { renderPdf } from '../../reports/render.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -159,10 +162,12 @@ const csvField = (value: string) =>
  * **outra pessoa** confirma (quatro olhos, também com CHECK na BD). Doações e pessoas
  * singulares sem nome.
  */
-export const financeRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolean }> = async (
-  app,
-  { db, isDemo },
-) => {
+export const financeRoutes: FastifyPluginAsyncZod<{
+  db: Database;
+  isDemo: boolean;
+  /** Para as ligações do relatório em PDF. */
+  publicWebUrl: string;
+}> = async (app, { db, isDemo, publicWebUrl }) => {
   async function load(id: string) {
     const row = await db.financeEntry.findUnique({ where: { id }, select });
     if (!row) throw new ApiHttpError('NOT_FOUND');
@@ -214,6 +219,88 @@ export const financeRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolea
     return rows.map((r) => Number(r.year));
   }
 
+  /** Resumo de um ano (o mais recente com entradas, sem `requested`), para o JSON e o PDF. */
+  async function yearSummary(requested: number | undefined): Promise<FinanceSummary> {
+    const years = await publishedYears();
+    const year = requested ?? years[0] ?? new Date().getUTCFullYear();
+    const rows = await db.financeEntry.findMany({
+      where: { status: 'published', occurredOn: yearRange(year) },
+      select: {
+        kind: true,
+        category: true,
+        occurredOn: true,
+        amount: true,
+        counterpartyKind: true,
+        counterpartyName: true,
+      },
+    });
+    const totals = Object.fromEntries(FINANCE_KINDS.map((k) => [k, 0n])) as Record<
+      FinanceKind,
+      bigint
+    >;
+    const months = Array.from({ length: 12 }, () => ({ revenue: 0n, expense: 0n, donation: 0n }));
+    const categories = new Map<string, bigint>();
+    const donations = { person: { count: 0, total: 0n }, organization: { count: 0, total: 0n } };
+    const suppliers = new Map<string, { total: bigint; count: number }>();
+    for (const r of rows) {
+      const c = cents(r.amount);
+      totals[r.kind] += c;
+      const m = months[r.occurredOn.getUTCMonth()];
+      if (m && r.kind !== 'contract') m[r.kind] += c;
+      if (r.category) {
+        const key = `${r.kind}:${r.category}`;
+        categories.set(key, (categories.get(key) ?? 0n) + c);
+      }
+      if (r.kind === 'donation' && r.counterpartyKind) {
+        donations[r.counterpartyKind].count += 1;
+        donations[r.counterpartyKind].total += c;
+      }
+      if (
+        (r.kind === 'expense' || r.kind === 'contract') &&
+        r.counterpartyKind === 'organization' &&
+        r.counterpartyName
+      ) {
+        const s = suppliers.get(r.counterpartyName) ?? { total: 0n, count: 0 };
+        suppliers.set(r.counterpartyName, { total: s.total + c, count: s.count + 1 });
+      }
+    }
+    const summary: FinanceSummary = {
+      year,
+      currency: FINANCE_CURRENCY,
+      years,
+      totals: {
+        revenue: money(totals.revenue),
+        expense: money(totals.expense),
+        donation: money(totals.donation),
+        contract: money(totals.contract),
+      },
+      months: months.map((m, i) => ({
+        month: String(i + 1).padStart(2, '0'),
+        revenue: money(m.revenue),
+        expense: money(m.expense),
+        donation: money(m.donation),
+      })),
+      byCategory: [...categories.entries()]
+        .sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0))
+        .map(([key, total]) => {
+          const [kind, category] = key.split(':') as [FinanceKind, FinanceCategory];
+          return { kind, category, total: money(total) };
+        }),
+      donations: {
+        person: { count: donations.person.count, total: money(donations.person.total) },
+        organization: {
+          count: donations.organization.count,
+          total: money(donations.organization.total),
+        },
+      },
+      suppliers: [...suppliers.entries()]
+        .sort((a, b) => (b[1].total > a[1].total ? 1 : b[1].total < a[1].total ? -1 : 0))
+        .slice(0, 10)
+        .map(([name, s]) => ({ name, total: money(s.total), count: s.count })),
+    };
+    return summary;
+  }
+
   // ───────────────────────── Público ─────────────────────────
 
   app.get(
@@ -263,83 +350,7 @@ export const financeRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolea
       },
     },
     async (request, reply) => {
-      const years = await publishedYears();
-      const year = request.query.year ?? years[0] ?? new Date().getUTCFullYear();
-      const rows = await db.financeEntry.findMany({
-        where: { status: 'published', occurredOn: yearRange(year) },
-        select: {
-          kind: true,
-          category: true,
-          occurredOn: true,
-          amount: true,
-          counterpartyKind: true,
-          counterpartyName: true,
-        },
-      });
-      const totals = Object.fromEntries(FINANCE_KINDS.map((k) => [k, 0n])) as Record<
-        FinanceKind,
-        bigint
-      >;
-      const months = Array.from({ length: 12 }, () => ({ revenue: 0n, expense: 0n, donation: 0n }));
-      const categories = new Map<string, bigint>();
-      const donations = { person: { count: 0, total: 0n }, organization: { count: 0, total: 0n } };
-      const suppliers = new Map<string, { total: bigint; count: number }>();
-      for (const r of rows) {
-        const c = cents(r.amount);
-        totals[r.kind] += c;
-        const m = months[r.occurredOn.getUTCMonth()];
-        if (m && r.kind !== 'contract') m[r.kind] += c;
-        if (r.category) {
-          const key = `${r.kind}:${r.category}`;
-          categories.set(key, (categories.get(key) ?? 0n) + c);
-        }
-        if (r.kind === 'donation' && r.counterpartyKind) {
-          donations[r.counterpartyKind].count += 1;
-          donations[r.counterpartyKind].total += c;
-        }
-        if (
-          (r.kind === 'expense' || r.kind === 'contract') &&
-          r.counterpartyKind === 'organization' &&
-          r.counterpartyName
-        ) {
-          const s = suppliers.get(r.counterpartyName) ?? { total: 0n, count: 0 };
-          suppliers.set(r.counterpartyName, { total: s.total + c, count: s.count + 1 });
-        }
-      }
-      const summary: FinanceSummary = {
-        year,
-        currency: FINANCE_CURRENCY,
-        years,
-        totals: {
-          revenue: money(totals.revenue),
-          expense: money(totals.expense),
-          donation: money(totals.donation),
-          contract: money(totals.contract),
-        },
-        months: months.map((m, i) => ({
-          month: String(i + 1).padStart(2, '0'),
-          revenue: money(m.revenue),
-          expense: money(m.expense),
-          donation: money(m.donation),
-        })),
-        byCategory: [...categories.entries()]
-          .sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0))
-          .map(([key, total]) => {
-            const [kind, category] = key.split(':') as [FinanceKind, FinanceCategory];
-            return { kind, category, total: money(total) };
-          }),
-        donations: {
-          person: { count: donations.person.count, total: money(donations.person.total) },
-          organization: {
-            count: donations.organization.count,
-            total: money(donations.organization.total),
-          },
-        },
-        suppliers: [...suppliers.entries()]
-          .sort((a, b) => (b[1].total > a[1].total ? 1 : b[1].total < a[1].total ? -1 : 0))
-          .slice(0, 10)
-          .map(([name, s]) => ({ name, total: money(s.total), count: s.count })),
-      };
+      const summary = await yearSummary(request.query.year);
       reply.header('cache-control', 'public, max-age=60');
       return summary;
     },
@@ -388,6 +399,32 @@ export const financeRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolea
         .header('content-disposition', `attachment; filename="transparencia-${year}.csv"`)
         .header('cache-control', 'public, max-age=60')
         .send(`${lines.join('\r\n')}\r\n`);
+    },
+  );
+
+  app.get(
+    '/finance/report.pdf',
+    {
+      // Gerar um PDF custa mais do que um JSON: limite próprio por IP (ADR-018).
+      config: { access: 'public', rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['transparencia'],
+        summary: 'Relatório de um ano em PDF (o mesmo resumo da página, etiquetado)',
+        querystring: financeReportQuerySchema,
+      },
+    },
+    async (request, reply) => {
+      const summary = await yearSummary(request.query.year);
+      const locale = reportLocale(request.query.locale, request.headers['accept-language']);
+      const pdf = await renderPdf(
+        financeReport(summary, { locale, webUrl: publicWebUrl, now: new Date(), demo: isDemo }),
+      );
+      return reply
+        .header('content-type', 'application/pdf')
+        .header('content-disposition', `inline; filename="transparencia-${summary.year}.pdf"`)
+        .header('cache-control', 'public, max-age=60')
+        .header('vary', 'accept-language')
+        .send(pdf);
     },
   );
 

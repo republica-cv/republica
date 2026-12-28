@@ -1,9 +1,9 @@
-import { financeCsvUrl } from '@republica/api-client';
+import { financeCsvUrl, financeReportUrl } from '@republica/api-client';
 import { formatAmount, formatDate } from '@republica/localization/format';
 import { BarList, Button, EmptyState, LoadingState } from '@republica/ui';
 import { FINANCE_KINDS, type FinanceEntry } from '@republica/validation';
 import { useQuery } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { LoadError } from '@/components/content';
@@ -187,15 +187,28 @@ export function TransparencyPage() {
                   ))}
                 </ul>
               )}
-              <Button
-                variant="secondary"
-                size="sm"
-                className="gap-2 self-start"
-                onClick={() => void openExternal(financeCsvUrl(config.apiUrl, summary.data.year))}
-              >
-                <Download aria-hidden className="size-4" />
-                {t('csv', { year: summary.data.year })}
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => void openExternal(financeCsvUrl(config.apiUrl, summary.data.year))}
+                >
+                  <Download aria-hidden className="size-4" />
+                  {t('csv', { year: summary.data.year })}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() =>
+                    void openExternal(financeReportUrl(config.apiUrl, summary.data.year, locale))
+                  }
+                >
+                  <FileText aria-hidden className="size-4" />
+                  {t('pdf', { year: summary.data.year })}
+                </Button>
+              </div>
             </Section>
           </>
         )}

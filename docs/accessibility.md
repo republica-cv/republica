@@ -35,3 +35,7 @@
 | Auditoria completa                                                                            | Antes de cada lançamento público         |
 
 Os resultados automáticos não bastam: cerca de metade dos problemas só se encontra com testes manuais.
+
+### Documentos PDF
+
+Os relatórios em PDF da Transparência e do Observatório ([ADR-018](architecture-decisions/ADR-018-relatorios-pdf.md)) são etiquetados (PDF/UA). Têm o idioma do documento, títulos, tabelas com cabeçalho e gráficos com texto alternativo, e os mesmos valores aparecem sempre numa tabela. Os testes confirmam a estrutura, mas não a validam. **Antes do lançamento público**, passam-se os dois relatórios no PAC ou no veraPDF e lê-se um deles com um leitor de ecrã (NVDA ou VoiceOver).

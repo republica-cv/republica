@@ -1099,6 +1099,16 @@ export function indicatorCsvUrl(baseUrl: string, slug: string): string {
   return `${baseUrl.replace(/\/$/, '')}/api/v1/indicators/${encodeURIComponent(slug)}/values.csv`;
 }
 
+/** Relatório de um ano da Transparência em PDF (ADR-018), no idioma de quem lê. */
+export function financeReportUrl(baseUrl: string, year: number, locale: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/report.pdf?year=${year}&locale=${encodeURIComponent(locale)}`;
+}
+
+/** Relatório de um indicador do Observatório em PDF (ADR-018), no idioma de quem lê. */
+export function indicatorReportUrl(baseUrl: string, slug: string, locale: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/indicators/${encodeURIComponent(slug)}/report.pdf?locale=${encodeURIComponent(locale)}`;
+}
+
 /** Filtros das listas do CMS. */
 export interface CmsListQuery<S extends string> {
   status?: S | undefined;

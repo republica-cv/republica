@@ -189,6 +189,14 @@ describe.skipIf(!databaseUrl)('Transparência (integração)', () => {
       '2031-03-15,expense,services,1500.50,CVE,organization,"[DEMO] Som & Luz, Lda."',
     );
 
+    // Relatório em PDF (ADR-018): o mesmo resumo, etiquetado, no idioma pedido.
+    const pdf = await call(null, 'GET', '/finance/report.pdf?year=2031&locale=en');
+    expect(pdf.status).toBe(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(pdf.headers['content-disposition']).toBe('inline; filename="transparencia-2031.pdf"');
+    expect(String(pdf.body).startsWith('%PDF-1.7')).toBe(true);
+    expect(String(pdf.body)).toContain('/Lang (en)');
+
     // Anular: fica visível, com o motivo, e sai dos totais.
     const voided = await call('ana', 'POST', `/admin/finance/entries/${donation.id}/void`, {
       reason: '[DEMO] Lançada em duplicado.',

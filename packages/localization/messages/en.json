@@ -2403,12 +2403,33 @@
       "note": "Note"
     },
     "csv": "Download the values (CSV)",
+    "pdf": "Indicator report (PDF)",
     "demo": "Demonstration indicator: the numbers and the source are fictitious.",
     "empty": "There are no published indicators yet.",
     "error": "The indicators could not be loaded. Please try again later.",
     "offline": "No connection: showing the values saved on {date}.",
     "homeLink": "See the indicators",
     "values": "Values"
+  },
+  "reports": {
+    "brand": "REPÚBLICA",
+    "page": "Page {page} of {pages}",
+    "generated": "Generated on {date}. Online version: {url}",
+    "demo": "DEMO",
+    "finance": {
+      "title": "{year} accounts",
+      "kind": "Type",
+      "category": "Category",
+      "total": "Total",
+      "donor": "Donor type",
+      "count": "Entries",
+      "organization": "Organisation",
+      "entries": "All {year} entries, with the description and supporting document: {url}"
+    },
+    "indicator": {
+      "chartAlt": "Line chart of {title}: {count, plural, one {# value} other {# values}}, from {from} to {to}. The values are in the \"All values\" table.",
+      "values": "All values"
+    }
   },
   "transparency": {
     "title": "Transparency",
@@ -2469,6 +2490,7 @@
     "voided": "Voided",
     "voidedReason": "Voided: {reason}",
     "csv": "Download the {year} entries (CSV)",
+    "pdf": "{year} report (PDF)",
     "reports": "Reports and audits",
     "reportsEmpty": "There are no published reports or audits yet.",
     "empty": "There are no published accounts yet.",

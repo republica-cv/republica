@@ -21,6 +21,7 @@ Cada decisão arquitetónica importante fica registada aqui. Um ADR **aceite** p
 | [ADR-015](ADR-015-traducao-automatica.md)              | Idiomas em dois grupos: tradução nossa + automática (Google)                                                                          | Aceite                  |
 | [ADR-016](ADR-016-registo-de-contas.md)                | Registo pela API (Turnstile, limites) com a password escolhida depois de confirmar o email                                            | Aceite                  |
 | [ADR-017](ADR-017-entrar-com-google.md)                | Entrar com Google pela API (OAuth com PKCE), sem o fornecedor do Supabase                                                             | Aceite                  |
+| [ADR-018](ADR-018-relatorios-pdf.md)                   | Relatórios em PDF gerados na API (pdfkit), etiquetados (PDF/UA) e com a letra da marca                                                | Aceite                  |
 
 **Estados:** Proposto → Aceite → (Substituído por ADR-XXX | Obsoleto).
 

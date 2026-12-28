@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiClientError, createApiClient, documentFileUrl, indicatorCsvUrl } from './index';
+import {
+  ApiClientError,
+  createApiClient,
+  documentFileUrl,
+  financeReportUrl,
+  indicatorCsvUrl,
+  indicatorReportUrl,
+} from './index';
 
 const STATS = { proposals: 8, documents: 10, news: 7, municipalities: 22 };
 
@@ -30,6 +37,13 @@ describe('createApiClient', () => {
     expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/indicators?theme=tourism');
     expect(indicatorCsvUrl('https://api.republica.cv/', 'turistas')).toBe(
       'https://api.republica.cv/api/v1/indicators/turistas/values.csv',
+    );
+    // Relatórios em PDF (ADR-018), no idioma de quem lê.
+    expect(indicatorReportUrl('https://api.republica.cv/', 'turistas', 'en')).toBe(
+      'https://api.republica.cv/api/v1/indicators/turistas/report.pdf?locale=en',
+    );
+    expect(financeReportUrl('https://api.republica.cv', 2026, 'pt-PT')).toBe(
+      'https://api.republica.cv/api/v1/finance/report.pdf?year=2026&locale=pt-PT',
     );
   });
 

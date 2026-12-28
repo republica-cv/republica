@@ -1,4 +1,4 @@
-import { financeCsvUrl } from '@republica/api-client';
+import { financeCsvUrl, financeReportUrl } from '@republica/api-client';
 import { formatAmount } from '@republica/localization/format';
 import { BarList, buttonVariants, Card, cn, EmptyState, ErrorState } from '@republica/ui';
 import { FINANCE_KINDS, type FinanceKind, type FinanceSummary } from '@republica/validation';
@@ -265,6 +265,15 @@ export default async function TransparencyPage({
               >
                 <Download aria-hidden />
                 {t('csv', { year })}
+              </a>
+              <a
+                href={financeReportUrl(config.publicApiUrl, year, locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+              >
+                <FileText aria-hidden />
+                {t('pdf', { year })}
               </a>
             </div>
           </Section>

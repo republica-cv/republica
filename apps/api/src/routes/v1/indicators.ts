@@ -9,6 +9,7 @@ import {
   indicatorListQuerySchema,
   indicatorListSchema,
   indicatorParamsSchema,
+  indicatorReportQuerySchema,
   indicatorSchema,
   indicatorUpdateSchema,
   indicatorValuesPutSchema,
@@ -25,6 +26,8 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { slugify, uniqueSlug } from '../../cms/slug.ts';
 import { ApiHttpError, type ErrorDetail } from '../../lib/errors.ts';
+import { indicatorReport, reportLocale } from '../../reports/content.ts';
+import { renderPdf } from '../../reports/render.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -139,10 +142,12 @@ const auditView = (row: Row) => ({
  * sem fonte:** a fonte e a metodologia são obrigatórias desde o rascunho, e só se
  * publica com pelo menos um valor.
  */
-export const indicatorRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolean }> = async (
-  app,
-  { db, isDemo },
-) => {
+export const indicatorRoutes: FastifyPluginAsyncZod<{
+  db: Database;
+  isDemo: boolean;
+  /** Para as ligações do relatório em PDF. */
+  publicWebUrl: string;
+}> = async (app, { db, isDemo, publicWebUrl }) => {
   async function findPublished(slug: string) {
     const row = await db.indicator.findFirst({
       where: { slug, status: 'published' },
@@ -261,6 +266,33 @@ export const indicatorRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: bool
         .header('content-disposition', `attachment; filename="${row.slug}.csv"`)
         .header('cache-control', 'public, max-age=60')
         .send(`${lines.join('\r\n')}\r\n`);
+    },
+  );
+
+  app.get(
+    '/indicators/:slug/report.pdf',
+    {
+      // Gerar um PDF custa mais do que um JSON: limite próprio por IP (ADR-018).
+      config: { access: 'public', rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['dados'],
+        summary: 'Relatório de um indicador em PDF (valores, gráfico, fonte e metodologia)',
+        params: indicatorParamsSchema,
+        querystring: indicatorReportQuerySchema,
+      },
+    },
+    async (request, reply) => {
+      const row = await findPublished(request.params.slug);
+      const locale = reportLocale(request.query.locale, request.headers['accept-language']);
+      const pdf = await renderPdf(
+        indicatorReport(detail(row), { locale, webUrl: publicWebUrl, now: new Date() }),
+      );
+      return reply
+        .header('content-type', 'application/pdf')
+        .header('content-disposition', `inline; filename="${row.slug}.pdf"`)
+        .header('cache-control', 'public, max-age=60')
+        .header('vary', 'accept-language')
+        .send(pdf);
     },
   );
 

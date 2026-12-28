@@ -130,6 +130,8 @@ export type IndicatorList = z.infer<typeof indicatorListSchema>;
 export const indicatorListQuerySchema = z.object({ theme: indicatorThemeSchema.optional() });
 export type IndicatorListQuery = z.infer<typeof indicatorListQuerySchema>;
 export const indicatorParamsSchema = z.object({ slug: slugSchema });
+/** Relatório de um indicador em PDF (ADR-018). Um idioma sem tradução nossa cai no português. */
+export const indicatorReportQuerySchema = z.object({ locale: z.string().max(16).optional() });
 
 // ───────────────────────── Gestão (data:manage) ─────────────────────────
 

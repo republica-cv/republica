@@ -258,8 +258,9 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     publicWebUrl: config.publicWebUrl,
   });
   await app.register(volunteeringRoutes, { prefix: '/api/v1', db, notifier, isDemo });
-  await app.register(indicatorRoutes, { prefix: '/api/v1', db, isDemo });
-  await app.register(financeRoutes, { prefix: '/api/v1', db, isDemo });
+  const publicWebUrl = config.publicWebUrl;
+  await app.register(indicatorRoutes, { prefix: '/api/v1', db, isDemo, publicWebUrl });
+  await app.register(financeRoutes, { prefix: '/api/v1', db, isDemo, publicWebUrl });
   await app.register(territoryRoutes, { prefix: '/api/v1', db, isDemo });
   await app.register(cmsDocumentRoutes, {
     prefix: '/api/v1',
