@@ -30,6 +30,7 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   transpilePackages: [
     '@republica/ui',
+    '@republica/management',
     '@republica/geo',
     '@republica/design-system',
     '@republica/localization',

@@ -1,7 +1,7 @@
 import { CONTENT_STATUSES } from '@republica/validation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { ListPage, readListQuery } from '@/components/list-page';
+import { ListPage, readListQuery } from '@republica/management/components/list-page';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { documentRows } from '@/lib/rows';
 

@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useActionState, useState, type FormEvent } from 'react';
 import { uploadDocumentFileAction } from '@/lib/cms/actions';
-import { DOCUMENT_MAX_MB, fileError, type EditorState } from '@/lib/cms/form';
+import { DOCUMENT_MAX_MB, fileError, type EditorState } from '@republica/management/form';
 import { uploadPdfDirect } from './direct-upload';
-import { EditorError, useEditor } from './shared';
+import { EditorError, useEditor } from '@republica/management/components/editor-shared';
 
 /**
  * Carregar (ou substituir, antes de publicar) o PDF da versão em vigor. Com JavaScript,

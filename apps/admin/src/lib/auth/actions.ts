@@ -1,6 +1,5 @@
 'use server';
 
-import type { TotpEnrollment } from '@republica/auth/gateway';
 import { signInSchema, totpCodeSchema } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { safeNext, verifyPath } from './paths';
@@ -11,14 +10,9 @@ import { getAuth, getMe } from './server';
  * Erros são chaves de `auth.errors.*`, nunca texto do fornecedor.
  */
 
-export interface FormState {
-  error?: string | undefined;
-  fields?: Record<string, string> | undefined;
-}
+import type { EnrollState, FormState } from '@republica/management/auth';
 
-export interface EnrollState extends FormState {
-  enrollment?: TotpEnrollment | undefined;
-}
+export type { EnrollState, FormState };
 
 const text = (form: FormData, key: string) => {
   const value = form.get(key);

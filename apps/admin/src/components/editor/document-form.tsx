@@ -10,9 +10,19 @@ import {
   newDocumentVersionAction,
   updateDocumentAction,
 } from '@/lib/cms/actions';
-import { DOCUMENT_MAX_MB, fileError, pdfProblem, type EditorState } from '@/lib/cms/form';
+import {
+  DOCUMENT_MAX_MB,
+  fileError,
+  pdfProblem,
+  type EditorState,
+} from '@republica/management/form';
 import { uploadPdfDirect } from './direct-upload';
-import { EditorError, SaveBar, Section, useEditor } from './shared';
+import {
+  EditorError,
+  SaveBar,
+  Section,
+  useEditor,
+} from '@republica/management/components/editor-shared';
 
 type Doc = CmsDocument & { version: number };
 

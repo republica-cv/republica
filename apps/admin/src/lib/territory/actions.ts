@@ -4,7 +4,13 @@ import { ApiClientError } from '@republica/api-client';
 import { chapterCreateSchema, communityCreateSchema, idSchema } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
 
 /**
  * Território no painel (entrega 3.3c): núcleos locais (equipa e coordenação regional, cada

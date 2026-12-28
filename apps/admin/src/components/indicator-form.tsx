@@ -16,14 +16,14 @@ import {
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import type { EditorState } from '@/lib/cms/form';
+import type { EditorState } from '@republica/management/form';
 import {
   createIndicatorAction,
   saveIndicatorValuesAction,
   updateIndicatorAction,
   type ValuesState,
 } from '@/lib/observatory/actions';
-import { EditorError, Section, useEditor } from './editor/shared';
+import { EditorError, Section, useEditor } from '@republica/management/components/editor-shared';
 
 /** Erro geral: os do Observatório (ex.: `has_values`) ou os do editor. */
 function useGeneral(state: EditorState, fallback: string | undefined) {

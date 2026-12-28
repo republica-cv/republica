@@ -20,6 +20,7 @@
     "@republica/auth": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",
+    "@republica/management": "workspace:^",
     "@republica/ui": "workspace:^",
     "@republica/validation": "workspace:^",
     "lucide-react": "^1.96.0",

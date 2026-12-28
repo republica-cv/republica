@@ -4,8 +4,19 @@ import { ApiClientError } from '@republica/api-client';
 import { idSchema, pollCreateSchema, type PollUpdate } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
-import { closesAtToInput, pollFieldErrors, pollFromForm, pollToFields } from './form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
+import {
+  closesAtToInput,
+  pollFieldErrors,
+  pollFromForm,
+  pollToFields,
+} from '@republica/management/polls';
 
 /**
  * Sondagens no painel (entrega 2.6b). Validação local com os mesmos esquemas Zod da API

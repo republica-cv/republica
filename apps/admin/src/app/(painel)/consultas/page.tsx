@@ -5,8 +5,8 @@ import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { Pagination } from '@/components/content-list';
-import { PollPhaseBadge } from '@/components/poll-phase';
+import { Pagination } from '@republica/management/components/content-list';
+import { PollPhaseBadge } from '@republica/management/components/poll-phase';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 

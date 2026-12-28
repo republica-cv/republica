@@ -6,13 +6,14 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ConsultationForm } from '@/components/consultation-form';
-import { PollPhaseBadge } from '@/components/poll-phase';
+import { ConsultationForm } from '@republica/management/components/consultation-form';
+import { PollPhaseBadge } from '@republica/management/components/poll-phase';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404 } from '@/lib/cms/load';
 import { consultationCommandAction } from '@/lib/consultations/actions';
 import { loadConsultationFormData } from '@/lib/consultations/load';
+import { updateConsultationAction } from '@/lib/consultations/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.consultations');
@@ -174,7 +175,11 @@ export default async function ConsultationPage({
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
           {c.phase === 'draft' ? (
-            <ConsultationForm consultation={c} {...await loadConsultationFormData()} />
+            <ConsultationForm
+              consultation={c}
+              action={updateConsultationAction}
+              {...await loadConsultationFormData()}
+            />
           ) : (
             <Summary c={c} />
           )}

@@ -5,8 +5,13 @@ import { SelectField, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import { createPostAction, updatePostAction } from '@/lib/cms/actions';
-import type { EditorState } from '@/lib/cms/form';
-import { EditorError, SaveBar, Section, useEditor } from './shared';
+import type { EditorState } from '@republica/management/form';
+import {
+  EditorError,
+  SaveBar,
+  Section,
+  useEditor,
+} from '@republica/management/components/editor-shared';
 
 /** Criar ou editar uma notícia ou um artigo (corpo em Markdown). */
 export function PostForm({

@@ -6,8 +6,13 @@ import { SelectField, TextAreaField, TextField, type SelectOption } from '@repub
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import { createProposalAction, updateProposalAction } from '@/lib/cms/actions';
-import { INDICATOR_ROWS, SOURCE_ROWS, type EditorState } from '@/lib/cms/form';
-import { EditorError, SaveBar, Section, useEditor } from './shared';
+import { INDICATOR_ROWS, SOURCE_ROWS, type EditorState } from '@republica/management/form';
+import {
+  EditorError,
+  SaveBar,
+  Section,
+  useEditor,
+} from '@republica/management/components/editor-shared';
 
 export interface Territory {
   regions: { slug: string; name: string; municipalities: { slug: string; name: string }[] }[];

@@ -16,10 +16,9 @@ import {
 import { SelectField, SubmitButton, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import type { EditorState } from '@/lib/cms/form';
-import { createConsultationAction, updateConsultationAction } from '@/lib/consultations/actions';
-import { consultationToFields, QUESTION_ROWS } from '@/lib/consultations/form';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { consultationToFields, QUESTION_ROWS } from '../consultations/form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
 /**
  * Criar ou editar o rascunho de uma consulta: dados, quem responde (âmbito territorial) e o
@@ -30,17 +29,17 @@ export function ConsultationForm({
   consultation,
   territory,
   proposals,
+  action,
 }: {
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
   consultation: AdminConsultation | null;
   territory: Territory;
   proposals: { id: string; title: string }[];
 }) {
   const t = useTranslations('admin.consultations');
   const tPolls = useTranslations('admin.polls');
-  const [state, formAction] = useActionState(
-    consultation ? updateConsultationAction : createConsultationAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const saved = consultationToFields(consultation);
   const field = (name: string) => value(name, saved[name]);

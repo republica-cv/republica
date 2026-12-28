@@ -10,7 +10,13 @@ import {
 } from '@republica/validation';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
-import { apiErrorState, formValues, text, zodFieldErrors, type EditorState } from '../cms/form';
+import {
+  apiErrorState,
+  formValues,
+  text,
+  zodFieldErrors,
+  type EditorState,
+} from '@republica/management/form';
 
 /**
  * Observatório no painel (entrega 3.1c). Validação local com os mesmos esquemas Zod da API

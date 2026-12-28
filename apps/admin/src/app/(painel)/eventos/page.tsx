@@ -5,8 +5,8 @@ import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { Pagination } from '@/components/content-list';
-import { EventStatusBadge } from '@/components/event-status';
+import { Pagination } from '@republica/management/components/content-list';
+import { EventStatusBadge } from '@republica/management/components/event-status';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 

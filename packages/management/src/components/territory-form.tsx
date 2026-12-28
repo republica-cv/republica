@@ -11,16 +11,10 @@ import {
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import type { EditorState } from '@/lib/cms/form';
-import {
-  createChapterAction,
-  createCommunityAction,
-  updateChapterAction,
-  updateCommunityAction,
-} from '@/lib/territory/actions';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
-type Props =
+type Props = (
   | {
       kind: 'chapter';
       unit: AdminChapter | null;
@@ -32,7 +26,11 @@ type Props =
       unit: AdminCommunity | null;
       /** Países da diáspora, com o nome já na língua do painel. */
       countries: { code: string; name: string }[];
-    };
+    }
+) & {
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
+};
 
 function toFields(props: Props): Record<string, string> {
   const u = props.unit;
@@ -46,11 +44,6 @@ function toFields(props: Props): Record<string, string> {
   };
 }
 
-const ACTIONS = {
-  chapter: { create: createChapterAction, update: updateChapterAction },
-  community: { create: createCommunityAction, update: updateCommunityAction },
-};
-
 /**
  * Criar ou editar um núcleo local ou uma comunidade da diáspora (3.3c). Sem pessoas: o
  * nome do núcleo, as funções da equipa (nunca nomes) e um email genérico.
@@ -58,10 +51,7 @@ const ACTIONS = {
 export function TerritoryForm(props: Props) {
   const t = useTranslations('admin.territory');
   const { kind, unit } = props;
-  const [state, formAction] = useActionState(
-    unit ? ACTIONS[kind].update : ACTIONS[kind].create,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(props.action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const saved = toFields(props);
   const field = (name: string) => value(name, saved[name]);

@@ -27,7 +27,7 @@ import {
   text,
   zodFieldErrors,
   type EditorState,
-} from './form';
+} from '@republica/management/form';
 
 /**
  * Ações do editor. Validação local com os mesmos esquemas Zod da API (erros junto

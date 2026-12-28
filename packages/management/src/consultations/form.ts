@@ -1,5 +1,5 @@
 import type { AdminConsultation, ConsultationQuestionKind } from '@republica/validation';
-import { text } from '../cms/form';
+import { text } from '../form';
 import { closesAtFromInput, closesAtToInput, optionsFromText } from '../polls/form';
 
 /**

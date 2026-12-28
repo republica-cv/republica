@@ -11,21 +11,24 @@ import {
 import { SelectField, SubmitButton, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import { createPollAction, updatePollAction } from '@/lib/polls/actions';
-import type { EditorState } from '@/lib/cms/form';
-import { pollToFields } from '@/lib/polls/form';
-import { EditorError, Section, useEditor } from './editor/shared';
+import type { EditorAction, EditorState } from '../form';
+import { pollToFields } from '../polls/form';
+import { EditorError, Section, useEditor } from './editor-shared';
 
 /**
  * Criar ou editar o rascunho de uma sondagem. As opções escrevem-se uma por linha; a data
  * de fecho na hora de Cabo Verde. Depois de publicada, a sondagem já não se edita.
  */
-export function PollForm({ poll }: { poll: AdminPoll | null }) {
+export function PollForm({
+  poll,
+  action,
+}: {
+  poll: AdminPoll | null;
+  /** Criar ou guardar (cada painel passa a sua Server Action). */
+  action: EditorAction;
+}) {
   const t = useTranslations('admin.polls');
-  const [state, formAction] = useActionState(
-    poll ? updatePollAction : createPollAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state);
   const saved = pollToFields(poll);
   const field = (name: string) => value(name, saved[name]);
