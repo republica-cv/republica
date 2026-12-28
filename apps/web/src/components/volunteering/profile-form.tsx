@@ -71,7 +71,7 @@ function Choices({
               name={name}
               value={o.value}
               defaultChecked={checked.includes(o.value)}
-              className="size-5 accent-primary"
+              className="size-6 accent-primary"
             />
             {o.label}
           </label>
@@ -156,7 +156,7 @@ export function VolunteerProfileForm({
           type="checkbox"
           name="remote"
           defaultChecked={values.remote}
-          className="size-5 accent-primary"
+          className="size-6 accent-primary"
         />
         {t('profile.remote')}
       </label>
@@ -251,7 +251,7 @@ export function VolunteerProfileForm({
           type="checkbox"
           name="suggestions"
           defaultChecked={values.suggestions}
-          className="size-5 accent-primary"
+          className="size-6 accent-primary"
         />
         {t('profile.suggestions')}
       </label>

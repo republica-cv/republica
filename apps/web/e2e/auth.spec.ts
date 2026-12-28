@@ -13,6 +13,8 @@ async function signIn(page: Page, email: string, password = E2E_PASSWORD) {
 const formAlert = (page: Page) => page.getByRole('main').getByRole('alert');
 
 async function expectNoA11yViolations(page: Page) {
+  // Depois de uma navegação do lado do cliente, o Next põe o título a seguir ao conteúdo.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

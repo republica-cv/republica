@@ -58,7 +58,7 @@ function Checks({
               name={name}
               value={o.value}
               defaultChecked={checked.includes(o.value)}
-              className="size-5 accent-primary"
+              className="size-6 accent-primary"
             />
             {o.label}
           </label>
@@ -164,7 +164,7 @@ export function OpportunityForm({
             type="checkbox"
             name="remote"
             defaultChecked={field('remote') === 'on'}
-            className="size-5 accent-primary"
+            className="size-6 accent-primary"
           />
           {t('fields.remote')}
         </label>
