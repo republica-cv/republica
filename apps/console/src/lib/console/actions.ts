@@ -2,7 +2,11 @@
 
 import { ApiClientError } from '@republica/api-client';
 import { changedFields, formValues, text, zodFieldErrors } from '@republica/management/form';
-import { organizationProfileUpdateSchema, teamAddSchema } from '@republica/validation';
+import {
+  organizationProfileUpdateSchema,
+  organizationRequestSchema,
+  teamAddSchema,
+} from '@republica/validation';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
@@ -126,4 +130,79 @@ export async function removeTeamMemberAction(
   if (text(form, 'self') === '1') redirect('/');
   revalidatePath(`/${slug}/equipa`);
   return { attempt: (prev.attempt ?? 0) + 1 };
+}
+
+// ───────────────────────── Registar uma organização (3B.4b) ─────────────────────────
+
+/** Ligação para o navegador enviar o comprovativo diretamente para o armazenamento. */
+export async function prepareProofUploadAction(
+  sizeBytes: number,
+): Promise<{ uploadId: string; url: string; contentType: string } | ConsoleFormState> {
+  try {
+    const ticket = await (await authedApi()).me.organizationRequests.proofUpload(sizeBytes);
+    return { uploadId: ticket.uploadId, url: ticket.url, contentType: ticket.contentType };
+  } catch (e) {
+    if (e instanceof ApiClientError && e.details.some((d) => d.issue === 'too_large')) {
+      return { error: 'form', fields: { proof: 'too_large' } };
+    }
+    return apiFailure(e);
+  }
+}
+
+/** Erros do Zod → chaves de `console.errors`, junto ao campo certo. */
+function requestFieldErrors(fields: Record<string, string>) {
+  const out = { ...fields };
+  if (out.contactEmail && out.contactEmail !== 'required') out.contactEmail = 'invalidEmail';
+  if (out.website && out.website !== 'tooLong') out.website = 'invalidUrl';
+  if (out.declaration) out.declaration = 'declaration';
+  if (out.kind) out.kind = 'required';
+  // O comprovativo chega como `proofUploadId`; o erro mostra-se no campo do ficheiro.
+  if (out.proofUploadId) {
+    out.proof = 'fileRequired';
+    delete out.proofUploadId;
+  }
+  return out;
+}
+
+/**
+ * Pedir o registo de uma organização. O comprovativo já foi enviado pelo navegador
+ * (`proofUploadId`); a API verifica-o no armazenamento. Quem pede fica na direção e segue
+ * para a página da organização (o painel pede o segundo fator, se ainda não o tiver).
+ */
+export async function registerOrganizationAction(
+  prev: ConsoleFormState,
+  form: FormData,
+): Promise<ConsoleFormState> {
+  const raw = {
+    kind: text(form, 'kind'),
+    name: text(form, 'name'),
+    acronym: text(form, 'acronym'),
+    description: text(form, 'description'),
+    contactEmail: text(form, 'contactEmail'),
+    website: text(form, 'website'),
+    registrationRef: text(form, 'registrationRef'),
+    proofUploadId: text(form, 'proofUploadId'),
+    declaration: form.get('declaration') === 'on',
+  };
+  const parsed = organizationRequestSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fields = requestFieldErrors(zodFieldErrors(parsed.error, raw));
+    return { error: 'form', fields, attempt: (prev.attempt ?? 0) + 1 };
+  }
+  let slug: string;
+  try {
+    slug = (await (await authedApi()).me.organizationRequests.create(parsed.data)).slug;
+  } catch (e) {
+    const proof =
+      e instanceof ApiClientError
+        ? e.details.find((d) => d.path === 'body.proofUploadId')?.issue
+        : undefined;
+    const state: ConsoleFormState = proof
+      ? { error: 'form', fields: { proof } }
+      : e instanceof ApiClientError && e.details.some((d) => d.issue === 'too_many_open')
+        ? { error: 'too_many_open' }
+        : apiFailure(e);
+    return { ...state, attempt: (prev.attempt ?? 0) + 1 };
+  }
+  redirect(`/${slug}`);
 }

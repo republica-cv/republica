@@ -45,9 +45,16 @@ export default async function OrganizationLayout({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         {!isWritable(org) && (
-          <p role="status" className="rounded-md bg-caution/10 p-4 text-body-sm text-fg">
-            {t('readOnly', { status: t(`status.${org.status}`).toLowerCase() })}
-          </p>
+          <div role="status" className="flex flex-col gap-1 rounded-md bg-caution/10 p-4">
+            <p className="text-body-sm text-fg">
+              {org.status === 'requested'
+                ? t('requested')
+                : t('readOnly', { status: t(`status.${org.status}`).toLowerCase() })}
+            </p>
+            {org.statusReason && (
+              <p className="text-body-sm text-fg">{t('reason', { reason: org.statusReason })}</p>
+            )}
+          </div>
         )}
         {children}
       </div>

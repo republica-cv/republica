@@ -459,7 +459,8 @@
       "volunteering": "Volunteering",
       "territory": "Territory",
       "data": "Observatory",
-      "finance": "Treasury"
+      "finance": "Treasury",
+      "organizations": "Organisations"
     },
     "signIn": {
       "intro": "REPÚBLICA editorial panel. Access restricted to the team."
@@ -1393,6 +1394,72 @@
         "reasonRequired": "Write the reason for voiding (at least 5 characters).",
         "rules": "Check the type, the category and who pays or receives: donations and private individuals have no name; organisations must have one."
       }
+    },
+    "organizations": {
+      "title": "Organisations",
+      "intro": "Requests from parties and associations, and the active bases. Here you only see what is public, the registration reference and the proof: never the members nor who made the request.",
+      "filter": "Organisation status",
+      "all": "All",
+      "empty": "No organisations with this status.",
+      "error": "The organisations could not be loaded. Please try again.",
+      "requestedAt": "Requested on {date}",
+      "verifiedAt": "Verified on {date}",
+      "changedAt": "Last decision on {date}",
+      "back": "Back to organisations",
+      "none": "Not given",
+      "fields": {
+        "kind": "Type",
+        "status": "Status",
+        "acronym": "Acronym",
+        "description": "Description",
+        "contactEmail": "Contact email",
+        "website": "Website",
+        "registrationRef": "Registration reference",
+        "reason": "Reason for the last decision",
+        "plan": "Plan"
+      },
+      "proof": {
+        "title": "Proof of registration",
+        "open": "Open the proof (PDF)",
+        "hint": "Opens through a temporary link. Every opening is recorded in the audit log.",
+        "missing": "This organisation has no proof."
+      },
+      "decisions": {
+        "title": "Decision",
+        "verify": "Verify and activate the base",
+        "reject": "Reject the request",
+        "suspend": "Suspend",
+        "reactivate": "Reactivate",
+        "archive": "Archive",
+        "reasons": {
+          "reject": "Reason for rejecting (the organisation sees it)",
+          "suspend": "Reason for suspending (the organisation sees it)",
+          "archive": "Reason for archiving (the organisation sees it)"
+        },
+        "confirm": {
+          "reject": "Confirm rejection",
+          "suspend": "Confirm suspension",
+          "archive": "Confirm archiving"
+        },
+        "none": "No decisions are possible in this status.",
+        "protected": "REPÚBLICA is organisation no. 1: its status does not change while the current routes depend on it."
+      },
+      "done": {
+        "verify": "Organisation verified. Its management has been notified.",
+        "reject": "Request rejected. Its management has been notified.",
+        "suspend": "Organisation suspended. Its management has been notified.",
+        "reactivate": "Organisation reactivated. Its management has been notified.",
+        "archive": "Organisation archived. Its management has been notified."
+      },
+      "errors": {
+        "notFound": "This organisation no longer exists.",
+        "conflict": "This decision no longer applies: the status changed. Refresh the page.",
+        "reason": "Give the reason.",
+        "proof": "The proof could not be opened.",
+        "forbidden": "Your account does not have permission for this action.",
+        "mfa": "This action requires two-step verification. Please sign in again.",
+        "unavailable": "Could not complete. Please try again."
+      }
     }
   },
   "console": {
@@ -1523,7 +1590,48 @@
       "notFound": "It no longer exists. Refresh the page.",
       "mfa": "The session needs the second factor. Please sign in again.",
       "unavailable": "Could not save. Please try again in a moment.",
-      "load": "This organisation could not be loaded. Please try again in a moment."
+      "load": "This organisation could not be loaded. Please try again in a moment.",
+      "upload_missing": "The proof did not arrive. Choose the file again.",
+      "not_pdf": "The proof must be a PDF.",
+      "too_large": "The proof is larger than 20 MB.",
+      "uploadFailed": "The proof could not be sent. Check the connection and try again.",
+      "fileRequired": "Choose the proof (PDF).",
+      "declaration": "Confirm the declaration to send the request.",
+      "too_many_open": "You already have 3 requests awaiting verification. Wait for the decision before making another."
+    },
+    "requested": "The request is being reviewed by the platform team. Until it is verified, the organisation is read-only.",
+    "reason": "Reason: {reason}",
+    "register": {
+      "title": "Register an organisation",
+      "intro": "For a party or an association to have its base on the platform. The platform team verifies the request before activating the base; until then, you can follow it here.",
+      "link": "Register an organisation",
+      "demo": "[DEMO] The terms for organisations are still being prepared with a lawyer. Requests made now are for demonstration.",
+      "sections": {
+        "identity": "The organisation",
+        "contacts": "Public contacts",
+        "registration": "Registration"
+      },
+      "fields": {
+        "kind": "Type of organisation",
+        "party": "Political party",
+        "association": "Association",
+        "name": "Name",
+        "nameHint": "The official name, as in the registration.",
+        "acronym": "Acronym",
+        "description": "Description",
+        "contactEmail": "Contact email",
+        "contactEmailHint": "An address of the organisation, not a personal one. It appears on the public page and is how the platform team contacts it.",
+        "website": "Website",
+        "websiteHint": "Starts with https://",
+        "registrationRef": "Registration reference",
+        "registrationRefHint": "Parties: the Constitutional Court decision published in the Official Gazette (series, number and date). Associations: the registration of its constitution.",
+        "proof": "Proof of registration (PDF)",
+        "proofHint": "Up to 20 MB. Only the platform team sees it.",
+        "declaration": "I declare that I represent this organisation and that the details are true."
+      },
+      "noscript": "To send the proof, turn on JavaScript in this browser.",
+      "submit": "Send the request",
+      "submitting": "Sending…"
     }
   },
   "pwa": {

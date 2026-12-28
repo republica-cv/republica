@@ -1,5 +1,5 @@
-import { EmptyState, ErrorState } from '@republica/ui';
-import { ChevronRight } from 'lucide-react';
+import { buttonVariants, EmptyState, ErrorState } from '@republica/ui';
+import { ChevronRight, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -20,11 +20,17 @@ export default async function SelectOrganizationPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-h2 text-fg">{t('console.select.title')}</h1>
-        {organizations && organizations.length > 0 && (
-          <p className="text-body text-fg-muted">{t('console.select.intro')}</p>
-        )}
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-heading text-h2 text-fg">{t('console.select.title')}</h1>
+          {organizations && organizations.length > 0 && (
+            <p className="text-body text-fg-muted">{t('console.select.intro')}</p>
+          )}
+        </div>
+        <Link href="/registar" className={buttonVariants({ variant: 'secondary' })}>
+          <Plus aria-hidden />
+          {t('console.register.link')}
+        </Link>
       </header>
       {organizations === null ? (
         <ErrorState message={t('console.select.error')} />

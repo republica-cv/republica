@@ -3,9 +3,14 @@
  * conta tem papel, o perfil e a equipa, no formato exato do contrato (ADR-019). Cada sessão
  * muda uma cópia própria: os testes correm em paralelo (computador e telemóvel) e não se
  * cruzam. As regras completas são testadas na API (console.integration.test.ts).
+ *
+ * Também o pedido de registo (3B.4b, com o comprovativo no storage simulado) e a revisão
+ * pela equipa da plataforma, cada uma com a sua cópia por sessão; o caminho completo é
+ * testado na API (organization-requests.integration.test.ts).
  */
 import { randomUUID } from 'node:crypto';
 import { accountByEmail, sessionOf } from './mock-auth.mjs';
+import { storageUrl, uploadedBytes } from './mock-cms.mjs';
 
 const error = (status, code, details = []) => ({
   status,
@@ -180,6 +185,200 @@ export function handleConsole(method, pathname, headers, body) {
     }
     entry.team = entry.team.filter((m) => m !== member);
     return { status: 204, body: null };
+  }
+  return undefined;
+}
+
+// ───────────────────────── Pedido de registo (3B.4b) ─────────────────────────
+
+const slugify = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 70);
+
+export function handleOrganizationRequests(method, pathname, headers, body) {
+  if (!pathname.startsWith('/api/v1/me/organization-requests') || method !== 'POST') {
+    return undefined;
+  }
+  const current = sessionOf(headers);
+  if (!current) return error(401, 'UNAUTHORIZED');
+
+  if (pathname === '/api/v1/me/organization-requests/proof') {
+    const uploadId = randomUUID();
+    return {
+      status: 200,
+      body: {
+        uploadId,
+        url: storageUrl(`organization-requests/${uploadId}`),
+        contentType: 'application/pdf',
+        expiresInSeconds: 300,
+      },
+    };
+  }
+  if (pathname !== '/api/v1/me/organization-requests') return undefined;
+
+  const issues = [];
+  if (!['party', 'association'].includes(body.kind)) issues.push('kind');
+  if (String(body.name ?? '').trim().length < 3) issues.push('name');
+  if (!/^\S+@\S+\.\S+$/.test(String(body.contactEmail ?? ''))) issues.push('contactEmail');
+  if (String(body.registrationRef ?? '').trim().length < 3) issues.push('registrationRef');
+  if (body.declaration !== true) issues.push('declaration');
+  if (issues.length) {
+    return error(
+      400,
+      'VALIDATION_ERROR',
+      issues.map((f) => ({ path: `body.${f}`, issue: 'invalid' })),
+    );
+  }
+  const bytes = uploadedBytes(`organization-requests/${body.proofUploadId}`);
+  if (!bytes) {
+    return error(400, 'VALIDATION_ERROR', [
+      { path: 'body.proofUploadId', issue: 'upload_missing' },
+    ]);
+  }
+  if (Buffer.from(bytes.subarray(0, 5)).toString('latin1') !== '%PDF-') {
+    return error(400, 'VALIDATION_ERROR', [{ path: 'body.proofUploadId', issue: 'not_pdf' }]);
+  }
+  const state = stateFor(current.id);
+  let slug = slugify(body.name) || 'organizacao';
+  while (state.some((e) => e.org.slug === slug)) slug = `${slug}-2`;
+  state.push({
+    org: {
+      slug,
+      kind: body.kind,
+      name: body.name.trim(),
+      acronym: clean(body.acronym ?? null),
+      description: clean(body.description ?? null),
+      accentColor: null,
+      website: clean(body.website ?? null),
+      contactEmail: body.contactEmail,
+      isDemo: true,
+      status: 'requested',
+      plan: 'free',
+      verifiedAt: null,
+      statusReason: null,
+    },
+    // Quem pede fica na direção.
+    team: [
+      {
+        grantId: randomUUID(),
+        userId: current.user.id,
+        displayName: current.user.name,
+        role: 'ORG_ADMIN',
+        grantedAt: new Date().toISOString(),
+      },
+    ],
+  });
+  return { status: 201, body: { slug, status: 'requested' } };
+}
+
+// ───────────────────────── Revisão pela equipa da plataforma (3B.4b) ─────────────────────────
+
+const ADMIN_BASE = [
+  {
+    slug: 'demo-pedido-e2e',
+    kind: 'party',
+    name: '[DEMO] Pedido E2E',
+    acronym: 'DPD',
+    description: '[DEMO] Pedido de registo dos testes do painel da plataforma.',
+    accentColor: null,
+    website: null,
+    contactEmail: 'pedido@e2e.test',
+    isDemo: true,
+    status: 'requested',
+    plan: 'free',
+    registrationRef: '[DEMO] Acórdão do Tribunal Constitucional, B.O. I Série n.º 1',
+    hasProof: true,
+    statusReason: null,
+    requestedAt: '2026-12-20T10:00:00.000Z',
+    verifiedAt: null,
+    statusChangedAt: null,
+  },
+  {
+    slug: 'republica',
+    kind: 'association',
+    name: 'REPÚBLICA',
+    acronym: null,
+    description: null,
+    accentColor: null,
+    website: null,
+    contactEmail: null,
+    isDemo: false,
+    status: 'verified',
+    plan: 'free',
+    registrationRef: null,
+    hasProof: false,
+    statusReason: null,
+    requestedAt: '2026-12-28T12:00:00.000Z',
+    verifiedAt: '2026-12-28T12:00:00.000Z',
+    statusChangedAt: null,
+  },
+];
+const TRANSITIONS = {
+  verify: [['requested'], 'verified'],
+  reject: [['requested'], 'rejected'],
+  suspend: [['verified'], 'suspended'],
+  reactivate: [['suspended'], 'verified'],
+  archive: [['verified', 'suspended', 'rejected'], 'archived'],
+};
+const NEEDS_REASON = ['reject', 'suspend', 'archive'];
+const adminCopies = new Map();
+
+export function handleAdminOrganizations(method, pathname, searchParams, headers, body) {
+  if (!pathname.startsWith('/api/v1/admin/organizations')) return undefined;
+  const current = sessionOf(headers);
+  if (!current) return error(401, 'UNAUTHORIZED');
+  const { user, session } = current;
+  if (user.role !== 'ADMIN' || session.aal !== 'aal2') return error(403, 'FORBIDDEN');
+  let orgs = adminCopies.get(current.id);
+  if (!orgs) {
+    orgs = ADMIN_BASE.map((o) => ({ ...o }));
+    adminCopies.set(current.id, orgs);
+  }
+
+  if (method === 'GET' && pathname === '/api/v1/admin/organizations') {
+    const status = searchParams.get('status');
+    return { status: 200, body: { data: orgs.filter((o) => !status || o.status === status) } };
+  }
+  const match = pathname.match(
+    /^\/api\/v1\/admin\/organizations\/([a-z0-9-]+)(\/proof|\/decision)?$/,
+  );
+  if (!match) return undefined;
+  const [, slug, sub] = match;
+  const org = orgs.find((o) => o.slug === slug);
+  if (!org) return error(404, 'NOT_FOUND');
+
+  if (method === 'GET' && !sub) return { status: 200, body: org };
+  if (method === 'GET' && sub === '/proof') {
+    if (!org.hasProof) return error(404, 'NOT_FOUND');
+    return { status: 200, body: { url: storageUrl(`proofs/${slug}.pdf`), expiresInSeconds: 300 } };
+  }
+  if (method === 'POST' && sub === '/decision') {
+    if (slug === 'republica') {
+      return error(409, 'CONFLICT', [{ path: 'organization', issue: 'protected' }]);
+    }
+    const t = TRANSITIONS[body.action];
+    if (!t) return error(400, 'VALIDATION_ERROR', [{ path: 'body.action', issue: 'invalid' }]);
+    if (NEEDS_REASON.includes(body.action) && !String(body.reason ?? '').trim()) {
+      return error(400, 'VALIDATION_ERROR', [{ path: 'body.reason', issue: 'required' }]);
+    }
+    if (!t[0].includes(org.status)) {
+      return error(409, 'CONFLICT', [
+        { path: 'body.action', issue: `invalid_transition:${org.status}` },
+      ]);
+    }
+    const now = new Date().toISOString();
+    Object.assign(org, {
+      status: t[1],
+      statusReason: String(body.reason ?? '').trim() || null,
+      statusChangedAt: now,
+      ...(body.action === 'verify' && { verifiedAt: now }),
+    });
+    return { status: 200, body: org };
   }
   return undefined;
 }

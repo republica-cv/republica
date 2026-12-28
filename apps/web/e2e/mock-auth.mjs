@@ -350,6 +350,7 @@ export function permissionsOf(user, session) {
         'data:manage',
         'finance:manage',
         'territory:manage',
+        'organization:verify',
       ]
     : [...self, ...EDITORIAL, 'poll:manage', 'consultation:manage', 'event:manage', 'data:manage'];
 }

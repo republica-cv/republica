@@ -45,6 +45,9 @@ const uploads = new Map();
 export function receiveUpload(path, bytes) {
   uploads.set(path, bytes);
 }
+/** Para os outros mocks (comprovativos das organizações, 3B.4b). */
+export const storageUrl = (path) => `${storageBase}/__storage/${path}`;
+export const uploadedBytes = (path) => uploads.get(path);
 const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 
 /** Itens criados durante os testes (os mais recentes primeiro nas listas). */

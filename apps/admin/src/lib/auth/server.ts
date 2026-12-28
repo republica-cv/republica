@@ -67,6 +67,8 @@ export const PANEL_PERMISSIONS = [
   'finance:manage',
   // Território (3.3): a equipa e a coordenação regional.
   'territory:manage',
+  // Organizações (3B.4): rever os pedidos de partidos e associações.
+  'organization:verify',
 ] as const;
 
 export const hasPanelAccess = (me: Me) =>
