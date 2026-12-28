@@ -398,7 +398,8 @@
       "USER": "Utilizador",
       "ELECTION_COMMISSION": "Comissão eleitoral",
       "ELECTION_TRUSTEE": "Custódio eleitoral",
-      "IDENTITY_REVIEWER": "Revisor de identidade"
+      "IDENTITY_REVIEWER": "Revisor de identidade",
+      "ORG_ADMIN": "Direção da organização"
     },
     "security": {
       "title": "Segurança",

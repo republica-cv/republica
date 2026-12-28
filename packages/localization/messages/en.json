@@ -398,7 +398,8 @@
       "USER": "User",
       "ELECTION_COMMISSION": "Electoral commission",
       "ELECTION_TRUSTEE": "Election trustee",
-      "IDENTITY_REVIEWER": "Identity reviewer"
+      "IDENTITY_REVIEWER": "Identity reviewer",
+      "ORG_ADMIN": "Organisation management"
     },
     "security": {
       "title": "Security",

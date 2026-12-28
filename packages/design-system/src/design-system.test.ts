@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CONTRAST_PAIRS, contrastRatio, tokens } from './index';
+import { accentTones, CONTRAST_PAIRS, contrastRatio, tokens } from './index';
 
 const root = join(import.meta.dirname, '..');
 
@@ -121,5 +121,45 @@ describe('ficheiros gerados', () => {
     ]) {
       expect(css).toContain(`${name}:`);
     }
+  });
+});
+
+describe('accentTones (cor das organizações, ADR-019)', () => {
+  const light = tokens.color.light;
+  const dark = tokens.color.dark;
+  const AA = 4.5;
+  const SAMPLES = [
+    '#F3B43F',
+    '#0B1B33',
+    '#FFFF00',
+    '#1261A0',
+    '#E6532D',
+    '#777777',
+    '#FFFFFF',
+    '#000000',
+    '#00ff00',
+  ];
+
+  it.each(SAMPLES)('%s: texto, ligações e faixa passam WCAG AA nos dois temas', (color) => {
+    const t = accentTones(color);
+    for (const bg of [light['bg-primary'], light.surface, light['bg-secondary']]) {
+      expect(contrastRatio(t.text.light, bg)).toBeGreaterThanOrEqual(AA);
+    }
+    for (const bg of [dark['bg-primary'], dark.surface, dark['bg-secondary']]) {
+      expect(contrastRatio(t.text.dark, bg)).toBeGreaterThanOrEqual(AA);
+    }
+    expect(contrastRatio(t.onFill, t.fill)).toBeGreaterThanOrEqual(AA);
+  });
+
+  it('mantém a cor quando já tem contraste e normaliza em maiúsculas', () => {
+    const t = accentTones('#0b1b33');
+    expect(t.base).toBe('#0B1B33');
+    expect(t.text.light).toBe('#0B1B33');
+    expect(t.fill).toBe('#0B1B33');
+    expect(t.onFill).toBe('#FFFFFF');
+  });
+
+  it('recusa cores que não sejam #RRGGBB', () => {
+    expect(() => accentTones('azul')).toThrow();
   });
 });
