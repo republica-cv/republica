@@ -9,7 +9,7 @@ import { revokeOtherSessionsAction, revokeSessionAction, signOutAction } from '@
 import { authedApi, requireMe } from '@/lib/auth/server';
 import { formatDate } from '@republica/localization/format';
 import { describeUserAgent } from '@/lib/user-agent';
-import { sectionPath, webPath } from '@republica/deep-links';
+import { ORGANIZATIONS_PATH, sectionPath, webPath } from '@republica/deep-links';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/perfil'>) {
   const { locale } = await params;
@@ -25,7 +25,7 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
   const api = await authedApi(locale);
   const sessions = await load(async () => (await api.me.sessions.list()).data);
   const saved = await load(async () => (await api.me.saved.list()).data);
-  const membership = await load(async () => (await api.me.membership.get()).membership);
+  const organizations = await load(async () => (await api.me.organizations()).data);
   const tm = await getTranslations('membership');
   const tn = await getTranslations('notifications');
   const ts = await getTranslations('saved');
@@ -82,30 +82,47 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
         </Card>
 
         <Card className="p-5">
-          <section aria-labelledby="sec-membership" className="flex flex-col gap-3">
-            <h2 id="sec-membership" className="font-heading text-h5 text-fg">
-              {tm('profileCard.title')}
-            </h2>
-            {!membership.ok ? (
+          <section aria-labelledby="sec-organizations" className="flex flex-col gap-3">
+            <header className="flex flex-col gap-1">
+              <h2 id="sec-organizations" className="font-heading text-h5 text-fg">
+                {tm('mine.title')}
+              </h2>
+              <p className="text-caption text-fg-muted">{tm('mine.intro')}</p>
+            </header>
+            {!organizations.ok ? (
               <ErrorState message={tm('errors.unavailable')} />
+            ) : organizations.data.length === 0 ? (
+              <p className="text-body-sm text-fg">{tm('mine.empty')}</p>
             ) : (
-              <>
-                <p className="text-body-sm text-fg">
-                  {membership.data
-                    ? tm(`statuses.${membership.data.status}`)
-                    : tm('profileCard.none')}
-                </p>
-                <Link
-                  href={sectionPath('membership')}
-                  className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
-                >
-                  {membership.data &&
-                  (membership.data.status === 'pending' || membership.data.status === 'approved')
-                    ? tm('profileCard.open')
-                    : tm('profileCard.join')}
-                </Link>
-              </>
+              <ul className="flex flex-col gap-2">
+                {organizations.data.map(({ organization, kind, status }) => (
+                  <li
+                    key={organization.slug}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 text-body-sm"
+                  >
+                    <Link
+                      href={sectionPath('membership', organization.slug)}
+                      className="font-semibold text-link underline underline-offset-2"
+                    >
+                      {organization.name}
+                    </Link>
+                    <span className="text-caption text-fg-muted">
+                      {kind === 'supporter'
+                        ? tm('mine.supporter')
+                        : status === 'pending'
+                          ? tm('mine.pending')
+                          : tm('mine.member')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
+            <Link
+              href={ORGANIZATIONS_PATH}
+              className="inline-flex min-h-11 items-center self-start text-body-sm font-semibold text-link underline underline-offset-2"
+            >
+              {tm('mine.explore')}
+            </Link>
           </section>
         </Card>
 

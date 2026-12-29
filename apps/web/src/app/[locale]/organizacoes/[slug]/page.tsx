@@ -1,5 +1,6 @@
+import { sectionPath } from '@republica/deep-links';
 import { accentVariables } from '@republica/design-system';
-import { ErrorState } from '@republica/ui';
+import { buttonVariants, ErrorState } from '@republica/ui';
 import { BadgeCheck, Globe, Mail } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -30,8 +31,9 @@ export async function generateMetadata({
 
 /**
  * A página pública de uma organização (3B.5a): a faixa e o nome com a cor dela (tons
- * acessíveis), o que faz e os contactos genéricos (nunca pessoas). O layout é o da
- * plataforma, igual para todas. Público e em cache. Só com a flag `organizations`.
+ * acessíveis), o que faz, como participar (seguir ou pedir a filiação, 3B.6b) e os contactos
+ * genéricos (nunca pessoas). O layout é o da plataforma, igual para todas. Público e em
+ * cache: o estado de cada pessoa vê-se na página de participar.
  */
 export default async function OrganizationPage({
   params,
@@ -77,6 +79,9 @@ export default async function OrganizationPage({
     text: string;
   }[];
 
+  // Participar tem secção própria; o resto do conteúdo, a grelha.
+  const content = org.sections.filter((section) => section !== 'membership');
+
   return (
     <PageShell>
       <div
@@ -99,10 +104,30 @@ export default async function OrganizationPage({
           {org.isDemo && <DemoNote>{t('demo')}</DemoNote>}
         </header>
 
-        {org.sections.length > 0 && (
+        {org.sections.includes('membership') && (
+          <Section id="participar" title={t('participate.title')}>
+            <p className="max-w-3xl text-body-sm text-fg">{t('participate.body')}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`${sectionPath('membership', org.slug)}#seguir`}
+                className={buttonVariants()}
+              >
+                {t('participate.follow')}
+              </Link>
+              <Link
+                href={`${sectionPath('membership', org.slug)}#filiacao`}
+                className={buttonVariants({ variant: 'secondary' })}
+              >
+                {t('participate.join')}
+              </Link>
+            </div>
+          </Section>
+        )}
+
+        {content.length > 0 && (
           <Section id="nesta-base" title={t('base.title')}>
             <ul className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3">
-              {org.sections.map((section) => {
+              {content.map((section) => {
                 const { href, icon: Icon } = ORGANIZATION_SECTION_NAV[section];
                 return (
                   <li key={section}>

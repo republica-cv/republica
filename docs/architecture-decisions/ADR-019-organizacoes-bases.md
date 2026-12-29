@@ -42,6 +42,7 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 - **A direção de cada organização aprova os filiados**, no painel dela. Coordenadores locais por organização (a aprovar só no seu território) ficam para mais tarde.
 - **Seguir (simpatizante) é imediato**, só com o consentimento para essa organização.
 - **As adesões ao Movimento Libertário passam para o painel dele.** A secção «Membros» sai do painel da plataforma, porque a equipa da plataforma não vê membros.
+- **Na web (3B.6b),** a página de cada organização tem «Participar» (seguir ou pedir a filiação), numa página própria por organização (`/organizacoes/<slug>/membro`), e o perfil mostra «As minhas organizações», que só a própria pessoa vê. Os textos de benefícios e princípios e o acolhimento continuam só no Movimento Libertário (provisórios, DEMO); nas outras organizações aceitam-se «os estatutos e os princípios» delas.
 
 ### Nomes (decididos em 2026-12-28, para a 3B.5)
 

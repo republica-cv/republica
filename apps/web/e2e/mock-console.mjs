@@ -505,6 +505,9 @@ const PUBLIC = [
   },
 ];
 
+/** Uma organização pública (verificada), ou undefined (para a ligação de cada pessoa). */
+export const publicOrganization = (slug) => PUBLIC.find((o) => o.slug === slug);
+
 export function handlePublicOrganizations(method, pathname, searchParams) {
   if (method !== 'GET' || !pathname.startsWith('/api/v1/organizations')) return undefined;
   if (pathname === '/api/v1/organizations') {
@@ -518,10 +521,10 @@ export function handlePublicOrganizations(method, pathname, searchParams) {
   if (!match) return undefined;
   const org = PUBLIC.find((o) => o.slug === match[1]);
   if (!org) return error(404, 'NOT_FOUND');
-  // Só a organização n.º 1 tem, por agora, as secções de antes da Fase 3B (3B.5b).
+  // Todas aceitam filiados e simpatizantes (3B.6); o resto, por agora, só a n.º 1 (3B.5b).
   const sections =
     org.slug === 'libertario'
       ? ['proposals', 'news', 'documents', 'agenda', 'transparency', 'membership']
-      : [];
+      : ['membership'];
   return { status: 200, body: { ...org, sections } };
 }

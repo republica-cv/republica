@@ -36,7 +36,7 @@ describe.skipIf(!databaseUrl)('membros (integração)', () => {
 
   async function call(
     who: string,
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     url: string,
     payload?: object,
   ) {
@@ -218,5 +218,27 @@ describe.skipIf(!databaseUrl)('membros (integração)', () => {
     expect(await activeMemberRole()).toBe(0);
     const mine = (await call('pessoa', 'GET', '/me/membership')).body.membership;
     expect(mine).toMatchObject({ status: 'rejected', decisionNote: '[DEMO] Motivo de teste' });
+  });
+
+  it('quem só segue o movimento não é membro aqui, mas pode pedir a adesão', async () => {
+    const LINK = '/me/organizations/libertario/link';
+    const follow = await call('pessoa', 'PUT', '/me/organizations/libertario/follow', {
+      consentData: true,
+    });
+    expect(follow.body).toMatchObject({ kind: 'supporter', status: 'approved' });
+    expect((await call('pessoa', 'GET', '/me/membership')).body).toEqual({ membership: null });
+    // Cancelar a adesão não deixa de seguir; sem adesão, não há acolhimento.
+    expect((await call('pessoa', 'DELETE', '/me/membership')).status).toBe(204);
+    expect((await call('pessoa', 'GET', LINK)).body.link).toMatchObject({ kind: 'supporter' });
+    expect(
+      (await call('pessoa', 'PATCH', '/me/membership/onboarding', { step: 'explore' })).status,
+    ).toBe(404);
+
+    const res = await call('pessoa', 'POST', '/me/membership', { ...ok, municipality: 'praia' });
+    expect(res.status).toBe(201);
+    expect((await call('pessoa', 'GET', LINK)).body.link).toMatchObject({
+      kind: 'member',
+      status: 'pending',
+    });
   });
 });
