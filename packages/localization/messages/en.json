@@ -1525,7 +1525,9 @@
       "template": "{title} · Organisation management"
     },
     "signIn": {
-      "intro": "Organisations' panel on the REPÚBLICA platform: the profile and team of each party or association."
+      "intro": "Organisations' panel on the REPÚBLICA platform: the profile and team of each party or association.",
+      "noPassword": "Forgot your password, or created your account with Google? Set a password on the website and come back here.",
+      "setPassword": "Set the password"
     },
     "user": {
       "signedInAs": "Signed in as {name}",

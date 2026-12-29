@@ -44,6 +44,11 @@ test.describe('porta do painel das organizações', () => {
     await expect(page).toHaveURL(/\/entrar\?next=%2Fdemo-partido-e2e$/);
     expect(res?.headers()['x-robots-tag']).toBe('noindex, nofollow');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrar');
+    // Sem password (esquecida ou conta criada com o Google): define-se no site.
+    await expect(page.getByRole('link', { name: 'Definir a password' })).toHaveAttribute(
+      'href',
+      /\/recuperar-password$/,
+    );
     await expectNoA11yViolations(page);
 
     await signIn(page, 'direcao@e2e.test');
