@@ -1,12 +1,13 @@
+import type { OrganizationSection } from '@republica/validation';
 import {
   BarChart3,
+  Building2,
   CalendarDays,
-  Compass,
   FileText,
   FolderOpen,
   HandHeart,
   House,
-  Landmark,
+  Info,
   MapPin,
   MessagesSquare,
   Newspaper,
@@ -19,6 +20,8 @@ import {
 /** Chaves em `nav.*` de @republica/localization. */
 export type NavKey =
   | 'home'
+  | 'organizations'
+  | 'about'
   | 'movement'
   | 'vision'
   | 'proposals'
@@ -39,26 +42,37 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-/** Navegação principal (especificação §8, ADR-011). Mesma ordem na sidebar e no menu móvel. */
+/**
+ * Navegação principal da plataforma (ADR-019, 3B.5b): só o que é de todos. O que é de uma
+ * organização (propostas, notícias, agenda, transparência, adesão) está na página dela.
+ * Mesma ordem na sidebar e no menu móvel.
+ */
 export const MAIN_NAV: readonly NavItem[] = [
   { key: 'home', href: '/', icon: House },
-  { key: 'movement', href: '/movimento', icon: Landmark },
-  { key: 'vision', href: '/visao', icon: Compass },
-  { key: 'proposals', href: '/propostas', icon: FileText },
+  { key: 'organizations', href: '/organizacoes', icon: Building2 },
   { key: 'agora', href: '/agora', icon: MessagesSquare },
-  { key: 'territory', href: '/territorio', icon: MapPin },
-  { key: 'media', href: '/media', icon: Newspaper },
-  { key: 'agenda', href: '/agenda', icon: CalendarDays },
-  { key: 'transparency', href: '/transparencia', icon: Scale },
   { key: 'data', href: '/dados', icon: BarChart3 },
-  { key: 'documents', href: '/documentos', icon: FolderOpen },
-  { key: 'participate', href: '/participar', icon: HandHeart },
+  { key: 'territory', href: '/territorio', icon: MapPin },
+  { key: 'about', href: '/sobre', icon: Info },
 ];
+
+/**
+ * Secções de uma organização (as que a API diz que ela já tem), na página dela. Por agora,
+ * nos endereços de antes da Fase 3B (passam para dentro da organização na 3B.5c).
+ */
+export const ORGANIZATION_SECTION_NAV = {
+  proposals: { href: '/propostas', icon: FileText },
+  news: { href: '/media/noticias', icon: Newspaper },
+  documents: { href: '/documentos', icon: FolderOpen },
+  agenda: { href: '/agenda', icon: CalendarDays },
+  transparency: { href: '/transparencia', icon: Scale },
+  membership: { href: '/participar/membro', icon: HandHeart },
+} as const satisfies Record<OrganizationSection, { href: string; icon: LucideIcon }>;
 
 /** Barra inferior no telemóvel: 5 destinos mais usados (docs/mobile.md). */
 export const BOTTOM_NAV: readonly NavItem[] = [
   { key: 'home', href: '/', icon: House },
-  { key: 'proposals', href: '/propostas', icon: FileText },
+  { key: 'organizations', href: '/organizacoes', icon: Building2 },
   { key: 'agora', href: '/agora', icon: MessagesSquare },
   { key: 'search', href: '/pesquisa', icon: Search },
   { key: 'profile', href: '/perfil', icon: UserRound },

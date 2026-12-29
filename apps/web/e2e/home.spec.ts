@@ -4,19 +4,27 @@ import { expect, test } from '@playwright/test';
 const isMobile = (name: string) => name === 'mobile';
 
 test.describe('homepage', () => {
-  test('mostra o hero, os dados da API e o aviso de ambiente DEMO', async ({ page }) => {
+  test('é a página da plataforma: organizações e o que é de todos, sem lema de ninguém', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/REPÚBLICA/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Uma nova República para uma nova era.',
+      'Participar é mais fácil aqui',
     );
     await expect(page.getByText(/Ambiente de demonstração/)).toBeVisible();
-    // Proposta em destaque + lista + contagens reais (vindas da API simulada).
-    await expect(page.getByRole('heading', { name: '[DEMO] Proposta E2E 1' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '[DEMO] Proposta E2E 2' })).toBeVisible();
-    await expect(page.getByText('Em consulta')).toBeVisible();
-    await expect(page.getByText('propostas públicas')).toBeVisible();
-    await expect(page.getByRole('link', { name: '[DEMO] Notícia E2E 1' })).toBeVisible();
+    // As organizações por ordem alfabética (vindas da API simulada), nenhuma em destaque.
+    const organizations = page.getByRole('list', { name: 'Organizações' });
+    await expect(organizations.getByRole('link', { name: 'Movimento Libertário' })).toBeVisible();
+    await expect(organizations.getByRole('link', { name: '[DEMO] Partido E2E' })).toBeVisible();
+    // O que é de todos.
+    await expect(page.getByRole('link', { name: 'Consultas e sondagens' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Observatório' })).toBeVisible();
+    // O lema e os princípios do movimento já não estão aqui.
+    await expect(page.getByText('Os nossos princípios')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Sobre a plataforma' }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre a plataforma');
+    await expect(page.getByText(/não é um partido nem toma posições políticas/)).toBeVisible();
   });
 
   test('não tem violações de acessibilidade (WCAG 2.2 AA)', async ({ page }) => {
@@ -78,8 +86,8 @@ test.describe('navegação', () => {
     await page.getByRole('button', { name: 'Abrir menu' }).click();
     const menu = page.getByRole('dialog', { name: 'Navegação principal' });
     await expect(menu).toBeVisible();
-    await menu.getByRole('link', { name: 'Transparência' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transparência');
+    await menu.getByRole('link', { name: 'Organizações' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Organizações');
     await expect(menu).toBeHidden();
   });
 
@@ -125,13 +133,11 @@ test.describe('deteção de idioma', () => {
   test('um navegador em inglês é encaminhado para /en (pode sempre mudar)', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'A new Republic for a new era.',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Taking part is easier here');
     await page.getByRole('button', { name: /Language:/ }).click();
     await page.getByRole('link', { name: 'Português' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Uma nova República para uma nova era.',
+      'Participar é mais fácil aqui',
     );
   });
 });

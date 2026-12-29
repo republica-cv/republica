@@ -43,8 +43,10 @@ test.describe('seletor de idiomas', () => {
     // Sem hreflang para idiomas automáticos.
     await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveCount(0);
 
-    await page.goto('/fr');
-    await expect(page.getByRole('heading', { name: '[fr] [DEMO] Proposta E2E 1' })).toBeVisible();
+    await page.goto('/fr/propostas');
+    await expect(
+      page.getByRole('heading', { name: '[fr] [DEMO] Proposta E2E 1', exact: true }),
+    ).toBeVisible();
   });
 
   test('"Ver original em português" volta ao português e a escolha é lembrada', async ({

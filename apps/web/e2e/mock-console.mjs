@@ -447,5 +447,11 @@ export function handlePublicOrganizations(method, pathname, searchParams) {
   const match = pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)$/);
   if (!match) return undefined;
   const org = PUBLIC.find((o) => o.slug === match[1]);
-  return org ? { status: 200, body: org } : error(404, 'NOT_FOUND');
+  if (!org) return error(404, 'NOT_FOUND');
+  // Só a organização n.º 1 tem, por agora, as secções de antes da Fase 3B (3B.5b).
+  const sections =
+    org.slug === 'libertario'
+      ? ['proposals', 'news', 'documents', 'agenda', 'transparency', 'membership']
+      : [];
+  return { status: 200, body: { ...org, sections } };
 }
