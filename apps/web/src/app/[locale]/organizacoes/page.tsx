@@ -1,18 +1,16 @@
-import { accentVariables } from '@republica/design-system';
-import { buttonVariants, Card, EmptyState, ErrorState } from '@republica/ui';
+import { buttonVariants, EmptyState, ErrorState } from '@republica/ui';
 import { ORGANIZATION_KINDS, type Organization } from '@republica/validation';
 import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import type { CSSProperties } from 'react';
 import { PageHeader, PageShell } from '@/components/content/page-header';
+import { OrganizationCard } from '@/components/organizations/card';
 import { Section } from '@/components/territory/units';
-import { Link } from '@/i18n/navigation';
 import { load, serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
-import { organizationPath, ORGANIZATIONS_PATH } from '@/lib/organizations/paths';
+import { ORGANIZATIONS_PATH } from '@/lib/organizations/paths';
 import { pageAlternates } from '@/lib/seo';
 
 export async function generateMetadata({
@@ -28,31 +26,6 @@ export async function generateMetadata({
 }
 
 const SECTION = { party: 'parties', association: 'associations' } as const;
-
-/** Uma organização na lista: a faixa e o nome com a cor dela (tons acessíveis). */
-async function OrganizationCard({ org }: { org: Organization }) {
-  const t = await getTranslations('organizations');
-  return (
-    <li style={accentVariables(org.accentColor) as CSSProperties | undefined}>
-      <Card className="flex h-full overflow-hidden">
-        <span aria-hidden className="org-band w-2 shrink-0" />
-        <div className="flex flex-col gap-2 p-5">
-          <h3 className="font-heading text-h6">
-            <Link href={organizationPath(org.slug)} className="org-text hover:underline">
-              {org.name}
-            </Link>
-          </h3>
-          <p className="text-body-sm text-fg-muted">
-            {[t(`kind.${org.kind}`), org.acronym].filter(Boolean).join(' · ')}
-          </p>
-          {org.description && (
-            <p className="line-clamp-3 text-body-sm text-fg">{org.description}</p>
-          )}
-        </div>
-      </Card>
-    </li>
-  );
-}
 
 /**
  * Organizações (ADR-019, entrega 3B.5a): os partidos e as associações verificados, cada

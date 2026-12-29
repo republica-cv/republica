@@ -91,7 +91,7 @@ describe('relatório da Transparência', () => {
     const r = financeReport(summary, { locale: 'pt-PT', webUrl, now, demo: false });
     expect(r.title).toBe('Contas de 2026');
     // Documento formal: a marca, o tipo de documento e os dados do documento.
-    expect(r.brand).toEqual({ name: 'REPÚBLICA', tagline: 'Liberdade • Evolução • Prosperidade' });
+    expect(r.brand).toEqual({ name: 'REPÚBLICA', tagline: 'Participar é mais fácil aqui' });
     expect(r.documentType).toBe('Relatório de Transparência');
     expect(r.site).toBe('republica.cv');
     expect(r.meta.map((m) => m.value)).toEqual([

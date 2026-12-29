@@ -43,6 +43,8 @@ test.describe('organizações', () => {
       'mailto:geral@zeta.e2e.test',
     );
     await expect(page.getByText('Organização de demonstração (DEMO).')).toBeVisible();
+    // As outras organizações ainda não têm secções.
+    await expect(page.getByRole('region', { name: 'Nesta base' })).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
 
@@ -51,6 +53,13 @@ test.describe('organizações', () => {
   }) => {
     await page.goto('/organizacoes/libertario');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Movimento Libertário');
+    // As secções que já tem (as de antes da Fase 3B).
+    const base = page.getByRole('region', { name: 'Nesta base' });
+    await expect(base.getByRole('link', { name: 'Propostas' })).toHaveAttribute(
+      'href',
+      '/propostas',
+    );
+    await expect(base.getByRole('link', { name: 'Tornar-me membro' })).toBeVisible();
     await expect(
       page.getByText('Esta organização ainda não tem contactos públicos.'),
     ).toBeVisible();

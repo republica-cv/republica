@@ -155,7 +155,7 @@ import {
   territorySummarySchema,
   myOrganizationsSchema,
   organizationListSchema,
-  organizationSchema,
+  organizationDetailSchema,
   consoleOrganizationListSchema,
   consoleOrganizationSchema,
   adminOrganizationListSchema,
@@ -373,7 +373,7 @@ export function createApiClient(options: ApiClientOptions) {
       list: (q: OrganizationListQuery = {}) =>
         request(organizationListSchema, '/organizations', { query: { kind: q.kind } }),
       get: (slug: string) =>
-        request(organizationSchema, `/organizations/${encodeURIComponent(slug)}`),
+        request(organizationDetailSchema, `/organizations/${encodeURIComponent(slug)}`),
     },
 
     /**

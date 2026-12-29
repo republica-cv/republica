@@ -51,6 +51,27 @@ export const organizationSchema = z.object({
 export type Organization = z.infer<typeof organizationSchema>;
 
 export const organizationListSchema = z.object({ data: z.array(organizationSchema) });
+
+/**
+ * Secções públicas que uma organização já tem na plataforma (3B.5b). Os módulos passam a ser
+ * por organização em entregas seguintes (3B.6 a 3B.9); até lá, só a organização n.º 1 tem
+ * conteúdo, o de antes da Fase 3B.
+ */
+export const ORGANIZATION_SECTIONS = [
+  'proposals',
+  'news',
+  'documents',
+  'agenda',
+  'transparency',
+  'membership',
+] as const;
+export type OrganizationSection = (typeof ORGANIZATION_SECTIONS)[number];
+
+/** A página pública de uma organização: o público e as secções que já tem. */
+export const organizationDetailSchema = organizationSchema.extend({
+  sections: z.array(z.enum(ORGANIZATION_SECTIONS)),
+});
+export type OrganizationDetail = z.infer<typeof organizationDetailSchema>;
 export type OrganizationList = z.infer<typeof organizationListSchema>;
 
 export const organizationListQuerySchema = z.object({

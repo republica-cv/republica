@@ -7,7 +7,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Breadcrumbs, PageShell } from '@/components/content/page-header';
 import { DemoNote, Section } from '@/components/territory/units';
+import { Link } from '@/i18n/navigation';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
+import { ORGANIZATION_SECTION_NAV } from '@/lib/navigation';
 import { loadOrganization } from '@/lib/organizations/data';
 import { organizationPath, ORGANIZATIONS_PATH } from '@/lib/organizations/paths';
 import { pageAlternates } from '@/lib/seo';
@@ -96,6 +98,27 @@ export default async function OrganizationPage({
           {org.description && <p className="max-w-3xl text-body text-fg">{org.description}</p>}
           {org.isDemo && <DemoNote>{t('demo')}</DemoNote>}
         </header>
+
+        {org.sections.length > 0 && (
+          <Section id="nesta-base" title={t('base.title')}>
+            <ul className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3">
+              {org.sections.map((section) => {
+                const { href, icon: Icon } = ORGANIZATION_SECTION_NAV[section];
+                return (
+                  <li key={section}>
+                    <Link
+                      href={href}
+                      className="flex min-h-11 items-center gap-3 rounded-lg border border-line bg-card px-4 py-3 text-body-sm font-semibold text-fg hover:border-fg-muted"
+                    >
+                      <Icon aria-hidden className="size-5 shrink-0 text-fg-muted" />
+                      {t(`base.${section}`)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        )}
 
         <Section id="contactos" title={t('contact')}>
           {contacts.length === 0 ? (

@@ -7,7 +7,7 @@ import { UI_LOCALES } from '@/i18n/locales';
 import { routing } from '@/i18n/routing';
 import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
-import { MAIN_NAV } from '@/lib/navigation';
+import { MAIN_NAV, ORGANIZATION_SECTION_NAV } from '@/lib/navigation';
 
 export const revalidate = 3600;
 
@@ -39,7 +39,12 @@ async function collect<T>(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locale = routing.defaultLocale;
   const url = (href: string) => `${config.siteUrl}${getPathname({ href, locale })}`;
-  const sections: MetadataRoute.Sitemap = MAIN_NAV.map(({ href }) => ({
+  // As secções da plataforma (menu) e as das organizações que já existem (3B.5b).
+  const hrefs = [
+    ...MAIN_NAV.map((n) => n.href),
+    ...Object.values(ORGANIZATION_SECTION_NAV).map((s) => s.href),
+  ];
+  const sections: MetadataRoute.Sitemap = hrefs.map((href) => ({
     url: url(href),
     changeFrequency: href === '/' ? 'daily' : 'weekly',
     priority: href === '/' ? 1 : 0.7,

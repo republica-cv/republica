@@ -4,9 +4,12 @@ import {
   myOrganizationsSchema,
   organizationListQuerySchema,
   organizationListSchema,
+  FIRST_ORGANIZATION_ID,
+  ORGANIZATION_SECTIONS,
+  organizationDetailSchema,
   organizationParamsSchema,
-  organizationSchema,
   type Organization,
+  type OrganizationDetail,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ApiHttpError } from '../../lib/errors.ts';
@@ -34,6 +37,12 @@ const select = {
 type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 
 const toPublic = (row: Row): Organization => ({ ...row });
+
+/** As secções de cada organização: por agora, só a n.º 1 tem o conteúdo de antes da 3B. */
+const toDetail = ({ id, ...row }: Row & { id: string }): OrganizationDetail => ({
+  ...row,
+  sections: id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : [],
+});
 
 /**
  * Organizações (ADR-019, entrega 3B.1): partidos e associações com bases na plataforma.
@@ -70,20 +79,20 @@ export const organizationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async
       config: { access: 'public' },
       schema: {
         tags: ['organizações'],
-        summary: 'Uma organização verificada',
+        summary: 'Uma organização verificada, com as secções públicas que já tem',
         params: organizationParamsSchema,
-        response: { 200: organizationSchema, ...errors },
+        response: { 200: organizationDetailSchema, ...errors },
       },
     },
     async (request, reply) => {
       const row = await db.organization.findFirst({
         where: { slug: request.params.slug, status: 'verified' },
-        select,
+        select: { id: true, ...select },
       });
       // Pedidos por verificar, recusados ou suspensos não existem para o público.
       if (!row) throw new ApiHttpError('NOT_FOUND');
       reply.header('cache-control', 'public, max-age=60');
-      return toPublic(row);
+      return toDetail(row);
     },
   );
 

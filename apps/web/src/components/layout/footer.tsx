@@ -7,7 +7,6 @@ const LEGAL_LINKS = [
   { href: '/termos', key: 'terms' },
   { href: '/cookies', key: 'cookies' },
   { href: '/acessibilidade', key: 'accessibility' },
-  { href: '/transparencia', key: 'transparency' },
 ] as const;
 
 export async function Footer() {

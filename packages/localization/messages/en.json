@@ -1,10 +1,10 @@
 {
   "meta": {
     "siteName": "REPÚBLICA",
-    "tagline": "Freedom • Evolution • Prosperity",
-    "defaultTitle": "REPÚBLICA — Freedom • Evolution • Prosperity",
+    "tagline": "Taking part is easier here",
+    "defaultTitle": "REPÚBLICA — Taking part is easier here",
     "titleTemplate": "{title} · REPÚBLICA",
-    "description": "REPÚBLICA's civic and political platform: vision, proposals, participation, data and transparency. A new Republic for a new era."
+    "description": "Civic platform for Cape Verde: follow organisations, debate in the Ágora, answer consultations and look up the country’s data."
   },
   "a11y": {
     "skipToContent": "Skip to content",
@@ -31,7 +31,9 @@
     "participate": "Participate",
     "profile": "Profile",
     "search": "Search",
-    "more": "More"
+    "more": "More",
+    "organizations": "Organisations",
+    "about": "About the platform"
   },
   "topbar": {
     "searchPlaceholder": "Search the Republic…",
@@ -106,6 +108,65 @@
       "soon": "Indicators, always with their sources, are coming soon."
     }
   },
+  "platformHome": {
+    "hero": {
+      "title": "Taking part is easier here",
+      "subtitle": "Follow organisations, debate in the Ágora, look up the country’s data.",
+      "primaryCta": "See the organisations",
+      "secondaryCta": "Go to the Ágora"
+    },
+    "organizations": {
+      "title": "Organisations",
+      "intro": "Parties and associations with a base on the platform, in alphabetical order.",
+      "seeAll": "See all"
+    },
+    "tools": {
+      "title": "For everyone",
+      "intro": "What the platform offers anyone, whatever their organisation.",
+      "agora": {
+        "title": "Ágora",
+        "body": "Open debates and groups, with moderation."
+      },
+      "consultations": {
+        "title": "Consultations and polls",
+        "body": "Answer what is under discussion."
+      },
+      "data": {
+        "title": "Observatory",
+        "body": "Public data about the country, with the source of every figure."
+      },
+      "territory": {
+        "title": "Territory",
+        "body": "Islands, municipalities and the diaspora."
+      }
+    },
+    "about": {
+      "title": "A neutral platform",
+      "body": "The same rules for every organisation: no highlights, and the platform team does not see the members of any of them.",
+      "cta": "About the platform"
+    }
+  },
+  "about": {
+    "title": "About the platform",
+    "intro": "REPÚBLICA is a civic platform where citizens, parties and associations take part under the same rules.",
+    "what": {
+      "title": "What it is",
+      "body": "A place to follow organisations, debate in the Ágora, answer consultations and get to know the country’s data. The platform is not a party and takes no political positions."
+    },
+    "organizations": {
+      "title": "The organisations",
+      "body": "Parties and associations can request a base. The platform team verifies each one’s registration before activating it. They all appear in alphabetical order, with the same features and no highlights. For now, it is free for all."
+    },
+    "privacy": {
+      "title": "Your data",
+      "body": "Each organisation is responsible for its members’ data. The platform team does not see who is a member of which organisation, and no organisation knows what other organisations a person belongs to."
+    },
+    "shared": {
+      "title": "For everyone",
+      "body": "The Ágora, consultations, the Observatory and the territory belong to everyone, whatever their organisation."
+    },
+    "seeOrganizations": "See the organisations"
+  },
   "proposals": {
     "status": {
       "draft": "Draft",
@@ -149,8 +210,8 @@
     "offline": "You are offline. Showing saved content."
   },
   "footer": {
-    "tagline": "Together, we build a stronger Republic.",
-    "principles": "Individual freedom • Citizen sovereignty • Innovation • Future",
+    "tagline": "Taking part is easier here.",
+    "principles": "A neutral platform: the same rules for every organisation.",
     "legal": "Legal information",
     "privacy": "Privacy",
     "terms": "Terms",
@@ -2862,6 +2923,15 @@
       "title": "Your organisation is not here yet?",
       "body": "Parties and associations can request a base on the platform. The platform team verifies the registration before activating it.",
       "cta": "Register an organisation"
+    },
+    "base": {
+      "title": "In this base",
+      "proposals": "Proposals",
+      "news": "News",
+      "documents": "Documents",
+      "agenda": "Agenda",
+      "transparency": "Transparency",
+      "membership": "Become a member"
     }
   },
   "share": {
