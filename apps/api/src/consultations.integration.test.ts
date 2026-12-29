@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import type { Principal } from '@republica/auth';
 import { createPrismaClient, type Database } from '@republica/database';
 import type { AdminConsultation, Consultation } from '@republica/validation';
-import { REPUBLICA_ORGANIZATION_ID } from '@republica/validation';
+import { FIRST_ORGANIZATION_ID } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
@@ -122,11 +122,11 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
           id,
           isDemo: true,
           profile: { create: { displayName: name } },
-          // Adesão aprovada à REPÚBLICA (organização n.º 1, ADR-019).
+          // Adesão aprovada ao Movimento Libertário (organização n.º 1, ADR-019).
           ...(municipality && {
             organizationMemberships: {
               create: {
-                organizationId: REPUBLICA_ORGANIZATION_ID,
+                organizationId: FIRST_ORGANIZATION_ID,
                 status: 'approved',
                 municipalityId: municipality,
                 isDemo: true,

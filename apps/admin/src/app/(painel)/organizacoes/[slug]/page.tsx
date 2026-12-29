@@ -207,7 +207,7 @@ export default async function OrganizationPage({
             <h2 id="decisao" className="font-heading text-h5 text-fg">
               {t('admin.organizations.decisions.title')}
             </h2>
-            {org.slug === 'republica' ? (
+            {org.protected ? (
               <p className="text-body-sm text-fg-muted">
                 {t('admin.organizations.decisions.protected')}
               </p>

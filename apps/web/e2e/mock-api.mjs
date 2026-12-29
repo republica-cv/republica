@@ -31,6 +31,7 @@ import {
   handleAdminOrganizations,
   handleConsole,
   handleOrganizationRequests,
+  handlePublicOrganizations,
 } from './mock-console.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
@@ -402,6 +403,7 @@ createServer(async (req, res) => {
     handleFinance(method, pathname, searchParams, req.headers, payload) ??
     handleTerritory(method, pathname, searchParams, req.headers, payload) ??
     handleConsole(method, pathname, req.headers, payload) ??
+    handlePublicOrganizations(method, pathname, searchParams) ??
     handleOrganizationRequests(method, pathname, req.headers, payload) ??
     handleAdminOrganizations(method, pathname, searchParams, req.headers, payload) ??
     handleComments(method, pathname, searchParams, req.headers, payload, proposals) ??

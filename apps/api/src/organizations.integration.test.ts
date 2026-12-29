@@ -1,6 +1,7 @@
 /**
- * Organizações (ADR-019, entrega 3B.1) contra a BD real (desenvolvimento): a REPÚBLICA
- * como organização n.º 1, a lista pública só com as verificadas e por ordem alfabética,
+ * Organizações (ADR-019, entregas 3B.1 e 3B.5a) contra a BD real (desenvolvimento): o
+ * Movimento Libertário como organização n.º 1, a lista pública só com as verificadas e por
+ * ordem alfabética,
  * as minhas organizações só para mim, e as regras da BD (uma só filiação partidária
  * ativa, simpatizante à parte, tipo imutável). Tudo o que o teste cria é DEMO e apagado.
  */
@@ -9,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { Principal } from '@republica/auth';
 import { createPrismaClient, type Database } from '@republica/database';
-import { REPUBLICA_ORGANIZATION_ID } from '@republica/validation';
+import { FIRST_ORGANIZATION_ID } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
@@ -102,15 +103,20 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
     await db.$disconnect();
   });
 
-  it('a REPÚBLICA é a organização n.º 1 e o conteúdo atual é dela', async () => {
-    const republica = await db.organization.findUniqueOrThrow({
-      where: { id: REPUBLICA_ORGANIZATION_ID },
-      select: { slug: true, kind: true, status: true },
+  it('o Movimento Libertário é a organização n.º 1 e o conteúdo atual é dele', async () => {
+    const first = await db.organization.findUniqueOrThrow({
+      where: { id: FIRST_ORGANIZATION_ID },
+      select: { slug: true, name: true, kind: true, status: true },
     });
-    expect(republica).toEqual({ slug: 'republica', kind: 'association', status: 'verified' });
-    // Sem indicar a organização, um evento novo fica na REPÚBLICA (rotas atuais).
+    expect(first).toEqual({
+      slug: 'libertario',
+      name: 'Movimento Libertário',
+      kind: 'association',
+      status: 'verified',
+    });
+    // Sem indicar a organização, um evento novo fica no movimento (rotas atuais).
     const others = await db.event.count({
-      where: { organizationId: { not: REPUBLICA_ORGANIZATION_ID } },
+      where: { organizationId: { not: FIRST_ORGANIZATION_ID } },
     });
     expect(others).toBe(0);
   });
@@ -123,7 +129,7 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
     const list = await call(null, '/organizations');
     expect(list.status).toBe(200);
     const slugs = list.body.data.map((o: { slug: string }) => o.slug);
-    expect(slugs).toContain('republica');
+    expect(slugs).toContain('libertario');
     expect(slugs).not.toContain(pedido.slug);
     expect(slugs.indexOf(alfa.slug)).toBeLessThan(slugs.indexOf(zeta.slug));
     // Nunca o comprovativo, quem verificou nem pessoas.

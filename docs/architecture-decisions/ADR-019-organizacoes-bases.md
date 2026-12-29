@@ -37,6 +37,14 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 | Aspeto             | O layout da plataforma, com o símbolo, a sigla e **a cor de destaque da organização**, com o contraste validado                       |
 | Painéis            | **Dois painéis separados:** o atual só da equipa da plataforma, e um painel novo para as organizações                                 |
 
+### Nomes (decididos em 2026-12-28, para a 3B.5)
+
+- A **plataforma** fica com o nome **REPÚBLICA** (`republica.cv`); nenhuma organização usa o slug `republica`.
+- O **movimento**, a organização n.º 1, passa a chamar-se **«Movimento Libertário»** (`/organizacoes/libertario`). É uma base como as outras.
+- As páginas atuais do movimento passam para dentro da página dele: movimento, visão, propostas, notícias, documentos, agenda, transparência e adesão.
+- O Movimento Libertário é uma **associação**. Mais tarde pode tornar-se partido. Como o tipo de uma organização não muda depois de criada, essa passagem terá um processo próprio: uma organização nova do tipo `party`, ou uma migração feita pela equipa da plataforma que volte a pedir aos filiados as declarações dos art. 13.º e 14.º.
+- A **página inicial** da plataforma diz o que a plataforma é. Mostra as organizações, por ordem alfabética, e o que é de todos: Ágora, Observatório, consultas e território. Nunca o lema nem os princípios de uma organização.
+
 ## Decisão
 
 ### Modelo de dados
@@ -55,7 +63,7 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
   - um papel sem organização é da plataforma.
 - **`organization_id`** nas tabelas dos módulos das organizações: eventos, notícias, documentos, sondagens, consultas, entradas financeiras, núcleos, comunidades da diáspora, voluntariado e propostas.
   - Ficam **da plataforma**, sem organização: a Ágora (debates e grupos), os comentários e a moderação, o Observatório (dados neutros), as flags e as contas de utilizador.
-- **Migração:** a REPÚBLICA é a organização n.º 1 (tipo `association`, verificada). Todo o conteúdo atual e todas as adesões passam para ela, e as rotas atuais continuam a funcionar (como as da REPÚBLICA) até as apps mudarem.
+- **Migração:** o movimento é a organização n.º 1 (tipo `association`, verificada; «Movimento Libertário» desde a 3B.5a). Todo o conteúdo atual e todas as adesões passam para ela, e as rotas atuais continuam a funcionar (como as da REPÚBLICA) até as apps mudarem.
 
 ### Isolamento e neutralidade
 
@@ -66,7 +74,7 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 - Neutralidade:
   - lista por ordem alfabética, com as mesmas funcionalidades para todas e sem destaques;
   - a página inicial e o menu passam a ser da plataforma («Sobre a plataforma», «Organizações»);
-  - a REPÚBLICA aparece na lista como as outras.
+  - o Movimento Libertário aparece na lista como as outras.
 - **Cor de destaque:** a organização escolhe uma cor, e a plataforma calcula tons que passam WCAG AA nos dois temas, com o mesmo validador do design system. Só se usa em cabeçalhos, etiquetas e no PDF, nunca no texto principal nem nos botões de ação.
 
 ### Dois painéis

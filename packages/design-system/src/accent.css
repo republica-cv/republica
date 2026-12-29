@@ -1,0 +1,20 @@
+/*
+ * Cor das organizações (ADR-019): os tons de `accentVariables`, que passam WCAG AA nos dois
+ * temas. Só em títulos, ligações e faixas; nunca no texto principal nem nos botões de ação.
+ * Sem cor, ficam as da plataforma.
+ */
+.org-text {
+  color: var(--org-text-light, var(--color-text-primary));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .org-text {
+    color: var(--org-text-dark, var(--color-text-primary));
+  }
+}
+[data-theme='dark'] .org-text {
+  color: var(--org-text-dark, var(--color-text-primary));
+}
+.org-band {
+  background: var(--org-fill, var(--color-sidebar-bg));
+  color: var(--org-on-fill, var(--color-sidebar-text));
+}

@@ -309,7 +309,7 @@ Só propostas públicas; as outras dão `404` (não se revela que existem). Não
 
 ## Organizações (entrega 3B.1, ADR-019)
 
-A plataforma é neutra: partidos e associações verificados têm bases, e a REPÚBLICA é uma delas (a organização n.º 1). O público só vê as organizações verificadas, por ordem alfabética, e nunca as pessoas, o comprovativo do registo ou quem verificou.
+A plataforma (a REPÚBLICA) é neutra: partidos e associações verificados têm bases, e o Movimento Libertário é uma delas (a organização n.º 1, `FIRST_ORGANIZATION_ID`). O público só vê as organizações verificadas, por ordem alfabética, e nunca as pessoas, o comprovativo do registo ou quem verificou.
 
 | Rota                       | Função                                                                                                                                                 |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -345,7 +345,7 @@ Qualquer conta pede o registo de uma organização. Quem pede fica na direção 
 | `GET /admin/organizations?status=&kind=`   | Organizações e pedidos, os mais recentes primeiro                                                                                                                                                                                                                                                    |
 | `GET /admin/organizations/:slug`           | Uma delas                                                                                                                                                                                                                                                                                            |
 | `GET /admin/organizations/:slug/proof`     | Ligação temporária para o comprovativo (fica na auditoria: `organization.proof.view`)                                                                                                                                                                                                                |
-| `POST /admin/organizations/:slug/decision` | `verify` e `reject` (pedidos), `suspend` (verificadas), `reactivate` (suspensas), `archive`. Recusar, suspender e arquivar pedem `reason`, que a organização vê. Outra transição: `409 invalid_transition:<estado>`; a REPÚBLICA: `409 protected`                                                    |
+| `POST /admin/organizations/:slug/decision` | `verify` e `reject` (pedidos), `suspend` (verificadas), `reactivate` (suspensas), `archive`. Recusar, suspender e arquivar pedem `reason`, que a organização vê. Outra transição: `409 invalid_transition:<estado>`; a organização n.º 1 (`protected: true` na resposta): `409 protected`            |
 
 - O slug vem do nome (sem acentos), nunca é uma página do painel das organizações (`RESERVED_ORGANIZATION_SLUGS`).
 - Fora de produção, as organizações pedidas ficam marcadas DEMO.
@@ -354,7 +354,7 @@ Qualquer conta pede o registo de uma organização. Quem pede fica na direção 
 
 ## Membros (entrega 2.2a)
 
-As rotas abaixo são as **adesões à REPÚBLICA** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.
+As rotas abaixo são as **adesões ao Movimento Libertário** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.
 
 Ser membro revela uma opinião política (dado sensível): só a própria pessoa e quem aprova veem o pedido, com consentimento explícito (`consents.type = membership`). Tudo fica em `audit_logs`.
 

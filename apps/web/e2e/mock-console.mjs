@@ -297,11 +297,12 @@ const ADMIN_BASE = [
     requestedAt: '2026-12-20T10:00:00.000Z',
     verifiedAt: null,
     statusChangedAt: null,
+    protected: false,
   },
   {
-    slug: 'republica',
+    slug: 'libertario',
     kind: 'association',
-    name: 'REPÚBLICA',
+    name: 'Movimento Libertário',
     acronym: null,
     description: null,
     accentColor: null,
@@ -316,6 +317,7 @@ const ADMIN_BASE = [
     requestedAt: '2026-12-28T12:00:00.000Z',
     verifiedAt: '2026-12-28T12:00:00.000Z',
     statusChangedAt: null,
+    protected: true,
   },
 ];
 const TRANSITIONS = {
@@ -358,7 +360,7 @@ export function handleAdminOrganizations(method, pathname, searchParams, headers
     return { status: 200, body: { url: storageUrl(`proofs/${slug}.pdf`), expiresInSeconds: 300 } };
   }
   if (method === 'POST' && sub === '/decision') {
-    if (slug === 'republica') {
+    if (org.protected) {
       return error(409, 'CONFLICT', [{ path: 'organization', issue: 'protected' }]);
     }
     const t = TRANSITIONS[body.action];
@@ -381,4 +383,69 @@ export function handleAdminOrganizations(method, pathname, searchParams, headers
     return { status: 200, body: org };
   }
   return undefined;
+}
+
+// ───────────────────────── Organizações públicas (3B.5a) ─────────────────────────
+
+/** Só as verificadas, sem pessoas nem o comprovativo (o formato público do contrato). */
+const PUBLIC = [
+  {
+    slug: 'libertario',
+    kind: 'association',
+    name: 'Movimento Libertário',
+    acronym: null,
+    description: 'A organização n.º 1 da plataforma.',
+    accentColor: null,
+    website: null,
+    contactEmail: null,
+    isDemo: false,
+  },
+  {
+    slug: 'demo-associacao-zeta-e2e',
+    kind: 'association',
+    name: '[DEMO] Associação Zeta E2E',
+    acronym: 'AZ',
+    description: '[DEMO] Associação fictícia dos testes.',
+    accentColor: '#0E7C86',
+    website: 'https://zeta.e2e.test',
+    contactEmail: 'geral@zeta.e2e.test',
+    isDemo: true,
+  },
+  {
+    slug: 'demo-associacao-alfa-e2e',
+    kind: 'association',
+    name: '[DEMO] Associação Alfa E2E',
+    acronym: null,
+    description: null,
+    accentColor: '#FFFF00',
+    website: null,
+    contactEmail: 'geral@alfa.e2e.test',
+    isDemo: true,
+  },
+  {
+    slug: 'demo-partido-e2e',
+    kind: 'party',
+    name: '[DEMO] Partido E2E',
+    acronym: 'DPE',
+    description: '[DEMO] Partido fictício dos testes.',
+    accentColor: '#7A3E9D',
+    website: null,
+    contactEmail: 'partido@e2e.test',
+    isDemo: true,
+  },
+];
+
+export function handlePublicOrganizations(method, pathname, searchParams) {
+  if (method !== 'GET' || !pathname.startsWith('/api/v1/organizations')) return undefined;
+  if (pathname === '/api/v1/organizations') {
+    const kind = searchParams.get('kind');
+    const data = PUBLIC.filter((o) => !kind || o.kind === kind).sort((a, b) =>
+      a.name.localeCompare(b.name, 'pt'),
+    );
+    return { status: 200, body: { data } };
+  }
+  const match = pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)$/);
+  if (!match) return undefined;
+  const org = PUBLIC.find((o) => o.slug === match[1]);
+  return org ? { status: 200, body: org } : error(404, 'NOT_FOUND');
 }

@@ -12,7 +12,7 @@ import {
   organizationParamsSchema,
   organizationRequestResultSchema,
   organizationRequestSchema,
-  REPUBLICA_ORGANIZATION_ID,
+  FIRST_ORGANIZATION_ID,
   RESERVED_ORGANIZATION_SLUGS,
   type AdminOrganization,
   type NotificationType,
@@ -58,6 +58,7 @@ const perAccount = (max: number, timeWindow: string) => ({
 });
 
 const adminSelect = {
+  id: true,
   slug: true,
   kind: true,
   name: true,
@@ -79,9 +80,10 @@ const adminSelect = {
 type AdminRow = Prisma.OrganizationGetPayload<{ select: typeof adminSelect }>;
 
 const toAdmin = (row: AdminRow): AdminOrganization => {
-  const { registrationProofKey, createdAt, verifiedAt, statusChangedAt, ...rest } = row;
+  const { id, registrationProofKey, createdAt, verifiedAt, statusChangedAt, ...rest } = row;
   return {
     ...rest,
+    protected: id === FIRST_ORGANIZATION_ID,
     hasProof: registrationProofKey !== null,
     requestedAt: createdAt.toISOString(),
     verifiedAt: verifiedAt?.toISOString() ?? null,
@@ -256,7 +258,7 @@ export const organizationRequestRoutes: FastifyPluginAsyncZod<{
   async function find(slug: string) {
     const row = await db.organization.findUnique({
       where: { slug },
-      select: { id: true, ...adminSelect },
+      select: adminSelect,
     });
     if (!row) throw new ApiHttpError('NOT_FOUND');
     return row;
@@ -362,8 +364,8 @@ export const organizationRequestRoutes: FastifyPluginAsyncZod<{
       const p = requirePrincipal(request);
       const { action, reason } = request.body;
       const row = await find(request.params.slug);
-      // A REPÚBLICA não muda de estado enquanto as rotas atuais dependerem dela (ADR-019).
-      if (row.id === REPUBLICA_ORGANIZATION_ID) {
+      // A organização n.º 1 não muda de estado enquanto as rotas atuais dependerem dela.
+      if (row.id === FIRST_ORGANIZATION_ID) {
         throw new ApiHttpError('CONFLICT', [{ path: 'organization', issue: 'protected' }]);
       }
       const t = TRANSITIONS[action];

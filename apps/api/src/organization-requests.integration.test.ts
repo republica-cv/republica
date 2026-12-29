@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { Principal, RoleGrant } from '@republica/auth';
 import { createPrismaClient, type Database } from '@republica/database';
-import { REPUBLICA_ORGANIZATION_ID } from '@republica/validation';
+import { FIRST_ORGANIZATION_ID } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
@@ -227,6 +227,7 @@ describe.skipIf(!databaseUrl)('Pedido e verificação das organizações (integr
         'kind',
         'name',
         'plan',
+        'protected',
         'registrationRef',
         'requestedAt',
         'slug',
@@ -321,7 +322,7 @@ describe.skipIf(!databaseUrl)('Pedido e verificação das organizações (integr
     );
   });
 
-  it('recusar pede o motivo e a organização vê-o; a REPÚBLICA não muda de estado', async () => {
+  it('recusar pede o motivo e a organização vê-o; a organização n.º 1 não muda de estado', async () => {
     const pending = await db.organization.findFirstOrThrow({
       where: { requestedById: eva, status: 'requested' },
       select: { slug: true },
@@ -340,14 +341,14 @@ describe.skipIf(!databaseUrl)('Pedido e verificação das organizações (integr
     );
     expect(verifyRejected.status).toBe(409);
 
-    const republica = await db.organization.findUniqueOrThrow({
-      where: { id: REPUBLICA_ORGANIZATION_ID },
+    const first = await db.organization.findUniqueOrThrow({
+      where: { id: FIRST_ORGANIZATION_ID },
       select: { slug: true },
     });
     const protectedOrg = await call(
       'dario',
       'POST',
-      `/admin/organizations/${republica.slug}/decision`,
+      `/admin/organizations/${first.slug}/decision`,
       { action: 'suspend', reason: 'x' },
     );
     expect(protectedOrg.status).toBe(409);

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@republica/design-system/theme.css';
+@import '@republica/design-system/accent.css';
 
 /* Classes usadas pelos componentes partilhados. */
 @source '../../../../packages/ui/src';

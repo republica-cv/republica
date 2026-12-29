@@ -16,7 +16,7 @@ import {
   type AdminMembership,
   type Membership,
   type MembershipStatus,
-  REPUBLICA_ORGANIZATION_ID,
+  FIRST_ORGANIZATION_ID,
   type OnboardingStep,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
@@ -49,8 +49,8 @@ const select = {
 } as const;
 type Row = Prisma.OrganizationMemberGetPayload<{ select: typeof select }>;
 
-/** As adesões destas rotas são as da REPÚBLICA, a organização n.º 1 (ADR-019). */
-const ORG = REPUBLICA_ORGANIZATION_ID;
+/** As adesões destas rotas são as do Movimento Libertário, a organização n.º 1 (ADR-019). */
+const ORG = FIRST_ORGANIZATION_ID;
 const key = (userId: string) => ({
   organizationId_userId: { organizationId: ORG, userId },
 });
