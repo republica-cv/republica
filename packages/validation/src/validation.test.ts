@@ -99,11 +99,12 @@ describe('transições de propostas', () => {
 describe('sondagens (2.6)', () => {
   const base = { question: ' Pergunta? ', options: ['Sim', 'Não'] };
 
-  it('cria com valores por defeito: escolha única, resultados depois de fechar, para todos', () => {
+  it('cria com valores por defeito: escolha única, resultados depois de fechar, para todos e pública', () => {
     expect(pollCreateSchema.parse(base)).toEqual({
       question: 'Pergunta?',
       options: ['Sim', 'Não'],
       audience: 'everyone',
+      visibility: 'public',
       resultsVisibility: 'after_close',
       maxChoices: 1,
     });

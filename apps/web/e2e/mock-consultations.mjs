@@ -31,7 +31,10 @@ function question(id, kind, prompt, options = [], extra = {}) {
   };
 }
 
+const LIBERTARIO = { slug: 'libertario', name: 'Movimento Libertário' };
+
 const consultations = new Map();
+/** As que têm proposta são da organização dona dela (o Movimento Libertário, 3B.7). */
 function add(n, fields, questions) {
   const now = Date.now();
   consultations.set(uuid(n), {
@@ -39,7 +42,9 @@ function add(n, fields, questions) {
     description: null,
     proposal: null,
     status: 'published',
+    organization: fields.proposal ? LIBERTARIO : null,
     audience: 'everyone',
+    visibility: 'public',
     scope: 'national',
     territory: null,
     resultsVisibility: 'after_close',
@@ -80,6 +85,8 @@ add(
   },
   standard(9700),
 );
+// Aberta, da plataforma (sem proposta): a que o painel da plataforma gere.
+add(960, { title: '[DEMO] Consulta E2E da plataforma' }, standard(9600));
 add(
   980,
   {
@@ -103,7 +110,11 @@ add(
   );
   c.texts.push({ questionId: c.questions[3].id, text: '[DEMO] Um comentário anónimo' });
 }
-add(990, { title: '[DEMO] Consulta E2E só para membros', audience: 'members' }, standard(9900));
+add(
+  990,
+  { title: '[DEMO] Consulta E2E só para membros', audience: 'members', organization: LIBERTARIO },
+  standard(9900),
+);
 
 const isClosed = (c) => c.closesAt !== null && new Date(c.closesAt).getTime() <= Date.now();
 
@@ -145,7 +156,9 @@ function present(c, current) {
     title: c.title,
     description: c.description,
     proposal: c.proposal ? { slug: c.proposal.slug, title: c.proposal.title } : null,
+    organization: c.organization,
     audience: c.audience,
+    visibility: c.visibility,
     scope: c.scope,
     territory: c.territory,
     resultsVisibility: c.resultsVisibility,
@@ -169,6 +182,7 @@ function toAdmin(c) {
     phase: c.status === 'draft' ? 'draft' : closed ? 'closed' : 'open',
     proposal: c.proposal,
     audience: c.audience,
+    visibility: c.visibility,
     scope: c.scope,
     territory: c.territory,
     resultsVisibility: c.resultsVisibility,
@@ -226,8 +240,14 @@ export function handleConsultations(method, pathname, searchParams, headers, bod
     }
     const closed = searchParams.get('phase') === 'closed';
     const proposalId = searchParams.get('proposalId');
+    const owner = searchParams.get('organization');
+    // Sem proposta nem organização: só as da plataforma.
     const data = published
-      .filter((c) => isClosed(c) === closed && (!proposalId || c.proposal?.id === proposalId))
+      .filter(
+        (c) =>
+          isClosed(c) === closed &&
+          (proposalId ? c.proposal?.id === proposalId : (c.organization?.slug ?? null) === owner),
+      )
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .map((c) => present(c, current));
     return { status: 200, body: { data, nextCursor: null } };
@@ -278,9 +298,11 @@ export function handleConsultations(method, pathname, searchParams, headers, bod
   const [, id, command] = m;
   const now = Date.now();
 
+  // O painel da plataforma só vê as da plataforma.
   if (!id && method === 'GET') {
     const phase = searchParams.get('phase');
     const data = [...consultations.values()]
+      .filter((c) => c.organization === null)
       .map(toAdmin)
       .filter((c) => !phase || c.phase === phase)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -296,8 +318,10 @@ export function handleConsultations(method, pathname, searchParams, headers, bod
       description: body.description || null,
       proposal: null,
       status: 'draft',
-      audience: body.audience ?? 'everyone',
-      scope: body.scope ?? 'national',
+      organization: null,
+      audience: 'everyone',
+      visibility: 'public',
+      scope: 'national',
       territory: null,
       resultsVisibility: body.resultsVisibility ?? 'after_close',
       closesAt: body.closesAt ?? null,
@@ -313,7 +337,7 @@ export function handleConsultations(method, pathname, searchParams, headers, bod
   }
 
   const c = id && consultations.get(id);
-  if (!c) return fail(404, 'NOT_FOUND');
+  if (!c || c.organization !== null) return fail(404, 'NOT_FOUND');
   const locked = () => fail(409, 'CONFLICT', [{ path: 'consultation', issue: 'locked' }]);
 
   if (!command && method === 'GET') return { status: 200, body: toAdmin(c) };
@@ -322,7 +346,7 @@ export function handleConsultations(method, pathname, searchParams, headers, bod
     // Só os campos simples (proposta e território não se simulam aqui).
     const { questions, description } = body;
     const fields = Object.fromEntries(
-      ['title', 'audience', 'scope', 'resultsVisibility', 'closesAt']
+      ['title', 'resultsVisibility', 'closesAt']
         .filter((key) => key in body)
         .map((key) => [key, body[key]]),
     );

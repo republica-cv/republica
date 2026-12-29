@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationQuerySchema, slugSchema } from './common';
+import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { municipalityRefSchema, pageSchema } from './content';
 import { diasporaCountrySchema, membershipStatusSchema } from './membership';
 import { organizationTeamRoleSchema } from './roles';
@@ -81,6 +81,8 @@ export const organizationListQuerySchema = z.object({
 export type OrganizationListQuery = z.infer<typeof organizationListQuerySchema>;
 
 export const organizationParamsSchema = z.object({ slug: slugSchema });
+/** Um recurso de uma organização no painel dela (sondagem, consulta…). */
+export const organizationItemParamsSchema = z.object({ slug: slugSchema, id: idSchema });
 
 /** As minhas ligações a organizações (só a própria pessoa as vê). */
 export const myOrganizationSchema = z.object({

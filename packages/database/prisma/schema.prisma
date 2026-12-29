@@ -1031,13 +1031,27 @@ enum PollStatus {
   @@map("poll_status")
 }
 
+/// Quem responde (3B.7). Nas da plataforma, sempre `everyone`.
 enum PollAudience {
   /// Qualquer conta registada.
   everyone
-  /// Só membros (papel MEMBER).
+  /// Só os filiados aprovados da organização dona.
   members
+  /// Os filiados aprovados e os simpatizantes da organização dona.
+  supporters
 
   @@map("poll_audience")
+}
+
+/// Quem vê a pergunta e os resultados (3B.7): a organização escolhe. Nas da plataforma,
+/// sempre `public`.
+enum PollVisibility {
+  /// Qualquer pessoa, também sem sessão.
+  public
+  /// Só quem pode responder (e a equipa da organização, no painel dela).
+  internal
+
+  @@map("poll_visibility")
 }
 
 enum PollResultsVisibility {
@@ -1058,6 +1072,7 @@ model Poll {
   description       String?               @db.VarChar(1000)
   status            PollStatus            @default(draft)
   audience          PollAudience          @default(everyone)
+  visibility        PollVisibility        @default(public)
   resultsVisibility PollResultsVisibility @default(after_close) @map("results_visibility")
   /// Máximo de opções por resposta (1 = escolha única).
   maxChoices        Int                   @default(1) @map("max_choices") @db.SmallInt
@@ -1075,10 +1090,10 @@ model Poll {
   participations PollParticipation[]
   answers        PollAnswer[]
 
-  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
-  /// a indicar a organização.
-  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Organização dona (ADR-019, 3B.7). Sem organização, é da plataforma: aberta a todos e
+  /// pública (restrição na migração).
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([status, publishedAt])
   @@index([status, updatedAt])
@@ -1173,6 +1188,7 @@ model Consultation {
   proposalId          String?               @map("proposal_id") @db.Uuid
   status              PollStatus            @default(draft)
   audience            PollAudience          @default(everyone)
+  visibility          PollVisibility        @default(public)
   scope               ConsultationScope     @default(national)
   scopeRegionId       String?               @map("scope_region_id") @db.Uuid
   scopeMunicipalityId String?               @map("scope_municipality_id") @db.Uuid
@@ -1192,10 +1208,10 @@ model Consultation {
   participations    ConsultationParticipation[]
   answers           ConsultationAnswer[]
 
-  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
-  /// a indicar a organização.
-  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Organização dona (ADR-019, 3B.7). Sem organização, é da plataforma: aberta a todos,
+  /// pública e sem proposta (as propostas são das organizações; restrição na migração).
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([status, publishedAt])
   @@index([status, updatedAt])

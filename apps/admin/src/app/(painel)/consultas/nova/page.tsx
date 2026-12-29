@@ -34,6 +34,7 @@ export default async function NewConsultationPage() {
           consultation={null}
           action={createConsultationAction}
           {...await loadConsultationFormData()}
+          owner="platform"
         />
       ) : (
         <ErrorState message={te('errors.forbidden')} />

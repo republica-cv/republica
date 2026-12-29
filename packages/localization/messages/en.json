@@ -862,10 +862,13 @@
         "audience": "Who can answer",
         "resultsVisibility": "When results are shown",
         "closesAt": "Closes at",
-        "closesAtHint": "Cabo Verde time. Between 1 hour and 1 year after publishing."
+        "closesAtHint": "Cabo Verde time. Between 1 hour and 1 year after publishing.",
+        "visibility": "Who sees it",
+        "platformNote": "Platform polls are open to any account and public."
       },
       "audience": {
-        "everyone": "All accounts",
+        "everyone": "Any account",
+        "supporters": "Members and supporters",
         "members": "Members only"
       },
       "resultsVisibility": {
@@ -908,6 +911,10 @@
         "draft": "Draft",
         "open": "Open",
         "closed": "Closed"
+      },
+      "visibility": {
+        "public": "Public: anyone sees the question and the results",
+        "internal": "Internal: only those who can answer see it"
       }
     },
     "consultations": {
@@ -927,7 +934,7 @@
         "noProposal": "None",
         "audience": "Who can answer",
         "scope": "Scope",
-        "scopeHint": "Outside national scope, only members in that area answer (based on their approved membership).",
+        "scopeHint": "Outside national scope, only members from that territory answer (through their approved membership).",
         "region": "Island",
         "municipality": "Municipality",
         "resultsVisibility": "When results are shown",
@@ -941,7 +948,9 @@
         "options": "Options (one per line)",
         "maxChoices": "Maximum options",
         "scaleMinLabel": "Label for 1 (optional)",
-        "scaleMaxLabel": "Label for 5 (optional)"
+        "scaleMaxLabel": "Label for 5 (optional)",
+        "visibility": "Who sees it",
+        "platformNote": "Platform consultations are open to any account, public and national, with no proposal (proposals belong to the organisations)."
       },
       "kinds": {
         "single_choice": "Single choice",

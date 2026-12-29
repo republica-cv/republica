@@ -292,6 +292,57 @@ export function createApiClient(options: ApiClientOptions) {
     ...(options.translate && !q.translate && { translate: options.translate }),
   });
 
+  /**
+   * Gerir sondagens e consultas (rascunhos, publicar, fechar, apagar): as mesmas rotas no
+   * painel da plataforma (`/admin/…`) e no de cada organização (`/console/organizations/:slug/…`,
+   * 3B.7). Cada painel só vê as do seu dono.
+   */
+  const pollsAt = (path: string) => ({
+    list: (q: Partial<AdminPollListQuery> = {}) =>
+      request(adminPollPageSchema, path, {
+        query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+      }),
+    get: (id: string) => request(adminPollSchema, `${path}/${encodeURIComponent(id)}`),
+    create: (body: PollCreate) => request(adminPollSchema, path, { method: 'POST', body }),
+    update: (id: string, body: PollUpdate) =>
+      request(adminPollSchema, `${path}/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+    publish: (id: string) =>
+      request(adminPollSchema, `${path}/${encodeURIComponent(id)}/publish`, { method: 'POST' }),
+    close: (id: string) =>
+      request(adminPollSchema, `${path}/${encodeURIComponent(id)}/close`, { method: 'POST' }),
+    remove: (id: string) =>
+      request(z.null(), `${path}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  });
+  const consultationsAt = (path: string) => ({
+    list: (q: Partial<AdminConsultationListQuery> = {}) =>
+      request(adminConsultationPageSchema, path, {
+        query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+      }),
+    get: (id: string) => request(adminConsultationSchema, `${path}/${encodeURIComponent(id)}`),
+    create: (body: ConsultationCreate) =>
+      request(adminConsultationSchema, path, { method: 'POST', body }),
+    update: (id: string, body: ConsultationUpdate) =>
+      request(adminConsultationSchema, `${path}/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body,
+      }),
+    publish: (id: string) =>
+      request(adminConsultationSchema, `${path}/${encodeURIComponent(id)}/publish`, {
+        method: 'POST',
+      }),
+    close: (id: string) =>
+      request(adminConsultationSchema, `${path}/${encodeURIComponent(id)}/close`, {
+        method: 'POST',
+      }),
+    remove: (id: string) =>
+      request(z.null(), `${path}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    /** Relatório (depois de fechar), com os comentários anónimos. Fica na auditoria. */
+    report: (id: string) =>
+      request(consultationReportSchema, `${path}/${encodeURIComponent(id)}/report`),
+  });
+  const inOrganization = (slug: string, what: string) =>
+    `/console/organizations/${encodeURIComponent(slug)}/${what}`;
+
   return {
     stats: () => request(platformStatsSchema, '/stats', { query: withLocale({}) }),
 
@@ -315,7 +366,12 @@ export function createApiClient(options: ApiClientOptions) {
     polls: {
       list: (q: Partial<PollListQuery> = {}) =>
         request(pollPageSchema, '/polls', {
-          query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
+          query: {
+            phase: q.phase,
+            organization: q.organization,
+            limit: q.limit,
+            cursor: q.cursor,
+          },
         }),
       get: (id: string) => request(pollSchema, `/polls/${encodeURIComponent(id)}`),
     },
@@ -324,7 +380,13 @@ export function createApiClient(options: ApiClientOptions) {
     consultations: {
       list: (q: Partial<ConsultationListQuery> = {}) =>
         request(consultationPageSchema, '/consultations', {
-          query: { phase: q.phase, proposalId: q.proposalId, limit: q.limit, cursor: q.cursor },
+          query: {
+            phase: q.phase,
+            proposalId: q.proposalId,
+            organization: q.organization,
+            limit: q.limit,
+            cursor: q.cursor,
+          },
         }),
       get: (id: string) => request(consultationSchema, `/consultations/${encodeURIComponent(id)}`),
     },
@@ -425,6 +487,10 @@ export function createApiClient(options: ApiClientOptions) {
             { method: 'POST', body },
           ),
       },
+      /** Sondagens da organização (3B.7, poll:manage nela: a direção e os editores). */
+      polls: (slug: string) => pollsAt(inOrganization(slug, 'polls')),
+      /** Consultas da organização (3B.7, consultation:manage nela). */
+      consultations: (slug: string) => consultationsAt(inOrganization(slug, 'consultations')),
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */
@@ -1118,65 +1184,10 @@ export function createApiClient(options: ApiClientOptions) {
             method: 'POST',
           }),
       },
-      /** Sondagens (permissão poll:manage): só rascunhos se editam ou apagam. */
-      polls: {
-        list: (q: Partial<AdminPollListQuery> = {}) =>
-          request(adminPollPageSchema, '/admin/polls', {
-            query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
-          }),
-        get: (id: string) => request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}`),
-        create: (body: PollCreate) =>
-          request(adminPollSchema, '/admin/polls', { method: 'POST', body }),
-        update: (id: string, body: PollUpdate) =>
-          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        publish: (id: string) =>
-          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}/publish`, {
-            method: 'POST',
-          }),
-        close: (id: string) =>
-          request(adminPollSchema, `/admin/polls/${encodeURIComponent(id)}/close`, {
-            method: 'POST',
-          }),
-        remove: (id: string) =>
-          request(z.null(), `/admin/polls/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-      },
-      /** Consultas (permissão consultation:manage): só rascunhos se editam ou apagam. */
-      consultations: {
-        list: (q: Partial<AdminConsultationListQuery> = {}) =>
-          request(adminConsultationPageSchema, '/admin/consultations', {
-            query: { phase: q.phase, limit: q.limit, cursor: q.cursor },
-          }),
-        get: (id: string) =>
-          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}`),
-        create: (body: ConsultationCreate) =>
-          request(adminConsultationSchema, '/admin/consultations', { method: 'POST', body }),
-        update: (id: string, body: ConsultationUpdate) =>
-          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        publish: (id: string) =>
-          request(
-            adminConsultationSchema,
-            `/admin/consultations/${encodeURIComponent(id)}/publish`,
-            { method: 'POST' },
-          ),
-        close: (id: string) =>
-          request(adminConsultationSchema, `/admin/consultations/${encodeURIComponent(id)}/close`, {
-            method: 'POST',
-          }),
-        remove: (id: string) =>
-          request(z.null(), `/admin/consultations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-        /** Relatório (depois de fechar), com os comentários anónimos. Fica na auditoria. */
-        report: (id: string) =>
-          request(
-            consultationReportSchema,
-            `/admin/consultations/${encodeURIComponent(id)}/report`,
-          ),
-      },
+      /** Sondagens da plataforma (poll:manage): só rascunhos se editam ou apagam. */
+      polls: pollsAt('/admin/polls'),
+      /** Consultas da plataforma (consultation:manage): só rascunhos se editam ou apagam. */
+      consultations: consultationsAt('/admin/consultations'),
       flags: {
         list: () => request(z.object({ data: z.array(adminFlagSchema) }), '/admin/flags'),
         update: (key: string, body: UpdateFlag) =>

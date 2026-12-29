@@ -194,7 +194,7 @@ export default async function PollPage({ params, searchParams }: PageProps<'/son
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
           {poll.phase === 'draft' ? (
-            <PollForm poll={poll} action={updatePollAction} />
+            <PollForm poll={poll} action={updatePollAction} owner="platform" />
           ) : (
             <Summary poll={poll} />
           )}

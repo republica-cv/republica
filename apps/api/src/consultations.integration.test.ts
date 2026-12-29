@@ -1,9 +1,11 @@
 /**
  * Consultas (entrega 2.7) contra a BD real (desenvolvimento): questionário com os quatro
  * tipos de pergunta, uma participação por pessoa, separação participação/resposta, fecho,
- * resultados e relatório depois de fechar, âmbito territorial (membros do concelho) e
- * gestão no painel. As pessoas são contas de teste (DEMO); a gestão usa o editor DEMO do
- * seed. Tudo o que o teste cria é apagado no fim (a auditoria fica: é só de acrescento).
+ * resultados e relatório depois de fechar, âmbito territorial (filiados do concelho) e
+ * gestão no painel. As consultas são do Movimento Libertário (organização n.º 1), geridas
+ * no painel dele por um editor da organização (3B.7); as regras da plataforma têm teste
+ * próprio. As pessoas são contas de teste (DEMO); a gestão usa o editor DEMO do seed. Tudo
+ * o que o teste cria é apagado no fim (a auditoria fica: é só de acrescento).
  */
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -23,6 +25,8 @@ if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 const databaseUrl = process.env.DATABASE_URL;
 
 const HOUR = 60 * 60 * 1000;
+/** O painel do Movimento Libertário (as consultas sobre as propostas dele são dele). */
+const BASE = '/console/organizations/libertario/consultations';
 
 const QUESTIONS = [
   { kind: 'single_choice', prompt: '[DEMO] Concorda?', options: ['Sim', 'Em parte', 'Não'] },
@@ -72,7 +76,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
   }
 
   async function draft(fields: object = {}): Promise<AdminConsultation> {
-    const res = await call('editor', 'POST', '/admin/consultations', {
+    const res = await call('editor', 'POST', BASE, {
       title: '[DEMO] Consulta de teste',
       closesAt: new Date(Date.now() + 2 * HOUR).toISOString(),
       questions: QUESTIONS,
@@ -84,7 +88,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
   }
   async function open(fields: object = {}): Promise<AdminConsultation> {
     const c = await draft(fields);
-    const res = await call('editor', 'POST', `/admin/consultations/${c.id}/publish`);
+    const res = await call('editor', 'POST', `${BASE}/${c.id}/publish`);
     expect(res.status).toBe(200);
     return res.body;
   }
@@ -143,14 +147,18 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     ).userId;
     const s = { sessionId: '00000000-0000-4000-8000-000000000000' };
     const member = [{ role: 'USER' as const }, { role: 'MEMBER' as const }];
+    // Editor do Movimento Libertário (papel na organização, ADR-019).
+    const orgEditor = [{ role: 'EDITOR' as const, scopeOrganizationId: FIRST_ORGANIZATION_ID }];
     principals.set('pessoa', { ...s, userId: personId, aal: 'aal1', roles: [{ role: 'USER' }] });
     principals.set('aqui', { ...s, userId: memberHere, aal: 'aal1', roles: member });
     principals.set('ali', { ...s, userId: memberThere, aal: 'aal1', roles: member });
-    principals.set('editor', { ...s, userId: editorId, aal: 'aal2', roles: [{ role: 'EDITOR' }] });
-    principals.set('editor-sem-mfa', {
+    principals.set('editor', { ...s, userId: editorId, aal: 'aal2', roles: orgEditor });
+    principals.set('editor-sem-mfa', { ...s, userId: editorId, aal: 'aal1', roles: orgEditor });
+    // A equipa da plataforma: as consultas dela, sem organização.
+    principals.set('plataforma', {
       ...s,
       userId: editorId,
-      aal: 'aal1',
+      aal: 'aal2',
       roles: [{ role: 'EDITOR' }],
     });
     app = await buildTestApp({ db, auth: fakeAuth });
@@ -219,8 +227,8 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     expect(listed.map((x) => x.id)).toContain(c.id);
 
     // Antes de fechar: nada de relatório.
-    expect((await call('editor', 'GET', `/admin/consultations/${c.id}/report`)).status).toBe(409);
-    await call('editor', 'POST', `/admin/consultations/${c.id}/close`);
+    expect((await call('editor', 'GET', `${BASE}/${c.id}/report`)).status).toBe(409);
+    await call('editor', 'POST', `${BASE}/${c.id}/close`);
     const result = (await call(null, 'GET', `/consultations/${c.id}`)).body as Consultation;
     expect(result.phase).toBe('closed');
     const byQuestion = new Map(result.results?.map((r) => [r.questionId, r]));
@@ -242,7 +250,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
       { path: 'consultation', issue: 'closed' },
     ]);
 
-    const report = await call('editor', 'GET', `/admin/consultations/${c.id}/report`);
+    const report = await call('editor', 'GET', `${BASE}/${c.id}/report`);
     expect(report.status).toBe(200);
     expect(report.body.comments).toEqual([
       { questionId: comment?.id, texts: ['[DEMO] Um comentário'] },
@@ -301,7 +309,7 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     ).rejects.toThrow();
   });
 
-  it('âmbito do concelho: só membros com adesão aprovada nesse concelho', async () => {
+  it('âmbito do concelho: só filiados com a filiação aprovada nesse concelho', async () => {
     const c = await open({
       audience: 'members',
       scope: 'municipality',
@@ -318,8 +326,8 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     expect((await answer('ali', c.id, fullAnswers(c))).status).toBe(403);
     expect((await answer('aqui', c.id, fullAnswers(c))).status).toBe(200);
 
-    // Âmbito fora do nacional exige "só membros"; ilha sem ilha indicada é recusada.
-    const bad = await call('editor', 'POST', '/admin/consultations', {
+    // Âmbito fora do nacional exige "só filiados"; ilha sem ilha indicada é recusada.
+    const bad = await call('editor', 'POST', BASE, {
       title: '[DEMO] x',
       scope: 'island',
       questions: QUESTIONS,
@@ -344,27 +352,59 @@ describe.skipIf(!databaseUrl)('consultas (integração)', () => {
     const hidden = await draft({ closesAt: null });
     expect((await call(null, 'GET', `/consultations/${hidden.id}`)).status).toBe(404);
     expect(
-      (await call('editor', 'POST', `/admin/consultations/${hidden.id}/publish`)).body.error
-        .details,
+      (await call('editor', 'POST', `${BASE}/${hidden.id}/publish`)).body.error.details,
     ).toEqual([{ path: 'closesAt', issue: 'required' }]);
     // Uma pergunta de escolha com uma só opção é recusada.
-    const invalid = await call('editor', 'PATCH', `/admin/consultations/${hidden.id}`, {
+    const invalid = await call('editor', 'PATCH', `${BASE}/${hidden.id}`, {
       questions: [{ kind: 'single_choice', prompt: 'x', options: ['Só uma'] }],
     });
     expect(invalid.status).toBe(400);
-    const edited = await call('editor', 'PATCH', `/admin/consultations/${hidden.id}`, {
+    const edited = await call('editor', 'PATCH', `${BASE}/${hidden.id}`, {
       title: '[DEMO] Editada',
       questions: [{ kind: 'text', prompt: '[DEMO] Diga-nos' }],
     });
     expect(edited.body).toMatchObject({ title: '[DEMO] Editada', questions: [{ kind: 'text' }] });
-    expect((await call('editor', 'DELETE', `/admin/consultations/${hidden.id}`)).status).toBe(204);
-    expect(
-      (await call('editor', 'PATCH', `/admin/consultations/${c.id}`, { title: 'x' })).status,
-    ).toBe(409);
+    expect((await call('editor', 'DELETE', `${BASE}/${hidden.id}`)).status).toBe(204);
+    expect((await call('editor', 'PATCH', `${BASE}/${c.id}`, { title: 'x' })).status).toBe(409);
 
-    expect((await call('pessoa', 'GET', '/admin/consultations')).status).toBe(403);
-    expect((await call('editor-sem-mfa', 'GET', '/admin/consultations')).body.error.code).toBe(
-      'MFA_REQUIRED',
-    );
+    // Sem papel na organização: não existe; com papel e sem o segundo fator: diz-se.
+    expect((await call('pessoa', 'GET', BASE)).status).toBe(404);
+    expect((await call('editor-sem-mfa', 'GET', BASE)).body.error.code).toBe('MFA_REQUIRED');
+    // A equipa da plataforma não entra no painel da organização nem vê as consultas dela.
+    expect((await call('plataforma', 'GET', BASE)).status).toBe(404);
+    expect((await call('plataforma', 'GET', `/admin/consultations/${c.id}`)).status).toBe(404);
+    expect((await call('editor', 'GET', '/admin/consultations')).status).toBe(403);
+  });
+
+  it('plataforma: abertas a qualquer conta, públicas e sem proposta; listadas à parte', async () => {
+    const platform = (fields: object) =>
+      call('plataforma', 'POST', '/admin/consultations', {
+        title: '[DEMO] Consulta da plataforma',
+        questions: QUESTIONS,
+        ...fields,
+      });
+    for (const [fields, path] of [
+      [{ audience: 'supporters' }, 'body.audience'],
+      [{ visibility: 'internal' }, 'body.visibility'],
+      [{ proposalId: proposal.id }, 'body.proposalId'],
+    ] as const) {
+      const res = await platform(fields);
+      expect(res.status).toBe(400);
+      expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain(path);
+    }
+    const res = await platform({ closesAt: new Date(Date.now() + 2 * HOUR).toISOString() });
+    expect(res.status).toBe(201);
+    created.push(res.body.id);
+    expect(
+      (await call('plataforma', 'POST', `/admin/consultations/${res.body.id}/publish`)).status,
+    ).toBe(200);
+    const ofPlatform = (await call(null, 'GET', '/consultations?limit=100')).body
+      .data as Consultation[];
+    expect(ofPlatform.map((c) => c.id)).toContain(res.body.id);
+    expect(ofPlatform.every((c) => c.organization === null)).toBe(true);
+    const ofMovement = (await call(null, 'GET', '/consultations?organization=libertario&limit=100'))
+      .body.data as Consultation[];
+    expect(ofMovement.map((c) => c.id)).not.toContain(res.body.id);
+    expect((await call(null, 'GET', '/consultations?organization=nao-existe')).status).toBe(404);
   });
 });

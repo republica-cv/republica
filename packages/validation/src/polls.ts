@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idSchema, paginationQuerySchema } from './common';
+import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { pageSchema } from './content';
 
 /**
@@ -13,9 +13,24 @@ export const POLL_STATUSES = ['draft', 'published'] as const;
 export const pollStatusSchema = z.enum(POLL_STATUSES);
 export type PollStatus = z.infer<typeof pollStatusSchema>;
 
-export const POLL_AUDIENCES = ['everyone', 'members'] as const;
+/**
+ * Quem responde (3B.7): qualquer conta, os filiados e simpatizantes da organização dona, ou
+ * só os filiados. As da plataforma são sempre para qualquer conta.
+ */
+export const POLL_AUDIENCES = ['everyone', 'supporters', 'members'] as const;
 export const pollAudienceSchema = z.enum(POLL_AUDIENCES);
 export type PollAudience = z.infer<typeof pollAudienceSchema>;
+
+/**
+ * Quem vê a pergunta e os resultados (3B.7): qualquer pessoa, ou só quem pode responder (e a
+ * equipa da organização). As da plataforma são sempre públicas.
+ */
+export const POLL_VISIBILITIES = ['public', 'internal'] as const;
+export const pollVisibilitySchema = z.enum(POLL_VISIBILITIES);
+export type PollVisibility = z.infer<typeof pollVisibilitySchema>;
+
+/** A organização dona (null: a plataforma). */
+export const pollOwnerSchema = z.object({ slug: z.string(), name: z.string() }).nullable();
 
 export const POLL_RESULTS_VISIBILITIES = ['after_close', 'after_answer'] as const;
 export const pollResultsVisibilitySchema = z.enum(POLL_RESULTS_VISIBILITIES);
@@ -49,7 +64,7 @@ export type PollResults = z.infer<typeof pollResultsSchema>;
 /** Situação de quem pede (só com sessão). */
 export const pollMeSchema = z.object({
   participated: z.boolean(),
-  /** false: a sondagem é só para membros e quem pede não é membro. */
+  /** false: quem pede não está no público da sondagem (filiados, ou filiados e simpatizantes). */
   eligible: z.boolean(),
 });
 export type PollMe = z.infer<typeof pollMeSchema>;
@@ -58,7 +73,9 @@ export const pollSchema = z.object({
   id: idSchema,
   question: z.string(),
   description: z.string().nullable(),
+  organization: pollOwnerSchema,
   audience: pollAudienceSchema,
+  visibility: pollVisibilitySchema,
   resultsVisibility: pollResultsVisibilitySchema,
   /** 1 = escolha única. */
   maxChoices: z.number().int().min(1),
@@ -78,6 +95,8 @@ export type Poll = z.infer<typeof pollSchema>;
 export const pollPageSchema = pageSchema(pollSchema);
 export const pollListQuerySchema = paginationQuerySchema.extend({
   phase: pollPhaseSchema.default('open'),
+  /** As de uma organização; sem ela, as da plataforma. */
+  organization: slugSchema.optional(),
 });
 export type PollListQuery = z.infer<typeof pollListQuerySchema>;
 
@@ -111,6 +130,7 @@ const pollFields = {
   /** Vazio retira a descrição. */
   description: descriptionSchema.optional(),
   audience: pollAudienceSchema.default('everyone'),
+  visibility: pollVisibilitySchema.default('public'),
   resultsVisibility: pollResultsVisibilitySchema.default('after_close'),
   maxChoices: z.number().int().min(1).max(POLL_OPTIONS_MAX).default(1),
   /** Pode ficar por definir no rascunho; é obrigatória para publicar. */
@@ -133,6 +153,7 @@ export const pollUpdateSchema = z
     question: questionSchema,
     description: descriptionSchema,
     audience: pollAudienceSchema,
+    visibility: pollVisibilitySchema,
     resultsVisibility: pollResultsVisibilitySchema,
     maxChoices: z.number().int().min(1).max(POLL_OPTIONS_MAX),
     closesAt: z.iso.datetime({ offset: true }).nullable(),
@@ -153,6 +174,7 @@ export const adminPollSchema = z.object({
   status: pollStatusSchema,
   phase: z.enum(ADMIN_POLL_PHASES),
   audience: pollAudienceSchema,
+  visibility: pollVisibilitySchema,
   resultsVisibility: pollResultsVisibilitySchema,
   maxChoices: z.number().int().min(1),
   options: z.array(pollOptionSchema),

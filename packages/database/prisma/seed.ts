@@ -12,7 +12,12 @@ import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PERMISSIONS, ROLE_PERMISSIONS, type Permission } from '@republica/auth';
-import { ROLES, ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
+import {
+  FIRST_ORGANIZATION_ID,
+  ROLES,
+  ROLES_REQUIRING_MFA,
+  type Role,
+} from '@republica/validation';
 import { createPrismaClient } from '../src/client.ts';
 import type { DocumentCategory, Platform, ProposalStatus } from '../src/generated/prisma/enums.ts';
 
@@ -44,7 +49,7 @@ const ROLE_DESCRIPTIONS: Record<Role, string> = {
   ELECTION_COMMISSION: 'Comissão eleitoral (votação vinculativa)',
   ELECTION_TRUSTEE: 'Guardião de chave eleitoral',
   IDENTITY_REVIEWER: 'Revisão de verificações de identidade',
-  ORG_ADMIN: 'Direção de uma organização: perfil, equipa e adesões (ADR-019)',
+  ORG_ADMIN: 'Direção de uma organização: perfil, equipa, adesões, sondagens e consultas (ADR-019)',
 };
 
 // ─────────────── Referência: ilhas e concelhos de Cabo Verde ───────────────
@@ -536,8 +541,9 @@ async function seedDemo() {
 
 /**
  * Sondagens DEMO (2.6): perguntas neutras sobre a própria app, sem posições políticas.
- * Uma aberta para todos, uma aberta só para membros e uma já fechada com respostas dos
- * utilizadores DEMO (participação e resposta gravadas em separado, como na API).
+ * Uma aberta para todos, uma aberta só para os filiados do Movimento Libertário e uma já
+ * fechada com respostas dos utilizadores DEMO (participação e resposta gravadas em
+ * separado, como na API). As abertas a todos são da plataforma (3B.7).
  */
 async function seedDemoPolls() {
   const day = 24 * 60 * 60 * 1000;
@@ -554,6 +560,7 @@ async function seedDemoPolls() {
       question: '[DEMO] Que formato preferes para as reuniões do teu núcleo?',
       options: ['Presencial', 'Online', 'Misto'],
       audience: 'members' as const,
+      organizationId: FIRST_ORGANIZATION_ID,
       resultsVisibility: 'after_answer' as const,
       publishedAt: new Date(now - day),
       closesAt: new Date(now + 14 * day),
@@ -657,6 +664,8 @@ async function seedDemoConsultations() {
     const created = await db.consultation.create({
       data: {
         ...consultation,
+        // Sobre propostas do Movimento Libertário: são dele (3B.7).
+        organizationId: FIRST_ORGANIZATION_ID,
         description: DEMO_NOTE,
         status: 'published',
         authorId: demoId(2),

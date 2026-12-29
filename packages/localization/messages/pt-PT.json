@@ -862,11 +862,14 @@
         "audience": "Quem pode responder",
         "resultsVisibility": "Quando se veem os resultados",
         "closesAt": "Fecha em",
-        "closesAtHint": "Hora de Cabo Verde. Entre 1 hora e 1 ano depois de publicar."
+        "closesAtHint": "Hora de Cabo Verde. Entre 1 hora e 1 ano depois de publicar.",
+        "visibility": "Quem vê",
+        "platformNote": "As sondagens da plataforma são para qualquer conta e públicas."
       },
       "audience": {
-        "everyone": "Todas as contas",
-        "members": "Só membros"
+        "everyone": "Qualquer conta",
+        "supporters": "Filiados e simpatizantes",
+        "members": "Só filiados"
       },
       "resultsVisibility": {
         "after_close": "Só depois de fechar (recomendado)",
@@ -908,6 +911,10 @@
         "draft": "Rascunho",
         "open": "Aberta",
         "closed": "Fechada"
+      },
+      "visibility": {
+        "public": "Pública: qualquer pessoa vê a pergunta e os resultados",
+        "internal": "Interna: só quem pode responder a vê"
       }
     },
     "consultations": {
@@ -927,7 +934,7 @@
         "noProposal": "Nenhuma",
         "audience": "Quem pode responder",
         "scope": "Âmbito",
-        "scopeHint": "Fora do nacional, só respondem membros desse território (pela adesão aprovada).",
+        "scopeHint": "Fora do nacional, só respondem os filiados desse território (pela filiação aprovada).",
         "region": "Ilha",
         "municipality": "Concelho",
         "resultsVisibility": "Quando se veem os resultados",
@@ -941,7 +948,9 @@
         "options": "Opções (uma por linha)",
         "maxChoices": "Máximo de opções",
         "scaleMinLabel": "Texto do 1 (opcional)",
-        "scaleMaxLabel": "Texto do 5 (opcional)"
+        "scaleMaxLabel": "Texto do 5 (opcional)",
+        "visibility": "Quem vê",
+        "platformNote": "As consultas da plataforma são para qualquer conta, públicas e nacionais, sem proposta (as propostas são das organizações)."
       },
       "kinds": {
         "single_choice": "Escolha única",

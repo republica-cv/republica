@@ -97,10 +97,15 @@ test.describe('consultas', () => {
     expect(text).toContain('[DEMO] Um comentário anónimo');
   });
 
-  test('consulta aberta: sem relatório antes de fechar', async ({ page }) => {
-    await signInAsEditor(page, '/consultas/00000000-0000-4000-9000-000000000970/relatorio');
+  test('consulta aberta: sem relatório antes de fechar; as das organizações não estão aqui', async ({
+    page,
+  }) => {
+    await signInAsEditor(page, '/consultas/00000000-0000-4000-9000-000000000960/relatorio');
     await expect(page.getByRole('main').getByRole('alert')).toHaveText(
       'O relatório só existe depois de a consulta fechar.',
     );
+    // A consulta sobre uma proposta do Movimento Libertário é dele, não da plataforma (3B.7).
+    await page.goto('/consultas');
+    await expect(page.getByText('[DEMO] Consulta E2E aberta', { exact: true })).toHaveCount(0);
   });
 });

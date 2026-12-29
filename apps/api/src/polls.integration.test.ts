@@ -1,9 +1,11 @@
 /**
  * Sondagens (entrega 2.6) contra a BD real (desenvolvimento): unicidade da resposta,
  * separação participação/resposta, fecho (manual e automático), resultados só quando
- * visíveis, sondagens só para membros e gestão no painel. As pessoas que respondem são
- * contas de teste (DEMO); a gestão usa o editor DEMO do seed (para a auditoria). Tudo o que
- * o teste cria é apagado no fim (a auditoria fica: é só de acrescento).
+ * visíveis e gestão no painel. As da plataforma são para qualquer conta e públicas; as de
+ * uma organização (3B.7, uma organização DEMO do teste) escolhem quem responde e quem as vê,
+ * e gerem-se no painel dela. As pessoas que respondem são contas de teste (DEMO); a gestão
+ * usa o editor DEMO do seed (para a auditoria). Tudo o que o teste cria é apagado no fim
+ * (a auditoria fica: é só de acrescento).
  */
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -29,8 +31,11 @@ describe.skipIf(!databaseUrl)('sondagens (integração)', () => {
   let app: App;
   const personId = randomUUID();
   const memberId = randomUUID();
+  const supporterId = randomUUID();
   const principals = new Map<string, Principal>();
   const created: string[] = [];
+  const run = Date.now().toString(36);
+  const orgs: { id: string; slug: string }[] = [];
 
   const fakeAuth: AuthService = {
     async authenticate(authorization) {
@@ -87,11 +92,40 @@ describe.skipIf(!databaseUrl)('sondagens (integração)', () => {
     for (const [id, name] of [
       [personId, '[DEMO] Pessoa (teste de sondagens)'],
       [memberId, '[DEMO] Membro (teste de sondagens)'],
+      [supporterId, '[DEMO] Simpatizante (teste de sondagens)'],
     ] as const) {
       await db.user.create({
         data: { id, isDemo: true, profile: { create: { displayName: name } } },
       });
     }
+    // Duas organizações DEMO: a do teste (com um filiado e um simpatizante) e outra.
+    for (const name of ['sondagens', 'outra']) {
+      orgs.push(
+        await db.organization.create({
+          data: {
+            slug: `demo-${name}-${run}`,
+            kind: 'association',
+            name: `[DEMO] Associação ${name} ${run}`,
+            status: 'verified',
+            verifiedAt: new Date(),
+            isDemo: true,
+          },
+          select: { id: true, slug: true },
+        }),
+      );
+    }
+    const municipalityId = (await db.municipality.findFirstOrThrow({ select: { id: true } })).id;
+    await db.organizationMember.createMany({
+      data: [
+        {
+          organizationId: orgs[0]?.id ?? '',
+          userId: memberId,
+          kind: 'member' as const,
+          municipalityId,
+        },
+        { organizationId: orgs[0]?.id ?? '', userId: supporterId, kind: 'supporter' as const },
+      ].map((m) => ({ ...m, status: 'approved' as const, isDemo: true })),
+    });
     const editorId = (
       await db.userRole.findFirstOrThrow({
         where: { roleKey: 'EDITOR', revokedAt: null, user: { isDemo: true } },
@@ -106,6 +140,24 @@ describe.skipIf(!databaseUrl)('sondagens (integração)', () => {
       roles: [{ role: 'USER' }, { role: 'MEMBER' }],
     });
     principals.set('editor', { ...s, userId: editorId, aal: 'aal2', roles: [{ role: 'EDITOR' }] });
+    principals.set('simpatizante', {
+      ...s,
+      userId: supporterId,
+      aal: 'aal1',
+      roles: [{ role: 'USER' }],
+    });
+    // A direção de cada organização DEMO (com o segundo fator).
+    for (const [key, org] of [
+      ['direcao', orgs[0]],
+      ['direcao-outra', orgs[1]],
+    ] as const) {
+      principals.set(key, {
+        ...s,
+        userId: editorId,
+        aal: 'aal2',
+        roles: [{ role: 'ORG_ADMIN', scopeOrganizationId: org?.id ?? null }],
+      });
+    }
     principals.set('editor-sem-mfa', {
       ...s,
       userId: editorId,
@@ -118,7 +170,8 @@ describe.skipIf(!databaseUrl)('sondagens (integração)', () => {
   afterAll(async () => {
     // As participações e respostas caem com as sondagens.
     await db.poll.deleteMany({ where: { id: { in: created } } });
-    await db.user.deleteMany({ where: { id: { in: [personId, memberId] } } });
+    await db.organization.deleteMany({ where: { id: { in: orgs.map((o) => o.id) } } });
+    await db.user.deleteMany({ where: { id: { in: [personId, memberId, supporterId] } } });
     await app.close();
     await db.$disconnect();
   });
@@ -255,27 +308,110 @@ describe.skipIf(!databaseUrl)('sondagens (integração)', () => {
     expect(closedIds).toContain(poll.id);
   });
 
-  it('só membros; opções inválidas; rascunhos não são públicos', async () => {
-    const poll = await open({ audience: 'members', maxChoices: 1 });
+  it('plataforma: para qualquer conta e públicas; opções inválidas; rascunhos não são públicos', async () => {
+    for (const [fields, path] of [
+      [{ audience: 'members' }, 'body.audience'],
+      [{ visibility: 'internal' }, 'body.visibility'],
+    ] as const) {
+      const res = await call('editor', 'POST', '/admin/polls', {
+        question: '[DEMO] x',
+        options: ['A', 'B'],
+        ...fields,
+      });
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path, issue: 'platform' }]);
+    }
+    const poll = await open({ maxChoices: 1 });
     const [a, b] = optionIds(poll);
-    expect((await call('pessoa', 'GET', `/polls/${poll.id}`)).body.me).toEqual({
-      participated: false,
-      eligible: false,
-    });
-    const refused = await answer('pessoa', poll.id, [a]);
-    expect(refused.status).toBe(403);
-    expect(refused.body.error.details).toEqual([{ path: 'poll', issue: 'members_only' }]);
-
     const tooMany = await answer('membro', poll.id, [a, b]);
     expect(tooMany.status).toBe(400);
     expect(tooMany.body.error.details).toEqual([{ path: 'body.optionIds', issue: 'too_many' }]);
     const foreign = await answer('membro', poll.id, [randomUUID()]);
     expect(foreign.body.error.details).toEqual([{ path: 'body.optionIds', issue: 'invalid' }]);
     expect((await answer('membro', poll.id, [a])).status).toBe(200);
+    const listed = (await call(null, 'GET', '/polls?limit=100')).body.data as Poll[];
+    expect(listed.find((p) => p.id === poll.id)).toMatchObject({
+      organization: null,
+      audience: 'everyone',
+      visibility: 'public',
+    });
 
     const hidden = await draft();
     expect((await call(null, 'GET', `/polls/${hidden.id}`)).status).toBe(404);
     expect((await answer('pessoa', hidden.id, [optionIds(hidden)[0]])).status).toBe(404);
+  });
+
+  it('organização: a direção gere no painel dela; quem responde e quem vê, à escolha', async () => {
+    const [org, other] = orgs;
+    const BASE = `/console/organizations/${org?.slug}/polls`;
+    const create = async (fields: object) => {
+      const res = await call('direcao', 'POST', BASE, {
+        question: '[DEMO] Sondagem da organização',
+        options: ['Sim', 'Não'],
+        closesAt: new Date(Date.now() + 2 * HOUR).toISOString(),
+        ...fields,
+      });
+      expect(res.status).toBe(201);
+      created.push(res.body.id);
+      expect((await call('direcao', 'POST', `${BASE}/${res.body.id}/publish`)).status).toBe(200);
+      return res.body as AdminPoll;
+    };
+    // Pública, para filiados e simpatizantes: todos a veem, só eles respondem.
+    const open = await create({ audience: 'supporters' });
+    // Interna, só para filiados: quem não é filiado nem a vê.
+    const internal = await create({ audience: 'members', visibility: 'internal' });
+    const first = (poll: AdminPoll, i = 0) => [poll.options[i]?.id ?? ''];
+    const ids = async (who: string | null) =>
+      (
+        (await call(who, 'GET', `/polls?organization=${org?.slug}&limit=100`)).body.data as Poll[]
+      ).map((p) => p.id);
+    expect(await ids(null)).toContain(open.id);
+    expect(await ids(null)).not.toContain(internal.id);
+    expect(await ids('pessoa')).not.toContain(internal.id);
+    expect(await ids('simpatizante')).not.toContain(internal.id);
+    expect(await ids('membro')).toEqual(expect.arrayContaining([open.id, internal.id]));
+    // Não aparecem com as da plataforma.
+    const platform = (await call(null, 'GET', '/polls?limit=100')).body.data as Poll[];
+    expect(platform.map((p) => p.id)).not.toContain(open.id);
+
+    const one = (await call('pessoa', 'GET', `/polls/${open.id}`)).body as Poll;
+    expect(one).toMatchObject({
+      organization: { slug: org?.slug },
+      audience: 'supporters',
+      visibility: 'public',
+      me: { participated: false, eligible: false },
+    });
+    const refused = await answer('pessoa', open.id, first(open));
+    expect(refused.status).toBe(403);
+    expect(refused.body.error.details).toEqual([{ path: 'poll', issue: 'members_only' }]);
+    expect((await answer('simpatizante', open.id, first(open))).status).toBe(200);
+    expect((await call('pessoa', 'GET', `/polls/${internal.id}`)).status).toBe(404);
+    expect((await answer('simpatizante', internal.id, first(internal))).status).toBe(404);
+    expect((await answer('membro', internal.id, first(internal, 1))).status).toBe(200);
+
+    // Cada painel só vê as do seu dono.
+    expect((await call('direcao-outra', 'GET', BASE)).status).toBe(404);
+    const otherBase = `/console/organizations/${other?.slug}/polls`;
+    expect((await call('direcao-outra', 'GET', `${otherBase}/${open.id}`)).status).toBe(404);
+    expect((await call('editor', 'GET', `/admin/polls/${open.id}`)).status).toBe(404);
+    expect((await call('editor', 'GET', BASE)).status).toBe(404);
+    const mine = (await call('direcao', 'GET', `${BASE}?limit=100`)).body.data as AdminPoll[];
+    expect(mine.map((p) => p.id)).toEqual(expect.arrayContaining([open.id, internal.id]));
+
+    // Organização suspensa: o painel só lê; o público deixa de a ver.
+    await db.organization.update({ where: { id: org?.id ?? '' }, data: { status: 'suspended' } });
+    try {
+      const blocked = await call('direcao', 'POST', BASE, {
+        question: '[DEMO] x',
+        options: ['A', 'B'],
+      });
+      expect(blocked.status).toBe(409);
+      expect(blocked.body.error.details).toEqual([{ path: 'organization', issue: 'suspended' }]);
+      expect((await call('direcao', 'GET', BASE)).status).toBe(200);
+      expect((await call(null, 'GET', `/polls/${open.id}`)).status).toBe(404);
+    } finally {
+      await db.organization.update({ where: { id: org?.id ?? '' }, data: { status: 'verified' } });
+    }
   });
 
   it('painel: editar só rascunhos, publicar com prazo válido, apagar rascunhos; permissões', async () => {
