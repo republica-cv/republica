@@ -37,5 +37,9 @@ export const loadOrganizations = cache(async (): Promise<ConsoleOrganization[] |
 export const canManage = (org: Pick<ConsoleOrganization, 'permissions'>) =>
   org.permissions.includes('organization:manage');
 
+/** Filiados e simpatizantes: a direção (`member:manage`). A API volta a verificar. */
+export const canManageMembers = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('member:manage');
+
 /** Só as organizações verificadas aceitam mudanças (suspensas e arquivadas: só leitura). */
 export const isWritable = (org: Pick<ConsoleOrganization, 'status'>) => org.status === 'verified';

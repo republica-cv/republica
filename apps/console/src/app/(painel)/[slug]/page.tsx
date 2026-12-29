@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { accentStyle } from '@/lib/console/accent';
-import { canManage, loadOrganization } from '@/lib/console/load';
+import { canManage, canManageMembers, loadOrganization } from '@/lib/console/load';
 
 export async function generateMetadata({ params }: PageProps<'/[slug]'>): Promise<Metadata> {
   const org = await loadOrganization((await params).slug);
@@ -26,12 +26,17 @@ export default async function OrganizationPage({ params }: PageProps<'/[slug]'>)
       : []),
     [t('console.overview.roles'), org.roles.map((r) => t(`account.role.${r}`)).join(', ')],
   ];
-  const links = canManage(org)
-    ? [
-        { href: `/${org.slug}/perfil`, label: t('console.overview.profileLink') },
-        { href: `/${org.slug}/equipa`, label: t('console.overview.teamLink') },
-      ]
-    : [];
+  const links = [
+    ...(canManageMembers(org)
+      ? [{ href: `/${org.slug}/membros`, label: t('console.overview.membersLink') }]
+      : []),
+    ...(canManage(org)
+      ? [
+          { href: `/${org.slug}/perfil`, label: t('console.overview.profileLink') },
+          { href: `/${org.slug}/equipa`, label: t('console.overview.teamLink') },
+        ]
+      : []),
+  ];
 
   return (
     <div className="flex flex-col gap-6" style={accentStyle(org.accentColor)}>

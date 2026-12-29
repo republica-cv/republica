@@ -41,6 +41,36 @@ const BASE = [
     verifiedAt: '2026-12-01T10:00:00.000Z',
     statusReason: null,
     team: [{ email: 'direcao@e2e.test', role: 'ORG_ADMIN' }],
+    members: [
+      {
+        displayName: '[DEMO] Pessoa E2E',
+        kind: 'member',
+        status: 'pending',
+        territory: {
+          municipality: {
+            id: '00000000-0000-4000-9000-000000000901',
+            slug: 'praia',
+            name: 'Praia',
+          },
+          diasporaCountry: null,
+        },
+        partyDeclarationAt: '2026-12-29T10:00:00.000Z',
+      },
+      {
+        displayName: '[DEMO] Outra Pessoa E2E',
+        kind: 'member',
+        status: 'pending',
+        territory: { municipality: null, diasporaCountry: 'PT' },
+        partyDeclarationAt: '2026-12-29T11:00:00.000Z',
+      },
+      {
+        displayName: '[DEMO] Simpatizante E2E',
+        kind: 'supporter',
+        status: 'approved',
+        territory: { municipality: null, diasporaCountry: null },
+        partyDeclarationAt: null,
+      },
+    ],
   },
   {
     // Suspensa, e a conta de teste só tem edição: sem perfil nem equipa, e só de leitura.
@@ -69,8 +99,16 @@ const copies = new Map();
 function stateFor(sessionId) {
   let state = copies.get(sessionId);
   if (!state) {
-    state = BASE.map(({ team, ...org }) => ({
+    state = BASE.map(({ team, members = [], ...org }) => ({
       org: { ...org },
+      members: members.map((m) => ({
+        ...m,
+        userId: randomUUID(),
+        requestedAt: '2026-12-29T09:00:00.000Z',
+        decidedAt: m.status === 'approved' ? '2026-12-29T09:00:00.000Z' : null,
+        decisionNote: null,
+        isDemo: true,
+      })),
       team: team.map(({ email, role }) => {
         const account = accountByEmail(email);
         return {
@@ -101,7 +139,7 @@ function view(entry, user, aal) {
 const COLOR = /^#[0-9A-F]{6}$/;
 const clean = (v) => (typeof v === 'string' && v.trim() === '' ? null : v);
 
-export function handleConsole(method, pathname, headers, body) {
+export function handleConsole(method, pathname, searchParams, headers, body) {
   if (!pathname.startsWith('/api/v1/console/')) return undefined;
   const current = sessionOf(headers);
   if (!current) return error(401, 'UNAUTHORIZED');
@@ -118,6 +156,38 @@ export function handleConsole(method, pathname, headers, body) {
           .sort((a, b) => a.name.localeCompare(b.name)),
       },
     };
+  }
+
+  // Membros (3B.6a): só com member:manage nesta organização.
+  const members = pathname.match(
+    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/members(?:\/([0-9a-f-]{36})\/decision)?$/,
+  );
+  if (members) {
+    const entry = mine.find((e) => e.org.slug === members[1]);
+    if (!entry) return error(404, 'NOT_FOUND');
+    if (!view(entry, user, session.aal).permissions.includes('member:manage')) {
+      return error(404, 'NOT_FOUND');
+    }
+    const [, , userId] = members;
+    if (method === 'GET' && !userId) {
+      const status = searchParams.get('status') ?? 'pending';
+      const kind = searchParams.get('kind') ?? 'member';
+      const data = (entry.members ?? []).filter((m) => m.status === status && m.kind === kind);
+      return { status: 200, body: { data, nextCursor: null } };
+    }
+    if (method === 'POST' && userId) {
+      const m = (entry.members ?? []).find((x) => x.userId === userId && x.kind === 'member');
+      if (!m) return error(404, 'NOT_FOUND');
+      if (m.status !== 'pending') return error(409, 'CONFLICT');
+      const approve = body.decision === 'approve';
+      Object.assign(m, {
+        status: approve ? 'approved' : 'rejected',
+        decidedAt: new Date().toISOString(),
+        decisionNote: approve ? null : (body.note ?? null),
+      });
+      return { status: 200, body: m };
+    }
+    return undefined;
   }
 
   const match = pathname.match(

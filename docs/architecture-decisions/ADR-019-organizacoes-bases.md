@@ -37,6 +37,12 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 | Aspeto             | O layout da plataforma, com o símbolo, a sigla e **a cor de destaque da organização**, com o contraste validado                       |
 | Painéis            | **Dois painéis separados:** o atual só da equipa da plataforma, e um painel novo para as organizações                                 |
 
+### Membros (decididos em 2026-12-29, para a 3B.6)
+
+- **A direção de cada organização aprova os filiados**, no painel dela. Coordenadores locais por organização (a aprovar só no seu território) ficam para mais tarde.
+- **Seguir (simpatizante) é imediato**, só com o consentimento para essa organização.
+- **As adesões ao Movimento Libertário passam para o painel dele.** A secção «Membros» sai do painel da plataforma, porque a equipa da plataforma não vê membros.
+
 ### Nomes (decididos em 2026-12-28, para a 3B.5)
 
 - A **plataforma** fica com o nome **REPÚBLICA** (`republica.cv`); nenhuma organização usa o slug `republica`.

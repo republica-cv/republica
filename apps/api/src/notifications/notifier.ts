@@ -9,7 +9,7 @@ import {
 import type { FastifyBaseLogger } from 'fastify';
 import type { EmailSender } from '../email/sender.ts';
 import { notificationEmail } from '../email/templates.ts';
-import { sectionPath, webPath } from '@republica/deep-links';
+import { FIRST_ORGANIZATION_SLUG, sectionPath, webPath } from '@republica/deep-links';
 
 export interface NotifyEvent {
   userId: string;
@@ -51,7 +51,9 @@ export function linkFor(
       ? `${consoleUrl}/${encodeURIComponent(data.organizationSlug)}`
       : null;
   }
-  if (type.startsWith('membership.')) return `${webUrl}${sectionPath('membership')}`;
+  if (type.startsWith('membership.')) {
+    return `${webUrl}${sectionPath('membership', data.organizationSlug ?? FIRST_ORGANIZATION_SLUG)}`;
+  }
   if (type === 'account.reactivated') return `${webUrl}/entrar`;
   if (type === 'account.suspended') return null;
   if (data.debateSlug) return `${webUrl}/agora/debates/${encodeURIComponent(data.debateSlug)}`;

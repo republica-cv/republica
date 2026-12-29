@@ -43,8 +43,6 @@ import {
   moderationItemSchema,
   moderationPageSchema,
   reportReceivedSchema,
-  adminMembershipPageSchema,
-  adminMembershipSchema,
   membershipSchema,
   myMembershipSchema,
   adminPollPageSchema,
@@ -118,7 +116,6 @@ import {
   type ReportCategory,
   type MembershipDecision,
   type MembershipRequest,
-  type MembershipStatus,
   type OnboardingStep,
   type SavedTargetType,
   type UpdatePreferences,
@@ -169,6 +166,12 @@ import {
   teamMemberSchema,
   type OrganizationListQuery,
   type OrganizationProfileUpdate,
+  consoleMemberPageSchema,
+  consoleMemberSchema,
+  myOrganizationLinkSchema,
+  organizationLinkSchema,
+  type ConsoleMemberListQuery,
+  type FiliationRequest,
   type TeamAdd,
   type ChapterCreate,
   type ChapterListQuery,
@@ -403,6 +406,23 @@ export function createApiClient(options: ApiClientOptions) {
             z.null(),
             `/console/organizations/${encodeURIComponent(slug)}/team/${encodeURIComponent(grantId)}`,
             { method: 'DELETE' },
+          ),
+      },
+      /** Filiados e simpatizantes (3B.6a, member:manage na organização). */
+      members: {
+        list: (slug: string, q: ConsoleMemberListQuery = {}) =>
+          request(
+            consoleMemberPageSchema,
+            `/console/organizations/${encodeURIComponent(slug)}/members`,
+            {
+              query: { status: q.status, kind: q.kind, limit: q.limit, cursor: q.cursor },
+            },
+          ),
+        decide: (slug: string, userId: string, body: MembershipDecision) =>
+          request(
+            consoleMemberSchema,
+            `/console/organizations/${encodeURIComponent(slug)}/members/${encodeURIComponent(userId)}/decision`,
+            { method: 'POST', body },
           ),
       },
     },
@@ -706,6 +726,33 @@ export function createApiClient(options: ApiClientOptions) {
       },
       /** As minhas organizações (filiado ou simpatizante), ADR-019. */
       organizations: () => request(myOrganizationsSchema, '/me/organizations'),
+      /** A minha ligação a uma organização: seguir (simpatizante) ou pedir a filiação (3B.6). */
+      organizationLink: {
+        get: (slug: string) =>
+          request(myOrganizationLinkSchema, `/me/organizations/${encodeURIComponent(slug)}/link`),
+        follow: (slug: string) =>
+          request(organizationLinkSchema, `/me/organizations/${encodeURIComponent(slug)}/follow`, {
+            method: 'PUT',
+            body: { consentData: true },
+          }),
+        unfollow: (slug: string) =>
+          request(z.null(), `/me/organizations/${encodeURIComponent(slug)}/follow`, {
+            method: 'DELETE',
+          }),
+        requestFiliation: (slug: string, body: FiliationRequest) =>
+          request(
+            organizationLinkSchema,
+            `/me/organizations/${encodeURIComponent(slug)}/filiation`,
+            {
+              method: 'POST',
+              body,
+            },
+          ),
+        cancelFiliation: (slug: string) =>
+          request(z.null(), `/me/organizations/${encodeURIComponent(slug)}/filiation`, {
+            method: 'DELETE',
+          }),
+      },
       /**
        * Registar uma organização (3B.4): primeiro o comprovativo (envio direto do PDF para o
        * armazenamento privado), depois o pedido com o `uploadId`.
@@ -1070,22 +1117,6 @@ export function createApiClient(options: ApiClientOptions) {
           request(z.null(), `/admin/users/${encodeURIComponent(userId)}/reactivate`, {
             method: 'POST',
           }),
-      },
-      /** Pedidos de membro no âmbito de quem pede (permissão member:manage). */
-      memberships: {
-        list: (q: { status?: MembershipStatus; limit?: number; cursor?: string } = {}) =>
-          request(adminMembershipPageSchema, '/admin/memberships', {
-            query: { status: q.status, limit: q.limit, cursor: q.cursor },
-          }),
-        decide: (userId: string, body: MembershipDecision) =>
-          request(
-            adminMembershipSchema,
-            `/admin/memberships/${encodeURIComponent(userId)}/decision`,
-            {
-              method: 'POST',
-              body,
-            },
-          ),
       },
       /** Sondagens (permissão poll:manage): só rascunhos se editam ou apagam. */
       polls: {

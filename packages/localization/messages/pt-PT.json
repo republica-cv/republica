@@ -516,7 +516,6 @@
       "documents": "Documentos",
       "viewSite": "Ver o site público",
       "flags": "Funcionalidades",
-      "members": "Membros",
       "moderation": "Moderação",
       "polls": "Sondagens",
       "consultations": "Consultas",
@@ -543,10 +542,7 @@
       "title": "Início",
       "greeting": "Olá, {name}",
       "intro": "Os conteúdos alterados mais recentemente.",
-      "seeAll": "Ver todos",
-      "pendingMembers": "{count, plural, =0 {Nenhum pedido pendente.} one {# pedido pendente.} other {# pedidos pendentes.}}",
-      "pendingMembersMany": "Mais de {count} pedidos pendentes.",
-      "seeRequests": "Ver os pedidos"
+      "seeAll": "Ver todos"
     },
     "list": {
       "filterLabel": "Filtrar a lista",
@@ -774,33 +770,6 @@
         "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
         "notFound": "Esta funcionalidade já não existe.",
         "unavailable": "Não foi possível guardar. Tente novamente."
-      }
-    },
-    "members": {
-      "title": "Membros",
-      "intro": "Pedidos de adesão no seu âmbito. Ser membro é um dado sensível: não partilhe esta informação fora da plataforma.",
-      "filter": "Estado dos pedidos",
-      "empty": "Nenhum pedido neste estado.",
-      "error": "Não foi possível carregar os pedidos. Tente novamente.",
-      "requested": "Pedido a {date}",
-      "decided": "Decidido a {date}",
-      "diaspora": "Diáspora: {country}",
-      "noName": "Sem nome de apresentação",
-      "approve": "Aprovar",
-      "approving": "A aprovar…",
-      "reject": "Recusar",
-      "confirmReject": "Confirmar a recusa",
-      "rejecting": "A recusar…",
-      "note": "Motivo da recusa (opcional, visível para a pessoa)",
-      "approved": "Pedido aprovado. A pessoa passou a ter o papel de membro.",
-      "rejected": "Pedido recusado.",
-      "more": "Mais pedidos",
-      "errors": {
-        "notFound": "Este pedido já não existe ou está fora do seu âmbito.",
-        "conflict": "Este pedido já foi decidido.",
-        "forbidden": "A sua conta não tem permissão para esta ação.",
-        "mfa": "Esta ação exige verificação em dois passos. Entre novamente.",
-        "unavailable": "Não foi possível concluir. Tente novamente."
       }
     },
     "moderation": {
@@ -1548,7 +1517,8 @@
       "profile": "Perfil",
       "team": "Equipa",
       "switch": "Mudar de organização",
-      "viewSite": "Ver a plataforma"
+      "viewSite": "Ver a plataforma",
+      "members": "Membros"
     },
     "kind": {
       "party": "Partido",
@@ -1580,7 +1550,8 @@
       "roles": "Os seus papéis",
       "next": "O que pode fazer aqui",
       "profileLink": "Rever o perfil público (sigla, descrição, cor e contactos)",
-      "teamLink": "Gerir a equipa (quem tem acesso a este painel)"
+      "teamLink": "Gerir a equipa (quem tem acesso a este painel)",
+      "membersLink": "Rever os pedidos de filiação e ver os membros"
     },
     "profile": {
       "title": "Perfil",
@@ -1699,6 +1670,42 @@
       "noscript": "Para enviar o comprovativo, ative o JavaScript neste navegador.",
       "submit": "Enviar o pedido",
       "submitting": "A enviar…"
+    },
+    "members": {
+      "title": "Membros",
+      "intro": "Os pedidos de filiação, os filiados e os simpatizantes desta organização. A filiação é um dado sensível: não a partilhe fora da organização.",
+      "filter": "Ver",
+      "tabs": {
+        "pending": "Pedidos",
+        "members": "Filiados",
+        "supporters": "Simpatizantes",
+        "rejected": "Recusados"
+      },
+      "empty": "Ninguém nesta lista.",
+      "error": "Não foi possível carregar a lista. Tente novamente.",
+      "noName": "Sem nome de apresentação",
+      "requestedAt": "Pedido a {date}",
+      "decidedAt": "Decidido a {date}",
+      "followingSince": "Segue desde {date}",
+      "diaspora": "Diáspora: {country}",
+      "partyDeclaration": "Declarou ser cidadão cabo-verdiano com 18 anos ou mais a {date}",
+      "approve": "Aprovar",
+      "reject": "Recusar",
+      "note": "Motivo da recusa (opcional, a pessoa vê-o)",
+      "confirmReject": "Confirmar a recusa",
+      "more": "Mais",
+      "done": {
+        "approve": "Pedido aprovado. A pessoa foi avisada.",
+        "reject": "Pedido recusado. A pessoa foi avisada."
+      },
+      "errors": {
+        "notFound": "Este pedido já não existe.",
+        "conflict": "Este pedido já foi decidido.",
+        "forbidden": "Não pode decidir o seu próprio pedido.",
+        "readOnly": "Esta organização não está ativa: não aceita decisões.",
+        "mfa": "Esta ação pede o segundo fator. Entre novamente.",
+        "unavailable": "Não foi possível concluir. Tente novamente."
+      }
     }
   },
   "pwa": {
@@ -1814,7 +1821,7 @@
         "membership": {
           "approved": {
             "subject": "O seu pedido de adesão foi aprovado",
-            "body": "Já é membro da REPÚBLICA. Na página da adesão encontra um acolhimento curto."
+            "body": "Já é membro de «{organization}». Na página da adesão encontra um acolhimento curto."
           },
           "rejected": {
             "subject": "O seu pedido de adesão não foi aprovado",
