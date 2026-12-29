@@ -57,6 +57,18 @@ export function confirmSignupEmail(locale: string, to: string, link: string): Em
   ]);
 }
 
+/** Recuperar a password: a ligação abre a sessão (uso único) e leva a escolher outra. */
+export function passwordResetEmail(locale: string, to: string, link: string): EmailMessage {
+  const m = getMessages(isUiLocale(locale) ? locale : DEFAULT_LOCALE).emails.passwordReset;
+  return render(locale, to, m.subject, [
+    m.greeting,
+    m.body,
+    { href: link, label: m.action },
+    m.expiry,
+    m.ignore,
+  ]);
+}
+
 /** Alguém tentou criar conta com um email já registado (a resposta da API é a mesma). */
 export function accountExistsEmail(
   locale: string,

@@ -45,3 +45,7 @@ Opção 3.
 - As contas que nunca são confirmadas ficam por limpar: falta uma tarefa periódica que apague, ao fim de 7 dias, as contas por confirmar no fornecedor e na BD.
 - Os textos de termos e privacidade aceites no registo são **provisórios** (`LEGAL_TEXT_VERSION`) até haver textos aprovados por jurista. Mudar o texto obriga a mudar a versão.
 - Há uma pequena diferença de tempo de resposta entre "conta nova" e "conta já existente". Aceita-se: a resposta e os códigos são iguais, e o limite por IP restringe a descoberta em massa.
+
+## Atualização (2026-12-29): a recuperação de password também sai da nossa API
+
+O email de recuperação era enviado pelo Supabase, com o servidor de email dele, e na staging falhava («Error sending recovery email»). A web escondia o erro e dizia que o email tinha seguido. Passa a seguir o mesmo princípio do registo: `POST /auth/password-reset` gera uma ligação de uso único (`generate_link`, a mesma de «Entrar com Google») e envia-a pelo nosso SMTP, com os textos de `@republica/localization`. A página da ligação só gasta o token quando a pessoa carrega no botão, e a resposta é sempre a mesma, exista ou não a conta.

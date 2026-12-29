@@ -32,6 +32,13 @@ export type Register = z.infer<typeof registerSchema>;
  * registado). Se já existir, a pessoa recebe um email a dizê-lo.
  */
 export const registerResponseSchema = z.object({ status: z.literal('check_email') });
+
+/**
+ * Recuperar a password: o email sai da nossa API (como o do registo), com uma ligação de uso
+ * único. Resposta sempre igual, exista ou não a conta.
+ */
+export const passwordResetSchema = z.object({ email: emailSchema, locale: localeSchema });
+export type PasswordReset = z.infer<typeof passwordResetSchema>;
 export type RegisterResponse = z.infer<typeof registerResponseSchema>;
 
 // ───────────────────────── Entrar com Google (ADR-017) ─────────────────────────

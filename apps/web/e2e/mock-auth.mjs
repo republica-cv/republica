@@ -117,6 +117,34 @@ export function accountByEmail(email) {
   return user ? { id: user.id, name: user.name } : null;
 }
 
+/** Ligações de uso único da recuperação de password: token → email. */
+const linkTokens = new Map();
+
+/**
+ * Recuperar a password (como a API real): resposta sempre igual; com conta, um "email" com
+ * a ligação de uso único na caixa de saída simulada.
+ */
+export function handlePasswordReset(method, pathname, body) {
+  if (pathname !== '/api/v1/auth/password-reset' || method !== 'POST') return undefined;
+  const email = String(body.email ?? '')
+    .trim()
+    .toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return {
+      status: 400,
+      body: { error: { code: 'VALIDATION_ERROR', message: 'x', details: [], requestId: 'e2e' } },
+    };
+  }
+  if (users.has(email)) {
+    const token = randomUUID();
+    linkTokens.set(token, email);
+    const sent = outbox.get(email) ?? [];
+    outbox.set(email, sent);
+    sent.push({ kind: 'recover', token });
+  }
+  return { status: 202, body: { status: 'check_email' } };
+}
+
 /** Último email "enviado" para um endereço (só nos testes). */
 export const lastEmail = (to) => outbox.get(String(to).toLowerCase())?.at(-1) ?? null;
 
@@ -231,6 +259,13 @@ export function handleAuth(method, pathname, searchParams, headers, body) {
 
   // Confirmação do email de uma conta nova (verifyOtp com o token da ligação).
   if (method === 'POST' && path === '/verify') {
+    // Ligação de uso único (recuperação de password): abre a sessão da conta.
+    if (body.type === 'magiclink') {
+      const email = linkTokens.get(body.token_hash);
+      if (!email) return fail(403, 'otp_expired', 'Email link is invalid or has expired');
+      linkTokens.delete(body.token_hash);
+      return { status: 200, body: startSession(email, headers['user-agent'] ?? null) };
+    }
     const entry = body.type === 'signup' && pending.get(body.token_hash);
     if (!entry) return fail(403, 'otp_expired', 'Email link is invalid or has expired');
     pending.delete(body.token_hash);

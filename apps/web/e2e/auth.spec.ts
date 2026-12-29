@@ -152,6 +152,7 @@ test.describe('verificação em dois passos', () => {
 test.describe('recuperar password', () => {
   test('pedido com resposta igual exista ou não a conta; ligação; nova password', async ({
     page,
+    request,
   }) => {
     await page.goto('/entrar');
     await page.getByRole('link', { name: 'Esqueceu-se da password?' }).click();
@@ -160,8 +161,20 @@ test.describe('recuperar password', () => {
     await page.getByRole('button', { name: 'Enviar ligação' }).click();
     await expect(page.getByRole('status')).toContainText('Se existir uma conta com este email');
 
-    // Ligação do email (código simulado) → sessão → formulário da nova password.
-    await page.goto('/auth/callback?code=e2e-recovery&next=%2Fconta%2Fnova-password');
+    // Com conta: o email sai da nossa API, com a ligação de uso único.
+    await page.goto('/recuperar-password');
+    await page.getByLabel('Email').fill('membro@e2e.test');
+    await page.getByRole('button', { name: 'Enviar ligação' }).click();
+    await expect(page.getByRole('status')).toContainText('Se existir uma conta com este email');
+    const message = await (
+      await request.get('http://localhost:4100/__e2e/outbox?to=membro@e2e.test')
+    ).json();
+    expect(message.kind).toBe('recover');
+
+    // Abrir a ligação não gasta o token: só o botão (antivírus de email).
+    await page.goto(`/recuperar-password/continuar?token=${message.token}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Definir uma password nova');
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/conta\/nova-password$/);
     await page.getByLabel('Nova password', { exact: true }).fill('curta');
     await page.getByLabel('Repetir a nova password').fill('outra');

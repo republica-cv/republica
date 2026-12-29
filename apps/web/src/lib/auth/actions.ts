@@ -7,15 +7,16 @@ import {
   signInSchema,
   totpCodeSchema,
 } from '@republica/validation';
+import { ApiClientError } from '@republica/api-client';
 import { hasLocale } from 'next-intl';
 import { cookies } from 'next/headers';
-import { getPathname, redirect } from '@/i18n/navigation';
+import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { config } from '../config';
 import { SESSION_HINT_COOKIE, SESSION_HINT_OPTIONS } from './cookies';
 import { DEFAULT_AFTER_SIGN_IN, safeNext } from './paths';
 import { afterSignIn } from './after-sign-in';
 import { authedApi, getAuth } from './server';
+import { serverApi } from '../api';
 
 /**
  * Server Actions de autenticação. Correm só no servidor (o Next verifica a origem
@@ -128,12 +129,39 @@ export async function requestPasswordResetAction(_: FormState, form: FormData): 
   const locale = localeOf(form);
   const parsed = passwordResetRequestSchema.safeParse({ email: text(form, 'email') });
   if (!parsed.success) return { fields: { email: 'invalidEmail' } };
+  // O email sai da nossa API (como o do registo): resposta igual exista ou não a conta.
+  try {
+    await serverApi(locale).auth.passwordReset({
+      email: parsed.data.email,
+      locale: locale === 'en' ? 'en' : 'pt-PT',
+    });
+    return { done: true };
+  } catch (e) {
+    return {
+      error:
+        e instanceof ApiClientError && e.code === 'RATE_LIMITED' ? 'RATE_LIMITED' : 'UNAVAILABLE',
+    };
+  }
+}
 
-  const after = getPathname({ href: '/conta/nova-password', locale });
-  const redirectTo = `${config.siteUrl}/auth/callback?next=${encodeURIComponent(after)}`;
-  const result = await (await getAuth()).requestPasswordReset(parsed.data.email, redirectTo);
-  // Resposta igual exista ou não a conta (sem enumeração).
-  return result.ok || result.error !== 'RATE_LIMITED' ? { done: true } : { error: result.error };
+/** A ligação do email de recuperação: só o botão gasta o token (uso único). */
+export async function recoverWithLinkAction(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  const token = text(form, 'token').trim();
+  if (!token || token.length > 512) return { error: 'invalid' };
+  const auth = await getAuth();
+  if (!auth.signInWithLinkToken) return { error: 'UNAVAILABLE' };
+  const result = await auth.signInWithLinkToken(token);
+  if (!result.ok) {
+    return {
+      error:
+        result.error === 'RATE_LIMITED' || result.error === 'UNAVAILABLE'
+          ? result.error
+          : 'invalid',
+    };
+  }
+  (await cookies()).set(SESSION_HINT_COOKIE, '1', SESSION_HINT_OPTIONS);
+  return redirect({ href: '/conta/nova-password', locale });
 }
 
 export async function updatePasswordAction(_: FormState, form: FormData): Promise<FormState> {
