@@ -1525,7 +1525,9 @@
       "template": "{title} · Gestão das organizações"
     },
     "signIn": {
-      "intro": "Painel das organizações na plataforma REPÚBLICA: o perfil e a equipa de cada partido ou associação."
+      "intro": "Painel das organizações na plataforma REPÚBLICA: o perfil e a equipa de cada partido ou associação.",
+      "noPassword": "Esqueceu-se da password, ou criou a conta com o Google? Defina uma password no site e volte aqui.",
+      "setPassword": "Definir a password"
     },
     "user": {
       "signedInAs": "Sessão de {name}",

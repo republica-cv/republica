@@ -1,3 +1,4 @@
+import { buttonVariants } from '@republica/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -6,6 +7,7 @@ import { AuthCard } from '@republica/management/components/auth-card';
 import { safeNext } from '@/lib/auth/paths';
 import { getMe } from '@/lib/auth/server';
 import { signInAction } from '@/lib/auth/actions';
+import { config } from '@/lib/config';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.signIn');
@@ -18,7 +20,23 @@ export default async function SignInPage({ searchParams }: PageProps<'/entrar'>)
   if (await getMe()) redirect(next);
   const t = await getTranslations();
   return (
-    <AuthCard title={t('auth.signIn.title')} intro={t('console.signIn.intro')}>
+    <AuthCard
+      title={t('auth.signIn.title')}
+      intro={t('console.signIn.intro')}
+      footer={
+        // O painel só entra com password: quem a esqueceu ou entrou sempre com o Google
+        // define-a no site (recuperação por email) e volta.
+        <>
+          <p className="text-body-sm text-fg-muted">{t('console.signIn.noPassword')}</p>
+          <a
+            href={`${config.webUrl}/recuperar-password`}
+            className={buttonVariants({ variant: 'link' })}
+          >
+            {t('console.signIn.setPassword')}
+          </a>
+        </>
+      }
+    >
       <SignInForm next={next} action={signInAction} />
     </AuthCard>
   );
