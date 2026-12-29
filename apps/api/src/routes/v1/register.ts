@@ -3,6 +3,7 @@ import {
   apiErrorSchema,
   LEGAL_TEXT_VERSION,
   type Locale,
+  passwordResetSchema,
   registerResponseSchema,
   registerSchema,
   type RegisterResponse,
@@ -10,7 +11,11 @@ import {
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import type { AccountProvider } from '../../auth/accounts.ts';
 import type { CaptchaVerifier } from '../../auth/captcha.ts';
-import { accountExistsEmail, confirmSignupEmail } from '../../email/templates.ts';
+import {
+  accountExistsEmail,
+  confirmSignupEmail,
+  passwordResetEmail,
+} from '../../email/templates.ts';
 import type { EmailSender } from '../../email/sender.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
 
@@ -200,6 +205,55 @@ export const registerRoutes: FastifyPluginAsyncZod<{
           throw new ApiHttpError('SERVICE_UNAVAILABLE');
         }
       }
+    },
+  );
+
+  app.post(
+    '/auth/password-reset',
+    {
+      config: {
+        access: 'public',
+        // Por IP, além do limite por endereço (o mesmo do registo).
+        rateLimit: { max: 5, timeWindow: '1 hour' },
+      },
+      schema: {
+        tags: ['contas'],
+        summary: 'Recuperar a password: envia uma ligação de uso único (resposta sempre igual)',
+        body: passwordResetSchema,
+        response: { 202: registerResponseSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      if (!accounts || !email) throw new ApiHttpError('SERVICE_UNAVAILABLE');
+      const { email: address, locale } = request.body;
+      const done = () => reply.status(202).send(CHECK_EMAIL);
+      if (!throttle.allow(address)) return done();
+
+      const unavailable = (e: unknown) => {
+        request.log.error(
+          { err: e },
+          'Recuperar password: fornecedor de autenticação indisponível',
+        );
+        throw new ApiHttpError('SERVICE_UNAVAILABLE');
+      };
+      const account = await accounts.findByEmail(address).catch(unavailable);
+      // Sem conta, ou por confirmar (a confirmação do registo já leva a escolher a password):
+      // a mesma resposta, sem enviar nada.
+      if (!account?.confirmed) return done();
+
+      // O mesmo token de uso único de «Entrar com Google»: a web troca-o por uma sessão e
+      // segue para «escolher a password». Abrir a página não gasta o token (só o botão).
+      const token = await accounts.signInToken(address).catch(unavailable);
+      const localePath = locale === 'en' ? '/en' : '';
+      const link = new URL(`${publicWebUrl}${localePath}/recuperar-password/continuar`);
+      link.searchParams.set('token', token);
+      try {
+        await email.send(passwordResetEmail(locale, address, link.toString()));
+      } catch (e) {
+        request.log.error({ err: e }, 'Recuperar password: falha no envio do email');
+        throw new ApiHttpError('SERVICE_UNAVAILABLE');
+      }
+      return done();
     },
   );
 };

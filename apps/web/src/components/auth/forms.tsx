@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import {
   confirmEmailAction,
+  recoverWithLinkAction,
   requestPasswordResetAction,
   signInAction,
   updatePasswordAction,
@@ -151,6 +152,25 @@ export function ConfirmEmailForm({ token }: { token: string }) {
         state.error && <FormMessage tone="error">{error(state.error) ?? ''}</FormMessage>
       )}
       <SubmitButton label={t('confirmEmail.submit')} pending={t('confirmEmail.pending')} />
+    </form>
+  );
+}
+
+/** A ligação do email de recuperação: o botão abre a sessão e leva à password nova. */
+export function RecoverLinkForm({ token }: { token: string }) {
+  const t = useTranslations('auth');
+  const error = useAuthError();
+  const [state, action] = useActionState(recoverWithLinkAction, initial);
+  return (
+    <form action={action} className="flex flex-col gap-4" noValidate>
+      <Hidden />
+      <input type="hidden" name="token" value={token} />
+      {state.error === 'invalid' ? (
+        <FormMessage tone="error">{t('recoverLink.invalid')}</FormMessage>
+      ) : (
+        state.error && <FormMessage tone="error">{error(state.error) ?? ''}</FormMessage>
+      )}
+      <SubmitButton label={t('recoverLink.submit')} pending={t('recoverLink.pending')} />
     </form>
   );
 }

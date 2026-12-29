@@ -222,3 +222,58 @@ describe('limite por endereço', () => {
     expect(codes).toEqual([202, 202, 202, 202, 202, 429]);
   });
 });
+
+describe('POST /api/v1/auth/password-reset', () => {
+  const reset = async (server: Awaited<ReturnType<typeof app>>, payload: object) =>
+    server.inject({ method: 'POST', url: '/api/v1/auth/password-reset', payload });
+
+  it('conta confirmada: envia a ligação de uso único, pelo nosso email', async () => {
+    accounts.findByEmail = vi.fn(async () => ({ userId: 'u1', confirmed: true }));
+    accounts.signInToken = vi.fn(async () => 'tok-ligacao');
+    const res = await reset(await app(), { email: ' Ana@Exemplo.CV ', locale: 'pt-PT' });
+    expect(res.statusCode).toBe(202);
+    expect(res.json()).toEqual({ status: 'check_email' });
+    expect(accounts.signInToken).toHaveBeenCalledWith('ana@exemplo.cv');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.to).toBe('ana@exemplo.cv');
+    expect(sent[0]?.subject).toBe('Definir uma password nova na REPÚBLICA');
+    expect(sent[0]?.text).toContain(
+      'https://republica.test/recuperar-password/continuar?token=tok-ligacao',
+    );
+  });
+
+  it('em inglês: o email e a ligação em inglês', async () => {
+    accounts.findByEmail = vi.fn(async () => ({ userId: 'u1', confirmed: true }));
+    accounts.signInToken = vi.fn(async () => 'tok');
+    await reset(await app(), { email: 'ana@exemplo.cv', locale: 'en' });
+    expect(sent[0]?.subject).toBe('Set a new password on REPÚBLICA');
+    expect(sent[0]?.text).toContain(
+      'https://republica.test/en/recuperar-password/continuar?token=tok',
+    );
+  });
+
+  it('sem conta ou por confirmar: a mesma resposta, sem enviar nada', async () => {
+    const server = await app();
+    expect((await reset(server, { email: 'ninguem@x.cv', locale: 'pt-PT' })).statusCode).toBe(202);
+    accounts.findByEmail = vi.fn(async () => ({ userId: 'u2', confirmed: false }));
+    expect((await reset(server, { email: 'nova@x.cv', locale: 'pt-PT' })).statusCode).toBe(202);
+    expect(sent).toEqual([]);
+    expect(accounts.signInToken).not.toHaveBeenCalled();
+  });
+
+  it('fornecedor ou email em baixo: 503 (a web diz que não foi possível)', async () => {
+    accounts.findByEmail = vi.fn(async () => {
+      throw new Error('rede');
+    });
+    expect((await reset(await app(), { email: 'a@x.cv', locale: 'pt-PT' })).statusCode).toBe(503);
+    accounts.findByEmail = vi.fn(async () => ({ userId: 'u1', confirmed: true }));
+    emailFails = true;
+    expect((await reset(await app(), { email: 'b@x.cv', locale: 'pt-PT' })).statusCode).toBe(503);
+  });
+
+  it('sem fornecedor ou sem email configurado: 503', async () => {
+    expect(
+      (await reset(await app({ email: null }), { email: 'a@x.cv', locale: 'pt-PT' })).statusCode,
+    ).toBe(503);
+  });
+});

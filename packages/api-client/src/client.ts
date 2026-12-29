@@ -107,6 +107,7 @@ import {
   type ApiErrorCode,
   type Platform,
   type UpdateFlag,
+  type PasswordReset,
   type Register,
   type GoogleSignIn,
   type GoogleSignUp,
@@ -757,6 +758,9 @@ export function createApiClient(options: ApiClientOptions) {
     auth: {
       register: (body: Register) =>
         request(registerResponseSchema, '/auth/register', { method: 'POST', body }),
+      /** Recuperar a password (o email sai da API, com uma ligação de uso único). */
+      passwordReset: (body: PasswordReset) =>
+        request(registerResponseSchema, '/auth/password-reset', { method: 'POST', body }),
       /** Entrar com Google (ADR-017): só a partir do servidor da web. */
       google: (body: GoogleSignIn) =>
         request(googleAuthResponseSchema, '/auth/google', { method: 'POST', body }),

@@ -435,6 +435,14 @@
         "email": "Your Google account's email isn't confirmed. Confirm it with Google or create the account with the form.",
         "expirou": "The time to create the account ran out. Press “Continue with Google” again."
       }
+    },
+    "recoverLink": {
+      "title": "Set a new password",
+      "intro": "Press the button to continue. Next, you choose the new password.",
+      "submit": "Continue",
+      "pending": "Opening…",
+      "invalid": "The link has expired or has already been used. Request another one under “Forgot your password?”.",
+      "again": "Request another link"
     }
   },
   "account": {
@@ -1899,6 +1907,14 @@
         }
       },
       "aDebate": "a debate in the Agora"
+    },
+    "passwordReset": {
+      "subject": "Set a new password on REPÚBLICA",
+      "greeting": "Hello,",
+      "body": "We received a request to set a new password for the account with this email. To continue, press the button and choose the password.",
+      "action": "Set the password",
+      "expiry": "The link can only be used once and expires after a while. If it expires, request another one under “Forgot your password?”.",
+      "ignore": "If this was not you, ignore this email: your password does not change."
     }
   },
   "legal": {

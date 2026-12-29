@@ -435,6 +435,14 @@
         "email": "O email da sua conta Google não está confirmado. Confirme-o na Google ou crie a conta com o formulário.",
         "expirou": "O tempo para criar a conta terminou. Carregue de novo em «Continuar com Google»."
       }
+    },
+    "recoverLink": {
+      "title": "Definir uma password nova",
+      "intro": "Carregue no botão para continuar. A seguir, escolhe a password nova.",
+      "submit": "Continuar",
+      "pending": "A abrir…",
+      "invalid": "A ligação expirou ou já foi usada. Peça outra em «Esqueceu-se da password?».",
+      "again": "Pedir outra ligação"
     }
   },
   "account": {
@@ -1899,6 +1907,14 @@
         }
       },
       "aDebate": "um debate da Ágora"
+    },
+    "passwordReset": {
+      "subject": "Definir uma password nova na REPÚBLICA",
+      "greeting": "Olá,",
+      "body": "Recebemos um pedido para definir uma password nova para a conta com este email. Para continuar, carregue no botão e escolha a password.",
+      "action": "Definir a password",
+      "expiry": "A ligação só pode ser usada uma vez e expira ao fim de algum tempo. Se expirar, peça outra em «Esqueceu-se da password?».",
+      "ignore": "Se não foi você, ignore este email: a sua password não muda."
     }
   },
   "legal": {

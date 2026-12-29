@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import {
   handleAuth,
   handleMe,
+  handlePasswordReset,
   handleRegister,
   lastEmail,
   permissionsOf,
@@ -393,6 +394,7 @@ createServer(async (req, res) => {
   }
   const auth =
     handleRegister(method, pathname, payload) ??
+    handlePasswordReset(method, pathname, payload) ??
     handleAuth(method, pathname, searchParams, req.headers, payload) ??
     handleNotifications(method, pathname, searchParams, req.headers, payload) ??
     // Antes dos comentários: os comentários e as denúncias de debates e grupos são da Ágora.
