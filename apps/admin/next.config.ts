@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
     '@republica/management',
     '@republica/geo',
     '@republica/design-system',
+    '@republica/deep-links',
     '@republica/localization',
     '@republica/api-client',
     '@republica/validation',

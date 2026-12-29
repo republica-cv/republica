@@ -41,10 +41,6 @@
     "notifications": "Notifications",
     "notificationsUnread": "{count, plural, =0 {Notifications} one {Notifications: # unread} other {Notifications: # unread}}"
   },
-  "memberCta": {
-    "text": "Together we build a stronger Republic.",
-    "action": "Become a member"
-  },
   "demo": {
     "banner": "Demo environment: content marked [DEMO] is fictitious and does not represent the movement's positions."
   },

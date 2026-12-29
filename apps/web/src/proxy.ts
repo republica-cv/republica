@@ -1,4 +1,5 @@
 import { hasAuthCookie, refreshAuthCookies } from '@republica/auth/ssr';
+import { legacyPath } from '@republica/deep-links';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ALL_LOCALES, DEFAULT_LOCALE, UI_LOCALES } from './i18n/locales';
@@ -39,6 +40,16 @@ export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const first = pathname.split('/')[1] ?? '';
   const hasPrefix = (ALL_LOCALES as readonly string[]).includes(first);
+
+  // Endereços de antes da 3B.5c (propostas, notícias, agenda, transparência, adesão…):
+  // passaram para dentro da organização n.º 1. Redirecionamento permanente, no mesmo idioma.
+  const localePrefix = hasPrefix ? `/${first}` : '';
+  const moved = legacyPath(pathname.slice(localePrefix.length) || '/');
+  if (moved) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${localePrefix}${moved}`;
+    return NextResponse.redirect(url, 308);
+  }
 
   if (!hasPrefix) {
     const cookie = request.cookies.get(COOKIE)?.value;

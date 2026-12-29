@@ -10,6 +10,8 @@ import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { formatDate, formatFileSize } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
 export const revalidate = 60;
 
@@ -27,22 +29,27 @@ const getDocument = cache(async (locale: string, slug: string): Promise<Result |
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/documentos/[slug]'>): Promise<Metadata> {
-  const { locale, slug } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/documentos/[documento]'>): Promise<Metadata> {
+  const { locale, documento: slug } = await params;
   const document = await getDocument(locale, slug);
   if (!document) return {};
   return {
     title: document.title,
     description: document.description,
-    alternates: pageAlternates(`/documentos/${slug}`, locale, { translations: false }),
+    alternates: pageAlternates(`${sectionPath('documents')}/${slug}`, locale, {
+      translations: false,
+    }),
   };
 }
 
-export default async function DocumentPage({ params }: PageProps<'/[locale]/documentos/[slug]'>) {
-  const { locale, slug } = await params;
+export default async function DocumentPage({
+  params,
+}: PageProps<'/[locale]/organizacoes/[slug]/documentos/[documento]'>) {
+  const { locale, slug: org, documento: slug } = await params;
+  await requireSection(locale, org, 'documents');
   setRequestLocale(locale);
   const t = await getTranslations();
-  const crumbs = [{ label: t('documentsPage.title'), href: '/documentos' }];
+  const crumbs = [{ label: t('documentsPage.title'), href: sectionPath('documents') }];
   const d = await getDocument(locale, slug);
 
   if (!d) {

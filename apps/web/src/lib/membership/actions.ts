@@ -6,6 +6,7 @@ import { hasLocale } from 'next-intl';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { authedApi } from '../auth/server';
+import { sectionPath } from '@republica/deep-links';
 
 /**
  * Ser membro (entrega 2.2b). A API decide tudo (sessão, regras, âmbito); aqui só se
@@ -30,7 +31,7 @@ export interface MembershipFormState {
   attempt?: number;
 }
 
-const PAGE = '/participar/membro';
+const PAGE = sectionPath('membership');
 
 const text = (form: FormData, key: string) => {
   const value = form.get(key);

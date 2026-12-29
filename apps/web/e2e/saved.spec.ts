@@ -28,7 +28,9 @@ test.describe('guardados', () => {
     await expect(save).toBeVisible();
     await expectNoA11yViolations(page);
     await save.click();
-    await expect(page).toHaveURL(/\/entrar\?next=%2Fpropostas%2Fe2e-proposta-1$/);
+    await expect(page).toHaveURL(
+      /\/entrar\?next=%2Forganizacoes%2Flibertario%2Fpropostas%2Fe2e-proposta-1$/,
+    );
     await signIn(page, 'membro@e2e.test');
     await expect(page).toHaveURL(new RegExp(`${PROPOSAL}$`));
   });

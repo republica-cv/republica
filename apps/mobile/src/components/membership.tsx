@@ -10,6 +10,7 @@ import { radius, space, useTheme } from '@/theme';
 import { Button } from './button';
 import { ErrorState } from './states';
 import { Body, Heading } from './text';
+import { sectionPath } from '@republica/deep-links';
 
 /** Na chave "me": sair da sessão apaga-a com o resto dos dados da conta. */
 const KEY = ['me', 'membership'] as const;
@@ -108,7 +109,7 @@ export function MembershipCard() {
       return (
         <>
           <Body>{m ? t('status.cancelled') : t('profileCard.none')}</Body>
-          <WebLink label={t('profileCard.join')} path="/participar/membro" />
+          <WebLink label={t('profileCard.join')} path={sectionPath('membership')} />
         </>
       );
     }
@@ -119,7 +120,7 @@ export function MembershipCard() {
           {m.decisionNote && (
             <Body muted>{t('status.rejectedNote', { note: m.decisionNote })}</Body>
           )}
-          <WebLink label={t('profileCard.join')} path="/participar/membro" />
+          <WebLink label={t('profileCard.join')} path={sectionPath('membership')} />
         </>
       );
     }
@@ -127,7 +128,7 @@ export function MembershipCard() {
       return (
         <>
           <Body>{t('status.pending', { date: date(m.requestedAt) })}</Body>
-          <WebLink label={t('profileCard.open')} path="/participar/membro" />
+          <WebLink label={t('profileCard.open')} path={sectionPath('membership')} />
         </>
       );
     }
@@ -135,7 +136,7 @@ export function MembershipCard() {
       <>
         <Body>{t('status.approved', { date: date(m.decidedAt) })}</Body>
         <Onboarding done={m.onboarding} />
-        <WebLink label={t('profileCard.open')} path="/participar/membro" />
+        <WebLink label={t('profileCard.open')} path={sectionPath('membership')} />
       </>
     );
   };

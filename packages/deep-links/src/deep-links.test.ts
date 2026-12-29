@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  legacyPath,
+  sectionPath,
   APP_LINK_PREFIXES,
   desktopPath,
   mobilePath,
@@ -15,7 +17,12 @@ describe('ligações partilháveis', () => {
 
   it('cada conteúdo tem um caminho na web; as apps abrem os que têm ecrã', () => {
     const cases: [LinkTarget, string, string | null, string | null][] = [
-      [{ kind: 'proposal', slug: 'agua' }, '/propostas/agua', '/propostas/agua', '/propostas/agua'],
+      [
+        { kind: 'proposal', slug: 'agua' },
+        '/organizacoes/libertario/propostas/agua',
+        '/propostas/agua',
+        '/propostas/agua',
+      ],
       [
         { kind: 'debate', slug: 'bairro' },
         '/agora/debates/bairro',
@@ -30,7 +37,7 @@ describe('ligações partilháveis', () => {
       ],
       [
         { kind: 'event', slug: 'encontro' },
-        '/agenda/encontro',
+        '/organizacoes/libertario/agenda/encontro',
         '/agora/eventos/encontro',
         '/agenda/encontro',
       ],
@@ -64,8 +71,18 @@ describe('ligações partilháveis', () => {
         '/diaspora/comunidade-em-portugal',
         '/diaspora/comunidade-em-portugal',
       ],
-      [{ kind: 'news', slug: 'noticia' }, '/media/noticias/noticia', null, null],
-      [{ kind: 'document', slug: 'estatutos' }, '/documentos/estatutos', null, null],
+      [
+        { kind: 'news', slug: 'noticia' },
+        '/organizacoes/libertario/media/noticias/noticia',
+        null,
+        null,
+      ],
+      [
+        { kind: 'document', slug: 'estatutos' },
+        '/organizacoes/libertario/documentos/estatutos',
+        null,
+        null,
+      ],
     ];
     for (const [target, web, mobile, desktop] of cases) {
       expect(webPath(target)).toBe(web);
@@ -75,8 +92,28 @@ describe('ligações partilháveis', () => {
       expect(parseLink(web)).toEqual(target);
     }
     expect(shareUrl('https://republica.cv/', { kind: 'event', slug: 'encontro' })).toBe(
-      'https://republica.cv/agenda/encontro',
+      'https://republica.cv/organizacoes/libertario/agenda/encontro',
     );
+  });
+
+  it('os endereços de antes da 3B.5c passam para dentro da organização n.º 1', () => {
+    expect(legacyPath('/propostas')).toBe('/organizacoes/libertario/propostas');
+    expect(legacyPath('/media/noticias/x')).toBe('/organizacoes/libertario/media/noticias/x');
+    expect(legacyPath('/transparencia/entradas')).toBe(
+      '/organizacoes/libertario/transparencia/entradas',
+    );
+    expect(legacyPath('/participar/membro')).toBe('/organizacoes/libertario/membro');
+    expect(legacyPath('/movimento')).toBe('/organizacoes/libertario');
+    // Nem tudo o que começa igual é antigo.
+    expect(legacyPath('/mediacao')).toBeNull();
+    expect(legacyPath('/movimento/x')).toBeNull();
+    expect(legacyPath('/participar/voluntario')).toBeNull();
+    expect(sectionPath('agenda', 'outra')).toBe('/organizacoes/outra/agenda');
+    // As ligações já partilhadas continuam a dar o mesmo conteúdo.
+    expect(parseLink('https://republica.cv/propostas/agua')).toEqual({
+      kind: 'proposal',
+      slug: 'agua',
+    });
   });
 
   it('uma ilha ou um concelho do território não é um núcleo', () => {
@@ -121,6 +158,8 @@ describe('ligações partilháveis', () => {
       '/agora/grupos',
       '/dados',
       '/diaspora',
+      '/organizacoes/libertario/agenda',
+      '/organizacoes/libertario/propostas',
       '/participar/voluntario',
       '/propostas',
       '/territorio/nucleos',

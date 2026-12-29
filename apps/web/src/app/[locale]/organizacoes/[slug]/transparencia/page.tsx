@@ -14,12 +14,14 @@ import { load, serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
-const PATH = '/transparencia';
+const PATH = sectionPath('transparency');
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/transparencia'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/transparencia'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'transparency' });
   return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
@@ -49,8 +51,9 @@ const hasMoney = (s: FinanceSummary) =>
 export default async function TransparencyPage({
   params,
   searchParams,
-}: PageProps<'/[locale]/transparencia'>) {
-  const { locale } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/transparencia'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'transparency');
   setRequestLocale(locale);
   // Ler o endereço antes da flag: assim a página é sempre dinâmica. Se a flag viesse primeiro
   // e a API falhasse durante a build, o 404 ficava guardado como página estática.
@@ -293,7 +296,7 @@ export default async function TransparencyPage({
             {reports.data.data.map((d) => (
               <li key={d.id}>
                 <Link
-                  href={`/documentos/${d.slug}`}
+                  href={`${sectionPath('documents')}/${d.slug}`}
                   className="inline-flex min-h-11 items-center gap-2 text-body font-semibold text-link hover:underline"
                 >
                   <FileText aria-hidden className="size-5 shrink-0" />

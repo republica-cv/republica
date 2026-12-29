@@ -42,6 +42,7 @@
     "@republica/design-system": "workspace:^",
     "@republica/feature-flags": "workspace:^",
     "@republica/localization": "workspace:^",
+    "@republica/deep-links": "workspace:^",
     "@republica/validation": "workspace:^",
     "@types/nodemailer": "^8.0.2",
     "@types/pdfkit": "^0.17.7",

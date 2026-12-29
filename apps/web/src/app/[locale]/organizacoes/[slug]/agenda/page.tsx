@@ -10,12 +10,14 @@ import { load } from '@/lib/api';
 import { authedApi } from '@/lib/auth/server';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
-const PATH = '/agenda';
+const PATH = sectionPath('agenda');
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/agenda'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/agenda'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'agenda' });
   return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
@@ -26,8 +28,12 @@ export async function generateMetadata({
  * com sessão, mostra em que eventos me inscrevi. Sem a flag `events`, continua "em
  * construção".
  */
-export default async function AgendaPage({ params, searchParams }: PageProps<'/[locale]/agenda'>) {
-  const { locale } = await params;
+export default async function AgendaPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/organizacoes/[slug]/agenda'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'agenda');
   setRequestLocale(locale);
   const tNav = await getTranslations('nav');
   if (!isFlagOn(await getFlags(locale), 'events')) return <ComingSoon label={tNav('agenda')} />;

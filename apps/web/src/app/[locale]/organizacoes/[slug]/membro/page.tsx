@@ -11,12 +11,14 @@ import { load, serverApi } from '@/lib/api';
 import { signInPath } from '@/lib/auth/paths';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
-const PATH = '/participar/membro';
+const PATH = sectionPath('membership');
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/participar/membro'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/membro'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'membership' });
   return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
@@ -37,8 +39,9 @@ function countryOptions(locale: string) {
 export default async function MembershipPage({
   params,
   searchParams,
-}: PageProps<'/[locale]/participar/membro'>) {
-  const { locale } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/membro'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'membership');
   setRequestLocale(locale);
   const t = await getTranslations('membership');
   const me = await getMe(locale);

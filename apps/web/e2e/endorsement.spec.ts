@@ -26,7 +26,9 @@ test.describe('apoios', () => {
     // Proposta 3 da API simulada: 14 apoios.
     await expect(page.getByText('14 apoios')).toBeVisible();
     await page.getByRole('link', { name: /Apoiar/ }).click();
-    await expect(page).toHaveURL(/\/entrar\?next=%2Fpropostas%2Fe2e-proposta-3$/);
+    await expect(page).toHaveURL(
+      /\/entrar\?next=%2Forganizacoes%2Flibertario%2Fpropostas%2Fe2e-proposta-3$/,
+    );
   });
 
   test('com sessão: apoiar, a contagem sobe, fica depois de recarregar, e retirar', async ({

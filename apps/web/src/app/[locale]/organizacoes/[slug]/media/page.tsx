@@ -8,23 +8,28 @@ import { PageHeader, PageShell } from '@/components/content/page-header';
 import { POST_SECTIONS } from '@/components/content/post-pages';
 import { load, serverApi } from '@/lib/api';
 import { pageAlternates } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
 export const revalidate = 60;
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/media'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/media'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'mediaPage' });
   return {
     title: t('title'),
     description: t('intro'),
-    alternates: pageAlternates('/media', locale),
+    alternates: pageAlternates(sectionPath('media'), locale),
   };
 }
 
-export default async function MediaPage({ params }: PageProps<'/[locale]/media'>) {
-  const { locale } = await params;
+export default async function MediaPage({
+  params,
+}: PageProps<'/[locale]/organizacoes/[slug]/media'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'news');
   setRequestLocale(locale);
   const api = serverApi(locale);
   const t = await getTranslations();

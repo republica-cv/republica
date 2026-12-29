@@ -1,9 +1,11 @@
 {
   "hosts": ["republica.cv", "www.republica.cv"],
   "pathPrefixes": [
+    "/organizacoes/libertario/propostas",
     "/propostas",
     "/agora/debates",
     "/agora/grupos",
+    "/organizacoes/libertario/agenda",
     "/agenda",
     "/participar/voluntario",
     "/agora/consultas",

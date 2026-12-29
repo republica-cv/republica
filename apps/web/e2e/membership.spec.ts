@@ -26,7 +26,7 @@ test.describe('ser membro', () => {
     await expectNoA11yViolations(page);
     await page.getByRole('main').getByRole('link', { name: 'Entrar' }).click();
     await signIn(page, email);
-    await expect(page).toHaveURL(/\/participar\/membro$/);
+    await expect(page).toHaveURL(/\/organizacoes\/libertario\/membro$/);
 
     // Sem escolhas: erros em cada campo.
     const submit = page.getByRole('button', { name: 'Enviar pedido' });

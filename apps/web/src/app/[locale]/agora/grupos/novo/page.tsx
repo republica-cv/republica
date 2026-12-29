@@ -8,6 +8,7 @@ import { ClientMessages } from '@/i18n/client-messages';
 import { Link } from '@/i18n/navigation';
 import { requireMe } from '@/lib/auth/server';
 import { getFlags, isFlagOn } from '@/lib/flags';
+import { sectionPath } from '@republica/deep-links';
 
 export async function generateMetadata({
   params,
@@ -61,7 +62,7 @@ export default async function NewGroupPage({ params }: PageProps<'/[locale]/agor
             {t.rich('groups.membersOnly', {
               link: (chunks) => (
                 <Link
-                  href="/participar/membro"
+                  href={sectionPath('membership')}
                   className="font-semibold text-link underline underline-offset-2"
                 >
                   {chunks}

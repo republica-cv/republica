@@ -35,7 +35,7 @@ test.describe('sondagens', () => {
     await expect(open).toContainText('Resultado indicativo, não vinculativo.');
     await expect(open.getByRole('link', { name: 'Entrar para responder' })).toBeVisible();
     // Abertas: nenhum resultado parcial.
-    await expect(open.getByRole('heading', { name: 'Resultados' })).toHaveCount(0);
+    await expect(open.getByRole('heading', { name: 'Resultados', exact: true })).toHaveCount(0);
     await expectNoA11yViolations(page);
 
     await page.getByRole('link', { name: 'Fechadas' }).click();
@@ -45,7 +45,7 @@ test.describe('sondagens', () => {
       'page',
     );
     const closed = card(page, '[DEMO] Sondagem E2E fechada');
-    await expect(closed.getByRole('heading', { name: 'Resultados' })).toBeVisible();
+    await expect(closed.getByRole('heading', { name: 'Resultados', exact: true })).toBeVisible();
     await expect(closed).toContainText('Presencial');
     await expect(closed).toContainText('3 respostas (75%)');
     await expect(closed).toContainText('Fechou a');
@@ -66,7 +66,7 @@ test.describe('sondagens', () => {
     await expect(open).toContainText('Os resultados aparecem quando a sondagem fechar');
     // Respondida: sem formulário e (por defeito) sem resultados até fechar.
     await expect(open.getByRole('button', { name: 'Responder' })).toHaveCount(0);
-    await expect(open.getByRole('heading', { name: 'Resultados' })).toHaveCount(0);
+    await expect(open.getByRole('heading', { name: 'Resultados', exact: true })).toHaveCount(0);
 
     // Esta mostra os resultados a quem já respondeu (escolha múltipla).
     const visible = card(page, '[DEMO] Sondagem E2E com resultados');
@@ -74,7 +74,7 @@ test.describe('sondagens', () => {
     await visible.getByRole('checkbox', { name: 'Propostas' }).check();
     await visible.getByRole('checkbox', { name: 'Documentos' }).check();
     await visible.getByRole('button', { name: 'Responder' }).click();
-    await expect(visible.getByRole('heading', { name: 'Resultados' })).toBeVisible();
+    await expect(visible.getByRole('heading', { name: 'Resultados', exact: true })).toBeVisible();
     await expect(visible).toContainText('Cada pessoa podia escolher até 2 opções');
     await expectNoA11yViolations(page);
 

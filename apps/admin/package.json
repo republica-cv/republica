@@ -22,6 +22,7 @@
     "@republica/localization": "workspace:^",
     "@republica/management": "workspace:^",
     "@republica/ui": "workspace:^",
+    "@republica/deep-links": "workspace:^",
     "@republica/validation": "workspace:^",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",

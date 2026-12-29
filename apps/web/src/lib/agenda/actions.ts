@@ -8,6 +8,7 @@ import { routing } from '@/i18n/routing';
 import { signInPath } from '../auth/paths';
 import { authedApi } from '../auth/server';
 import { eventPath } from './paths';
+import { sectionPath } from '@republica/deep-links';
 
 /**
  * Inscrição num evento na web (entrega 2.9b). Funciona sem JavaScript: o formulário envia
@@ -26,7 +27,7 @@ export async function registrationAction(form: FormData) {
   const locale = hasLocale(routing.locales, value) ? value : routing.defaultLocale;
   const id = idSchema.safeParse(text(form, 'eventId'));
   const slug = slugSchema.safeParse(text(form, 'slug'));
-  if (!id.success || !slug.success) return redirect({ href: '/agenda', locale });
+  if (!id.success || !slug.success) return redirect({ href: sectionPath('agenda'), locale });
   const register = text(form, 'op') !== 'unregister';
   let outcome: Record<string, string>;
   try {

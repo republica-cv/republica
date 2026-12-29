@@ -19,6 +19,8 @@ import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
 export const revalidate = 60;
 
@@ -39,24 +41,29 @@ const getProposal = cache(async (locale: string, slug: string): Promise<Result |
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/propostas/[slug]'>): Promise<Metadata> {
-  const { locale, slug } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/propostas/[proposta]'>): Promise<Metadata> {
+  const { locale, proposta: slug } = await params;
   const proposal = await getProposal(locale, slug);
   if (!proposal) return {};
   return {
     title: proposal.title,
     description: proposal.summary,
-    alternates: pageAlternates(`/propostas/${slug}`, locale, { translations: false }),
+    alternates: pageAlternates(`${sectionPath('proposals')}/${slug}`, locale, {
+      translations: false,
+    }),
     openGraph: { type: 'article', title: proposal.title, description: proposal.summary },
   };
 }
 
-export default async function ProposalPage({ params }: PageProps<'/[locale]/propostas/[slug]'>) {
-  const { locale, slug } = await params;
+export default async function ProposalPage({
+  params,
+}: PageProps<'/[locale]/organizacoes/[slug]/propostas/[proposta]'>) {
+  const { locale, slug: org, proposta: slug } = await params;
+  await requireSection(locale, org, 'proposals');
   setRequestLocale(locale);
   const { t, sector } = await contentLabels();
   const p = await getProposal(locale, slug);
-  const crumbs = [{ label: t('proposalsPage.title'), href: '/propostas' }];
+  const crumbs = [{ label: t('proposalsPage.title'), href: sectionPath('proposals') }];
 
   if (!p) {
     return (

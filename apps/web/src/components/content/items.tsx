@@ -4,6 +4,7 @@ import { FileText, MapPin } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { formatDate, formatMoney } from '@republica/localization/format';
+import { webPath } from '@republica/deep-links';
 
 /** Etiquetas partilhadas (setor e categoria têm fallback "Outro"). */
 export async function contentLabels() {
@@ -15,7 +16,7 @@ export async function contentLabels() {
 }
 
 export const postPath = (post: Pick<PostSummary, 'type' | 'slug'>) =>
-  `/media/${post.type === 'news' ? 'noticias' : 'artigos'}/${post.slug}`;
+  webPath({ kind: post.type === 'news' ? 'news' : 'article', slug: post.slug });
 
 /** Proposta numa lista: título, estado, resumo, setor, concelho, custo e prazo. */
 export async function ProposalItem({
@@ -32,7 +33,7 @@ export async function ProposalItem({
     <article className="flex flex-col gap-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Heading className="font-heading text-h6 text-fg">
-          <Link href={`/propostas/${p.slug}`} className="hover:underline">
+          <Link href={webPath({ kind: 'proposal', slug: p.slug })} className="hover:underline">
             {p.title}
           </Link>
         </Heading>
@@ -114,7 +115,7 @@ export async function DocumentItem({ document: d }: { document: DocumentSummary 
           )}
         </p>
         <h2 className="font-heading text-h6 text-fg">
-          <Link href={`/documentos/${d.slug}`} className="hover:underline">
+          <Link href={webPath({ kind: 'document', slug: d.slug })} className="hover:underline">
             {d.title}
           </Link>
         </h2>

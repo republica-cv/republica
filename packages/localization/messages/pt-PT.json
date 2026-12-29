@@ -41,10 +41,6 @@
     "notifications": "Notificações",
     "notificationsUnread": "{count, plural, =0 {Notificações} one {Notificações: # por ler} other {Notificações: # por ler}}"
   },
-  "memberCta": {
-    "text": "Juntos construímos uma República mais forte.",
-    "action": "Torne-se membro"
-  },
   "demo": {
     "banner": "Ambiente de demonstração: os conteúdos marcados [DEMO] são fictícios e não representam posições do movimento."
   },

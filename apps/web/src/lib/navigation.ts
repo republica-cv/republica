@@ -16,6 +16,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
+import { sectionPath } from '@republica/deep-links';
 
 /** Chaves em `nav.*` de @republica/localization. */
 export type NavKey =
@@ -57,16 +58,16 @@ export const MAIN_NAV: readonly NavItem[] = [
 ];
 
 /**
- * Secções de uma organização (as que a API diz que ela já tem), na página dela. Por agora,
- * nos endereços de antes da Fase 3B (passam para dentro da organização na 3B.5c).
+ * Secções de uma organização (as que a API diz que ela já tem), na página dela: dentro de
+ * `/organizacoes/<slug>` (3B.5c). Por agora, só a n.º 1 tem conteúdo.
  */
 export const ORGANIZATION_SECTION_NAV = {
-  proposals: { href: '/propostas', icon: FileText },
-  news: { href: '/media/noticias', icon: Newspaper },
-  documents: { href: '/documentos', icon: FolderOpen },
-  agenda: { href: '/agenda', icon: CalendarDays },
-  transparency: { href: '/transparencia', icon: Scale },
-  membership: { href: '/participar/membro', icon: HandHeart },
+  proposals: { href: sectionPath('proposals'), icon: FileText },
+  news: { href: sectionPath('news'), icon: Newspaper },
+  documents: { href: sectionPath('documents'), icon: FolderOpen },
+  agenda: { href: sectionPath('agenda'), icon: CalendarDays },
+  transparency: { href: sectionPath('transparency'), icon: Scale },
+  membership: { href: sectionPath('membership'), icon: HandHeart },
 } as const satisfies Record<OrganizationSection, { href: string; icon: LucideIcon }>;
 
 /** Barra inferior no telemóvel: 5 destinos mais usados (docs/mobile.md). */
@@ -83,12 +84,8 @@ export const BOTTOM_NAV: readonly NavItem[] = [
  * navegação). Quando uma secção é implementada, sai desta lista e ganha rota própria.
  */
 export const COMING_SOON_SECTIONS: Record<string, NavKey | 'legal'> = {
-  movimento: 'movement',
-  visao: 'vision',
   agora: 'agora',
   territorio: 'territory',
-  agenda: 'agenda',
-  transparencia: 'transparency',
   dados: 'data',
   participar: 'participate',
   pesquisa: 'search',

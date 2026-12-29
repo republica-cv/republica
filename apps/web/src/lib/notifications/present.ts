@@ -1,17 +1,18 @@
 import type { Notification } from '@republica/validation';
+import { sectionPath, webPath } from '@republica/deep-links';
 
 /** Para onde leva cada notificação no site (caminho interno, sem idioma). */
 export function notificationHref(n: Notification): string {
-  if (n.type.startsWith('membership.')) return '/participar/membro';
+  if (n.type.startsWith('membership.')) return sectionPath('membership');
   if (n.type.startsWith('account.')) return '/perfil';
   if (n.data.debateSlug) return `/agora/debates/${encodeURIComponent(n.data.debateSlug)}`;
   if (n.data.groupSlug) return `/agora/grupos/${encodeURIComponent(n.data.groupSlug)}`;
-  if (n.data.eventSlug) return `/agenda/${encodeURIComponent(n.data.eventSlug)}`;
+  if (n.data.eventSlug) return webPath({ kind: 'event', slug: n.data.eventSlug });
   if (n.data.opportunitySlug) {
     return `/participar/voluntario/${encodeURIComponent(n.data.opportunitySlug)}`;
   }
   return n.data.proposalSlug
-    ? `/propostas/${encodeURIComponent(n.data.proposalSlug)}`
+    ? webPath({ kind: 'proposal', slug: n.data.proposalSlug })
     : '/notificacoes';
 }
 

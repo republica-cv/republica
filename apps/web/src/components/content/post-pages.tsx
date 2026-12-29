@@ -15,12 +15,13 @@ import { contentLabels, PostItem, postPath } from './items';
 import { Markdown } from './markdown';
 import { PageHeader, PageShell } from './page-header';
 import { CursorPagination } from './pagination';
+import { sectionPath } from '@republica/deep-links';
 
 const PAGE_SIZE = 12;
 
 export const POST_SECTIONS = {
-  news: { path: '/media/noticias', label: 'news' },
-  article: { path: '/media/artigos', label: 'articles' },
+  news: { path: sectionPath('news'), label: 'news' },
+  article: { path: sectionPath('articles'), label: 'articles' },
 } as const satisfies Record<PostType, { path: string; label: 'news' | 'articles' }>;
 
 type Params = Promise<{ locale: string }>;
@@ -61,7 +62,7 @@ export async function PostListPage({
       <PageHeader
         title={title}
         intro={t('mediaPage.intro')}
-        crumbs={[{ label: t('mediaPage.title'), href: '/media' }, { label: title }]}
+        crumbs={[{ label: t('mediaPage.title'), href: sectionPath('media') }, { label: title }]}
       />
       <Card className="p-5">
         {!page.ok ? (
@@ -130,7 +131,7 @@ export async function PostDetailPage({ type, params }: { type: PostType; params:
   const { t, sector } = await contentLabels();
   const section = POST_SECTIONS[type];
   const crumbs = [
-    { label: t('mediaPage.title'), href: '/media' },
+    { label: t('mediaPage.title'), href: sectionPath('media') },
     { label: t(`mediaPage.${section.label}`), href: section.path },
   ];
   const post = await getPost(locale, slug);

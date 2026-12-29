@@ -16,6 +16,7 @@ import { authedApi, getMe } from '@/lib/auth/server';
 import { config } from '@/lib/config';
 import { moderateAction, reactivateUserAction, suspendUserAction } from '@/lib/moderation/actions';
 import { MODERATION_KINDS, moderationPath, type ModerationKind } from '@/lib/moderation/paths';
+import { webPath } from '@republica/deep-links';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.moderation');
@@ -92,7 +93,10 @@ async function toEntries(
     }
     const c = item.comment;
     const on = c.proposal
-      ? { href: `${config.webUrl}/propostas/${c.proposal.slug}`, title: c.proposal.title }
+      ? {
+          href: `${config.webUrl}${webPath({ kind: 'proposal', slug: c.proposal.slug })}`,
+          title: c.proposal.title,
+        }
       : c.debate
         ? { href: `${config.webUrl}/agora/debates/${c.debate.slug}`, title: c.debate.title }
         : null;
