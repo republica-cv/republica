@@ -1,22 +1,37 @@
 'use client';
 
 import { cn } from '@republica/ui';
-import { House, IdCard, UserCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import {
+  ClipboardList,
+  House,
+  IdCard,
+  UserCheck,
+  UsersRound,
+  Vote,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Item {
-  key: 'overview' | 'members' | 'profile' | 'team';
+  key: 'overview' | 'members' | 'polls' | 'consultations' | 'profile' | 'team';
   path: string;
   icon: LucideIcon;
   /** A permissão (na organização) que mostra o item; sem ela, só o início. */
-  permission?: 'organization:manage' | 'member:manage';
+  permission?: 'organization:manage' | 'member:manage' | 'poll:manage' | 'consultation:manage';
 }
 
 const ITEMS: readonly Item[] = [
   { key: 'overview', path: '', icon: House },
   { key: 'members', path: '/membros', icon: UserCheck, permission: 'member:manage' },
+  { key: 'polls', path: '/sondagens', icon: Vote, permission: 'poll:manage' },
+  {
+    key: 'consultations',
+    path: '/consultas',
+    icon: ClipboardList,
+    permission: 'consultation:manage',
+  },
   { key: 'profile', path: '/perfil', icon: IdCard, permission: 'organization:manage' },
   { key: 'team', path: '/equipa', icon: UsersRound, permission: 'organization:manage' },
 ];

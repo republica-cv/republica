@@ -18,6 +18,7 @@
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@republica/api-client": "workspace:^",
     "@republica/auth": "workspace:^",
+    "@republica/deep-links": "workspace:^",
     "@republica/design-system": "workspace:^",
     "@republica/localization": "workspace:^",
     "@republica/management": "workspace:^",

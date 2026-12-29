@@ -4,7 +4,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { accentStyle } from '@/lib/console/accent';
-import { canManage, canManageMembers, loadOrganization } from '@/lib/console/load';
+import {
+  canManage,
+  canManageConsultations,
+  canManageMembers,
+  canManagePolls,
+  loadOrganization,
+} from '@/lib/console/load';
 
 export async function generateMetadata({ params }: PageProps<'/[slug]'>): Promise<Metadata> {
   const org = await loadOrganization((await params).slug);
@@ -29,6 +35,12 @@ export default async function OrganizationPage({ params }: PageProps<'/[slug]'>)
   const links = [
     ...(canManageMembers(org)
       ? [{ href: `/${org.slug}/membros`, label: t('console.overview.membersLink') }]
+      : []),
+    ...(canManagePolls(org)
+      ? [{ href: `/${org.slug}/sondagens`, label: t('console.overview.pollsLink') }]
+      : []),
+    ...(canManageConsultations(org)
+      ? [{ href: `/${org.slug}/consultas`, label: t('console.overview.consultationsLink') }]
       : []),
     ...(canManage(org)
       ? [

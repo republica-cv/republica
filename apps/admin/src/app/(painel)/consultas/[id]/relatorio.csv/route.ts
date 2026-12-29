@@ -1,8 +1,7 @@
 import { ApiClientError } from '@republica/api-client';
 import { idSchema } from '@republica/validation';
 import { authedApi } from '@/lib/auth/server';
-import { reportLabels } from '@/lib/consultations/labels';
-import { reportCsv } from '@/lib/consultations/report';
+import { reportCsv, reportLabels } from '@republica/management/consultations/report';
 
 /**
  * Relatório de uma consulta em CSV (entrega 2.7b). A API decide quem o pode ver

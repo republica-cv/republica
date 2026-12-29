@@ -8,6 +8,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
+import { publicOrganization } from './mock-console.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 const LIBERTARIO = { slug: 'libertario', name: 'Movimento Libertário' };
@@ -136,6 +137,34 @@ function toAdmin(p) {
 const PUBLIC = new RegExp('^/api/v1/polls(?:/([0-9a-f-]{36}))?' + '$');
 const ANSWER = new RegExp('^/api/v1/me/polls/([0-9a-f-]{36})/answer' + '$');
 const ADMIN = new RegExp('^/api/v1/admin/polls(?:/([0-9a-f-]{36})(?:/(publish|close))?)?' + '$');
+const CONSOLE = new RegExp(
+  '^/api/v1/console/organizations/([a-z0-9-]+)/polls(?:/([0-9a-f-]{36})(?:/(publish|close))?)?' +
+    '$',
+);
+
+/**
+ * De quem é a gestão pedida: o painel da plataforma (só as da plataforma, com a permissão
+ * dela) ou o de uma organização (a permissão já foi verificada em mock-console.mjs).
+ */
+function ownerOf(pathname, current, permission) {
+  const admin = ADMIN.exec(pathname);
+  if (admin) {
+    if (!current) return { response: fail(401, 'UNAUTHORIZED') };
+    if (!permissionsOf(current.user, current.session).includes(permission)) {
+      return {
+        response: fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED'),
+      };
+    }
+    return { owner: null, match: admin };
+  }
+  const console_ = CONSOLE.exec(pathname);
+  if (!console_) return null;
+  if (!current) return { response: fail(401, 'UNAUTHORIZED') };
+  const [, slug, ...rest] = console_;
+  const org = publicOrganization(slug);
+  return { owner: { slug, name: org?.name ?? slug }, match: [console_[0], ...rest] };
+}
+const sameOwner = (item, owner) => (item.organization?.slug ?? null) === (owner?.slug ?? null);
 
 export function handlePolls(method, pathname, searchParams, headers, body) {
   const current = sessionOf(headers);
@@ -181,20 +210,18 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
     return { status: 200, body: present(p, current) };
   }
 
-  m = ADMIN.exec(pathname);
-  if (!m) return undefined;
-  if (!current) return fail(401, 'UNAUTHORIZED');
-  if (!permissionsOf(current.user, current.session).includes('poll:manage')) {
-    return fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
-  }
-  const [, id, command] = m;
+  const managed = ownerOf(pathname, current, 'poll:manage');
+  if (!managed) return undefined;
+  if (managed.response) return managed.response;
+  const { owner } = managed;
+  const [, id, command] = managed.match;
   const now = Date.now();
 
-  // O painel da plataforma só vê as da plataforma.
+  // Cada painel só vê as do seu dono.
   if (!id && method === 'GET') {
     const phase = searchParams.get('phase');
     const data = [...polls.values()]
-      .filter((p) => p.organization === null)
+      .filter((p) => sameOwner(p, owner))
       .map(toAdmin)
       .filter((p) => !phase || p.phase === phase)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -207,9 +234,10 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
       question: body.question,
       description: body.description || null,
       status: 'draft',
-      organization: null,
-      audience: 'everyone',
-      visibility: 'public',
+      organization: owner,
+      // As da plataforma são para qualquer conta e públicas.
+      audience: owner ? (body.audience ?? 'everyone') : 'everyone',
+      visibility: owner ? (body.visibility ?? 'public') : 'public',
       resultsVisibility: body.resultsVisibility ?? 'after_close',
       maxChoices: body.maxChoices ?? 1,
       closesAt: body.closesAt ?? null,
@@ -226,7 +254,7 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
   }
 
   const p = id && polls.get(id);
-  if (!p || p.organization !== null) return fail(404, 'NOT_FOUND');
+  if (!p || !sameOwner(p, owner)) return fail(404, 'NOT_FOUND');
   const locked = () => fail(409, 'CONFLICT', [{ path: 'poll', issue: 'locked' }]);
 
   if (!command && method === 'GET') return { status: 200, body: toAdmin(p) };

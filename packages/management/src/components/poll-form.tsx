@@ -15,6 +15,7 @@ import { useActionState } from 'react';
 import type { EditorAction, EditorState } from '../form';
 import { pollToFields } from '../polls/form';
 import { EditorError, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
 /** De quem é: a plataforma (para qualquer conta e pública) ou uma organização (3B.7). */
 export type ParticipationOwner = 'platform' | 'organization';
@@ -28,11 +29,14 @@ export function PollForm({
   poll,
   action,
   owner,
+  hidden,
 }: {
   poll: AdminPoll | null;
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
   owner: ParticipationOwner;
+  /** Campos que a Server Action do painel precisa (ex.: a organização). */
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations('admin.polls');
   const [state, formAction] = useActionState(action, {} as EditorState);
@@ -42,6 +46,7 @@ export function PollForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {poll && <input type="hidden" name="id" value={poll.id} />}
       <EditorError message={general} />
 
@@ -78,7 +83,7 @@ export function PollForm({
         title={t('sections.rules')}
         {...(owner === 'platform' && { hint: t('fields.platformNote') })}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {owner === 'organization' && (
             <>
               <SelectField
