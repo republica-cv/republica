@@ -251,13 +251,14 @@ describe('membros', () => {
     expect(await api.me.membership.request(body)).toEqual(membership);
     expect(fetch.mock.calls[0]?.[0]).toBe('http://x/api/v1/me/membership');
 
+    // Filiados e simpatizantes por organização (3B.6a): a direção decide no painel dela.
     const list = fakeFetch(200, { data: [], nextCursor: null });
-    await createApiClient({ baseUrl: 'http://x', fetch: list }).admin.memberships.list({
+    await createApiClient({ baseUrl: 'http://x', fetch: list }).console.members.list('libertario', {
       status: 'approved',
       limit: 10,
     });
     expect(list.mock.calls[0]?.[0]).toBe(
-      'http://x/api/v1/admin/memberships?status=approved&limit=10',
+      'http://x/api/v1/console/organizations/libertario/members?status=approved&limit=10',
     );
   });
 });

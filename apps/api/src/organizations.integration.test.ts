@@ -75,7 +75,8 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
         userId,
         kind,
         isDemo: true,
-        ...(kind === 'member' && { municipalityId }),
+        // Os filiados levam o território e (nos partidos, obrigatório na BD) a declaração.
+        ...(kind === 'member' && { municipalityId, partyDeclarationAt: new Date() }),
       },
     });
 

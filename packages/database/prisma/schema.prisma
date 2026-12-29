@@ -344,18 +344,23 @@ model UserPreferences {
 }
 
 model Consent {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String      @map("user_id") @db.Uuid
-  type        ConsentType
-  textVersion String      @map("text_version") @db.VarChar(40)
-  grantedAt   DateTime    @default(now()) @map("granted_at") @db.Timestamptz(3)
-  revokedAt   DateTime?   @map("revoked_at") @db.Timestamptz(3)
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  type           ConsentType
+  textVersion    String      @map("text_version") @db.VarChar(40)
+  /// Organização a que o consentimento se refere (ADR-019: um por organização; ser membro
+  /// ou simpatizante de uma não autoriza nada noutra).
+  organizationId String?     @map("organization_id") @db.Uuid
+  grantedAt      DateTime    @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedAt      DateTime?   @map("revoked_at") @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+  @@index([userId, type, organizationId])
   @@map("consents")
 }
 
@@ -1865,6 +1870,7 @@ model Organization {
   organizationEvents                 Event[]
   organizationVolunteerOpportunities VolunteerOpportunity[]
   organizationFinanceEntries         FinanceEntry[]
+  consents                           Consent[]
 
   @@index([status, kind, name])
   @@index([requestedById, status])
@@ -1876,25 +1882,28 @@ model Organization {
 /// dessa organização o veem, com consentimento. `org_kind` copia o tipo da organização
 /// (trigger) para a BD garantir uma só filiação partidária ativa por pessoa.
 model OrganizationMember {
-  organizationId  String                 @map("organization_id") @db.Uuid
-  userId          String                 @map("user_id") @db.Uuid
+  organizationId     String                 @map("organization_id") @db.Uuid
+  userId             String                 @map("user_id") @db.Uuid
   /// Copiado da organização pelo trigger (o valor por omissão é sempre substituído).
-  orgKind         OrganizationKind       @default(association) @map("org_kind")
-  kind            OrganizationMemberKind @default(member)
-  status          MembershipStatus       @default(pending)
+  orgKind            OrganizationKind       @default(association) @map("org_kind")
+  kind               OrganizationMemberKind @default(member)
+  status             MembershipStatus       @default(pending)
   /// Concelho em Cabo Verde OU país da diáspora (ISO 3166-1 alfa-2): exatamente um nos
   /// filiados, no máximo um nos simpatizantes (restrição na migração).
-  municipalityId  String?                @map("municipality_id") @db.Uuid
-  diasporaCountry String?                @map("diaspora_country") @db.Char(2)
-  requestedAt     DateTime               @default(now()) @map("requested_at") @db.Timestamptz(3)
-  decidedAt       DateTime?              @map("decided_at") @db.Timestamptz(3)
-  decidedById     String?                @map("decided_by_id") @db.Uuid
-  decisionNote    String?                @map("decision_note") @db.VarChar(500)
+  municipalityId     String?                @map("municipality_id") @db.Uuid
+  diasporaCountry    String?                @map("diaspora_country") @db.Char(2)
+  requestedAt        DateTime               @default(now()) @map("requested_at") @db.Timestamptz(3)
+  decidedAt          DateTime?              @map("decided_at") @db.Timestamptz(3)
+  decidedById        String?                @map("decided_by_id") @db.Uuid
+  decisionNote       String?                @map("decision_note") @db.VarChar(500)
+  /// Partidos: quando declarou ser cidadão cabo-verdiano com 18 anos ou mais (art. 13.º da
+  /// Lei n.º 102/V/99). Obrigatório nos filiados dos partidos (restrição na migração).
+  partyDeclarationAt DateTime?              @map("party_declaration_at") @db.Timestamptz(3)
   /// Passos do acolhimento já feitos: { "<passo>": "<data ISO>" }.
-  onboarding      Json                   @default("{}")
-  isDemo          Boolean                @default(false) @map("is_demo")
-  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  onboarding         Json                   @default("{}")
+  isDemo             Boolean                @default(false) @map("is_demo")
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user         User          @relation("OrganizationMembers", fields: [userId], references: [id], onDelete: Cascade)

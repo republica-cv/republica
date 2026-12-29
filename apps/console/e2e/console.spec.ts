@@ -161,4 +161,36 @@ test.describe('uma organização', () => {
     await expect(page.getByText(name)).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
+
+  test('membros: a direção aprova e recusa pedidos de filiação; vê os simpatizantes', async ({
+    page,
+  }) => {
+    await signInAsDirection(page, PARTY);
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await nav.getByRole('link', { name: 'Membros' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Membros');
+    const pessoa = page.getByRole('article', { name: '[DEMO] Pessoa E2E' });
+    await expect(pessoa.getByText('Praia')).toBeVisible();
+    await expect(pessoa.getByText(/Declarou ser cidadão cabo-verdiano/)).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await pessoa.getByRole('button', { name: 'Aprovar' }).click();
+    await expect(page.getByText('Pedido aprovado. A pessoa foi avisada.')).toBeVisible();
+    await expect(page.getByRole('article', { name: '[DEMO] Pessoa E2E' })).toHaveCount(0);
+
+    const outra = page.getByRole('article', { name: '[DEMO] Outra Pessoa E2E' });
+    await expect(outra.getByText('Diáspora: Portugal')).toBeVisible();
+    await outra.getByText('Recusar', { exact: true }).click();
+    await outra.getByLabel('Motivo da recusa (opcional, a pessoa vê-o)').fill('[DEMO] Motivo');
+    await outra.getByRole('button', { name: 'Confirmar a recusa' }).click();
+    await expect(page.getByText('Pedido recusado. A pessoa foi avisada.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Filiados' }).click();
+    await expect(page.getByRole('article', { name: '[DEMO] Pessoa E2E' })).toBeVisible();
+    await page.getByRole('link', { name: 'Simpatizantes' }).click();
+    await expect(page.getByRole('article', { name: '[DEMO] Simpatizante E2E' })).toBeVisible();
+    await page.getByRole('link', { name: 'Recusados' }).click();
+    await expect(page.getByText('[DEMO] Motivo')).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
 });

@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { slugSchema } from './common';
-import { membershipStatusSchema } from './membership';
+import { paginationQuerySchema, slugSchema } from './common';
+import { municipalityRefSchema, pageSchema } from './content';
+import { diasporaCountrySchema, membershipStatusSchema } from './membership';
 import { organizationTeamRoleSchema } from './roles';
 
 /**
@@ -266,3 +267,79 @@ export const organizationDecisionSchema = z
     }
   });
 export type OrganizationDecision = z.infer<typeof organizationDecisionSchema>;
+
+// ───────────────────────── Filiados e simpatizantes (3B.6) ─────────────────────────
+
+/**
+ * Versão do texto do consentimento de simpatizante (fica em `consents`, com a organização).
+ * Provisória: os textos para as organizações são DEMO até haver jurista (ADR-019).
+ */
+export const SUPPORTER_TEXT_VERSION = '2026-12-provisorio';
+
+const territorySchema = z.object({
+  municipality: municipalityRefSchema.nullable(),
+  diasporaCountry: z.string().nullable(),
+});
+
+/** A minha ligação a uma organização (só a própria pessoa a vê). */
+export const organizationLinkSchema = z.object({
+  kind: organizationMemberKindSchema,
+  status: membershipStatusSchema,
+  territory: territorySchema,
+  requestedAt: z.iso.datetime({ offset: true }),
+  decidedAt: z.iso.datetime({ offset: true }).nullable(),
+  /** Motivo de uma recusa (só quando há). */
+  decisionNote: z.string().nullable(),
+});
+export type OrganizationLink = z.infer<typeof organizationLinkSchema>;
+export const myOrganizationLinkSchema = z.object({ link: organizationLinkSchema.nullable() });
+
+/** Seguir (simpatizante): imediato, com o consentimento para esta organização. */
+export const followSchema = z.object({ consentData: z.literal(true) });
+
+/**
+ * Pedir a filiação: concelho OU país da diáspora, os princípios e o consentimento. Nos
+ * partidos, também a declaração de cidadania cabo-verdiana e de idade (art. 13.º).
+ */
+export const filiationRequestSchema = z
+  .object({
+    municipality: slugSchema.optional(),
+    diasporaCountry: diasporaCountrySchema.optional(),
+    acceptPrinciples: z.literal(true),
+    consentData: z.literal(true),
+    /** Declaro que sou cidadão cabo-verdiano com 18 anos ou mais (obrigatório nos partidos). */
+    partyDeclaration: z.literal(true).optional(),
+  })
+  .refine((v) => Boolean(v.municipality) !== Boolean(v.diasporaCountry), {
+    path: ['municipality'],
+    message: 'territory',
+  });
+export type FiliationRequest = z.infer<typeof filiationRequestSchema>;
+
+/** Filiados e simpatizantes, para a direção da organização (member:manage). */
+export const consoleMemberSchema = z.object({
+  userId: z.uuid(),
+  displayName: z.string().nullable(),
+  kind: organizationMemberKindSchema,
+  status: membershipStatusSchema,
+  territory: territorySchema,
+  requestedAt: z.iso.datetime({ offset: true }),
+  decidedAt: z.iso.datetime({ offset: true }).nullable(),
+  decisionNote: z.string().nullable(),
+  /** Partidos: quando declarou a cidadania e a idade (art. 13.º). */
+  partyDeclarationAt: z.iso.datetime({ offset: true }).nullable(),
+  isDemo: z.boolean(),
+});
+export type ConsoleMember = z.infer<typeof consoleMemberSchema>;
+export const consoleMemberPageSchema = pageSchema(consoleMemberSchema);
+export const consoleMemberListQuerySchema = paginationQuerySchema.extend({
+  status: membershipStatusSchema.default('pending'),
+  kind: organizationMemberKindSchema.default('member'),
+});
+export interface ConsoleMemberListQuery {
+  status?: z.infer<typeof membershipStatusSchema>;
+  kind?: OrganizationMemberKind;
+  limit?: number;
+  cursor?: string;
+}
+export const consoleMemberParamsSchema = z.object({ slug: slugSchema, userId: z.uuid() });

@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { OrgNav } from '@/components/org-nav';
 import { accentStyle } from '@/lib/console/accent';
-import { canManage, isWritable, loadOrganization, loadOrganizations } from '@/lib/console/load';
+import { isWritable, loadOrganization, loadOrganizations } from '@/lib/console/load';
 
 /** Uma organização: identidade (com a cor dela), navegação e aviso se estiver inativa. */
 export default async function OrganizationLayout({
@@ -32,7 +32,7 @@ export default async function OrganizationLayout({
           <p className="font-heading text-h5 font-semibold">{org.name}</p>
           {org.acronym && <p className="text-body-sm">{org.acronym}</p>}
         </div>
-        <OrgNav slug={org.slug} manage={canManage(org)} />
+        <OrgNav slug={org.slug} permissions={org.permissions} />
         {several && (
           <Link
             href="/"

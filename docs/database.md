@@ -107,6 +107,7 @@ Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam 
   - Filiado (`member`) ou simpatizante (`supporter`). O estado é o mesmo das adesões.
   - Território: um concelho ou um país da diáspora (obrigatório nos filiados).
   - `org_kind` é copiado da organização por trigger. Com ele, um índice único parcial garante **uma só filiação partidária ativa por pessoa** (art. 14.º da Lei n.º 102/V/99). Simpatizante de quantas organizações quiser; filiado em quantas associações quiser.
+  - Desde a 3B.6a: `party_declaration_at`, quando o filiado de um partido declarou ser cidadão cabo-verdiano com 18 anos ou mais (art. 13.º); uma restrição da BD obriga-o nos filiados dos partidos. O consentimento passou a ser de cada organização (`consents.organization_id`; os de antes da 3B são do movimento).
 - **`user_roles.scope_organization_id`:** um papel com organização só conta nos recursos dela, e um sem organização é da plataforma.
 - **`organization_id`** nos módulos das organizações: propostas, notícias, documentos, núcleos, comunidades da diáspora, sondagens, consultas, eventos, voluntariado e entradas financeiras.
   - Por omissão é a REPÚBLICA, enquanto as rotas não indicarem a organização. Cada módulo passa a indicá-la na sua entrega (3B.6 a 3B.9).

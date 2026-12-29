@@ -516,7 +516,6 @@
       "documents": "Documents",
       "viewSite": "View the public site",
       "flags": "Features",
-      "members": "Members",
       "moderation": "Moderation",
       "polls": "Polls",
       "consultations": "Consultations",
@@ -543,10 +542,7 @@
       "title": "Home",
       "greeting": "Hello, {name}",
       "intro": "The most recently changed content.",
-      "seeAll": "See all",
-      "pendingMembers": "{count, plural, =0 {No pending requests.} one {# pending request.} other {# pending requests.}}",
-      "pendingMembersMany": "More than {count} pending requests.",
-      "seeRequests": "See the requests"
+      "seeAll": "See all"
     },
     "list": {
       "filterLabel": "Filter the list",
@@ -774,33 +770,6 @@
         "mfa": "This action requires two-step verification. Please sign in again.",
         "notFound": "This feature no longer exists.",
         "unavailable": "Could not save. Please try again."
-      }
-    },
-    "members": {
-      "title": "Members",
-      "intro": "Membership requests within your scope. Membership is sensitive data: do not share it outside the platform.",
-      "filter": "Request status",
-      "empty": "No requests with this status.",
-      "error": "The requests could not be loaded. Please try again.",
-      "requested": "Requested on {date}",
-      "decided": "Decided on {date}",
-      "diaspora": "Diaspora: {country}",
-      "noName": "No display name",
-      "approve": "Approve",
-      "approving": "Approving…",
-      "reject": "Reject",
-      "confirmReject": "Confirm rejection",
-      "rejecting": "Rejecting…",
-      "note": "Reason for rejection (optional, shown to the person)",
-      "approved": "Request approved. The person now has the member role.",
-      "rejected": "Request rejected.",
-      "more": "More requests",
-      "errors": {
-        "notFound": "This request no longer exists or is outside your scope.",
-        "conflict": "This request has already been decided.",
-        "forbidden": "Your account is not allowed to do this.",
-        "mfa": "This action requires two-step verification. Please sign in again.",
-        "unavailable": "This could not be completed. Please try again."
       }
     },
     "moderation": {
@@ -1548,7 +1517,8 @@
       "profile": "Profile",
       "team": "Team",
       "switch": "Switch organisation",
-      "viewSite": "View the platform"
+      "viewSite": "View the platform",
+      "members": "Members"
     },
     "kind": {
       "party": "Party",
@@ -1580,7 +1550,8 @@
       "roles": "Your roles",
       "next": "What you can do here",
       "profileLink": "Review the public profile (acronym, description, colour and contacts)",
-      "teamLink": "Manage the team (who has access to this panel)"
+      "teamLink": "Manage the team (who has access to this panel)",
+      "membersLink": "Review membership requests and see the members"
     },
     "profile": {
       "title": "Profile",
@@ -1699,6 +1670,42 @@
       "noscript": "To send the proof, turn on JavaScript in this browser.",
       "submit": "Send the request",
       "submitting": "Sending…"
+    },
+    "members": {
+      "title": "Members",
+      "intro": "Membership requests, members and supporters of this organisation. Membership is sensitive data: do not share it outside the organisation.",
+      "filter": "Show",
+      "tabs": {
+        "pending": "Requests",
+        "members": "Members",
+        "supporters": "Supporters",
+        "rejected": "Rejected"
+      },
+      "empty": "No one in this list.",
+      "error": "The list could not be loaded. Please try again.",
+      "noName": "No display name",
+      "requestedAt": "Requested on {date}",
+      "decidedAt": "Decided on {date}",
+      "followingSince": "Following since {date}",
+      "diaspora": "Diaspora: {country}",
+      "partyDeclaration": "Declared being a Cape Verdean citizen aged 18 or over on {date}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "note": "Reason for rejecting (optional, the person sees it)",
+      "confirmReject": "Confirm rejection",
+      "more": "More",
+      "done": {
+        "approve": "Request approved. The person has been notified.",
+        "reject": "Request rejected. The person has been notified."
+      },
+      "errors": {
+        "notFound": "This request no longer exists.",
+        "conflict": "This request has already been decided.",
+        "forbidden": "You cannot decide your own request.",
+        "readOnly": "This organisation is not active: it does not accept decisions.",
+        "mfa": "This action requires the second factor. Please sign in again.",
+        "unavailable": "Could not complete. Please try again."
+      }
     }
   },
   "pwa": {
@@ -1814,7 +1821,7 @@
         "membership": {
           "approved": {
             "subject": "Your membership request was approved",
-            "body": "You are now a member of REPÚBLICA. The membership page has a short onboarding."
+            "body": "You are now a member of “{organization}”. The membership page has a short onboarding."
           },
           "rejected": {
             "subject": "Your membership request was not approved",

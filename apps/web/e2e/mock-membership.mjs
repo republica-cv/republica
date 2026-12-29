@@ -1,12 +1,12 @@
 /**
- * Membros simulados para os E2E (entrega 2.2): as rotas /api/v1/me/membership* e
- * /api/v1/admin/memberships* com as regras que os ecrãs exercitam (pedido, estado,
- * cancelar, acolhimento, listar e decidir). O âmbito territorial e a auditoria são
+ * Membros simulados para os E2E (entrega 2.2): as rotas /api/v1/me/membership* com as
+ * regras que os ecrãs exercitam (pedido, estado, cancelar e acolhimento). A decisão é da
+ * direção do movimento, no painel das organizações (3B.6a; ver mock-console.mjs). O âmbito territorial e a auditoria são
  * testados na API real. Cada teste usa a sua conta (os pedidos ficam por email).
  *
  * Só nos testes: POST /__e2e/membership/approve { email } aprova o pedido de uma conta.
  */
-import { permissionsOf, sessionOf } from './mock-auth.mjs';
+import { sessionOf } from './mock-auth.mjs';
 
 const MUNICIPALITIES = {
   praia: { id: '00000000-0000-4000-9000-000000000901', slug: 'praia', name: 'Praia' },
@@ -32,16 +32,6 @@ const mine = (m) => ({
   decisionNote: m.status === 'rejected' ? m.decisionNote : null,
   onboarding: m.status === 'approved' ? STEPS.filter((s) => m.onboarding.includes(s)) : [],
 });
-const forAdmin = (m) => ({
-  userId: m.user.id,
-  displayName: m.user.name,
-  status: m.status,
-  territory: { municipality: m.municipality, diasporaCountry: m.diasporaCountry },
-  requestedAt: m.requestedAt,
-  decidedAt: m.decidedAt,
-  decisionNote: m.decisionNote,
-  isDemo: true,
-});
 
 export function handleMembership(method, pathname, searchParams, headers, body) {
   if (method === 'POST' && pathname === '/__e2e/membership/approve') {
@@ -52,12 +42,11 @@ export function handleMembership(method, pathname, searchParams, headers, body) 
   }
   const own =
     pathname === '/api/v1/me/membership' || pathname === '/api/v1/me/membership/onboarding';
-  const admin = pathname.startsWith('/api/v1/admin/memberships');
-  if (!own && !admin) return undefined;
+  if (!own) return undefined;
 
   const current = sessionOf(headers);
   if (!current) return fail(401, 'UNAUTHORIZED');
-  const { user, session } = current;
+  const { user } = current;
 
   if (own) {
     const m = memberships.get(user.email);
@@ -101,31 +90,5 @@ export function handleMembership(method, pathname, searchParams, headers, body) 
     return undefined;
   }
 
-  // Gestão: só com member:manage (como a API real: administração com MFA).
-  if (!permissionsOf(user, session).includes('member:manage')) {
-    return fail(403, session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
-  }
-  if (method === 'GET' && pathname === '/api/v1/admin/memberships') {
-    const status = searchParams.get('status') ?? 'pending';
-    const data = [...memberships.values()]
-      .filter((m) => m.status === status)
-      .reverse()
-      .map(forAdmin);
-    return { status: 200, body: { data, nextCursor: null } };
-  }
-  const decision = /^\/api\/v1\/admin\/memberships\/([0-9a-f-]{36})\/decision$/.exec(pathname);
-  if (method === 'POST' && decision) {
-    const m = [...memberships.values()].find((x) => x.user.id === decision[1]);
-    if (!m) return fail(404, 'NOT_FOUND');
-    if (m.user.id === user.id) return fail(403, 'FORBIDDEN');
-    if (m.status !== 'pending') return fail(409, 'CONFLICT');
-    const approve = body.decision === 'approve';
-    Object.assign(m, {
-      status: approve ? 'approved' : 'rejected',
-      decidedAt: now(),
-      decisionNote: approve ? null : (body.note ?? null),
-    });
-    return { status: 200, body: forAdmin(m) };
-  }
   return undefined;
 }

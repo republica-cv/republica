@@ -15,7 +15,6 @@ import {
   Scale,
   ShieldAlert,
   ToggleRight,
-  UsersRound,
   Vote,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,7 +34,6 @@ export const ADMIN_NAV: readonly Item[] = [
   { key: 'proposals', href: '/propostas', icon: FileText },
   { key: 'posts', href: '/noticias', icon: Newspaper },
   { key: 'documents', href: '/documentos', icon: FolderOpen },
-  { key: 'members', href: '/membros', icon: UsersRound },
   { key: 'organizations', href: '/organizacoes', icon: Landmark },
   { key: 'moderation', href: '/moderacao', icon: ShieldAlert },
   { key: 'polls', href: '/sondagens', icon: Vote },

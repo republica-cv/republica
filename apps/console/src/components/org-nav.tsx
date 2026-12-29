@@ -1,31 +1,34 @@
 'use client';
 
 import { cn } from '@republica/ui';
-import { House, IdCard, UsersRound, type LucideIcon } from 'lucide-react';
+import { House, IdCard, UserCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Item {
-  key: 'overview' | 'profile' | 'team';
+  key: 'overview' | 'members' | 'profile' | 'team';
   path: string;
   icon: LucideIcon;
+  /** A permissão (na organização) que mostra o item; sem ela, só o início. */
+  permission?: 'organization:manage' | 'member:manage';
 }
 
 const ITEMS: readonly Item[] = [
   { key: 'overview', path: '', icon: House },
-  { key: 'profile', path: '/perfil', icon: IdCard },
-  { key: 'team', path: '/equipa', icon: UsersRound },
+  { key: 'members', path: '/membros', icon: UserCheck, permission: 'member:manage' },
+  { key: 'profile', path: '/perfil', icon: IdCard, permission: 'organization:manage' },
+  { key: 'team', path: '/equipa', icon: UsersRound, permission: 'organization:manage' },
 ];
 
 /**
- * Navegação de uma organização: vertical no computador, em linha no telemóvel. Perfil e
- * equipa só para a direção (a API volta a verificar cada pedido).
+ * Navegação de uma organização: vertical no computador, em linha no telemóvel. Cada item só
+ * com a permissão dele na organização (a API volta a verificar cada pedido).
  */
-export function OrgNav({ slug, manage }: { slug: string; manage: boolean }) {
+export function OrgNav({ slug, permissions }: { slug: string; permissions: readonly string[] }) {
   const t = useTranslations('console.nav');
   const pathname = usePathname();
-  const items = ITEMS.filter((item) => item.key === 'overview' || manage);
+  const items = ITEMS.filter((item) => !item.permission || permissions.includes(item.permission));
   return (
     <nav aria-label={t('label')}>
       <ul className="flex flex-wrap gap-1 desktop:flex-col">

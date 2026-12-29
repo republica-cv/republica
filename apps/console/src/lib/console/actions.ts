@@ -206,3 +206,47 @@ export async function registerOrganizationAction(
   }
   redirect(`/${slug}`);
 }
+
+// ───────────────────────── Membros (3B.6a) ─────────────────────────
+
+const MEMBER_ERRORS: Partial<Record<string, string>> = {
+  NOT_FOUND: 'notFound',
+  CONFLICT: 'conflict',
+  FORBIDDEN: 'forbidden',
+  MFA_REQUIRED: 'mfa',
+  UNAUTHORIZED: 'mfa',
+};
+
+/**
+ * Aprovar ou recusar um pedido de filiação. A API decide se a conta pode (member:manage na
+ * organização, segundo fator, nunca o próprio pedido) e avisa a pessoa. O resultado volta
+ * pelo URL (funciona sem JavaScript).
+ */
+export async function decideMemberAction(form: FormData) {
+  const slug = text(form, 'slug');
+  const userId = text(form, 'userId');
+  const decision = text(form, 'decision') === 'approve' ? 'approve' : 'reject';
+  const note = text(form, 'note') || undefined;
+  const path = `/${encodeURIComponent(slug)}/membros`;
+  let outcome: string;
+  try {
+    await (
+      await authedApi()
+    ).console.members.decide(slug, userId, {
+      decision,
+      ...(note && { note: note.slice(0, 500) }),
+    });
+    outcome = `resultado=${decision}`;
+  } catch (e) {
+    const readOnly =
+      e instanceof ApiClientError && e.details.some((d) => d.path === 'organization');
+    const key = readOnly
+      ? 'readOnly'
+      : e instanceof ApiClientError
+        ? MEMBER_ERRORS[e.code]
+        : undefined;
+    outcome = `erro=${key ?? 'unavailable'}`;
+  }
+  revalidatePath(path);
+  redirect(`${path}?${outcome}`);
+}

@@ -53,6 +53,7 @@ import { membershipRoutes } from './routes/v1/membership.ts';
 import { organizationRoutes } from './routes/v1/organizations.ts';
 import { consoleRoutes } from './routes/v1/console.ts';
 import { organizationRequestRoutes } from './routes/v1/organization-requests.ts';
+import { organizationMemberRoutes } from './routes/v1/organization-members.ts';
 import { googleAuthRoutes } from './routes/v1/google-auth.ts';
 import { createEmailThrottle, registerRoutes } from './routes/v1/register.ts';
 import { syncRoutes } from './routes/v1/sync.ts';
@@ -212,7 +213,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
       log: app.log,
     });
   await app.register(notificationRoutes, { prefix: '/api/v1', db });
-  await app.register(membershipRoutes, { prefix: '/api/v1', db, notifier });
+  await app.register(membershipRoutes, { prefix: '/api/v1', db });
   // Organizações (ADR-019): partidos e associações com bases na plataforma.
   await app.register(organizationRoutes, { prefix: '/api/v1', db });
   await app.register(endorsementRoutes, { prefix: '/api/v1', db });
@@ -283,6 +284,8 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     fileStore,
     documentMaxBytes: config.documentMaxBytes,
   });
+  // Filiados e simpatizantes de cada organização (ADR-019, 3B.6a).
+  await app.register(organizationMemberRoutes, { prefix: '/api/v1', db, notifier, isDemo });
   // Pedido e verificação das organizações (ADR-019, 3B.4a).
   await app.register(organizationRequestRoutes, {
     prefix: '/api/v1',

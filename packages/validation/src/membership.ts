@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { idSchema, paginationQuerySchema, slugSchema } from './common';
-import { municipalityRefSchema, pageSchema } from './content';
+import { slugSchema } from './common';
+import { municipalityRefSchema } from './content';
 
 /**
  * Membros (entrega 2.2). Ser membro de um movimento político revela uma opinião política
@@ -320,28 +320,9 @@ export const onboardingStepBodySchema = z.object({ step: onboardingStepSchema })
 
 // ───────────────────────── Gestão (member:manage) ─────────────────────────
 
-export const adminMembershipSchema = z.object({
-  userId: idSchema,
-  displayName: z.string().nullable(),
-  status: membershipStatusSchema,
-  territory: territoryOfMemberSchema,
-  requestedAt: z.iso.datetime({ offset: true }),
-  decidedAt: z.iso.datetime({ offset: true }).nullable(),
-  decisionNote: z.string().nullable(),
-  isDemo: z.boolean(),
-});
-export type AdminMembership = z.infer<typeof adminMembershipSchema>;
-export const adminMembershipPageSchema = pageSchema(adminMembershipSchema);
-
-export const adminMembershipListQuerySchema = paginationQuerySchema.extend({
-  status: membershipStatusSchema.default('pending'),
-});
-
 export const membershipDecisionSchema = z.object({
   decision: z.enum(['approve', 'reject']),
   /** Motivo (opcional), mostrado a quem pediu quando é uma recusa. */
   note: z.string().trim().max(500).optional(),
 });
 export type MembershipDecision = z.infer<typeof membershipDecisionSchema>;
-
-export const memberParamsSchema = z.object({ userId: idSchema });

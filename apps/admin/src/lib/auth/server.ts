@@ -54,8 +54,6 @@ export const PANEL_PERMISSIONS = [
   'document:create',
   'document:edit',
   'document:publish',
-  // Gestão de membros (2.2): coordenadores locais entram só para aprovar pedidos.
-  'member:manage',
   // Moderação (2.4): moderadores entram só para rever comentários.
   'comment:moderate',
   // Sondagens (2.6) e consultas (2.7).

@@ -16,8 +16,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const LATEST = 5;
 
-const PENDING_MAX = 100;
-
 /**
  * Os conteúdos alterados mais recentemente, por tipo, e os pedidos de membro pendentes,
  * só das secções a que a conta tem acesso.
@@ -50,13 +48,6 @@ export default async function DashboardPage() {
   const sections = await Promise.all(
     visible.map(async (s) => ({ key: s.key, href: s.href, ...(await safe(s.load())) })),
   );
-  const pending = canSee(permissions, 'members')
-    ? await api.admin.memberships
-        .list({ status: 'pending', limit: PENDING_MAX })
-        .then((p) => ({ count: p.data.length, more: p.nextCursor !== null }))
-        .catch(() => null)
-    : undefined;
-
   return (
     <div className="flex max-w-6xl flex-col gap-6">
       <header className="flex flex-col gap-1">
@@ -65,34 +56,6 @@ export default async function DashboardPage() {
         </h1>
         <p className="text-body text-fg-muted">{t('dashboard.intro')}</p>
       </header>
-      {pending !== undefined && (
-        <Card className="p-5">
-          <section
-            aria-labelledby="sec-members"
-            className="flex flex-wrap items-center justify-between gap-3"
-          >
-            <div className="flex flex-col gap-1">
-              <h2 id="sec-members" className="font-heading text-h5 text-fg">
-                {t('nav.members')}
-              </h2>
-              <p className="text-body-sm text-fg">
-                {pending === null
-                  ? t('members.error')
-                  : pending.more
-                    ? t('dashboard.pendingMembersMany', { count: PENDING_MAX })
-                    : t('dashboard.pendingMembers', { count: pending.count })}
-              </p>
-            </div>
-            <Link
-              href="/membros"
-              className="inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-link hover:underline"
-            >
-              {t('dashboard.seeRequests')}
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </section>
-        </Card>
-      )}
       <div className="grid gap-6 desktop:grid-cols-3">
         {sections.map((s) => (
           <Card key={s.key} className="p-5">
