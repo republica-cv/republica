@@ -1974,18 +1974,18 @@
   },
   "membership": {
     "title": "Ser membro",
-    "intro": "Os membros participam na REPÚBLICA ligados ao seu concelho ou à diáspora. Cada pedido é revisto por quem coordena o território.",
     "statuses": {
-      "pending": "Pendente",
-      "approved": "Aprovado",
-      "rejected": "Recusado",
-      "cancelled": "Cancelado"
+      "pending": "Pedido de filiação pendente",
+      "approved": "Filiação aprovada",
+      "rejected": "Pedido de filiação recusado",
+      "cancelled": "Filiação cancelada"
     },
     "how": {
       "title": "Como funciona",
-      "request": "Faz o pedido, indicando o seu concelho ou o país onde vive.",
-      "review": "Quem coordena o seu território revê o pedido.",
-      "welcome": "Depois de aprovado, faz um acolhimento curto, que pode continuar noutro dispositivo."
+      "request": "Para a filiação, indique o seu concelho ou o país onde vive.",
+      "review": "A direção da organização revê o pedido; a decisão chega-lhe numa notificação.",
+      "welcome": "Depois de o pedido ser aprovado, faz um acolhimento curto, que pode continuar noutro dispositivo.",
+      "follow": "Seguir é imediato: fica na lista de simpatizantes."
     },
     "benefits": {
       "title": "Benefícios",
@@ -1998,13 +1998,13 @@
     "version": "Versão {version}",
     "data": {
       "title": "Os seus dados",
-      "body": "Ser membro de um movimento político revela uma opinião política. Só você e quem revê o pedido o veem. Pode deixar de ser membro a qualquer momento."
+      "body": "Seguir uma organização política ou filiar-se nela revela uma opinião política. Só você e a direção de {organization} veem esta ligação: nenhuma organização sabe de que outras faz parte, e a equipa da plataforma não vê membros. Pode sair quando quiser."
     },
-    "signedOut": "Para pedir, entre na sua conta.",
+    "signedOut": "Para seguir ou pedir a filiação, entre na sua conta.",
     "signIn": "Entrar",
     "createAccount": "Criar conta",
     "form": {
-      "title": "Pedido de adesão",
+      "title": "Pedir a filiação",
       "where": "Onde vive?",
       "inCv": "Em Cabo Verde",
       "diaspora": "Fora de Cabo Verde",
@@ -2013,31 +2013,38 @@
       "country": "País",
       "chooseCountry": "Escolha o país",
       "principles": "Li e aceito os princípios (versão {version}).",
-      "consent": "Autorizo a REPÚBLICA a tratar o dado sensível de que sou membro, só para gerir a minha adesão.",
+      "consent": "Autorizo a REPÚBLICA a tratar o dado sensível da minha filiação em {organization}, só para gerir o pedido e a filiação.",
       "submit": "Enviar pedido",
-      "pending": "A enviar…"
+      "pending": "A enviar…",
+      "supporterNote": "Já segue esta organização. Ao pedir a filiação, o pedido substitui o seguir; se não for aprovado, pode voltar a seguir.",
+      "principlesOther": "Conheço e aceito os estatutos e os princípios de {organization}.",
+      "partyDeclaration": "Declaro que tenho a cidadania cabo-verdiana e 18 anos ou mais (art. 13.º da Lei n.º 102/V/99).",
+      "partyNote": "Nos partidos, a lei pede a cidadania cabo-verdiana e 18 anos ou mais (art. 13.º da Lei n.º 102/V/99), e só se pode ter uma filiação partidária ativa (art. 14.º)."
     },
     "errors": {
       "territory": "Escolha o concelho ou o país.",
       "principlesRequired": "Aceite os princípios para continuar.",
-      "consentRequired": "Sem este consentimento não é possível ser membro.",
-      "conflict": "Já tem um pedido pendente ou já é membro.",
-      "unavailable": "Não foi possível concluir. Tente novamente."
+      "consentRequired": "Sem este consentimento não é possível continuar.",
+      "conflict": "Já tem uma filiação ou um pedido em curso nesta organização.",
+      "unavailable": "Não foi possível concluir. Tente novamente.",
+      "partyDeclarationRequired": "Num partido, esta declaração é obrigatória.",
+      "alreadyMember": "Já tem uma filiação ou um pedido em curso nesta organização: não precisa de seguir.",
+      "partyElsewhere": "Já tem uma filiação partidária ativa (ou um pedido) noutro partido, e a lei só permite uma (art. 14.º). Para pedir esta, deixe primeiro a outra."
     },
     "status": {
-      "pending": "Pedido enviado a {date}. Quem coordena o seu território vai revê-lo.",
-      "approved": "É membro desde {date}.",
+      "pending": "Pedido enviado a {date}. A direção da organização vai revê-lo; a decisão chega-lhe numa notificação.",
+      "approved": "Faz parte desde {date}.",
       "rejected": "O pedido de {date} não foi aprovado.",
       "rejectedNote": "Motivo: {note}",
       "again": "Pode fazer um novo pedido.",
-      "cancelled": "Deixou de ser membro ou cancelou o pedido. Pode pedir de novo quando quiser.",
+      "cancelled": "Retirou o pedido ou deixou a filiação. Pode pedir de novo quando quiser.",
       "sent": "Pedido enviado."
     },
     "cancel": {
-      "pending": "Cancelar o pedido",
-      "member": "Deixar de ser membro",
-      "confirmPending": "O pedido deixa de ser revisto. Pode pedir de novo mais tarde.",
-      "confirmMember": "Perde o acesso de membro e o consentimento é retirado. Pode pedir de novo mais tarde.",
+      "pending": "Retirar o pedido",
+      "member": "Deixar a filiação",
+      "confirmPending": "O pedido deixa de ser revisto e o consentimento é retirado. Pode pedir de novo mais tarde.",
+      "confirmMember": "A filiação termina e o consentimento é retirado. Pode pedir de novo mais tarde.",
       "confirm": "Sim, confirmar"
     },
     "onboarding": {
@@ -2072,6 +2079,32 @@
       "join": "Ser membro",
       "open": "Ver a adesão",
       "loading": "A carregar a adesão…"
+    },
+    "page": {
+      "title": "Seguir ou filiar-se",
+      "crumb": "Participar",
+      "intro": "Duas formas de se ligar a {organization}: seguir, que é imediato, ou pedir a filiação, que a direção da organização revê."
+    },
+    "follow": {
+      "title": "Seguir",
+      "heading": "Segue esta organização",
+      "body": "Fica na lista de simpatizantes de {organization}, que só a direção dela vê. É imediato e pode deixar de seguir quando quiser.",
+      "consent": "Autorizo a REPÚBLICA a tratar o dado sensível de que sigo {organization}, só para gerir esta ligação.",
+      "submit": "Seguir",
+      "pending": "A guardar…",
+      "done": "Passou a seguir esta organização.",
+      "following": "Desde {date}. Só você e a direção da organização veem esta ligação.",
+      "leave": "Deixar de seguir",
+      "confirmLeave": "Sai da lista de simpatizantes e o consentimento é retirado. Pode voltar a seguir quando quiser."
+    },
+    "mine": {
+      "title": "As minhas organizações",
+      "intro": "Só você vê esta lista.",
+      "empty": "Ainda não segue nenhuma organização.",
+      "explore": "Ver as organizações",
+      "supporter": "Segue",
+      "pending": "Pedido de filiação pendente",
+      "member": "Filiação aprovada"
     }
   },
   "endorsements": {
@@ -2952,6 +2985,12 @@
       "agenda": "Agenda",
       "transparency": "Transparência",
       "membership": "Tornar-me membro"
+    },
+    "participate": {
+      "title": "Participar",
+      "body": "Siga a organização ou peça a filiação. Só você e a direção dela veem esta ligação.",
+      "follow": "Seguir",
+      "join": "Pedir a filiação"
     }
   },
   "share": {

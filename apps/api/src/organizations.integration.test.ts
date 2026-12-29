@@ -151,8 +151,8 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
     const parties = await call(null, '/organizations?kind=party');
     expect(parties.body.data.every((o: { kind: string }) => o.kind === 'party')).toBe(true);
     const page = await call(null, `/organizations/${zeta.slug}`);
-    expect(page.body).toMatchObject({ slug: zeta.slug, sections: [] });
-    // Só a organização n.º 1 tem, por agora, as secções de antes da Fase 3B.
+    // Todas aceitam filiados e simpatizantes (3B.6); o resto, por agora, só a n.º 1.
+    expect(page.body).toMatchObject({ slug: zeta.slug, sections: ['membership'] });
     expect((await call(null, '/organizations/libertario')).body.sections).toEqual([
       'proposals',
       'news',

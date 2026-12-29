@@ -312,11 +312,11 @@ Só propostas públicas; as outras dão `404` (não se revela que existem). Não
 
 A plataforma (a REPÚBLICA) é neutra: partidos e associações verificados têm bases, e o Movimento Libertário é uma delas (a organização n.º 1, `FIRST_ORGANIZATION_ID`). O público só vê as organizações verificadas, por ordem alfabética, e nunca as pessoas, o comprovativo do registo ou quem verificou.
 
-| Rota                       | Função                                                                                                                                                           |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /organizations?kind=` | Organizações verificadas (`party`, `association` ou todas), por ordem alfabética (acesso `public`)                                                               |
-| `GET /organizations/:slug` | Uma organização verificada, com `sections` (as secções públicas que já tem; por agora só a organização n.º 1). Pedido por verificar, recusado ou suspenso: `404` |
-| `GET /me/organizations`    | As minhas ligações (filiado ou simpatizante, pendentes e aprovadas). Só a própria pessoa as vê; nenhuma organização sabe de que outras alguém é membro           |
+| Rota                       | Função                                                                                                                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /organizations?kind=` | Organizações verificadas (`party`, `association` ou todas), por ordem alfabética (acesso `public`)                                                                                                              |
+| `GET /organizations/:slug` | Uma organização verificada, com `sections` (as secções públicas que já tem: todas têm `membership` desde a 3B.6; o resto, por agora, só a organização n.º 1). Pedido por verificar, recusado ou suspenso: `404` |
+| `GET /me/organizations`    | As minhas ligações (filiado ou simpatizante, pendentes e aprovadas). Só a própria pessoa as vê; nenhuma organização sabe de que outras alguém é membro                                                          |
 
 **Papéis por organização:** um papel com `scope_organization_id` só autoriza nos recursos dessa organização, e um papel da plataforma só nos da plataforma. Por isso, **a equipa da plataforma não entra nas organizações**. As rotas atuais ainda não indicam a organização e continuam a ser as da REPÚBLICA.
 
@@ -355,7 +355,7 @@ Qualquer conta pede o registo de uma organização. Quem pede fica na direção 
 
 ## Membros (entrega 2.2a)
 
-As rotas abaixo são as **adesões ao Movimento Libertário** (organização n.º 1), guardadas em `organization_members` desde a 3B.1.
+As rotas abaixo são as **adesões ao Movimento Libertário** (organização n.º 1), guardadas em `organization_members` desde a 3B.1. A web já usa as rotas de cada organização (3B.6b); o telemóvel e o computador ainda usam estas (até à 3B.10). Só contam as filiações: quem só segue o movimento (simpatizante) tem aqui `null` e pode pedir a adesão, e cancelar a adesão não deixa de seguir.
 
 Ser membro revela uma opinião política (dado sensível): só a própria pessoa e quem aprova veem o pedido, com consentimento explícito (`consents.type = membership`). Tudo fica em `audit_logs`.
 

@@ -38,10 +38,13 @@ type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 
 const toPublic = (row: Row): Organization => ({ ...row });
 
-/** As secções de cada organização: por agora, só a n.º 1 tem o conteúdo de antes da 3B. */
+/**
+ * As secções de cada organização: todas as verificadas aceitam filiados e simpatizantes
+ * (3B.6); o resto do conteúdo, por agora, só a n.º 1 o tem (o de antes da 3B).
+ */
 const toDetail = ({ id, ...row }: Row & { id: string }): OrganizationDetail => ({
   ...row,
-  sections: id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : [],
+  sections: id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : ['membership'],
 });
 
 /**

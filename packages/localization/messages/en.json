@@ -1974,18 +1974,18 @@
   },
   "membership": {
     "title": "Become a member",
-    "intro": "Members take part in REPÚBLICA through their municipality or the diaspora. Each request is reviewed by whoever coordinates that territory.",
     "statuses": {
-      "pending": "Pending",
-      "approved": "Approved",
-      "rejected": "Rejected",
-      "cancelled": "Cancelled"
+      "pending": "Membership request pending",
+      "approved": "Membership approved",
+      "rejected": "Membership request rejected",
+      "cancelled": "Membership cancelled"
     },
     "how": {
       "title": "How it works",
-      "request": "You make the request, giving your municipality or the country where you live.",
-      "review": "Whoever coordinates your territory reviews the request.",
-      "welcome": "Once approved, you go through a short onboarding that you can continue on another device."
+      "request": "To become a member, give your municipality or the country where you live.",
+      "review": "The organisation’s leadership reviews the request; you get the decision in a notification.",
+      "welcome": "Once the request is approved, there is a short welcome you can continue on another device.",
+      "follow": "Following is immediate: you join the list of supporters."
     },
     "benefits": {
       "title": "Benefits",
@@ -1998,13 +1998,13 @@
     "version": "Version {version}",
     "data": {
       "title": "Your data",
-      "body": "Being a member of a political movement reveals a political opinion. Only you and whoever reviews the request can see it. You can stop being a member at any time."
+      "body": "Following or joining a political organisation reveals a political opinion. Only you and the leadership of {organization} see this link: no organisation knows which others you belong to, and the platform team does not see members. You can leave whenever you want."
     },
-    "signedOut": "To make a request, sign in to your account.",
+    "signedOut": "To follow or request membership, sign in to your account.",
     "signIn": "Sign in",
     "createAccount": "Create account",
     "form": {
-      "title": "Membership request",
+      "title": "Request membership",
       "where": "Where do you live?",
       "inCv": "In Cabo Verde",
       "diaspora": "Outside Cabo Verde",
@@ -2013,31 +2013,38 @@
       "country": "Country",
       "chooseCountry": "Choose the country",
       "principles": "I have read and accept the principles (version {version}).",
-      "consent": "I allow REPÚBLICA to process the sensitive fact that I am a member, only to manage my membership.",
+      "consent": "I authorise REPÚBLICA to process the sensitive data of my membership of {organization}, only to manage the request and the membership.",
       "submit": "Send request",
-      "pending": "Sending…"
+      "pending": "Sending…",
+      "supporterNote": "You already follow this organisation. Requesting membership replaces following; if it is not approved, you can follow again.",
+      "principlesOther": "I know and accept the statutes and principles of {organization}.",
+      "partyDeclaration": "I declare that I hold Cape Verdean citizenship and am 18 or over (art. 13 of Law no. 102/V/99).",
+      "partyNote": "For parties, the law requires Cape Verdean citizenship and being 18 or over (art. 13 of Law no. 102/V/99), and you can only have one active party membership (art. 14)."
     },
     "errors": {
       "territory": "Choose the municipality or the country.",
       "principlesRequired": "Accept the principles to continue.",
-      "consentRequired": "Without this consent you cannot become a member.",
-      "conflict": "You already have a pending request or are already a member.",
-      "unavailable": "This could not be completed. Please try again."
+      "consentRequired": "Without this consent it is not possible to continue.",
+      "conflict": "You already have a membership or a pending request in this organisation.",
+      "unavailable": "This could not be completed. Please try again.",
+      "partyDeclarationRequired": "For a party, this declaration is required.",
+      "alreadyMember": "You already have a membership or a pending request in this organisation: no need to follow.",
+      "partyElsewhere": "You already have an active membership (or a request) in another party, and the law only allows one (art. 14). To request this one, leave the other first."
     },
     "status": {
-      "pending": "Request sent on {date}. Whoever coordinates your territory will review it.",
-      "approved": "Member since {date}.",
+      "pending": "Request sent on {date}. The organisation’s leadership will review it; you get the decision in a notification.",
+      "approved": "A member since {date}.",
       "rejected": "The request of {date} was not approved.",
       "rejectedNote": "Reason: {note}",
       "again": "You can make a new request.",
-      "cancelled": "You stopped being a member or cancelled your request. You can apply again whenever you want.",
+      "cancelled": "You withdrew the request or left the membership. You can request again whenever you want.",
       "sent": "Request sent."
     },
     "cancel": {
-      "pending": "Cancel the request",
-      "member": "Stop being a member",
-      "confirmPending": "The request will no longer be reviewed. You can apply again later.",
-      "confirmMember": "You lose member access and your consent is withdrawn. You can apply again later.",
+      "pending": "Withdraw the request",
+      "member": "Leave the membership",
+      "confirmPending": "The request is no longer reviewed and your consent is withdrawn. You can request again later.",
+      "confirmMember": "The membership ends and your consent is withdrawn. You can request again later.",
       "confirm": "Yes, confirm"
     },
     "onboarding": {
@@ -2072,6 +2079,32 @@
       "join": "Become a member",
       "open": "See membership",
       "loading": "Loading membership…"
+    },
+    "page": {
+      "title": "Follow or join",
+      "crumb": "Take part",
+      "intro": "Two ways to connect with {organization}: follow, which is immediate, or request membership, which the organisation’s leadership reviews."
+    },
+    "follow": {
+      "title": "Follow",
+      "heading": "You follow this organisation",
+      "body": "You join the list of supporters of {organization}, which only its leadership sees. It is immediate and you can unfollow whenever you want.",
+      "consent": "I authorise REPÚBLICA to process the sensitive data that I follow {organization}, only to manage this link.",
+      "submit": "Follow",
+      "pending": "Saving…",
+      "done": "You now follow this organisation.",
+      "following": "Since {date}. Only you and the organisation’s leadership see this link.",
+      "leave": "Unfollow",
+      "confirmLeave": "You leave the list of supporters and your consent is withdrawn. You can follow again whenever you want."
+    },
+    "mine": {
+      "title": "My organisations",
+      "intro": "Only you see this list.",
+      "empty": "You do not follow any organisation yet.",
+      "explore": "See the organisations",
+      "supporter": "Following",
+      "pending": "Membership request pending",
+      "member": "Membership approved"
     }
   },
   "endorsements": {
@@ -2952,6 +2985,12 @@
       "agenda": "Agenda",
       "transparency": "Transparency",
       "membership": "Become a member"
+    },
+    "participate": {
+      "title": "Take part",
+      "body": "Follow the organisation or request membership. Only you and its leadership see this link.",
+      "follow": "Follow",
+      "join": "Request membership"
     }
   },
   "share": {

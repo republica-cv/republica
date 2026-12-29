@@ -1,9 +1,11 @@
 import type { Notification } from '@republica/validation';
-import { sectionPath, webPath } from '@republica/deep-links';
+import { FIRST_ORGANIZATION_SLUG, sectionPath, webPath } from '@republica/deep-links';
 
 /** Para onde leva cada notificação no site (caminho interno, sem idioma). */
 export function notificationHref(n: Notification): string {
-  if (n.type.startsWith('membership.')) return sectionPath('membership');
+  if (n.type.startsWith('membership.')) {
+    return sectionPath('membership', n.data.organizationSlug ?? FIRST_ORGANIZATION_SLUG);
+  }
   if (n.type.startsWith('account.')) return '/perfil';
   if (n.data.debateSlug) return `/agora/debates/${encodeURIComponent(n.data.debateSlug)}`;
   if (n.data.groupSlug) return `/agora/grupos/${encodeURIComponent(n.data.groupSlug)}`;

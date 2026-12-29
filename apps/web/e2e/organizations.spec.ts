@@ -43,7 +43,16 @@ test.describe('organizações', () => {
       'mailto:geral@zeta.e2e.test',
     );
     await expect(page.getByText('Organização de demonstração (DEMO).')).toBeVisible();
-    // As outras organizações ainda não têm secções.
+    // Todas aceitam quem as segue ou pede a filiação (3B.6); conteúdo próprio, ainda não.
+    const participate = page.getByRole('region', { name: 'Participar' });
+    await expect(participate.getByRole('link', { name: 'Seguir' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/membro#seguir',
+    );
+    await expect(participate.getByRole('link', { name: 'Pedir a filiação' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/membro#filiacao',
+    );
     await expect(page.getByRole('region', { name: 'Nesta base' })).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
@@ -59,7 +68,11 @@ test.describe('organizações', () => {
       'href',
       '/organizacoes/libertario/propostas',
     );
-    await expect(base.getByRole('link', { name: 'Tornar-me membro' })).toBeVisible();
+    // Participar tem secção própria, como em todas.
+    await expect(base.getByRole('link', { name: 'Tornar-me membro' })).toHaveCount(0);
+    await expect(
+      page.getByRole('region', { name: 'Participar' }).getByRole('link', { name: 'Seguir' }),
+    ).toBeVisible();
     await expect(
       page.getByText('Esta organização ainda não tem contactos públicos.'),
     ).toBeVisible();

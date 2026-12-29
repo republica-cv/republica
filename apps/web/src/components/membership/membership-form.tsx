@@ -1,14 +1,28 @@
 'use client';
 
 import { FormMessage, SubmitButton } from '@republica/ui';
-import { MEMBERSHIP_TEXT_VERSION } from '@republica/validation';
+import { MEMBERSHIP_TEXT_VERSION, type OrganizationKind } from '@republica/validation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState, useState } from 'react';
-import { requestMembershipAction, type MembershipFormState } from '@/lib/membership/actions';
+import {
+  followAction,
+  requestFiliationAction,
+  type FiliationFormState,
+  type FollowFormState,
+} from '@/lib/membership/actions';
 
 export interface RegionOption {
   name: string;
   municipalities: { slug: string; name: string }[];
+}
+
+/** A organização dos formulários: o slug, o nome (nos textos) e o tipo (partido ou não). */
+export interface FormOrganization {
+  slug: string;
+  name: string;
+  kind: OrganizationKind;
+  /** O Movimento Libertário: os princípios têm texto e versão na plataforma. */
+  first: boolean;
 }
 
 const selectClass =
@@ -16,17 +30,18 @@ const selectClass =
 
 /** Caixa de consentimento com erro ligado por aria-describedby. */
 function Consent({
+  id,
   name,
   label,
   error,
   checked,
 }: {
+  id: string;
   name: string;
   label: string;
   error?: string | undefined;
   checked: boolean;
 }) {
-  const id = `campo-${name}`;
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-start gap-3">
@@ -53,25 +68,61 @@ function Consent({
   );
 }
 
-/** Pedido de adesão: concelho (por ilha) ou país da diáspora, princípios e consentimento. */
-export function MembershipForm({
+/** Seguir (simpatizante): só o consentimento para esta organização; é imediato. */
+export function FollowForm({ organization }: { organization: FormOrganization }) {
+  const t = useTranslations('membership');
+  const locale = useLocale();
+  const [state, action] = useActionState(followAction, {} as FollowFormState);
+  const consentError = state.error === 'consentRequired' ? t('errors.consentRequired') : undefined;
+
+  return (
+    <form key={state.attempt ?? 0} action={action} className="flex flex-col gap-4" noValidate>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="slug" value={organization.slug} />
+      {state.error && state.error !== 'consentRequired' && (
+        <FormMessage tone="error">{t(`errors.${state.error}`)}</FormMessage>
+      )}
+      <Consent
+        id="seguir-consentimento"
+        name="consentData"
+        label={t('follow.consent', { organization: organization.name })}
+        error={consentError}
+        checked={false}
+      />
+      <div>
+        <SubmitButton label={t('follow.submit')} pending={t('follow.pending')} />
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Pedido de filiação: concelho (por ilha) ou país da diáspora, princípios e consentimento;
+ * nos partidos, também a declaração de nacionalidade e idade (art. 13.º da Lei n.º 102/V/99).
+ */
+export function FiliationForm({
+  organization,
   regions,
   countries,
 }: {
+  organization: FormOrganization;
   regions: RegionOption[];
   countries: { code: string; name: string }[];
 }) {
   const t = useTranslations('membership');
   const locale = useLocale();
-  const [state, action] = useActionState(requestMembershipAction, {} as MembershipFormState);
+  const [state, action] = useActionState(requestFiliationAction, {} as FiliationFormState);
   const [where, setWhere] = useState<'cv' | 'diaspora'>(state.values?.where ?? 'cv');
   const values = state.values;
   const error = (key: string | undefined) => (key ? t(`errors.${key}`) : undefined);
   const territoryError = error(state.fields?.territory);
+  const party = organization.kind === 'party';
 
   return (
     <form key={state.attempt ?? 0} action={action} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="slug" value={organization.slug} />
+      <input type="hidden" name="kind" value={organization.kind} />
       {state.error && <FormMessage tone="error">{error(state.error)}</FormMessage>}
 
       <fieldset className="flex flex-col gap-2">
@@ -152,15 +203,30 @@ export function MembershipForm({
         )}
       </div>
 
+      {party && (
+        <Consent
+          id="campo-partyDeclaration"
+          name="partyDeclaration"
+          label={t('form.partyDeclaration')}
+          error={error(state.fields?.partyDeclaration)}
+          checked={values?.partyDeclaration ?? false}
+        />
+      )}
       <Consent
+        id="campo-acceptPrinciples"
         name="acceptPrinciples"
-        label={t('form.principles', { version: MEMBERSHIP_TEXT_VERSION })}
+        label={
+          organization.first
+            ? t('form.principles', { version: MEMBERSHIP_TEXT_VERSION })
+            : t('form.principlesOther', { organization: organization.name })
+        }
         error={error(state.fields?.acceptPrinciples)}
         checked={values?.acceptPrinciples ?? false}
       />
       <Consent
+        id="campo-consentData"
         name="consentData"
-        label={t('form.consent')}
+        label={t('form.consent', { organization: organization.name })}
         error={error(state.fields?.consentData)}
         checked={values?.consentData ?? false}
       />
