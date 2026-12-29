@@ -62,7 +62,8 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
   - os papéis atuais (`EDITOR`, `FINANCE`, `MODERATOR`, `LOCAL_COORDINATOR`…) passam a valer dentro de uma organização, e junta-se `ORG_ADMIN`, que gere o perfil e a equipa;
   - um papel sem organização é da plataforma.
 - **`organization_id`** nas tabelas dos módulos das organizações: eventos, notícias, documentos, sondagens, consultas, entradas financeiras, núcleos, comunidades da diáspora, voluntariado e propostas.
-  - Ficam **da plataforma**, sem organização: a Ágora (debates e grupos), os comentários e a moderação, o Observatório (dados neutros), as flags e as contas de utilizador.
+  - Ficam **da plataforma**, sem organização: a Ágora global (debates e grupos), os comentários e a moderação, o Observatório (dados neutros), as flags e as contas de utilizador.
+  - **A Ágora tem dois níveis** (decisão do fundador, 2026-12-29): a **global**, da plataforma, onde qualquer conta participa (abre debates e cria grupos); e a **de cada organização**, onde só os membros dela participam. A segunda chega depois dos membros por organização (3B.6). Fica por decidir se os simpatizantes também participam. A plataforma não verifica a cidadania nem a residência antes da Fase 2B.
 - **Migração:** o movimento é a organização n.º 1 (tipo `association`, verificada; «Movimento Libertário» desde a 3B.5a). Todo o conteúdo atual e todas as adesões passam para ela, e as rotas atuais continuam a funcionar (como as da REPÚBLICA) até as apps mudarem.
 
 ### Isolamento e neutralidade

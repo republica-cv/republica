@@ -185,10 +185,14 @@ describe.skipIf(!databaseUrl)('Ágora (integração)', () => {
     expect(comment.status).toBe(404);
   });
 
-  it('grupos: qualquer membro cria; qualquer conta entra e sai; debates no grupo só de quem é membro', async () => {
-    expect(
-      (await call('ana', 'POST', '/me/groups', { name: '[DEMO] Grupo', description: 'x' })).status,
-    ).toBe(403);
+  it('grupos: qualquer conta cria; qualquer conta entra e sai; debates no grupo só de quem é membro', async () => {
+    // Ágora global (2026-12-29): qualquer conta cria grupos, não só os membros do movimento.
+    const byAccount = await call('ana', 'POST', '/me/groups', {
+      name: '[DEMO] Grupo de uma conta',
+      description: '[DEMO] Criado por uma conta sem adesão.',
+    });
+    expect(byAccount.status).toBe(201);
+    groups.push((byAccount.body as Group).id);
     const created = await call('membro', 'POST', '/me/groups', {
       name: '[DEMO] Grupo de teste da Ágora',
       description: '[DEMO] Um grupo sobre qualquer coisa.',

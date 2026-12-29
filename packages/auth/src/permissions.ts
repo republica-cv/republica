@@ -64,7 +64,8 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
 const SELF: Permission[] = ['self:read', 'self:update', 'self:sessions'];
 /**
  * Participação de qualquer conta: comentar e denunciar (2.4), responder a sondagens (2.6) e
- * a consultas (2.7), abrir debates na Ágora (2.8), inscrever-se em eventos (2.9) e ser
+ * a consultas (2.7), abrir debates e criar grupos na Ágora global (2.8; os grupos deixaram
+ * de ser só dos membros do movimento em 2026-12-29), inscrever-se em eventos (2.9) e ser
  * voluntário (2.10).
  */
 const PARTICIPATION: Permission[] = [
@@ -72,6 +73,7 @@ const PARTICIPATION: Permission[] = [
   'poll:answer',
   'consultation:answer',
   'debate:create',
+  'group:create',
   'event:register',
   'volunteer:join',
 ];
@@ -129,7 +131,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ],
   VOLUNTEER: [...SELF, ...PARTICIPATION],
   // Qualquer membro cria grupos na Ágora (2.8, decisão do fundador).
-  MEMBER: [...SELF, ...PARTICIPATION, 'proposal:create', 'group:create'],
+  MEMBER: [...SELF, ...PARTICIPATION, 'proposal:create'],
   USER: [...SELF, ...PARTICIPATION],
   ELECTION_COMMISSION: [...SELF, ...PARTICIPATION, 'election:manage'],
   ELECTION_TRUSTEE: [...SELF, ...PARTICIPATION, 'election:trustee'],

@@ -328,7 +328,8 @@ const EDITORIAL = [
 export function permissionsOf(user, session) {
   const self = ['self:read', 'self:sessions', 'self:update'];
   if (user.role === 'MEMBER') return [...self, 'proposal:create', 'group:create'];
-  if (user.role === 'USER') return self;
+  // Ágora global: qualquer conta cria grupos.
+  if (user.role === 'USER') return [...self, 'group:create'];
   if (session.aal !== 'aal2') return self;
   if (user.role === 'FINANCE') return [...self, 'finance:manage'];
   if (user.role === 'REGIONAL_ADMIN') {

@@ -2419,7 +2419,6 @@
       "leave": "Leave the group",
       "saving": "Saving…",
       "signInToJoin": "<link>Sign in</link> to join the group and open debates in it.",
-      "membersOnly": "Only members create groups. <link>Find out how to become a member</link>.",
       "openDebateHere": "Open a debate in this group",
       "groupDebates": "Group debates",
       "report": "Report the group",
@@ -2437,7 +2436,7 @@
       "descriptionEmpty": "Write a description.",
       "descriptionLong": "The description can have at most {max} characters.",
       "notMember": "Only people in the group can open debates in it.",
-      "membersOnly": "Only members can create groups.",
+      "membersOnly": "Your account cannot create groups right now.",
       "forbidden": "Your account cannot do this.",
       "rateLimited": "You have reached the limit for today. Try again tomorrow.",
       "unavailable": "Could not complete. Please try again."
