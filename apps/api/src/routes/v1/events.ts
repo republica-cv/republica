@@ -105,7 +105,8 @@ function base(row: Row, now: Date) {
     capacity: row.capacity,
     registered: row._count.registrations,
     spotsLeft: spotsLeft(row),
-    audience: row.audience,
+    // A BD partilha o tipo com as sondagens (3B.7); um evento é para todos ou só membros.
+    audience: row.audience === 'everyone' ? ('everyone' as const) : ('members' as const),
     registrationClosesAt: row.registrationClosesAt?.toISOString() ?? null,
     registration: registrationState(row, now),
     cancelReason: row.cancelReason,
@@ -178,7 +179,7 @@ export const eventRoutes: FastifyPluginAsyncZod<{
         )
       : new Set<string>();
     return rows.map((row): AgendaEvent => {
-      const reason = principal && row.audience === 'members' && !isMember(principal);
+      const reason = principal && row.audience !== 'everyone' && !isMember(principal);
       return {
         ...base(row, now),
         status: row.status === 'cancelled' ? 'cancelled' : 'published',
@@ -452,7 +453,7 @@ export const eventRoutes: FastifyPluginAsyncZod<{
           where: { eventId: id, userId: p.userId },
         });
         if (already === 0) {
-          if (row.audience === 'members' && !isMember(p)) {
+          if (row.audience !== 'everyone' && !isMember(p)) {
             throw new ApiHttpError('FORBIDDEN', [{ path: 'event', issue: 'members_only' }]);
           }
           const state = registrationState(row, new Date());

@@ -78,7 +78,14 @@ test.describe('sondagens', () => {
     await expect(visible).toContainText('Cada pessoa podia escolher até 2 opções');
     await expectNoA11yViolations(page);
 
-    const members = card(page, '[DEMO] Sondagem E2E só para membros');
+    // As só para membros são de uma organização (3B.7): não estão com as da plataforma, mas
+    // abrem pela ligação.
+    await expect(card(page, '[DEMO] Sondagem E2E só para membros')).toHaveCount(0);
+    await page.goto('/agora/sondagens/00000000-0000-4000-9000-000000000097');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      '[DEMO] Sondagem E2E só para membros',
+    );
+    const members = page.getByRole('article');
     await expect(members).toContainText('Esta sondagem é só para membros.');
     await expect(members.getByRole('link', { name: 'Saber como ser membro' })).toBeVisible();
     await expect(members.getByRole('button', { name: 'Responder' })).toHaveCount(0);

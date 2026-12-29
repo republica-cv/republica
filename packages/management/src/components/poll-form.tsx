@@ -6,6 +6,7 @@ import {
   POLL_OPTIONS_MAX,
   POLL_QUESTION_MAX,
   POLL_RESULTS_VISIBILITIES,
+  POLL_VISIBILITIES,
   type AdminPoll,
 } from '@republica/validation';
 import { SelectField, SubmitButton, TextAreaField, TextField } from '@republica/ui';
@@ -15,17 +16,23 @@ import type { EditorAction, EditorState } from '../form';
 import { pollToFields } from '../polls/form';
 import { EditorError, Section, useEditor } from './editor-shared';
 
+/** De quem é: a plataforma (para qualquer conta e pública) ou uma organização (3B.7). */
+export type ParticipationOwner = 'platform' | 'organization';
+
 /**
  * Criar ou editar o rascunho de uma sondagem. As opções escrevem-se uma por linha; a data
- * de fecho na hora de Cabo Verde. Depois de publicada, a sondagem já não se edita.
+ * de fecho na hora de Cabo Verde. Depois de publicada, a sondagem já não se edita. Nas de uma
+ * organização escolhe-se quem responde e quem a vê; as da plataforma são de todos.
  */
 export function PollForm({
   poll,
   action,
+  owner,
 }: {
   poll: AdminPoll | null;
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
+  owner: ParticipationOwner;
 }) {
   const t = useTranslations('admin.polls');
   const [state, formAction] = useActionState(action, {} as EditorState);
@@ -66,15 +73,30 @@ export function PollForm({
         />
       </Section>
 
-      <Section id="sec-regras" title={t('sections.rules')}>
+      <Section
+        id="sec-regras"
+        title={t('sections.rules')}
+        {...(owner === 'platform' && { hint: t('fields.platformNote') })}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            name="audience"
-            label={t('fields.audience')}
-            options={POLL_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
-            defaultValue={field('audience')}
-            error={error('audience')}
-          />
+          {owner === 'organization' && (
+            <>
+              <SelectField
+                name="audience"
+                label={t('fields.audience')}
+                options={POLL_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
+                defaultValue={field('audience')}
+                error={error('audience')}
+              />
+              <SelectField
+                name="visibility"
+                label={t('fields.visibility')}
+                options={POLL_VISIBILITIES.map((v) => ({ value: v, label: t(`visibility.${v}`) }))}
+                defaultValue={field('visibility')}
+                error={error('visibility')}
+              />
+            </>
+          )}
           <TextField
             name="maxChoices"
             type="number"

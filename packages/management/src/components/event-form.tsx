@@ -10,7 +10,7 @@ import {
   EVENT_SUMMARY_MAX,
   EVENT_TITLE_MAX,
   EVENT_VENUE_MAX,
-  POLL_AUDIENCES,
+  EVENT_AUDIENCES,
   type AdminEvent,
   type Territory,
 } from '@republica/validation';
@@ -151,7 +151,7 @@ export function EventForm({
           <SelectField
             name="audience"
             label={t('fields.audience')}
-            options={POLL_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
+            options={EVENT_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
             defaultValue={field('audience')}
             error={error('audience')}
           />

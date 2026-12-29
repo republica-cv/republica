@@ -2,12 +2,15 @@
  * Sondagens simuladas para os E2E (entrega 2.6b), com as regras da API real: uma resposta
  * por pessoa, só membros, fecho pela hora, resultados só depois de fechar (ou depois de
  * responder, se a sondagem o permitir), gestão com poll:manage e só rascunhos editáveis.
- * Quem respondeu e o que respondeu guardam-se em separado (como na BD).
+ * Quem respondeu e o que respondeu guardam-se em separado (como na BD). *
+ * Dono (3B.7): a plataforma (`organization: null`, para qualquer conta e públicas, no painel
+ * da plataforma) ou uma organização. As listas sem `organization` só têm as da plataforma.
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
+const LIBERTARIO = { slug: 'libertario', name: 'Movimento Libertário' };
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const iso = (ms) => new Date(ms).toISOString();
 
@@ -26,7 +29,9 @@ function add(n, fields, labels, counts = []) {
     id: uuid(n),
     description: null,
     status: 'published',
+    organization: null,
     audience: 'everyone',
+    visibility: 'public',
     resultsVisibility: 'after_close',
     maxChoices: 1,
     publishedAt: iso(now - 2 * DAY),
@@ -51,7 +56,16 @@ add(
   },
   ['Propostas', 'Notícias', 'Documentos'],
 );
-add(97, { question: '[DEMO] Sondagem E2E só para membros', audience: 'members' }, ['Sim', 'Não']);
+// Só para os filiados do Movimento Libertário: é dele (as da plataforma são de todos).
+add(
+  97,
+  {
+    question: '[DEMO] Sondagem E2E só para membros',
+    audience: 'members',
+    organization: LIBERTARIO,
+  },
+  ['Sim', 'Não'],
+);
 add(
   98,
   {
@@ -77,7 +91,9 @@ function present(p, current) {
     id: p.id,
     question: p.question,
     description: p.description,
+    organization: p.organization,
     audience: p.audience,
+    visibility: p.visibility,
     resultsVisibility: p.resultsVisibility,
     maxChoices: p.maxChoices,
     options: p.options,
@@ -104,6 +120,7 @@ function toAdmin(p) {
     status: p.status,
     phase: p.status === 'draft' ? 'draft' : closed ? 'closed' : 'open',
     audience: p.audience,
+    visibility: p.visibility,
     resultsVisibility: p.resultsVisibility,
     maxChoices: p.maxChoices,
     options: p.options,
@@ -131,8 +148,9 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
       return p ? { status: 200, body: present(p, current) } : fail(404, 'NOT_FOUND');
     }
     const closed = searchParams.get('phase') === 'closed';
+    const owner = searchParams.get('organization');
     const data = published
-      .filter((p) => isClosed(p) === closed)
+      .filter((p) => isClosed(p) === closed && (p.organization?.slug ?? null) === owner)
       .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
       .map((p) => present(p, current));
     return { status: 200, body: { data, nextCursor: null } };
@@ -172,9 +190,11 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
   const [, id, command] = m;
   const now = Date.now();
 
+  // O painel da plataforma só vê as da plataforma.
   if (!id && method === 'GET') {
     const phase = searchParams.get('phase');
     const data = [...polls.values()]
+      .filter((p) => p.organization === null)
       .map(toAdmin)
       .filter((p) => !phase || p.phase === phase)
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -187,7 +207,9 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
       question: body.question,
       description: body.description || null,
       status: 'draft',
-      audience: body.audience ?? 'everyone',
+      organization: null,
+      audience: 'everyone',
+      visibility: 'public',
       resultsVisibility: body.resultsVisibility ?? 'after_close',
       maxChoices: body.maxChoices ?? 1,
       closesAt: body.closesAt ?? null,
@@ -204,7 +226,7 @@ export function handlePolls(method, pathname, searchParams, headers, body) {
   }
 
   const p = id && polls.get(id);
-  if (!p) return fail(404, 'NOT_FOUND');
+  if (!p || p.organization !== null) return fail(404, 'NOT_FOUND');
   const locked = () => fail(409, 'CONFLICT', [{ path: 'poll', issue: 'locked' }]);
 
   if (!command && method === 'GET') return { status: 200, body: toAdmin(p) };

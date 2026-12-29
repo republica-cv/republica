@@ -29,7 +29,7 @@ export default async function NewPollPage() {
       </Link>
       <h1 className="font-editorial text-h2 text-fg">{t('new')}</h1>
       {allowed ? (
-        <PollForm poll={null} action={createPollAction} />
+        <PollForm poll={null} action={createPollAction} owner="platform" />
       ) : (
         <ErrorState message={te('errors.forbidden')} />
       )}

@@ -1,7 +1,14 @@
 import { z } from 'zod';
 import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { pageSchema } from './content';
-import { pollAudienceSchema } from './polls';
+/**
+ * Quem se inscreve num evento: qualquer conta ou só membros (do Movimento Libertário, até os
+ * eventos passarem a ser de cada organização, 3B.8). A BD partilha o tipo com as sondagens,
+ * que também têm os simpatizantes (3B.7).
+ */
+export const EVENT_AUDIENCES = ['everyone', 'members'] as const;
+export const eventAudienceSchema = z.enum(EVENT_AUDIENCES);
+export type EventAudience = z.infer<typeof eventAudienceSchema>;
 
 /**
  * Eventos e agenda (entrega 2.9, especificação §21). Só a equipa cria eventos (no painel,
@@ -86,7 +93,7 @@ export const eventSchema = z.object({
   registered: z.number().int().min(0),
   /** null: sem limite. */
   spotsLeft: z.number().int().min(0).nullable(),
-  audience: pollAudienceSchema,
+  audience: eventAudienceSchema,
   registrationClosesAt: isoDateTime.nullable(),
   registration: eventRegistrationStateSchema,
   status: z.enum(['published', 'cancelled']),
@@ -180,7 +187,7 @@ const eventFields = {
   municipality: slugSchema.nullable().optional(),
   streamUrl: httpsUrlSchema.nullable().optional(),
   capacity: z.number().int().min(1).max(EVENT_CAPACITY_MAX).nullable().optional(),
-  audience: pollAudienceSchema.default('everyone'),
+  audience: eventAudienceSchema.default('everyone'),
   registrationClosesAt: isoDateTime.nullable().optional(),
 };
 
@@ -207,7 +214,7 @@ export const eventUpdateSchema = z
     municipality: slugSchema.nullable(),
     streamUrl: httpsUrlSchema.nullable(),
     capacity: z.number().int().min(1).max(EVENT_CAPACITY_MAX).nullable(),
-    audience: pollAudienceSchema,
+    audience: eventAudienceSchema,
     registrationClosesAt: isoDateTime.nullable(),
   })
   .partial()

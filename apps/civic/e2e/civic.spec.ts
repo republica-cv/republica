@@ -15,7 +15,7 @@ async function expectNoA11yViolations(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
 }
 
-const OPEN = '/consultas/00000000-0000-4000-9000-000000000970';
+const OPEN = '/consultas/00000000-0000-4000-9000-000000000960';
 
 test.describe('espaço cívico', () => {
   test('sem sessão: consultas abertas, assembleias por organizar, convite para entrar', async ({
@@ -31,7 +31,7 @@ test.describe('espaço cívico', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Participação cívica');
     const open = page.getByRole('region', { name: 'Consultas abertas' });
     await expect(
-      open.getByRole('link', { name: '[DEMO] Consulta E2E aberta', exact: true }),
+      open.getByRole('link', { name: '[DEMO] Consulta E2E da plataforma', exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole('region', { name: 'Assembleias' }).getByText('Ainda não há assembleias.', {
@@ -47,7 +47,9 @@ test.describe('espaço cívico', () => {
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
 
-    await open.getByRole('link', { name: '[DEMO] Consulta E2E aberta', exact: true }).click();
+    await open
+      .getByRole('link', { name: '[DEMO] Consulta E2E da plataforma', exact: true })
+      .click();
     await expect(page).toHaveURL(new RegExp(`${OPEN}$`));
     await expect(page.getByRole('link', { name: 'Entrar para responder' })).toBeVisible();
     // A navegação do cliente (JavaScript a correr) marca a página atual.

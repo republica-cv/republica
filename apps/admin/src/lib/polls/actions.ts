@@ -76,6 +76,7 @@ export async function updatePollAction(prev: EditorState, form: FormData): Promi
       options: d.options.join('\n'),
       maxChoices: String(d.maxChoices),
       audience: d.audience,
+      visibility: d.visibility,
       resultsVisibility: d.resultsVisibility,
       closesAt: closesAtToInput(d.closesAt ?? null),
     };
@@ -86,6 +87,7 @@ export async function updatePollAction(prev: EditorState, form: FormData): Promi
       ...(changed('options') && { options: d.options }),
       ...(changed('maxChoices') && { maxChoices: d.maxChoices }),
       ...(changed('audience') && { audience: d.audience }),
+      ...(changed('visibility') && { visibility: d.visibility }),
       ...(changed('resultsVisibility') && { resultsVisibility: d.resultsVisibility }),
       ...(changed('closesAt') && { closesAt: d.closesAt ?? null }),
     };

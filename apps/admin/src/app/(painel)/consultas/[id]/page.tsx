@@ -179,6 +179,7 @@ export default async function ConsultationPage({
               consultation={c}
               action={updateConsultationAction}
               {...await loadConsultationFormData()}
+              owner="platform"
             />
           ) : (
             <Summary c={c} />

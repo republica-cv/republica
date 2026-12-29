@@ -37,6 +37,13 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 | Aspeto             | O layout da plataforma, com o símbolo, a sigla e **a cor de destaque da organização**, com o contraste validado                       |
 | Painéis            | **Dois painéis separados:** o atual só da equipa da plataforma, e um painel novo para as organizações                                 |
 
+### Consultas e sondagens (decididas em 2026-12-29, para a 3B.7)
+
+- **Quem cria:** a direção e os editores da organização, no painel dela; publicar pede o segundo fator.
+- **Quem responde:** escolhe-se ao abrir cada uma: só os filiados, os filiados e os simpatizantes, ou qualquer conta.
+- **Quem vê as perguntas e os resultados:** a organização escolhe, em cada uma, se é pública ou interna (interna: só quem pode responder).
+- **As da plataforma ficam da plataforma:** para qualquer conta, públicas e sem ligação a nenhuma organização (Ágora global e espaço cívico). As «só para membros» que já existiam passaram para o Movimento Libertário, no painel dele.
+
 ### Membros (decididos em 2026-12-29, para a 3B.6)
 
 - **A direção de cada organização aprova os filiados**, no painel dela. Coordenadores locais por organização (a aprovar só no seu território) ficam para mais tarde.

@@ -136,9 +136,17 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ELECTION_COMMISSION: [...SELF, ...PARTICIPATION, 'election:manage'],
   ELECTION_TRUSTEE: [...SELF, ...PARTICIPATION, 'election:trustee'],
   IDENTITY_REVIEWER: [...SELF, ...PARTICIPATION, 'identity:review'],
-  // Direção de uma organização: perfil, equipa e adesões. Só conta com âmbito de
-  // organização (um papel sem organização é da plataforma, ADR-019).
-  ORG_ADMIN: [...SELF, ...PARTICIPATION, 'organization:manage', 'member:manage'],
+  // Direção de uma organização: perfil, equipa, adesões e, como os editores, as sondagens e
+  // as consultas (3B.7). Só conta com âmbito de organização (um papel sem organização é da
+  // plataforma, ADR-019).
+  ORG_ADMIN: [
+    ...SELF,
+    ...PARTICIPATION,
+    'organization:manage',
+    'member:manage',
+    'poll:manage',
+    'consultation:manage',
+  ],
 };
 
 /** Papéis cujas permissões são limitadas a uma ilha ou concelho (user_roles.scope_*). */

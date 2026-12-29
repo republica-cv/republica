@@ -4,9 +4,12 @@ import { pageSchema } from './content';
 import {
   ADMIN_POLL_PHASES,
   pollAudienceSchema,
+  pollOwnerSchema,
   pollPhaseSchema,
   pollResultsVisibilitySchema,
   pollStatusSchema,
+  pollVisibilitySchema,
+  type PollAudience,
 } from './polls';
 
 /**
@@ -14,7 +17,8 @@ import {
  * uma proposta (escolha, escala de 1 a 5, comentário), com resultado indicativo. Como nas
  * sondagens: participação separada da resposta, uma vez por pessoa, fecho automático e
  * resultados só depois de fechar (por defeito). Âmbito territorial opcional: fora do
- * nacional, só participam membros desse território (adesão aprovada).
+ * nacional, só participam os filiados desse território (filiação aprovada). Como nas
+ * sondagens, cada uma é da plataforma ou de uma organização (3B.7).
  */
 
 export const CONSULTATION_QUESTION_KINDS = [
@@ -74,7 +78,7 @@ export type ConsultationQuestionResult = z.infer<typeof consultationQuestionResu
 export const consultationMeSchema = z.object({
   participated: z.boolean(),
   eligible: z.boolean(),
-  /** Porque não pode participar: não é membro, ou é membro de outro território. */
+  /** Porque não pode participar: fora do público (filiados, ou filiados e simpatizantes), ou filiado de outro território. */
   reason: z.enum(['members_only', 'out_of_scope']).nullable(),
 });
 export type ConsultationMe = z.infer<typeof consultationMeSchema>;
@@ -87,7 +91,9 @@ export const consultationSchema = z.object({
   description: z.string().nullable(),
   /** A proposta em consulta, se for pública. */
   proposal: z.object({ slug: z.string(), title: z.string() }).nullable(),
+  organization: pollOwnerSchema,
   audience: pollAudienceSchema,
+  visibility: pollVisibilitySchema,
   scope: consultationScopeSchema,
   /** Ilha (âmbito `island`) ou concelho (`municipality`). */
   territory: territorySchema,
@@ -106,8 +112,10 @@ export type Consultation = z.infer<typeof consultationSchema>;
 export const consultationPageSchema = pageSchema(consultationSchema);
 export const consultationListQuerySchema = paginationQuerySchema.extend({
   phase: pollPhaseSchema.default('open'),
-  /** Só as desta proposta. */
+  /** Só as desta proposta (as da organização dona dela). */
   proposalId: idSchema.optional(),
+  /** As de uma organização; sem ela (nem proposta), as da plataforma. */
+  organization: slugSchema.optional(),
 });
 export type ConsultationListQuery = z.infer<typeof consultationListQuerySchema>;
 
@@ -176,10 +184,10 @@ const questionsSchema = z
   .min(1)
   .max(CONSULTATION_QUESTIONS_MAX);
 
-/** Âmbito coerente: território só onde faz sentido; fora do nacional, só membros. */
+/** Âmbito coerente: território só onde faz sentido; fora do nacional, só filiados. */
 function scopeIssues(
   v: {
-    audience?: 'everyone' | 'members' | undefined;
+    audience?: PollAudience | undefined;
     scope?: ConsultationScope | undefined;
     scopeRegion?: string | null | undefined;
     scopeMunicipality?: string | null | undefined;
@@ -203,6 +211,7 @@ const consultationFields = {
   description: z.string().trim().max(CONSULTATION_DESCRIPTION_MAX).optional(),
   proposalId: idSchema.nullable().optional(),
   audience: pollAudienceSchema.default('everyone'),
+  visibility: pollVisibilitySchema.default('public'),
   scope: consultationScopeSchema.default('national'),
   /** Ilha (slug), no âmbito `island`. */
   scopeRegion: slugSchema.nullable().optional(),
@@ -226,6 +235,7 @@ export const consultationUpdateSchema = z
     description: z.string().trim().max(CONSULTATION_DESCRIPTION_MAX),
     proposalId: idSchema.nullable(),
     audience: pollAudienceSchema,
+    visibility: pollVisibilitySchema,
     scope: consultationScopeSchema,
     scopeRegion: slugSchema.nullable(),
     scopeMunicipality: slugSchema.nullable(),
@@ -239,7 +249,14 @@ export const consultationUpdateSchema = z
 export type ConsultationUpdate = z.infer<typeof consultationUpdateSchema>;
 
 export const adminConsultationSchema = consultationSchema
-  .omit({ phase: true, publishedAt: true, closesAt: true, me: true, proposal: true })
+  .omit({
+    phase: true,
+    publishedAt: true,
+    closesAt: true,
+    me: true,
+    proposal: true,
+    organization: true,
+  })
   .extend({
     status: pollStatusSchema,
     phase: z.enum(ADMIN_POLL_PHASES),

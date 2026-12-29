@@ -46,7 +46,9 @@ export function consultationFromForm(form: FormData) {
       title: text(form, 'title'),
       description: text(form, 'description'),
       proposalId: text(form, 'proposalId') || null,
+      // As da plataforma não mostram estes campos: para qualquer conta e públicas.
       audience: text(form, 'audience') || 'everyone',
+      visibility: text(form, 'visibility') || 'public',
       scope,
       scopeRegion: scope === 'island' ? text(form, 'scopeRegion') || null : null,
       scopeMunicipality: scope === 'municipality' ? text(form, 'scopeMunicipality') || null : null,
@@ -85,6 +87,7 @@ export function consultationToFields(c: AdminConsultation | null): Record<string
     description: c?.description ?? '',
     proposalId: c?.proposal?.id ?? '',
     audience: c?.audience ?? 'everyone',
+    visibility: c?.visibility ?? 'public',
     scope: c?.scope ?? 'national',
     scopeRegion: c?.scope === 'island' ? (c.territory?.slug ?? '') : '',
     scopeMunicipality: c?.scope === 'municipality' ? (c.territory?.slug ?? '') : '',

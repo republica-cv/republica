@@ -39,7 +39,9 @@ function poll(id: string, question: string, participated = false) {
     id,
     question,
     description: null,
+    organization: null,
     audience: 'everyone',
+    visibility: 'public',
     resultsVisibility: 'after_close',
     maxChoices: 1,
     options: [

@@ -38,7 +38,9 @@ export function pollFromForm(form: FormData) {
     description: text(form, 'description'),
     options: optionsFromText(text(form, 'options')),
     maxChoices: maxChoices === '' ? 1 : Number(maxChoices),
-    audience: text(form, 'audience'),
+    // As da plataforma não mostram estes campos: para qualquer conta e públicas.
+    audience: text(form, 'audience') || 'everyone',
+    visibility: text(form, 'visibility') || 'public',
     resultsVisibility: text(form, 'resultsVisibility'),
     closesAt: closesAtFromInput(text(form, 'closesAt')),
   };
@@ -52,6 +54,7 @@ export function pollToFields(poll: AdminPoll | null): Record<string, string> {
     options: poll?.options.map((o) => o.label).join('\n') ?? '',
     maxChoices: String(poll?.maxChoices ?? 1),
     audience: poll?.audience ?? 'everyone',
+    visibility: poll?.visibility ?? 'public',
     resultsVisibility: poll?.resultsVisibility ?? 'after_close',
     closesAt: closesAtToInput(poll?.closesAt ?? null),
   };

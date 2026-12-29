@@ -10,6 +10,7 @@ import {
   CONSULTATION_TITLE_MAX,
   POLL_AUDIENCES,
   POLL_RESULTS_VISIBILITIES,
+  POLL_VISIBILITIES,
   type AdminConsultation,
   type Territory,
 } from '@republica/validation';
@@ -19,23 +20,28 @@ import { useActionState } from 'react';
 import type { EditorAction, EditorState } from '../form';
 import { consultationToFields, QUESTION_ROWS } from '../consultations/form';
 import { EditorError, Section, useEditor } from './editor-shared';
+import type { ParticipationOwner } from './poll-form';
 
 /**
  * Criar ou editar o rascunho de uma consulta: dados, quem responde (âmbito territorial) e o
  * questionário em blocos fixos (sem JavaScript; um bloco com a pergunta vazia não conta).
- * Depois de publicada, a consulta já não se edita.
+ * Depois de publicada, a consulta já não se edita. As da plataforma são para qualquer conta,
+ * públicas, nacionais e sem proposta (as propostas são das organizações, 3B.7).
  */
 export function ConsultationForm({
   consultation,
   territory,
   proposals,
   action,
+  owner,
 }: {
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
   consultation: AdminConsultation | null;
   territory: Territory;
+  /** As propostas do dono a que a consulta se pode ligar (nenhuma na plataforma). */
   proposals: { id: string; title: string }[];
+  owner: ParticipationOwner;
 }) {
   const t = useTranslations('admin.consultations');
   const tPolls = useTranslations('admin.polls');
@@ -66,55 +72,78 @@ export function ConsultationForm({
           rows={4}
           error={error('description')}
         />
-        <SelectField
-          name="proposalId"
-          label={t('fields.proposal')}
-          options={[
-            { value: '', label: t('fields.noProposal') },
-            ...proposals.map((p) => ({ value: p.id, label: p.title })),
-          ]}
-          defaultValue={field('proposalId')}
-          error={error('proposalId')}
-        />
+        {owner === 'organization' && (
+          <SelectField
+            name="proposalId"
+            label={t('fields.proposal')}
+            options={[
+              { value: '', label: t('fields.noProposal') },
+              ...proposals.map((p) => ({ value: p.id, label: p.title })),
+            ]}
+            defaultValue={field('proposalId')}
+            error={error('proposalId')}
+          />
+        )}
       </Section>
 
-      <Section id="sec-regras" title={t('sections.rules')} hint={t('fields.scopeHint')}>
+      <Section
+        id="sec-regras"
+        title={t('sections.rules')}
+        hint={owner === 'platform' ? t('fields.platformNote') : t('fields.scopeHint')}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            name="audience"
-            label={t('fields.audience')}
-            options={POLL_AUDIENCES.map((a) => ({ value: a, label: tPolls(`audience.${a}`) }))}
-            defaultValue={field('audience')}
-            error={error('audience')}
-          />
-          <SelectField
-            name="scope"
-            label={t('fields.scope')}
-            options={CONSULTATION_SCOPES.map((s) => ({ value: s, label: t(`scopes.${s}`) }))}
-            defaultValue={field('scope')}
-            error={error('scope')}
-          />
-          <SelectField
-            name="scopeRegion"
-            label={t('fields.region')}
-            options={[
-              { value: '', label: '—' },
-              ...territory.regions.map((r) => ({ value: r.slug, label: r.name })),
-            ]}
-            defaultValue={field('scopeRegion')}
-            error={error('scopeRegion')}
-          />
-          <SelectField
-            name="scopeMunicipality"
-            label={t('fields.municipality')}
-            placeholder="—"
-            options={territory.regions.map((r) => ({
-              group: r.name,
-              options: r.municipalities.map((m) => ({ value: m.slug, label: m.name })),
-            }))}
-            defaultValue={field('scopeMunicipality')}
-            error={error('scopeMunicipality')}
-          />
+          {owner === 'organization' && (
+            <>
+              <SelectField
+                name="audience"
+                label={t('fields.audience')}
+                options={POLL_AUDIENCES.map((a) => ({
+                  value: a,
+                  label: tPolls(`audience.${a}`),
+                }))}
+                defaultValue={field('audience')}
+                error={error('audience')}
+              />
+              <SelectField
+                name="visibility"
+                label={t('fields.visibility')}
+                options={POLL_VISIBILITIES.map((v) => ({
+                  value: v,
+                  label: tPolls(`visibility.${v}`),
+                }))}
+                defaultValue={field('visibility')}
+                error={error('visibility')}
+              />
+              <SelectField
+                name="scope"
+                label={t('fields.scope')}
+                options={CONSULTATION_SCOPES.map((s) => ({ value: s, label: t(`scopes.${s}`) }))}
+                defaultValue={field('scope')}
+                error={error('scope')}
+              />
+              <SelectField
+                name="scopeRegion"
+                label={t('fields.region')}
+                options={[
+                  { value: '', label: '—' },
+                  ...territory.regions.map((r) => ({ value: r.slug, label: r.name })),
+                ]}
+                defaultValue={field('scopeRegion')}
+                error={error('scopeRegion')}
+              />
+              <SelectField
+                name="scopeMunicipality"
+                label={t('fields.municipality')}
+                placeholder="—"
+                options={territory.regions.map((r) => ({
+                  group: r.name,
+                  options: r.municipalities.map((m) => ({ value: m.slug, label: m.name })),
+                }))}
+                defaultValue={field('scopeMunicipality')}
+                error={error('scopeMunicipality')}
+              />
+            </>
+          )}
           <SelectField
             name="resultsVisibility"
             label={t('fields.resultsVisibility')}
