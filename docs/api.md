@@ -204,7 +204,7 @@ As apps mostram a agenda só com a feature flag `events` (ligada fora de produç
 
 ## Ágora (entrega 2.8a)
 
-Debates, grupos e seguir. O espaço é **o mais livre e acessível possível** (decisão do fundador): qualquer conta abre debates (`debate:create`, até 5 por dia), qualquer membro cria grupos de qualquer tema (`group:create`, até 5 por dia) e qualquer conta entra e sai dos grupos. Texto simples. A moderação é humana e a posteriori (`comment:moderate`), como nos comentários.
+Debates, grupos e seguir. O espaço é **o mais livre e acessível possível** (decisão do fundador): qualquer conta abre debates (`debate:create`, até 5 por dia), qualquer conta cria grupos de qualquer tema (`group:create`, até 5 por dia; até 2026-12-29 eram só os membros do movimento) e qualquer conta entra e sai dos grupos. Texto simples. A moderação é humana e a posteriori (`comment:moderate`), como nos comentários.
 
 | Rota                                                                | Função                                                                                                                                                                       |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

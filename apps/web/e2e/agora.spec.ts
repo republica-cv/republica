@@ -141,7 +141,7 @@ test.describe('ágora', () => {
     await expect(page.getByText('Este debate foi apagado por quem o abriu.')).toBeVisible();
   });
 
-  test('grupos: só membros criam; qualquer conta entra e abre um debate no grupo', async ({
+  test('grupos: qualquer conta cria; qualquer conta entra e abre um debate no grupo', async ({
     page,
     browser,
     request,
@@ -151,11 +151,10 @@ test.describe('ágora', () => {
     const name = `[DEMO] Grupo ${run}`;
     const title = `[DEMO] Debate no grupo ${run}`;
 
-    // Conta sem adesão: explica como ser membro em vez de criar.
+    // Conta sem adesão ao movimento: também cria grupos (Ágora global, 2026-12-29).
     const user = await createAccount(request, '[DEMO] Participante');
     await signInTo(page, user, '/agora/grupos');
-    await expect(page.getByRole('link', { name: 'Criar um grupo' })).toHaveCount(0);
-    await expect(page.getByRole('main').getByText(/Só os membros criam grupos/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Criar um grupo' })).toBeVisible();
     await expectNoA11yViolations(page);
 
     // Membro (outra sessão): cria o grupo e fica como dono.

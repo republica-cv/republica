@@ -55,8 +55,9 @@ describe('catálogo', () => {
   });
 
   it('qualquer membro cria grupos na Ágora; quem só tem conta não', () => {
+    // Ágora global (2026-12-29): qualquer conta cria grupos.
     expect(ROLE_PERMISSIONS.MEMBER).toContain('group:create');
-    expect(ROLE_PERMISSIONS.USER).not.toContain('group:create');
+    expect(ROLE_PERMISSIONS.USER).toContain('group:create');
   });
 
   it.each(['poll:manage', 'consultation:manage', 'event:manage'] as const)(

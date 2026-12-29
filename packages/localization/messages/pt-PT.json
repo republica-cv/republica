@@ -2419,7 +2419,6 @@
       "leave": "Sair do grupo",
       "saving": "A guardar…",
       "signInToJoin": "<link>Entre na sua conta</link> para entrar no grupo e abrir debates nele.",
-      "membersOnly": "Só os membros criam grupos. <link>Saiba como ser membro</link>.",
       "openDebateHere": "Abrir um debate neste grupo",
       "groupDebates": "Debates do grupo",
       "report": "Denunciar o grupo",
@@ -2437,7 +2436,7 @@
       "descriptionEmpty": "Escreva uma descrição.",
       "descriptionLong": "A descrição pode ter no máximo {max} caracteres.",
       "notMember": "Só quem faz parte do grupo pode abrir debates nele.",
-      "membersOnly": "Só os membros podem criar grupos.",
+      "membersOnly": "A sua conta não pode criar grupos neste momento.",
       "forbidden": "A sua conta não pode fazer isto.",
       "rateLimited": "Atingiu o limite de hoje. Tente de novo amanhã.",
       "unavailable": "Não foi possível concluir. Tente novamente."
