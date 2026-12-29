@@ -31,6 +31,7 @@ import { ApiHttpError, type ErrorDetail } from '../../lib/errors.ts';
 import { eventIcs } from '../../lib/ics.ts';
 import type { Notifier } from '../../notifications/notifier.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
+import { webPath } from '@republica/deep-links';
 
 const errors = {
   400: apiErrorSchema,
@@ -366,7 +367,7 @@ export const eventRoutes: FastifyPluginAsyncZod<{
     async (request, reply) => {
       const row = await findPublic(request.params.slug);
       const location = [row.venue, row.address, row.municipality?.name].filter(Boolean).join(', ');
-      const url = `${publicWebUrl}/agenda/${encodeURIComponent(row.slug)}`;
+      const url = `${publicWebUrl}${webPath({ kind: 'event', slug: row.slug })}`;
       reply
         .header('cache-control', 'public, max-age=60')
         .header('content-disposition', `attachment; filename="${row.slug}.ics"`)

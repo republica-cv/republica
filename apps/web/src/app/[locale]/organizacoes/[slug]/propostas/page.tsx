@@ -8,13 +8,15 @@ import { PageHeader, PageShell } from '@/components/content/page-header';
 import { CursorPagination } from '@/components/content/pagination';
 import { load, serverApi } from '@/lib/api';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
-const PATH = '/propostas';
+const PATH = sectionPath('proposals');
 const PAGE_SIZE = 12;
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/propostas'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/propostas'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'proposalsPage' });
   return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
@@ -23,8 +25,9 @@ export async function generateMetadata({
 export default async function ProposalsPage({
   params,
   searchParams,
-}: PageProps<'/[locale]/propostas'>) {
-  const { locale } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/propostas'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'proposals');
   setRequestLocale(locale);
   const query = await searchParams;
   const api = serverApi(locale);

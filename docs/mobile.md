@@ -60,22 +60,23 @@ Por defeito, a app procura a API no mesmo computador que a serve, na porta 4000.
 | iOS (Universal Links) | `https://republica.cv/…` via `apple-app-site-association` |
 | Android (App Links)   | `https://republica.cv/…` via `assetlinks.json`            |
 
-As ligações partilhadas são sempre as do site (`https://republica.cv/agenda/<slug>`); `packages/deep-links` diz, para cada conteúdo, o caminho na web, no telemóvel e no computador, e lê qualquer ligação (com ou sem idioma, pesquisa ou âncora). Tudo o que vem de fora é validado (domínio, `https`, slug ou id) antes de abrir um ecrã.
+As ligações partilhadas são sempre as do site (`https://republica.cv/organizacoes/libertario/agenda/<slug>`); `packages/deep-links` diz, para cada conteúdo, o caminho na web, no telemóvel e no computador, e lê qualquer ligação (com ou sem idioma, pesquisa ou âncora). Tudo o que vem de fora é validado (domínio, `https`, slug ou id) antes de abrir um ecrã.
 
-| Conteúdo     | Web                             | Telemóvel                    | Computador                   |
-| ------------ | ------------------------------- | ---------------------------- | ---------------------------- |
-| Proposta     | `/propostas/<slug>`             | `/propostas/<slug>`          | `/propostas/<slug>`          |
-| Debate       | `/agora/debates/<slug>`         | `/agora/debates/<slug>`      | `/debates/<slug>`            |
-| Grupo        | `/agora/grupos/<slug>`          | `/agora/grupos/<slug>`       | `/grupos/<slug>`             |
-| Evento       | `/agenda/<slug>`                | `/agora/eventos/<slug>`      | `/agenda/<slug>`             |
-| Voluntariado | `/participar/voluntario/<slug>` | `/agora/voluntariado/<slug>` | `/voluntariado/<slug>`       |
-| Consulta     | `/agora/consultas/<id>`         | `/agora/consultas/<id>`      | `/consultas/<id>`            |
-| Indicador    | `/dados/<slug>`                 | `/dados/<slug>`              | `/dados/<slug>`              |
-| Núcleo       | `/territorio/nucleos/<slug>`    | `/territorio/nucleos/<slug>` | `/territorio/nucleos/<slug>` |
-| Comunidade   | `/diaspora/<slug>`              | `/diaspora/<slug>`           | `/diaspora/<slug>`           |
+| Conteúdo     | Web                                         | Telemóvel                    | Computador                   |
+| ------------ | ------------------------------------------- | ---------------------------- | ---------------------------- |
+| Proposta     | `/organizacoes/libertario/propostas/<slug>` | `/propostas/<slug>`          | `/propostas/<slug>`          |
+| Debate       | `/agora/debates/<slug>`                     | `/agora/debates/<slug>`      | `/debates/<slug>`            |
+| Grupo        | `/agora/grupos/<slug>`                      | `/agora/grupos/<slug>`       | `/grupos/<slug>`             |
+| Evento       | `/organizacoes/libertario/agenda/<slug>`    | `/agora/eventos/<slug>`      | `/agenda/<slug>`             |
+| Voluntariado | `/participar/voluntario/<slug>`             | `/agora/voluntariado/<slug>` | `/voluntariado/<slug>`       |
+| Consulta     | `/agora/consultas/<id>`                     | `/agora/consultas/<id>`      | `/consultas/<id>`            |
+| Indicador    | `/dados/<slug>`                             | `/dados/<slug>`              | `/dados/<slug>`              |
+| Núcleo       | `/territorio/nucleos/<slug>`                | `/territorio/nucleos/<slug>` | `/territorio/nucleos/<slug>` |
+| Comunidade   | `/diaspora/<slug>`                          | `/diaspora/<slug>`           | `/diaspora/<slug>`           |
 
 - **Abrir:** `src/app/+native-intent.tsx` traduz a ligação do site para o ecrã da app; uma ligação nossa sem ecrã na app (notícias, documentos) abre o início.
 - **Só estes caminhos abrem na app** (`app-links.json`, igual a `APP_LINK_PREFIXES`; um teste confirma). O resto continua no navegador.
+- **Endereços antigos (3B.5c):** as propostas, notícias, documentos, agenda, transparência e adesão passaram para dentro de `/organizacoes/libertario`. A web redireciona os endereços antigos (308, no mesmo idioma), `parseLink` lê-os (as ligações já partilhadas continuam a abrir) e `APP_LINK_PREFIXES` inclui-os. Os caminhos das secções vêm de `sectionPath` (`@republica/deep-links`).
 - **Verificação do domínio:** a web serve `/.well-known/apple-app-site-association` (com `APPLE_TEAM_ID`) e `/.well-known/assetlinks.json` (com `ANDROID_CERT_SHA256`, as impressões SHA-256 dos certificados de assinatura, separadas por vírgulas). Sem eles, respondem 404 e as ligações abrem no site.
 - **Domínios:** por defeito, `republica.cv` e `www.republica.cv`; na staging, `EXPO_PUBLIC_LINK_HOSTS=staging.republica.cv` no build. Mudar os domínios ou os caminhos exige uma build nova.
 - **Partilhar:** o botão "Partilhar" (propostas, debates, eventos, voluntariado, núcleos e comunidades) abre a folha de partilha do sistema com a ligação do site (`EXPO_PUBLIC_WEB_URL`); na web, usa a partilha do navegador ou copia a ligação.

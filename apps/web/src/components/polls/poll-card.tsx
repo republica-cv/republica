@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { answerPollAction } from '@/lib/polls/actions';
 import { pollsPath, resultRows, type PollError } from '@/lib/polls/present';
+import { sectionPath } from '@republica/deep-links';
 
 /** Resultado da última resposta enviada a esta sondagem (lido do URL). */
 export interface PollOutcome {
@@ -133,7 +134,10 @@ export async function PollCard({
         ) : open && poll.me && !poll.me.eligible ? (
           <p className="flex flex-wrap gap-x-2 text-body-sm text-fg">
             {t('membersNote')}
-            <Link href="/participar/membro" className="text-link underline underline-offset-2">
+            <Link
+              href={sectionPath('membership')}
+              className="text-link underline underline-offset-2"
+            >
               {t('becomeMember')}
             </Link>
           </p>

@@ -4,6 +4,7 @@ import { cn } from '@republica/ui';
 import { MapPin, Video } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { webPath } from '@republica/deep-links';
 
 /** Selo com o dia e o mês (no fuso do evento). */
 export function DateBadge({ event, locale }: { event: AgendaEvent; locale: string }) {
@@ -64,7 +65,7 @@ export async function EventItem({
       <DateBadge event={event} locale={locale} />
       <div className="flex min-w-0 flex-col gap-1">
         <Heading className="font-heading text-h6 text-fg">
-          <Link href={`/agenda/${event.slug}`} className="hover:underline">
+          <Link href={webPath({ kind: 'event', slug: event.slug })} className="hover:underline">
             {event.title}
           </Link>
         </Heading>

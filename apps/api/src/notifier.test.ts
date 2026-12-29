@@ -41,7 +41,7 @@ describe('notificações', () => {
     expect(created.map((c) => c.type)).toEqual(['membership.rejected']);
     expect(sent[0]?.subject).toBe('O seu pedido de adesão não foi aprovado');
     expect(sent[0]?.text).toContain('Motivo: [DEMO] Falta informação');
-    expect(sent[0]?.text).toContain('https://republica.test/participar/membro');
+    expect(sent[0]?.text).toContain('https://republica.test/organizacoes/libertario/membro');
   });
 
   it('respostas: por defeito só dentro da app; com email ligado, sem o nome de quem respondeu', async () => {
@@ -57,7 +57,9 @@ describe('notificações', () => {
     await notifier.notify([reply]);
     expect(created.length).toBe(1);
     expect(sent[0]?.text).toContain('«Água»');
-    expect(sent[0]?.text).toContain('https://republica.test/propostas/agua');
+    expect(sent[0]?.text).toContain(
+      'https://republica.test/organizacoes/libertario/propostas/agua',
+    );
     expect(`${sent[0]?.text}${sent[0]?.html}`).not.toMatch(/Spam|clique/);
   });
 

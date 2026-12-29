@@ -30,18 +30,18 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: m.nav.proposals,
-        url: '/propostas',
+        name: m.nav.organizations,
+        url: '/organizacoes',
         icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
       },
       {
-        name: m.nav.media,
-        url: '/media',
+        name: m.nav.agora,
+        url: '/agora',
         icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
       },
       {
-        name: m.nav.documents,
-        url: '/documentos',
+        name: m.nav.data,
+        url: '/dados',
         icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
       },
     ],

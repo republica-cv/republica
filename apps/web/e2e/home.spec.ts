@@ -100,11 +100,11 @@ test.describe('navegação', () => {
   });
 
   test('troca de idioma mantém a página', async ({ page }) => {
-    await page.goto('/movimento');
+    await page.goto('/sobre');
     await page.getByRole('button', { name: /Idioma:/ }).click();
     await page.getByRole('link', { name: 'English' }).click();
-    await expect(page).toHaveURL(/\/en\/movimento$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Movement');
+    await expect(page).toHaveURL(/\/en\/sobre$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('About the platform');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
@@ -154,5 +154,25 @@ test.describe('tema escuro', () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
       [],
     );
+  });
+});
+
+test.describe('endereços antigos (3B.5c)', () => {
+  test('passam para dentro do Movimento Libertário, no mesmo idioma', async ({ page }) => {
+    const res = await page.request.get('/propostas/e2e-proposta-1', { maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    expect(res.headers().location).toMatch(
+      /\/organizacoes\/libertario\/propostas\/e2e-proposta-1$/,
+    );
+    const en = await page.request.get('/en/participar/membro', { maxRedirects: 0 });
+    expect(en.headers().location).toMatch(/\/en\/organizacoes\/libertario\/membro$/);
+    await page.goto('/movimento');
+    await expect(page).toHaveURL(/\/organizacoes\/libertario$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Movimento Libertário');
+  });
+
+  test('as secções só existem nas organizações que as têm', async ({ page }) => {
+    const res = await page.goto('/organizacoes/demo-partido-e2e/propostas');
+    expect(res?.status()).toBe(404);
   });
 });

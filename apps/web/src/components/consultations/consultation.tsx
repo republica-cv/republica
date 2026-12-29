@@ -11,6 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { answerConsultationAction } from '@/lib/consultations/actions';
 import { consultationsPath, territoryName } from '@/lib/consultations/present';
+import { sectionPath, webPath } from '@republica/deep-links';
 
 /** Âmbito e público: "Nacional", "Membros do concelho de Praia"… */
 async function Audience({ c }: { c: Consultation }) {
@@ -324,7 +325,7 @@ export async function ConsultationView({
       <p className="flex flex-wrap gap-x-2 text-body text-fg">
         {c.me.reason === 'out_of_scope' ? t('outOfScope') : t('membersNote')}
         {c.me.reason === 'members_only' && (
-          <Link href="/participar/membro" className="text-link underline underline-offset-2">
+          <Link href={sectionPath('membership')} className="text-link underline underline-offset-2">
             {t('becomeMember')}
           </Link>
         )}
@@ -360,7 +361,7 @@ export async function ConsultationView({
         {c.proposal && (
           <p className="text-body text-fg">
             <Link
-              href={`/propostas/${c.proposal.slug}`}
+              href={webPath({ kind: 'proposal', slug: c.proposal.slug })}
               className="text-link underline underline-offset-2"
             >
               {t('onProposal', { title: c.proposal.title })}

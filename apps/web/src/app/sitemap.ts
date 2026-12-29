@@ -8,6 +8,7 @@ import { routing } from '@/i18n/routing';
 import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { MAIN_NAV, ORGANIZATION_SECTION_NAV } from '@/lib/navigation';
+import { webPath } from '@republica/deep-links';
 
 export const revalidate = 3600;
 
@@ -74,8 +75,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...sections,
-    ...proposals.map((p) => entry(`/propostas/${p.slug}`, p.publishedAt)),
+    ...proposals.map((p) => entry(webPath({ kind: 'proposal', slug: p.slug }), p.publishedAt)),
     ...posts.map((p) => entry(postPath(p), p.publishedAt)),
-    ...documents.map((d) => entry(`/documentos/${d.slug}`, d.publishedAt)),
+    ...documents.map((d) => entry(webPath({ kind: 'document', slug: d.slug }), d.publishedAt)),
   ];
 }

@@ -16,7 +16,9 @@ describe('ligações no telemóvel', () => {
   const open = (path: string) => redirectSystemPath({ path, initial: true });
 
   it('o site oficial e o esquema da app abrem o ecrã certo', () => {
-    expect(open('https://republica.cv/agenda/encontro')).toBe('/agora/eventos/encontro');
+    expect(open('https://republica.cv/organizacoes/libertario/agenda/encontro')).toBe(
+      '/agora/eventos/encontro',
+    );
     expect(open('https://republica.cv/en/participar/voluntario/fotografia')).toBe(
       '/agora/voluntariado/fotografia',
     );
@@ -42,6 +44,6 @@ describe('ligações no telemóvel', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Partilhar' }));
     const [content] = share.mock.calls[0] ?? [];
     const text = Platform.OS === 'ios' ? content?.url : content?.message;
-    expect(text).toContain('https://republica.cv/agenda/encontro');
+    expect(text).toContain('https://republica.cv/organizacoes/libertario/agenda/encontro');
   });
 });

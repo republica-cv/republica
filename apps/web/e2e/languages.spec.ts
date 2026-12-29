@@ -36,7 +36,7 @@ test.describe('seletor de idiomas', () => {
     await openMenu(page);
     await page.getByRole('link', { name: 'Français' }).click();
 
-    await expect(page).toHaveURL(/\/fr\/propostas$/);
+    await expect(page).toHaveURL(/\/fr\/organizacoes\/libertario\/propostas$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.getByRole('note')).toContainText('Tradução automática do Google');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);

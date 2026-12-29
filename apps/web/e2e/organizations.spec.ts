@@ -57,7 +57,7 @@ test.describe('organizações', () => {
     const base = page.getByRole('region', { name: 'Nesta base' });
     await expect(base.getByRole('link', { name: 'Propostas' })).toHaveAttribute(
       'href',
-      '/propostas',
+      '/organizacoes/libertario/propostas',
     );
     await expect(base.getByRole('link', { name: 'Tornar-me membro' })).toBeVisible();
     await expect(

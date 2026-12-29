@@ -67,7 +67,7 @@ test.describe('Transparência', () => {
     await expect(list).toContainText('Anulada: [DEMO] Lançada em duplicado.');
     await expect(
       list.getByRole('link', { name: 'Documento de suporte: [DEMO] Documento E2E 4' }),
-    ).toHaveAttribute('href', '/documentos/e2e-documento-4');
+    ).toHaveAttribute('href', '/organizacoes/libertario/documentos/e2e-documento-4');
     await expectNoA11yViolations(page);
 
     await page

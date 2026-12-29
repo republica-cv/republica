@@ -5,8 +5,9 @@ import { Check } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { cancelMembershipAction, completeOnboardingStepAction } from '@/lib/membership/actions';
+import { sectionPath } from '@republica/deep-links';
 
-const ONBOARDING_LINKS = { profile: '/perfil', explore: '/propostas' } as const;
+const ONBOARDING_LINKS = { profile: '/perfil', explore: sectionPath('proposals') } as const;
 
 /** Estado do pedido (pendente, aprovado, recusado, cancelado) com a ação que cabe. */
 export async function MembershipStatus({ membership }: { membership: Membership }) {

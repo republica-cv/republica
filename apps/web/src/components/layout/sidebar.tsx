@@ -1,6 +1,4 @@
-import { Button } from '@republica/ui';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
 import { Logo } from './logo';
 import { NavList } from './nav-list';
 
@@ -13,12 +11,6 @@ export async function Sidebar() {
       <nav aria-label={t('a11y.mainNavigation')} className="flex-1">
         <NavList />
       </nav>
-      <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-        <p className="text-body-sm text-sidebar-fg">{t('memberCta.text')}</p>
-        <Button asChild size="sm" variant="secondary" className="mt-3 w-full text-sidebar-fg">
-          <Link href="/participar/membro">{t('memberCta.action')}</Link>
-        </Button>
-      </div>
     </aside>
   );
 }

@@ -94,7 +94,7 @@ test.describe('media', () => {
     await expect(page.getByRole('link', { name: '[DEMO] Notícia E2E 1' })).toBeVisible();
     await expect(page.getByRole('link', { name: '[DEMO] Artigo E2E 1' })).toHaveAttribute(
       'href',
-      '/media/artigos/e2e-artigo-1',
+      '/organizacoes/libertario/media/artigos/e2e-artigo-1',
     );
     await expectNoA11yViolations(page);
   });

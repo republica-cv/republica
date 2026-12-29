@@ -20,6 +20,8 @@ import { authedApi } from '@/lib/auth/server';
 import { config } from '@/lib/config';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
 /** O evento (uma vez por pedido); null se não existe ou é rascunho. */
 const loadEvent = cache(
@@ -35,8 +37,8 @@ const loadEvent = cache(
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/agenda/[slug]'>): Promise<Metadata> {
-  const { locale, slug } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/agenda/[evento]'>): Promise<Metadata> {
+  const { locale, evento: slug } = await params;
   const event = await loadEvent(locale, slug);
   const t = await getTranslations({ locale, namespace: 'agenda' });
   if (!event || event === 'error') return { title: t('title') };
@@ -68,15 +70,16 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 export default async function EventPage({
   params,
   searchParams,
-}: PageProps<'/[locale]/agenda/[slug]'>) {
-  const { locale, slug } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/agenda/[evento]'>) {
+  const { locale, slug: org, evento: slug } = await params;
+  await requireSection(locale, org, 'agenda');
   setRequestLocale(locale);
   if (!isFlagOn(await getFlags(locale), 'events')) notFound();
   const event = await loadEvent(locale, slug);
   if (!event) notFound();
   const t = await getTranslations('agenda');
   const query = await searchParams;
-  const crumbs = [{ label: t('title'), href: '/agenda' }];
+  const crumbs = [{ label: t('title'), href: sectionPath('agenda') }];
 
   if (event === 'error') {
     return (
@@ -148,7 +151,7 @@ export default async function EventPage({
         {t.rich('registration.membersOnly', {
           link: (chunks) => (
             <Link
-              href="/participar/membro"
+              href={sectionPath('membership')}
               className="font-semibold text-link underline underline-offset-2"
             >
               {chunks}

@@ -28,7 +28,7 @@ test.describe('partilhar', () => {
     await page.getByRole('button', { name: 'Partilhar' }).click();
     await expect(page.getByText('Ligação copiada.')).toBeVisible();
     const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
-    expect(shared).toEqual([`${baseURL}/agenda/e2e-encontro-praia`]);
+    expect(shared).toEqual([`${baseURL}/organizacoes/libertario/agenda/e2e-encontro-praia`]);
   });
 
   test('sem área de transferência: mostra a ligação para copiar', async ({ page, baseURL }) => {
@@ -36,7 +36,7 @@ test.describe('partilhar', () => {
     await page.goto('/agenda/e2e-encontro-praia');
     await page.getByRole('button', { name: 'Partilhar' }).click();
     await expect(page.getByLabel('Copie a ligação:')).toHaveValue(
-      `${baseURL}/agenda/e2e-encontro-praia`,
+      `${baseURL}/organizacoes/libertario/agenda/e2e-encontro-praia`,
     );
   });
 });
@@ -52,6 +52,7 @@ test.describe('ligações das apps', () => {
     expect(applinks.details[0]?.appIDs).toEqual(['E2ETEAM01.cv.republica.app']);
     const paths = applinks.details[0]?.components.map((c) => c['/']) ?? [];
     expect(paths).toContain('/agenda/*');
+    expect(paths).toContain('/organizacoes/libertario/agenda/*');
     expect(paths).toContain('/*/agenda/*');
     expect(paths).not.toContain('/media/noticias/*');
 

@@ -15,6 +15,7 @@ import { config } from '@/lib/config';
 import { financeCommandAction } from '@/lib/finance/actions';
 import { loadPublishedDocuments } from '@/lib/finance/documents';
 import { updateFinanceAction } from '@/lib/finance/actions';
+import { sectionPath } from '@republica/deep-links';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.finance');
@@ -138,7 +139,7 @@ export default async function FinanceEntryPage({
         )}
         {!pending && (
           <a
-            href={`${config.webUrl}/transparencia/entradas`}
+            href={`${config.webUrl}${sectionPath('transparency')}/entradas`}
             className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
           >
             {t('viewOnSite')}

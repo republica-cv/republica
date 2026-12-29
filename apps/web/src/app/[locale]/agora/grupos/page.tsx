@@ -11,6 +11,7 @@ import { load } from '@/lib/api';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { sectionPath } from '@republica/deep-links';
 
 const PATH = '/agora/grupos';
 
@@ -64,7 +65,7 @@ export default async function GroupsPage({
             {t.rich('groups.membersOnly', {
               link: (chunks) => (
                 <Link
-                  href="/participar/membro"
+                  href={sectionPath('membership')}
                   className="font-semibold text-link underline underline-offset-2"
                 >
                   {chunks}

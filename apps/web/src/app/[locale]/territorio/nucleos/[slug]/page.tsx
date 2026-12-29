@@ -18,6 +18,7 @@ import { pageAlternates } from '@/lib/seo';
 import { loadChapter } from '@/lib/territory/data';
 import { chapterPath, islandPath, municipalityPath, TERRITORY_PATH } from '@/lib/territory/paths';
 import { opportunityPath } from '@/lib/volunteering/paths';
+import { webPath } from '@republica/deep-links';
 
 export async function generateMetadata({
   params,
@@ -139,7 +140,7 @@ export default async function ChapterPage({
             icon={<FileText />}
             items={c.proposals.map((p) => ({
               key: p.slug,
-              href: `/propostas/${encodeURIComponent(p.slug)}`,
+              href: webPath({ kind: 'proposal', slug: p.slug }),
               title: p.title,
             }))}
           />

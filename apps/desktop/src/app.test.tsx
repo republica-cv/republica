@@ -992,7 +992,9 @@ describe('ligações (2.11b)', () => {
     // Nossa, mas sem página na app: abre no site. Ligações de fora: ignoradas.
     act(() => tauri.onOpen?.(['https://republica.cv/media/noticias/uma-noticia']));
     await waitFor(() =>
-      expect(tauri.opened).toEqual(['http://localhost:3000/media/noticias/uma-noticia']),
+      expect(tauri.opened).toEqual([
+        'http://localhost:3000/organizacoes/libertario/media/noticias/uma-noticia',
+      ]),
     );
     act(() => tauri.onOpen?.(['https://exemplo.com/propostas/x', 'republica://perfil']));
     expect(router.state.location.pathname).toBe('/propostas/agua-para-todos');
@@ -1019,13 +1021,15 @@ describe('ligações (2.11b)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     await renderApp('/agenda/encontro-praia');
     await userEvent.click(await screen.findByRole('button', { name: 'Copiar a ligação' }));
-    expect(writeText).toHaveBeenCalledWith('http://localhost:3000/agenda/encontro-praia');
+    expect(writeText).toHaveBeenCalledWith(
+      'http://localhost:3000/organizacoes/libertario/agenda/encontro-praia',
+    );
     expect(await screen.findByText('Ligação copiada.')).toBeTruthy();
 
     writeText.mockRejectedValueOnce(new Error('bloqueado'));
     await userEvent.click(screen.getByRole('button', { name: 'Copiar a ligação' }));
     expect(((await screen.findByLabelText('Copie a ligação:')) as HTMLInputElement).value).toBe(
-      'http://localhost:3000/agenda/encontro-praia',
+      'http://localhost:3000/organizacoes/libertario/agenda/encontro-praia',
     );
   });
 });

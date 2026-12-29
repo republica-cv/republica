@@ -15,6 +15,7 @@ import { Button } from './button';
 import { Field } from './field';
 import { EmptyState, ErrorState, LoadingState } from './states';
 import { Body, Heading } from './text';
+import { sectionPath } from '@republica/deep-links';
 
 type Phase = 'open' | 'closed';
 type Draft = Record<string, { optionIds?: string[]; value?: number; text?: string }>;
@@ -482,7 +483,7 @@ export function ConsultationDetail({ c }: { c: Consultation }) {
             <Pressable
               accessibilityRole="link"
               hitSlop={8}
-              onPress={() => void Linking.openURL(`${config.webUrl}/participar/membro`)}
+              onPress={() => void Linking.openURL(`${config.webUrl}${sectionPath('membership')}`)}
             >
               <Body style={{ color: colors['accent-secondary'], textDecorationLine: 'underline' }}>
                 {t('becomeMember')}

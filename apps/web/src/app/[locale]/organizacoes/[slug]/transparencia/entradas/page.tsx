@@ -13,14 +13,16 @@ import { load, serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { requireSection } from '@/lib/organizations/sections';
+import { sectionPath } from '@republica/deep-links';
 
-const PATH = '/transparencia/entradas';
+const PATH = `${sectionPath('transparency')}/entradas`;
 const isKind = (v: string | undefined): v is FinanceKind =>
   (FINANCE_KINDS as readonly string[]).includes(v ?? '');
 
 export async function generateMetadata({
   params,
-}: PageProps<'/[locale]/transparencia/entradas'>): Promise<Metadata> {
+}: PageProps<'/[locale]/organizacoes/[slug]/transparencia/entradas'>): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'transparency' });
   return { title: t('entries'), alternates: pageAlternates(PATH, locale) };
@@ -33,8 +35,9 @@ export async function generateMetadata({
 export default async function EntriesPage({
   params,
   searchParams,
-}: PageProps<'/[locale]/transparencia/entradas'>) {
-  const { locale } = await params;
+}: PageProps<'/[locale]/organizacoes/[slug]/transparencia/entradas'>) {
+  const { locale, slug: org } = await params;
+  await requireSection(locale, org, 'transparency');
   setRequestLocale(locale);
   // Ler o endereço antes da flag: assim a página é sempre dinâmica. Se a flag viesse primeiro
   // e a API falhasse durante a build, o 404 ficava guardado como página estática.
@@ -59,7 +62,7 @@ export default async function EntriesPage({
       <PageHeader
         title={t('entries')}
         intro={t('privacy')}
-        crumbs={[{ label: t('title'), href: '/transparencia' }, { label: t('entries') }]}
+        crumbs={[{ label: t('title'), href: sectionPath('transparency') }, { label: t('entries') }]}
       />
       {summary.ok && summary.data.years.length > 0 && (
         <nav aria-label={t('years')}>

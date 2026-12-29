@@ -9,6 +9,7 @@ import { revokeOtherSessionsAction, revokeSessionAction, signOutAction } from '@
 import { authedApi, requireMe } from '@/lib/auth/server';
 import { formatDate } from '@republica/localization/format';
 import { describeUserAgent } from '@/lib/user-agent';
+import { sectionPath, webPath } from '@republica/deep-links';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/perfil'>) {
   const { locale } = await params;
@@ -95,7 +96,7 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
                     : tm('profileCard.none')}
                 </p>
                 <Link
-                  href="/participar/membro"
+                  href={sectionPath('membership')}
                   className={buttonVariants({ variant: 'secondary', className: 'self-start' })}
                 >
                   {membership.data &&
@@ -212,11 +213,17 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
               {saved.data.map((item) => (
                 <li key={`${item.targetType}:${item.targetId}`} className="text-body-sm">
                   {item.targetType === 'proposal' ? (
-                    <Link href={`/propostas/${item.slug}`} className="text-link underline">
+                    <Link
+                      href={webPath({ kind: 'proposal', slug: item.slug })}
+                      className="text-link underline"
+                    >
                       {item.title}
                     </Link>
                   ) : item.targetType === 'document' ? (
-                    <Link href={`/documentos/${item.slug}`} className="text-link underline">
+                    <Link
+                      href={webPath({ kind: 'document', slug: item.slug })}
+                      className="text-link underline"
+                    >
                       {item.title}
                     </Link>
                   ) : (

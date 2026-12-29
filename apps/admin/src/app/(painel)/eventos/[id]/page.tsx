@@ -14,6 +14,7 @@ import { loadOr404, loadTerritory } from '@/lib/cms/load';
 import { config } from '@/lib/config';
 import { eventCommandAction } from '@/lib/events/actions';
 import { updateEventAction } from '@/lib/events/actions';
+import { webPath } from '@republica/deep-links';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.events');
@@ -133,7 +134,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/ev
         </p>
         {event.status !== 'draft' && (
           <a
-            href={`${config.webUrl}/agenda/${event.slug}`}
+            href={`${config.webUrl}${webPath({ kind: 'event', slug: event.slug })}`}
             className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
           >
             {t('viewOnSite')}

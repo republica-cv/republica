@@ -45,9 +45,9 @@ test.describe('instalação', () => {
       expect((await request.get(icon.src)).status()).toBe(200);
     }
     expect(manifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
-      '/propostas',
-      '/media',
-      '/documentos',
+      '/organizacoes',
+      '/agora',
+      '/dados',
     ]);
   });
 

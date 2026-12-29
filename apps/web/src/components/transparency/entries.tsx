@@ -3,6 +3,7 @@ import type { FinanceEntry } from '@republica/validation';
 import { Ban, FileText } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { webPath } from '@republica/deep-links';
 
 /** Quem pagou ou recebeu: organizações com nome; doadores e pessoas singulares nunca. */
 export async function counterpartyLabel(e: FinanceEntry) {
@@ -59,7 +60,7 @@ export async function EntryList({
                 </p>
                 {e.document && (
                   <Link
-                    href={`/documentos/${e.document.slug}`}
+                    href={webPath({ kind: 'document', slug: e.document.slug })}
                     className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
                   >
                     <FileText aria-hidden className="size-4" />

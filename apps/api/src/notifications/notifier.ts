@@ -9,6 +9,7 @@ import {
 import type { FastifyBaseLogger } from 'fastify';
 import type { EmailSender } from '../email/sender.ts';
 import { notificationEmail } from '../email/templates.ts';
+import { sectionPath, webPath } from '@republica/deep-links';
 
 export interface NotifyEvent {
   userId: string;
@@ -50,16 +51,18 @@ export function linkFor(
       ? `${consoleUrl}/${encodeURIComponent(data.organizationSlug)}`
       : null;
   }
-  if (type.startsWith('membership.')) return `${webUrl}/participar/membro`;
+  if (type.startsWith('membership.')) return `${webUrl}${sectionPath('membership')}`;
   if (type === 'account.reactivated') return `${webUrl}/entrar`;
   if (type === 'account.suspended') return null;
   if (data.debateSlug) return `${webUrl}/agora/debates/${encodeURIComponent(data.debateSlug)}`;
   if (data.groupSlug) return `${webUrl}/agora/grupos/${encodeURIComponent(data.groupSlug)}`;
-  if (data.eventSlug) return `${webUrl}/agenda/${encodeURIComponent(data.eventSlug)}`;
+  if (data.eventSlug) return `${webUrl}${webPath({ kind: 'event', slug: data.eventSlug })}`;
   if (data.opportunitySlug) {
     return `${webUrl}/participar/voluntario/${encodeURIComponent(data.opportunitySlug)}`;
   }
-  return data.proposalSlug ? `${webUrl}/propostas/${encodeURIComponent(data.proposalSlug)}` : null;
+  return data.proposalSlug
+    ? `${webUrl}${webPath({ kind: 'proposal', slug: data.proposalSlug })}`
+    : null;
 }
 
 export function createNotifier(options: {
