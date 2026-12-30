@@ -7,6 +7,7 @@ import { accentStyle } from '@/lib/console/accent';
 import {
   canManage,
   canManageConsultations,
+  canManageEvents,
   canManageMembers,
   canManagePolls,
   loadOrganization,
@@ -35,6 +36,9 @@ export default async function OrganizationPage({ params }: PageProps<'/[slug]'>)
   const links = [
     ...(canManageMembers(org)
       ? [{ href: `/${org.slug}/membros`, label: t('console.overview.membersLink') }]
+      : []),
+    ...(canManageEvents(org)
+      ? [{ href: `/${org.slug}/eventos`, label: t('console.overview.eventsLink') }]
       : []),
     ...(canManagePolls(org)
       ? [{ href: `/${org.slug}/sondagens`, label: t('console.overview.pollsLink') }]

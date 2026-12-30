@@ -4,6 +4,7 @@ import {
   createConsultation,
   updateConsultation,
 } from '@republica/management/consultations/actions';
+import { createEvent, runEventCommand, updateEvent } from '@republica/management/events/actions';
 import type { EditorState } from '@republica/management/form';
 import { createPoll, runCommand, updatePoll } from '@republica/management/polls/actions';
 import { slugSchema } from '@republica/validation';
@@ -11,7 +12,7 @@ import { redirect } from 'next/navigation';
 import { authedApi } from '../auth/server';
 
 /**
- * Sondagens e consultas de uma organização (3B.7b): a lógica é a partilhada com o painel da
+ * Sondagens, consultas (3B.7b) e eventos (3B.8b) de uma organização: a lógica é a partilhada com o painel da
  * plataforma (@republica/management); aqui só a API e o caminho de cada organização. A
  * organização vem do formulário e a API decide se a conta a pode gerir (a direção e os
  * editores dela, com o segundo fator; suspensa ou arquivada: só leitura).
@@ -65,4 +66,25 @@ export async function updateConsultationAction(prev: EditorState, form: FormData
 export async function consultationCommandAction(form: FormData) {
   const { api, base } = await consultationsOf(form);
   await runCommand(api, base, form);
+}
+
+async function eventsOf(form: FormData) {
+  const slug = slugOf(form);
+  return { api: (await authedApi()).console.events(slug), base: `/${slug}/eventos` };
+}
+
+export async function createEventAction(prev: EditorState, form: FormData) {
+  const { api, base } = await eventsOf(form);
+  return createEvent(api, base, prev, form);
+}
+
+export async function updateEventAction(prev: EditorState, form: FormData) {
+  const { api, base } = await eventsOf(form);
+  return updateEvent(api, base, prev, form);
+}
+
+/** Publicar, cancelar (com motivo) ou apagar: volta à página com o resultado no URL. */
+export async function eventCommandAction(form: FormData) {
+  const { api, base } = await eventsOf(form);
+  await runEventCommand(api, base, form);
 }

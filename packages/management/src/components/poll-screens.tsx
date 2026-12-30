@@ -53,12 +53,15 @@ export async function ParticipationBadges({
   audience,
   visibility,
   extra,
+  namespace = 'admin.polls',
 }: {
   audience: PollAudience;
   visibility: PollVisibility;
   extra?: string | undefined;
+  /** Os textos (as sondagens e as consultas são femininas; os eventos, masculinos). */
+  namespace?: 'admin.polls' | 'admin.events';
 }) {
-  const t = await getTranslations('admin.polls');
+  const t = await getTranslations(namespace);
   const badges = [
     audience !== 'everyone' ? t(`audience.${audience}`) : null,
     visibility === 'internal' ? t('badges.internal') : null,

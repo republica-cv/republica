@@ -2,6 +2,7 @@
 
 import { cn } from '@republica/ui';
 import {
+  CalendarDays,
   ClipboardList,
   House,
   IdCard,
@@ -15,16 +16,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 interface Item {
-  key: 'overview' | 'members' | 'polls' | 'consultations' | 'profile' | 'team';
+  key: 'overview' | 'members' | 'events' | 'polls' | 'consultations' | 'profile' | 'team';
   path: string;
   icon: LucideIcon;
   /** A permissão (na organização) que mostra o item; sem ela, só o início. */
-  permission?: 'organization:manage' | 'member:manage' | 'poll:manage' | 'consultation:manage';
+  permission?:
+    | 'organization:manage'
+    | 'member:manage'
+    | 'event:manage'
+    | 'poll:manage'
+    | 'consultation:manage';
 }
 
 const ITEMS: readonly Item[] = [
   { key: 'overview', path: '', icon: House },
   { key: 'members', path: '/membros', icon: UserCheck, permission: 'member:manage' },
+  { key: 'events', path: '/eventos', icon: CalendarDays, permission: 'event:manage' },
   { key: 'polls', path: '/sondagens', icon: Vote, permission: 'poll:manage' },
   {
     key: 'consultations',

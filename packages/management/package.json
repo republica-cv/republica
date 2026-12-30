@@ -8,6 +8,7 @@
     "./form": "./src/form.ts",
     "./auth": "./src/auth-state.ts",
     "./events": "./src/events/form.ts",
+    "./events/actions": "./src/events/actions.ts",
     "./polls": "./src/polls/form.ts",
     "./polls/actions": "./src/polls/actions.ts",
     "./consultations": "./src/consultations/form.ts",
