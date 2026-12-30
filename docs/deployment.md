@@ -54,6 +54,8 @@ Primeira versão online: dados **DEMO**, escondida do Google (`APP_ENV=staging` 
 | Cívica       | Vercel, projeto `republica-civic` (Root Directory `apps/civic`)     | `civica.staging.republica.cv` | Integração Git da Vercel                                                  |
 | Organizações | Vercel, projeto `republica-console` (Root Directory `apps/console`) | `gestao.staging.republica.cv` | Integração Git da Vercel                                                  |
 
+**Só se constrói o que mudou:** cada app tem um `vercel.json` com `ignoreCommand: npx turbo-ignore`. A Vercel só constrói um projeto quando mudou o código dele ou de um pacote de que depende (o grafo do Turborepo); os outros saltam o build. O plano Hobby limita os builds por dia (em 2026-12-29, um dia de muitas PRs deixou a web «rate limited» durante 24 horas). Se a verificação falhar, a Vercel constrói na mesma.
+
 **Configuração:** o deploy é feito por `.github/workflows/deploy-staging.yml` (migrações → deploy da API → verificação de `/ready`). A Railway descontinuou o `railway.json` («Config as Code»), por isso as definições do serviço `api` ficam no próprio serviço (ambiente `staging`):
 
 - imagem a partir de `apps/api/Dockerfile` (campo _Dockerfile Path_ e variável `RAILWAY_DOCKERFILE_PATH`);
