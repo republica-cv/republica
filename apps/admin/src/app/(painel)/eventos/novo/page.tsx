@@ -30,7 +30,12 @@ export default async function NewEventPage() {
       </Link>
       <h1 className="font-editorial text-h2 text-fg">{t('new')}</h1>
       {allowed ? (
-        <EventForm event={null} territory={await loadTerritory()} action={createEventAction} />
+        <EventForm
+          event={null}
+          territory={await loadTerritory()}
+          action={createEventAction}
+          owner="platform"
+        />
       ) : (
         <ErrorState message={te('errors.forbidden')} />
       )}

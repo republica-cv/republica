@@ -11,6 +11,7 @@ import {
   EVENT_TITLE_MAX,
   EVENT_VENUE_MAX,
   EVENT_AUDIENCES,
+  POLL_VISIBILITIES,
   type AdminEvent,
   type Territory,
 } from '@republica/validation';
@@ -19,21 +20,29 @@ import { useActionState } from 'react';
 import type { EditorAction, EditorState } from '../form';
 import { EVENT_TIME_ZONES, eventToFields } from '../events/form';
 import { EditorError, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
+import type { ParticipationOwner } from './poll-form';
 
 /**
  * Criar ou editar um evento (rascunho ou publicado). As horas escrevem-se na hora local do
  * evento (o fuso escolhido). Num evento publicado, mudar a hora ou o local avisa quem se
- * inscreveu.
+ * inscreveu. Nos de uma organização escolhe-se quem se inscreve e quem o vê (3B.8); os da
+ * plataforma são de todos.
  */
 export function EventForm({
   event,
   territory,
   action,
+  owner,
+  hidden,
 }: {
   event: AdminEvent | null;
   territory: Territory;
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
+  owner: ParticipationOwner;
+  /** Campos que a Server Action do painel precisa (ex.: a organização). */
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations('admin.events');
   const [state, formAction] = useActionState(action, {} as EditorState);
@@ -43,6 +52,7 @@ export function EventForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {event && <input type="hidden" name="id" value={event.id} />}
       <EditorError message={general} />
 
@@ -146,15 +156,30 @@ export function EventForm({
         />
       </Section>
 
-      <Section id="sec-inscricoes" title={t('sections.registration')}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            name="audience"
-            label={t('fields.audience')}
-            options={EVENT_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
-            defaultValue={field('audience')}
-            error={error('audience')}
-          />
+      <Section
+        id="sec-inscricoes"
+        title={t('sections.registration')}
+        {...(owner === 'platform' && { hint: t('fields.platformNote') })}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {owner === 'organization' && (
+            <>
+              <SelectField
+                name="audience"
+                label={t('fields.audience')}
+                options={EVENT_AUDIENCES.map((a) => ({ value: a, label: t(`audience.${a}`) }))}
+                defaultValue={field('audience')}
+                error={error('audience')}
+              />
+              <SelectField
+                name="visibility"
+                label={t('fields.visibility')}
+                options={POLL_VISIBILITIES.map((v) => ({ value: v, label: t(`visibility.${v}`) }))}
+                defaultValue={field('visibility')}
+                error={error('visibility')}
+              />
+            </>
+          )}
           <TextField
             name="capacity"
             type="number"

@@ -151,10 +151,10 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
     const parties = await call(null, '/organizations?kind=party');
     expect(parties.body.data.every((o: { kind: string }) => o.kind === 'party')).toBe(true);
     const page = await call(null, `/organizations/${zeta.slug}`);
-    // Todas têm sondagens, consultas (3B.7) e adesão (3B.6); o resto, por agora, só a n.º 1.
+    // Todas têm agenda (3B.8), sondagens, consultas (3B.7) e adesão (3B.6); o resto, só a n.º 1.
     expect(page.body).toMatchObject({
       slug: zeta.slug,
-      sections: ['polls', 'consultations', 'membership'],
+      sections: ['agenda', 'polls', 'consultations', 'membership'],
     });
     expect((await call(null, '/organizations/libertario')).body.sections).toEqual([
       'proposals',

@@ -111,6 +111,7 @@ Todas as alterações a `elections`, `electoral_rolls` e `election_roles` ficam 
 - **`user_roles.scope_organization_id`:** um papel com organização só conta nos recursos dela, e um sem organização é da plataforma.
 - **`organization_id`** nos módulos das organizações: propostas, notícias, documentos, núcleos, comunidades da diáspora, sondagens, consultas, eventos, voluntariado e entradas financeiras.
   - Por omissão é a REPÚBLICA, enquanto as rotas não indicarem a organização. Cada módulo passa a indicá-la na sua entrega (3B.6 a 3B.9).
+  - **Eventos (3B.8a):** como as sondagens, `organization_id` pode ficar vazio (os da plataforma, para qualquer conta e públicos, por `CHECK`) e há `visibility`; o público partilha o tipo das sondagens (com `supporters`). Os abertos a todos passaram para a plataforma; os só para membros ficaram do Movimento Libertário.
   - **Sondagens e consultas (3B.7a):** `organization_id` pode ficar vazio, e então são da plataforma: um `CHECK` obriga-as a ser para qualquer conta (`audience = everyone`), públicas (`visibility = public`) e, nas consultas, sem proposta. O público ganhou `supporters` (filiados e simpatizantes) e há `visibility` (`public` ou `internal`). As abertas a todos e sem proposta passaram para a plataforma; as só para membros e as consultas sobre propostas ficaram do Movimento Libertário.
 
 ### Transparência e dados

@@ -23,8 +23,12 @@ describe('ligações no telemóvel', () => {
       '/agora/voluntariado/fotografia',
     );
     expect(open('republica://propostas/agua')).toBe('/propostas/agua');
+    // A ligação do site de um evento é a da Ágora (3B.8a): abre o mesmo ecrã.
+    expect(open('https://republica.cv/agora/eventos/encontro')).toBe('/agora/eventos/encontro');
     // Já um caminho da app: segue como está.
-    expect(open('republica://agora/eventos/encontro')).toBe('republica://agora/eventos/encontro');
+    expect(open('republica://agora/voluntariado/fotografia')).toBe(
+      'republica://agora/voluntariado/fotografia',
+    );
     // Nosso, mas sem ecrã na app: abre o início.
     expect(open('https://republica.cv/media/noticias/x')).toBe('/');
   });
@@ -44,6 +48,6 @@ describe('ligações no telemóvel', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Partilhar' }));
     const [content] = share.mock.calls[0] ?? [];
     const text = Platform.OS === 'ios' ? content?.url : content?.message;
-    expect(text).toContain('https://republica.cv/organizacoes/libertario/agenda/encontro');
+    expect(text).toContain('https://republica.cv/agora/eventos/encontro');
   });
 });

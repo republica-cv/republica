@@ -85,7 +85,8 @@ const WEB: Record<Kind, string> = {
   proposal: sectionPath('proposals'),
   debate: '/agora/debates',
   group: '/agora/grupos',
-  event: sectionPath('agenda'),
+  // A página de cada evento é na Ágora (3B.8a), seja da plataforma ou de uma organização.
+  event: '/agora/eventos',
   opportunity: '/participar/voluntario',
   news: sectionPath('news'),
   article: sectionPath('articles'),
@@ -126,17 +127,33 @@ const DESKTOP: Partial<Record<Kind, string>> = {
 /** Identificador das apps (iOS e Android); o mesmo de apps/mobile/app.json. */
 export const APP_ID = 'cv.republica.app';
 
+/** Onde ficavam antes (ligações já partilhadas, que continuam a abrir). */
+const PREVIOUS: Partial<Record<Kind, readonly string[]>> = {
+  // Até à 3B.8a, os eventos eram da agenda do Movimento Libertário.
+  event: [sectionPath('agenda')],
+};
+
 /**
  * Caminhos da web que abrem nas apps (os que têm ecrã próprio), para os ficheiros de
  * verificação do domínio (iOS e Android) e os filtros de ligações do Android.
  */
 export const APP_LINK_PREFIXES: readonly string[] = (Object.keys(MOBILE) as Kind[]).flatMap(
-  (kind) => [
-    WEB[kind],
-    // Também os endereços antigos que passaram para este (ligações já partilhadas).
-    ...LEGACY.filter((l) => l.nested && l.to === WEB[kind]).map((l) => l.from),
-  ],
+  (kind) =>
+    [WEB[kind], ...(PREVIOUS[kind] ?? [])].flatMap((base) => [
+      base,
+      // Também os endereços antigos que passaram para este (ligações já partilhadas).
+      ...LEGACY.filter((l) => l.nested && l.to === base).map((l) => l.from),
+    ]),
 );
+
+/** O que se abre dentro da página de uma organização: `/organizacoes/<slug>/<secção>/<chave>`. */
+const ORGANIZATION_ITEMS: Record<string, Kind> = {
+  [ORGANIZATION_SECTION_SEGMENTS.proposals]: 'proposal',
+  [ORGANIZATION_SECTION_SEGMENTS.agenda]: 'event',
+  [ORGANIZATION_SECTION_SEGMENTS.news]: 'news',
+  [ORGANIZATION_SECTION_SEGMENTS.articles]: 'article',
+  [ORGANIZATION_SECTION_SEGMENTS.documents]: 'document',
+};
 
 const keyOf = (t: LinkTarget) => ('slug' in t ? t.slug : t.id);
 const join = (base: string, key: string) => `${base}/${encodeURIComponent(key)}`;
@@ -200,6 +217,14 @@ export function parseLink(link: string, options: ParseOptions = {}): LinkTarget 
   path = path.split(/[?#]/)[0] ?? '';
   path = decodeURIComponentSafe(path).replace(/\/+$/, '').replace(LOCALE_PREFIX, '');
   path = legacyPath(path) ?? path;
+
+  // Dentro da página de qualquer organização (também as ligações de antes da 3B.8a).
+  const inOrganization = /^\/organizacoes\/[^/]+\/(.+)\/([^/]+)$/.exec(path);
+  const nested = inOrganization ? ORGANIZATION_ITEMS[inOrganization[1] ?? ''] : undefined;
+  if (inOrganization && nested) {
+    const key = inOrganization[2] ?? '';
+    return slugSchema.safeParse(key).success ? ({ kind: nested, slug: key } as LinkTarget) : null;
+  }
 
   for (const kind of Object.keys(WEB) as Kind[]) {
     const prefix = `${WEB[kind]}/`;

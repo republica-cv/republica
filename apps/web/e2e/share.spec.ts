@@ -24,19 +24,19 @@ async function stubShare(page: Page, clipboard: 'ok' | 'blocked') {
 test.describe('partilhar', () => {
   test('sem partilha do sistema: copia a ligação do site', async ({ page, baseURL }) => {
     await stubShare(page, 'ok');
-    await page.goto('/agenda/e2e-encontro-praia');
+    await page.goto('/agora/eventos/e2e-encontro-praia');
     await page.getByRole('button', { name: 'Partilhar' }).click();
     await expect(page.getByText('Ligação copiada.')).toBeVisible();
     const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
-    expect(shared).toEqual([`${baseURL}/organizacoes/libertario/agenda/e2e-encontro-praia`]);
+    expect(shared).toEqual([`${baseURL}/agora/eventos/e2e-encontro-praia`]);
   });
 
   test('sem área de transferência: mostra a ligação para copiar', async ({ page, baseURL }) => {
     await stubShare(page, 'blocked');
-    await page.goto('/agenda/e2e-encontro-praia');
+    await page.goto('/agora/eventos/e2e-encontro-praia');
     await page.getByRole('button', { name: 'Partilhar' }).click();
     await expect(page.getByLabel('Copie a ligação:')).toHaveValue(
-      `${baseURL}/organizacoes/libertario/agenda/e2e-encontro-praia`,
+      `${baseURL}/agora/eventos/e2e-encontro-praia`,
     );
   });
 });
@@ -51,6 +51,7 @@ test.describe('ligações das apps', () => {
     };
     expect(applinks.details[0]?.appIDs).toEqual(['E2ETEAM01.cv.republica.app']);
     const paths = applinks.details[0]?.components.map((c) => c['/']) ?? [];
+    expect(paths).toContain('/agora/eventos/*');
     expect(paths).toContain('/agenda/*');
     expect(paths).toContain('/organizacoes/libertario/agenda/*');
     expect(paths).toContain('/*/agenda/*');

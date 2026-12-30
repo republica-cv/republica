@@ -37,7 +37,7 @@ describe('ligações partilháveis', () => {
       ],
       [
         { kind: 'event', slug: 'encontro' },
-        '/organizacoes/libertario/agenda/encontro',
+        '/agora/eventos/encontro',
         '/agora/eventos/encontro',
         '/agenda/encontro',
       ],
@@ -92,8 +92,21 @@ describe('ligações partilháveis', () => {
       expect(parseLink(web)).toEqual(target);
     }
     expect(shareUrl('https://republica.cv/', { kind: 'event', slug: 'encontro' })).toBe(
-      'https://republica.cv/organizacoes/libertario/agenda/encontro',
+      'https://republica.cv/agora/eventos/encontro',
     );
+    // As ligações de antes da 3B.8a (na agenda de uma organização) continuam a abrir.
+    for (const old of [
+      '/organizacoes/libertario/agenda/encontro',
+      '/organizacoes/outra/agenda/encontro',
+      '/agenda/encontro',
+    ]) {
+      expect(parseLink(old)).toEqual({ kind: 'event', slug: 'encontro' });
+    }
+    expect(parseLink('/organizacoes/outra/media/noticias/uma')).toEqual({
+      kind: 'news',
+      slug: 'uma',
+    });
+    expect(parseLink('/organizacoes/outra/membro/x')).toBeNull();
   });
 
   it('os endereços de antes da 3B.5c passam para dentro da organização n.º 1', () => {
@@ -155,6 +168,7 @@ describe('ligações partilháveis', () => {
       '/agenda',
       '/agora/consultas',
       '/agora/debates',
+      '/agora/eventos',
       '/agora/grupos',
       '/dados',
       '/diaspora',

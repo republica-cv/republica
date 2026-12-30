@@ -35,7 +35,11 @@ export async function EventChips({ event }: { event: AgendaEvent }) {
     event.me?.registered && { key: 'registered', className: 'bg-positive/10 text-positive' },
     event.registration === 'full' &&
       !event.me?.registered && { key: 'full', className: 'bg-caution/10 text-caution' },
-    event.audience === 'members' && { key: 'membersOnly', className: 'bg-link/10 text-link' },
+    event.audience !== 'everyone' && {
+      key: `audienceBadge.${event.audience}`,
+      className: 'bg-link/10 text-link',
+    },
+    event.visibility === 'internal' && { key: 'internalBadge', className: 'bg-fg/5 text-fg' },
   ].filter((c): c is { key: string; className: string } => Boolean(c));
   if (chips.length === 0) return null;
   return (

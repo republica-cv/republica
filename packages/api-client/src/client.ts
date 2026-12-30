@@ -413,7 +413,13 @@ export function createApiClient(options: ApiClientOptions) {
     events: {
       list: (q: Partial<EventListQuery> = {}) =>
         request(eventPageSchema, '/events', {
-          query: { when: q.when, municipality: q.municipality, limit: q.limit, cursor: q.cursor },
+          query: {
+            when: q.when,
+            municipality: q.municipality,
+            organization: q.organization,
+            limit: q.limit,
+            cursor: q.cursor,
+          },
         }),
       get: (slug: string) => request(eventSchema, `/events/${encodeURIComponent(slug)}`),
     },

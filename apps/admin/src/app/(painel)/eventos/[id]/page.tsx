@@ -157,7 +157,12 @@ export default async function EventPage({ params, searchParams }: PageProps<'/ev
               </p>
             </Panel>
           ) : (
-            <EventForm event={event} territory={await loadTerritory()} action={updateEventAction} />
+            <EventForm
+              event={event}
+              territory={await loadTerritory()}
+              action={updateEventAction}
+              owner="platform"
+            />
           )}
         </div>
         <div className="order-1 flex flex-col gap-6 desktop:order-2">

@@ -93,7 +93,7 @@ test.describe('Território', () => {
     const events = page.getByRole('region', { name: 'Próximos eventos em Praia' });
     await expect(
       events.getByRole('link', { name: '[DEMO] Encontro E2E na Praia' }),
-    ).toHaveAttribute('href', '/organizacoes/libertario/agenda/e2e-encontro-na-praia');
+    ).toHaveAttribute('href', '/agora/eventos/e2e-encontro-na-praia');
     await expect(events).toContainText('15 de janeiro de 2027');
     await expect(
       page.getByRole('region', { name: 'Propostas para Praia' }).getByRole('link'),
