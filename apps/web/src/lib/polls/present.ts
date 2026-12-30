@@ -1,3 +1,4 @@
+import { sectionPath } from '@republica/deep-links';
 import type { Poll } from '@republica/validation';
 
 /** Motivos de recusa de uma resposta (detalhes da API) que a página sabe explicar. */
@@ -15,19 +16,24 @@ export const isPollError = (value: string | undefined): value is PollError =>
   (POLL_ERRORS as readonly string[]).includes(value ?? '');
 
 /**
- * Caminho da lista (abertas ou fechadas) ou de uma sondagem, com o resultado de uma
- * resposta no URL e a âncora do cartão (o foco volta à sondagem respondida).
+ * Caminho da lista (abertas ou fechadas; a da plataforma, na Ágora, ou a de uma organização,
+ * 3B.7c) ou de uma sondagem (sempre na Ágora: a ligação que se partilha), com o resultado de
+ * uma resposta no URL e a âncora do cartão (o foco volta à sondagem respondida).
  */
 export function pollsPath({
   id,
   closed = false,
   outcome,
+  organization,
 }: {
   id?: string;
   closed?: boolean;
   outcome?: Record<string, string>;
+  /** A lista de uma organização (slug). */
+  organization?: string | undefined;
 }): string {
-  const base = id ? `/agora/sondagens/${id}` : '/agora/sondagens';
+  const list = organization ? sectionPath('polls', organization) : '/agora/sondagens';
+  const base = id ? `/agora/sondagens/${id}` : list;
   const params = new URLSearchParams({ ...(closed && !id && { fase: 'fechadas' }), ...outcome });
   const query = params.toString();
   const anchor = outcome?.sondagem ? `#sondagem-${outcome.sondagem}` : '';

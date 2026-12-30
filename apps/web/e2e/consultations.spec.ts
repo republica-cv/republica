@@ -35,11 +35,8 @@ test.describe('consultas', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('[DEMO] Consulta E2E aberta');
     await expect(page.getByRole('link', { name: 'Entrar para responder' })).toBeVisible();
     await expect(page.getByText('Resultado indicativo, não vinculativo.')).toBeVisible();
-    // A mesma consulta no espaço cívico (2.12).
-    await expect(page.getByRole('link', { name: 'Abrir no espaço cívico' })).toHaveAttribute(
-      'href',
-      `http://localhost:3102${OPEN.replace('/agora', '')}`,
-    );
+    // É do Movimento Libertário: o espaço cívico (da plataforma) não a tem.
+    await expect(page.getByRole('link', { name: 'Abrir no espaço cívico' })).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
 
@@ -99,8 +96,38 @@ test.describe('consultas', () => {
     request,
   }) => {
     await signInTo(page, request, '/agora/consultas/00000000-0000-4000-9000-000000000990');
-    await expect(page.getByText('Esta consulta é só para membros.')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Saber como ser membro' })).toBeVisible();
+    await expect(
+      page.getByText('Esta consulta é só para os filiados de Movimento Libertário.'),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Seguir ou filiar-se' })).toHaveAttribute(
+      'href',
+      '/organizacoes/libertario/membro',
+    );
     await expect(page.getByRole('button', { name: 'Enviar respostas' })).toHaveCount(0);
+  });
+
+  test('as de uma organização estão na página dela; o caminho diz de quem é', async ({ page }) => {
+    await page.goto('/organizacoes/libertario/consultas');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Consultas');
+    await page.getByRole('link', { name: '[DEMO] Consulta E2E aberta', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${OPEN}$`));
+    await expect(
+      page.getByRole('link', { name: 'Consulta de Movimento Libertário' }),
+    ).toBeVisible();
+    const crumbs = page.getByRole('navigation', { name: 'Caminho' });
+    await expect(crumbs.getByRole('link', { name: 'Consultas' })).toHaveAttribute(
+      'href',
+      '/organizacoes/libertario/consultas',
+    );
+    // A da plataforma não está na lista do movimento.
+    await page.goto('/organizacoes/libertario/consultas');
+    await expect(page.getByText('[DEMO] Consulta E2E da plataforma')).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    // A da plataforma abre também no espaço cívico (2.12).
+    await page.goto('/agora/consultas/00000000-0000-4000-9000-000000000960');
+    await expect(page.getByRole('link', { name: 'Abrir no espaço cívico' })).toHaveAttribute(
+      'href',
+      'http://localhost:3102/consultas/00000000-0000-4000-9000-000000000960',
+    );
   });
 });

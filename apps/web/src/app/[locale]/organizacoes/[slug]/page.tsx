@@ -128,7 +128,8 @@ export default async function OrganizationPage({
           <Section id="nesta-base" title={t('base.title')}>
             <ul className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3">
               {content.map((section) => {
-                const { href, icon: Icon } = ORGANIZATION_SECTION_NAV[section];
+                const { icon: Icon } = ORGANIZATION_SECTION_NAV[section];
+                const href = sectionPath(section, org.slug);
                 return (
                   <li key={section}>
                     <Link

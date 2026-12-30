@@ -11,6 +11,7 @@ import { authedApi } from '@/lib/auth/server';
 import { config } from '@/lib/config';
 import { consultationsPath } from '@/lib/consultations/present';
 import { getFlags, isFlagOn } from '@/lib/flags';
+import { organizationPath, ORGANIZATIONS_PATH } from '@/lib/organizations/paths';
 import { pageAlternates } from '@/lib/seo';
 
 /** A consulta (uma vez por pedido); null se não existe ou é rascunho. */
@@ -46,15 +47,20 @@ export default async function ConsultationPage({
   const c = await loadConsultation(locale, id);
   if (!c) notFound();
   const t = await getTranslations('consultations');
+  const to = await getTranslations('organizations');
+  // As de uma organização (3B.7c): o caminho passa pela página dela.
+  const owner = c !== 'error' ? c.organization : null;
+  const crumbs = owner
+    ? [
+        { label: to('title'), href: ORGANIZATIONS_PATH },
+        { label: owner.name, href: organizationPath(owner.slug) },
+        { label: t('title'), href: consultationsPath({ organization: owner.slug }) },
+      ]
+    : [{ label: t('title'), href: consultationsPath({}) }];
 
   return (
     <PageShell>
-      <Breadcrumbs
-        items={[
-          { label: t('title'), href: consultationsPath({}) },
-          { label: c === 'error' ? t('title') : c.title },
-        ]}
-      />
+      <Breadcrumbs items={[...crumbs, { label: c === 'error' ? t('title') : c.title }]} />
       {c === 'error' ? (
         <>
           <h1 className="font-editorial text-h2 text-fg">{t('title')}</h1>
@@ -67,8 +73,9 @@ export default async function ConsultationPage({
             locale={locale}
             outcome={consultationOutcomeFrom(await searchParams)}
           />
-          {/* Espaço cívico (2.12): a mesma consulta, só para a participação. */}
-          {config.civicUrl && (
+          {/* Espaço cívico (2.12): a mesma consulta, só para a participação (é o da
+              plataforma: só as consultas dela). */}
+          {config.civicUrl && !owner && (
             <p className="text-body-sm">
               <a
                 href={`${config.civicUrl}/consultas/${c.id}`}

@@ -2324,7 +2324,19 @@
     "queued": "Sem ligação: a resposta ficou guardada neste dispositivo e é enviada quando a rede voltar.",
     "pendingCount": "{count, plural, one {# resposta por enviar} other {# respostas por enviar}}",
     "retry": "Tocar para tentar enviar agora.",
-    "offlineDesktop": "Sem ligação: a resposta não foi enviada. Tente de novo quando a rede voltar."
+    "offlineDesktop": "Sem ligação: a resposta não foi enviada. Tente de novo quando a rede voltar.",
+    "audienceBadge": {
+      "members": "Só para filiados",
+      "supporters": "Para filiados e simpatizantes"
+    },
+    "internalBadge": "Interna",
+    "audienceNote": {
+      "members": "Esta sondagem é só para os filiados de {organization}.",
+      "supporters": "Esta sondagem é para os filiados e simpatizantes de {organization}."
+    },
+    "joinOrganization": "Seguir ou filiar-se",
+    "from": "Sondagem de {organization}",
+    "organizationIntro": "As sondagens de {organization}, com resultado indicativo. Algumas são só para os filiados (ou também para os simpatizantes); as internas só as vê quem pode responder."
   },
   "consultations": {
     "title": "Consultas",
@@ -2404,7 +2416,19 @@
     "retry": "Tocar para tentar enviar agora.",
     "offlineDesktop": "Sem ligação: as respostas não foram enviadas. Tente de novo quando a rede voltar.",
     "requiredMissing": "Responda às perguntas assinaladas antes de enviar.",
-    "scaleLabel": "{value} de 5"
+    "scaleLabel": "{value} de 5",
+    "audienceBadge": {
+      "members": "Só para filiados",
+      "supporters": "Para filiados e simpatizantes"
+    },
+    "internalBadge": "Interna",
+    "audienceNote": {
+      "members": "Esta consulta é só para os filiados de {organization}.",
+      "supporters": "Esta consulta é para os filiados e simpatizantes de {organization}."
+    },
+    "joinOrganization": "Seguir ou filiar-se",
+    "from": "Consulta de {organization}",
+    "organizationIntro": "As consultas de {organization}, com resultado indicativo. Algumas são só para os filiados (ou também para os simpatizantes); as internas só as vê quem pode responder."
   },
   "agora": {
     "intro": "Espaço aberto para debater ideias e organizar-se em grupos. Qualquer pessoa com conta pode abrir um debate e qualquer membro pode criar um grupo, sobre qualquer tema.",
@@ -3001,7 +3025,9 @@
       "documents": "Documentos",
       "agenda": "Agenda",
       "transparency": "Transparência",
-      "membership": "Tornar-me membro"
+      "membership": "Tornar-me membro",
+      "polls": "Sondagens",
+      "consultations": "Consultas"
     },
     "participate": {
       "title": "Participar",

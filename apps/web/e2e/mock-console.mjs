@@ -546,10 +546,11 @@ export function handlePublicOrganizations(method, pathname, searchParams) {
   if (!match) return undefined;
   const org = PUBLIC.find((o) => o.slug === match[1]);
   if (!org) return error(404, 'NOT_FOUND');
-  // Todas aceitam filiados e simpatizantes (3B.6); o resto, por agora, só a n.º 1 (3B.5b).
+  // Todas têm sondagens, consultas (3B.7) e adesão (3B.6); o resto, só a n.º 1 (3B.5b).
+  const shared = ['polls', 'consultations', 'membership'];
   const sections =
     org.slug === 'libertario'
-      ? ['proposals', 'news', 'documents', 'agenda', 'transparency', 'membership']
-      : ['membership'];
+      ? ['proposals', 'news', 'documents', 'agenda', 'transparency', ...shared]
+      : shared;
   return { status: 200, body: { ...org, sections } };
 }

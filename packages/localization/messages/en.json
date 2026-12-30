@@ -2324,7 +2324,19 @@
     "queued": "No connection: your answer is saved on this device and will be sent when the network is back.",
     "pendingCount": "{count, plural, one {# answer waiting to be sent} other {# answers waiting to be sent}}",
     "retry": "Tap to try sending now.",
-    "offlineDesktop": "No connection: your answer was not sent. Try again when the network is back."
+    "offlineDesktop": "No connection: your answer was not sent. Try again when the network is back.",
+    "audienceBadge": {
+      "members": "Members only",
+      "supporters": "For members and supporters"
+    },
+    "internalBadge": "Internal",
+    "audienceNote": {
+      "members": "This poll is only for the members of {organization}.",
+      "supporters": "This poll is for the members and supporters of {organization}."
+    },
+    "joinOrganization": "Follow or join",
+    "from": "Poll by {organization}",
+    "organizationIntro": "The polls of {organization}, with an indicative result. Some are only for its members (or also its supporters); internal ones are only visible to those who can answer."
   },
   "consultations": {
     "title": "Consultations",
@@ -2404,7 +2416,19 @@
     "retry": "Tap to try sending now.",
     "offlineDesktop": "No connection: your answers were not sent. Try again when the network is back.",
     "requiredMissing": "Answer the highlighted questions before sending.",
-    "scaleLabel": "{value} out of 5"
+    "scaleLabel": "{value} out of 5",
+    "audienceBadge": {
+      "members": "Members only",
+      "supporters": "For members and supporters"
+    },
+    "internalBadge": "Internal",
+    "audienceNote": {
+      "members": "This consultation is only for the members of {organization}.",
+      "supporters": "This consultation is for the members and supporters of {organization}."
+    },
+    "joinOrganization": "Follow or join",
+    "from": "Consultation by {organization}",
+    "organizationIntro": "The consultations of {organization}, with an indicative result. Some are only for its members (or also its supporters); internal ones are only visible to those who can answer."
   },
   "agora": {
     "intro": "An open space to debate ideas and organise in groups. Anyone with an account can open a debate, and any member can create a group on any topic.",
@@ -3001,7 +3025,9 @@
       "documents": "Documents",
       "agenda": "Agenda",
       "transparency": "Transparency",
-      "membership": "Become a member"
+      "membership": "Become a member",
+      "polls": "Polls",
+      "consultations": "Consultations"
     },
     "participate": {
       "title": "Take part",
