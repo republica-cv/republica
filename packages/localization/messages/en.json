@@ -707,7 +707,8 @@
         "volunteerSkills": "Up to 10 skills, each with 2 to 40 characters, without repeats.",
         "outOfScope": "That municipality is outside your territory.",
         "territoryFunctions": "Up to 10 roles, each up to 60 characters, without repeating.",
-        "invalidEmail": "Invalid email."
+        "invalidEmail": "Invalid email.",
+        "readOnly": "This organisation is not active: the panel is read-only."
       },
       "files": {
         "title": "Files (PDF)",
@@ -913,8 +914,11 @@
         "closed": "Closed"
       },
       "visibility": {
-        "public": "Public: anyone sees the question and the results",
-        "internal": "Internal: only those who can answer see it"
+        "public": "Public (anyone)",
+        "internal": "Internal (only those who can answer)"
+      },
+      "badges": {
+        "internal": "Internal"
       }
     },
     "consultations": {
@@ -1527,7 +1531,9 @@
       "team": "Team",
       "switch": "Switch organisation",
       "viewSite": "View the platform",
-      "members": "Members"
+      "members": "Members",
+      "polls": "Polls",
+      "consultations": "Consultations"
     },
     "kind": {
       "party": "Party",
@@ -1560,7 +1566,9 @@
       "next": "What you can do here",
       "profileLink": "Review the public profile (acronym, description, colour and contacts)",
       "teamLink": "Manage the team (who has access to this panel)",
-      "membersLink": "Review membership requests and see the members"
+      "membersLink": "Review membership requests and see the members",
+      "pollsLink": "Create and follow the organisation’s polls",
+      "consultationsLink": "Create and follow the organisation’s consultations"
     },
     "profile": {
       "title": "Profile",

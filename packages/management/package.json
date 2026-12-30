@@ -9,7 +9,10 @@
     "./auth": "./src/auth-state.ts",
     "./events": "./src/events/form.ts",
     "./polls": "./src/polls/form.ts",
+    "./polls/actions": "./src/polls/actions.ts",
     "./consultations": "./src/consultations/form.ts",
+    "./consultations/actions": "./src/consultations/actions.ts",
+    "./consultations/report": "./src/consultations/report.ts",
     "./components/*": "./src/components/*.tsx"
   },
   "scripts": {

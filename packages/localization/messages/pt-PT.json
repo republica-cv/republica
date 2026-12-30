@@ -707,7 +707,8 @@
         "volunteerSkills": "Até 10 competências, cada uma com 2 a 40 caracteres, sem repetir.",
         "outOfScope": "Esse concelho está fora do seu território.",
         "territoryFunctions": "Até 10 funções, cada uma com até 60 caracteres, sem repetir.",
-        "invalidEmail": "Email inválido."
+        "invalidEmail": "Email inválido.",
+        "readOnly": "Esta organização não está ativa: o painel só lê."
       },
       "files": {
         "title": "Ficheiros (PDF)",
@@ -913,8 +914,11 @@
         "closed": "Fechada"
       },
       "visibility": {
-        "public": "Pública: qualquer pessoa vê a pergunta e os resultados",
-        "internal": "Interna: só quem pode responder a vê"
+        "public": "Pública (qualquer pessoa)",
+        "internal": "Interna (só quem pode responder)"
+      },
+      "badges": {
+        "internal": "Interna"
       }
     },
     "consultations": {
@@ -1527,7 +1531,9 @@
       "team": "Equipa",
       "switch": "Mudar de organização",
       "viewSite": "Ver a plataforma",
-      "members": "Membros"
+      "members": "Membros",
+      "polls": "Sondagens",
+      "consultations": "Consultas"
     },
     "kind": {
       "party": "Partido",
@@ -1560,7 +1566,9 @@
       "next": "O que pode fazer aqui",
       "profileLink": "Rever o perfil público (sigla, descrição, cor e contactos)",
       "teamLink": "Gerir a equipa (quem tem acesso a este painel)",
-      "membersLink": "Rever os pedidos de filiação e ver os membros"
+      "membersLink": "Rever os pedidos de filiação e ver os membros",
+      "pollsLink": "Criar e acompanhar as sondagens da organização",
+      "consultationsLink": "Criar e acompanhar as consultas da organização"
     },
     "profile": {
       "title": "Perfil",

@@ -20,6 +20,7 @@ import { useActionState } from 'react';
 import type { EditorAction, EditorState } from '../form';
 import { consultationToFields, QUESTION_ROWS } from '../consultations/form';
 import { EditorError, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 import type { ParticipationOwner } from './poll-form';
 
 /**
@@ -34,6 +35,7 @@ export function ConsultationForm({
   proposals,
   action,
   owner,
+  hidden,
 }: {
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
@@ -42,6 +44,8 @@ export function ConsultationForm({
   /** As propostas do dono a que a consulta se pode ligar (nenhuma na plataforma). */
   proposals: { id: string; title: string }[];
   owner: ParticipationOwner;
+  /** Campos que a Server Action do painel precisa (ex.: a organização). */
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations('admin.consultations');
   const tPolls = useTranslations('admin.polls');
@@ -52,6 +56,7 @@ export function ConsultationForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {consultation && <input type="hidden" name="id" value={consultation.id} />}
       <EditorError message={general} />
 
@@ -91,7 +96,7 @@ export function ConsultationForm({
         title={t('sections.rules')}
         hint={owner === 'platform' ? t('fields.platformNote') : t('fields.scopeHint')}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {owner === 'organization' && (
             <>
               <SelectField

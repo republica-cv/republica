@@ -27,6 +27,10 @@ async function signInAsDirection(page: Page, path = '/') {
   await verify(page);
 }
 
+/** Valor de um campo datetime-local na hora de Cabo Verde (UTC−1), daqui a `ms`. */
+const cvLocal = (ms: number) =>
+  new Date(Date.now() + ms - 60 * 60 * 1000).toISOString().slice(0, 16);
+
 async function expectNoA11yViolations(page: Page) {
   // Depois de uma navegação do lado do cliente, o Next põe o título a seguir ao conteúdo.
   await expect(page).toHaveTitle(/\S/);
@@ -192,5 +196,60 @@ test.describe('uma organização', () => {
     await page.getByRole('link', { name: 'Recusados' }).click();
     await expect(page.getByText('[DEMO] Motivo')).toBeVisible();
     await expectNoA11yViolations(page);
+  });
+
+  test('sondagens: a direção cria uma interna só para filiados e publica-a', async ({
+    page,
+  }, info) => {
+    const question = `[DEMO] Sondagem do partido ${info.project.name} ${Date.now().toString(36)}`;
+    await signInAsDirection(page, PARTY);
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await nav.getByRole('link', { name: 'Sondagens' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sondagens');
+    await page.getByRole('link', { name: 'Nova sondagem' }).click();
+    // Numa organização, escolhe-se quem responde e quem vê.
+    await page.getByLabel('Pergunta', { exact: true }).fill(question);
+    await page.getByLabel('Opções', { exact: true }).fill('Sim\nNão');
+    await page.getByLabel('Quem pode responder').selectOption('members');
+    await page.getByLabel('Quem vê').selectOption('internal');
+    await page.getByLabel('Fecha em').fill(cvLocal(2 * 24 * 60 * 60 * 1000));
+    // No telemóvel, o formulário cabe na largura do ecrã (sem deslocamento horizontal).
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/sondagens\/[0-9a-f-]{36}\?feito=created$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(question);
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page).toHaveURL(/\?feito=published$/);
+    await expect(page.getByText('Só filiados').first()).toBeVisible();
+    await expect(page.getByText('Interna', { exact: true }).first()).toBeVisible();
+
+    await page.goto(`${PARTY}/sondagens?fase=open`);
+    await expect(page.getByRole('link', { name: question })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('consultas: a direção cria um rascunho com o questionário', async ({ page }, info) => {
+    const title = `[DEMO] Consulta do partido ${info.project.name} ${Date.now().toString(36)}`;
+    await signInAsDirection(page, `${PARTY}/consultas`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Consultas');
+    await page.getByRole('link', { name: 'Nova consulta' }).click();
+    await page.getByLabel('Título').fill(title);
+    await page.getByLabel('Quem pode responder').selectOption('supporters');
+    await page.getByLabel('Texto da pergunta').first().fill('[DEMO] Que tema prefere?');
+    await page.getByLabel('Opções (uma por linha)').first().fill('Saúde\nEducação');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/consultas\/[0-9a-f-]{36}\?feito=created$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByText('Filiados e simpatizantes').first()).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('sondagens numa organização suspensa: só leitura', async ({ page }) => {
+    await signInAsDirection(page, `${ASSOCIATION}/sondagens/nova`);
+    await expect(page.getByText('Esta organização não está ativa: o painel só lê.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Criar rascunho' })).toHaveCount(0);
   });
 });
