@@ -6,6 +6,7 @@ import {
   organizationListSchema,
   FIRST_ORGANIZATION_ID,
   ORGANIZATION_SECTIONS,
+  SHARED_ORGANIZATION_SECTIONS,
   organizationDetailSchema,
   organizationParamsSchema,
   type Organization,
@@ -39,12 +40,13 @@ type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 const toPublic = (row: Row): Organization => ({ ...row });
 
 /**
- * As secções de cada organização: todas as verificadas aceitam filiados e simpatizantes
- * (3B.6); o resto do conteúdo, por agora, só a n.º 1 o tem (o de antes da 3B).
+ * As secções de cada organização: todas as verificadas têm sondagens, consultas (3B.7) e
+ * adesão (3B.6); o resto do conteúdo, por agora, só a n.º 1 o tem (o de antes da 3B).
  */
 const toDetail = ({ id, ...row }: Row & { id: string }): OrganizationDetail => ({
   ...row,
-  sections: id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : ['membership'],
+  sections:
+    id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : [...SHARED_ORGANIZATION_SECTIONS],
 });
 
 /**

@@ -11,7 +11,7 @@ import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { answerConsultationAction } from '@/lib/consultations/actions';
 import { consultationsPath, territoryName } from '@/lib/consultations/present';
-import { sectionPath, webPath } from '@republica/deep-links';
+import { organizationPath, sectionPath, webPath } from '@republica/deep-links';
 
 /** Âmbito e público: "Nacional", "Membros do concelho de Praia"… */
 async function Audience({ c }: { c: Consultation }) {
@@ -25,10 +25,15 @@ async function Audience({ c }: { c: Consultation }) {
           {scope}
         </span>
       )}
-      {c.scope === 'national' && c.audience === 'members' && (
+      {c.scope === 'national' && c.audience !== 'everyone' && (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-link/10 px-3 py-1 text-caption text-link">
           <Lock aria-hidden className="size-3.5" />
-          {t('membersOnly')}
+          {t(`audienceBadge.${c.audience}`)}
+        </span>
+      )}
+      {c.visibility === 'internal' && (
+        <span className="inline-flex items-center rounded-full bg-fg/5 px-3 py-1 text-caption text-fg">
+          {t('internalBadge')}
         </span>
       )}
     </p>
@@ -323,10 +328,17 @@ export async function ConsultationView({
   } else if (!c.me.eligible) {
     body = (
       <p className="flex flex-wrap gap-x-2 text-body text-fg">
-        {c.me.reason === 'out_of_scope' ? t('outOfScope') : t('membersNote')}
+        {c.me.reason === 'out_of_scope'
+          ? t('outOfScope')
+          : c.organization && c.audience !== 'everyone'
+            ? t(`audienceNote.${c.audience}`, { organization: c.organization.name })
+            : t('membersNote')}
         {c.me.reason === 'members_only' && (
-          <Link href={sectionPath('membership')} className="text-link underline underline-offset-2">
-            {t('becomeMember')}
+          <Link
+            href={sectionPath('membership', c.organization?.slug)}
+            className="text-link underline underline-offset-2"
+          >
+            {c.organization ? t('joinOrganization') : t('becomeMember')}
           </Link>
         )}
       </p>
@@ -358,6 +370,16 @@ export async function ConsultationView({
       <div className="flex flex-col gap-3">
         <Audience c={c} />
         <h1 className="font-editorial text-h2 text-fg">{c.title}</h1>
+        {c.organization && (
+          <p className="text-body-sm text-fg">
+            <Link
+              href={organizationPath(c.organization.slug)}
+              className="text-link underline underline-offset-2"
+            >
+              {t('from', { organization: c.organization.name })}
+            </Link>
+          </p>
+        )}
         {c.proposal && (
           <p className="text-body text-fg">
             <Link

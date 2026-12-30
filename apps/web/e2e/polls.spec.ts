@@ -86,8 +86,20 @@ test.describe('sondagens', () => {
       '[DEMO] Sondagem E2E só para membros',
     );
     const members = page.getByRole('article');
-    await expect(members).toContainText('Esta sondagem é só para membros.');
-    await expect(members.getByRole('link', { name: 'Saber como ser membro' })).toBeVisible();
+    // É do Movimento Libertário: diz-se de quem é e onde seguir ou pedir a filiação.
+    await expect(members).toContainText(
+      'Esta sondagem é só para os filiados de Movimento Libertário.',
+    );
+    await expect(members.getByRole('link', { name: 'Seguir ou filiar-se' })).toHaveAttribute(
+      'href',
+      '/organizacoes/libertario/membro',
+    );
+    await expect(
+      page.getByRole('link', { name: 'Sondagem de Movimento Libertário' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Caminho' }).getByRole('link', { name: 'Sondagens' }),
+    ).toHaveAttribute('href', '/organizacoes/libertario/sondagens');
     await expect(members.getByRole('button', { name: 'Responder' })).toHaveCount(0);
   });
 
@@ -119,5 +131,21 @@ test.describe('sondagens', () => {
 
     await page.goto('/agora/sondagens/00000000-0000-4000-9000-000000000001');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
+  });
+
+  test('as de uma organização estão na página dela, com quem pode responder', async ({ page }) => {
+    await page.goto('/organizacoes/libertario');
+    await page
+      .getByRole('region', { name: 'Nesta base' })
+      .getByRole('link', { name: 'Sondagens' })
+      .click();
+    await expect(page).toHaveURL(/\/organizacoes\/libertario\/sondagens$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sondagens');
+    await expect(page.getByText(/As sondagens de Movimento Libertário/)).toBeVisible();
+    const members = card(page, '[DEMO] Sondagem E2E só para membros');
+    await expect(members.getByText('Só para filiados')).toBeVisible();
+    // As da plataforma não estão aqui.
+    await expect(card(page, '[DEMO] Sondagem E2E aberta')).toHaveCount(0);
+    await expectNoA11yViolations(page);
   });
 });

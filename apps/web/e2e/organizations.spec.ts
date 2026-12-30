@@ -53,7 +53,17 @@ test.describe('organizações', () => {
       'href',
       '/organizacoes/demo-associacao-zeta-e2e/membro#filiacao',
     );
-    await expect(page.getByRole('region', { name: 'Nesta base' })).toHaveCount(0);
+    // Sondagens e consultas: todas as organizações as têm (3B.7), no caminho delas.
+    const zeta = page.getByRole('region', { name: 'Nesta base' });
+    await expect(zeta.getByRole('link', { name: 'Sondagens' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/sondagens',
+    );
+    await expect(zeta.getByRole('link', { name: 'Consultas' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/consultas',
+    );
+    await expect(zeta.getByRole('link', { name: 'Propostas' })).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
 

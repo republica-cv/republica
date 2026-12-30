@@ -3,6 +3,7 @@ import {
   BarChart3,
   Building2,
   CalendarDays,
+  ClipboardList,
   FileText,
   FolderOpen,
   HandHeart,
@@ -14,6 +15,7 @@ import {
   Scale,
   Search,
   UserRound,
+  Vote,
   type LucideIcon,
 } from 'lucide-react';
 import { sectionPath } from '@republica/deep-links';
@@ -59,7 +61,8 @@ export const MAIN_NAV: readonly NavItem[] = [
 
 /**
  * Secções de uma organização (as que a API diz que ela já tem), na página dela: dentro de
- * `/organizacoes/<slug>` (3B.5c). Por agora, só a n.º 1 tem conteúdo.
+ * `/organizacoes/<slug>` (3B.5c). `href` é o da organização n.º 1 (para o sitemap); a página
+ * de cada organização usa o caminho dela (`sectionPath(secção, slug)`).
  */
 export const ORGANIZATION_SECTION_NAV = {
   proposals: { href: sectionPath('proposals'), icon: FileText },
@@ -67,6 +70,8 @@ export const ORGANIZATION_SECTION_NAV = {
   documents: { href: sectionPath('documents'), icon: FolderOpen },
   agenda: { href: sectionPath('agenda'), icon: CalendarDays },
   transparency: { href: sectionPath('transparency'), icon: Scale },
+  polls: { href: sectionPath('polls'), icon: Vote },
+  consultations: { href: sectionPath('consultations'), icon: ClipboardList },
   membership: { href: sectionPath('membership'), icon: HandHeart },
 } as const satisfies Record<OrganizationSection, { href: string; icon: LucideIcon }>;
 

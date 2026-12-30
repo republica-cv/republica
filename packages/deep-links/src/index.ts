@@ -24,6 +24,8 @@ export const ORGANIZATION_SECTION_SEGMENTS = {
   documents: 'documentos',
   agenda: 'agenda',
   transparency: 'transparencia',
+  polls: 'sondagens',
+  consultations: 'consultas',
   membership: 'membro',
 } as const;
 export type OrganizationSectionPath = keyof typeof ORGANIZATION_SECTION_SEGMENTS;

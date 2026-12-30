@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { signInPath } from '@/lib/auth/paths';
 import { answerPollAction } from '@/lib/polls/actions';
 import { pollsPath, resultRows, type PollError } from '@/lib/polls/present';
-import { sectionPath } from '@republica/deep-links';
+import { organizationPath, sectionPath } from '@republica/deep-links';
 
 /** Resultado da última resposta enviada a esta sondagem (lido do URL). */
 export interface PollOutcome {
@@ -25,12 +25,15 @@ export async function PollCard({
   locale,
   level = 2,
   outcome,
+  fromOrganization,
 }: {
   poll: Poll;
   locale: string;
   /** 1 na página da sondagem (a pergunta é o título da página). */
   level?: 1 | 2;
   outcome?: PollOutcome | undefined;
+  /** Na lista de uma organização (slug): a resposta volta a essa lista. */
+  fromOrganization?: string | undefined;
 }) {
   const t = await getTranslations('polls');
   const Title = level === 1 ? 'h1' : 'h2';
@@ -46,10 +49,19 @@ export async function PollCard({
     <article id={`sondagem-${poll.id}`} aria-labelledby={titleId} className="scroll-mt-24">
       <Card className="flex flex-col gap-4 p-5">
         <header className="flex flex-col gap-2">
-          {poll.audience === 'members' && (
-            <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-link/10 px-3 py-1 text-caption text-link">
-              <Lock aria-hidden className="size-3.5" />
-              {t('membersOnly')}
+          {(poll.audience !== 'everyone' || poll.visibility === 'internal') && (
+            <p className="flex flex-wrap gap-2">
+              {poll.audience !== 'everyone' && (
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-link/10 px-3 py-1 text-caption text-link">
+                  <Lock aria-hidden className="size-3.5" />
+                  {t(`audienceBadge.${poll.audience}`)}
+                </span>
+              )}
+              {poll.visibility === 'internal' && (
+                <span className="inline-flex w-fit items-center rounded-full bg-fg/5 px-3 py-1 text-caption text-fg">
+                  {t('internalBadge')}
+                </span>
+              )}
             </p>
           )}
           <Title
@@ -67,6 +79,16 @@ export async function PollCard({
               </Link>
             )}
           </Title>
+          {level === 1 && poll.organization && (
+            <p className="text-body-sm text-fg">
+              <Link
+                href={organizationPath(poll.organization.slug)}
+                className="text-link underline underline-offset-2"
+              >
+                {t('from', { organization: poll.organization.name })}
+              </Link>
+            </p>
+          )}
           {poll.description && (
             <p className="text-body whitespace-pre-line text-fg-muted">{poll.description}</p>
           )}
@@ -133,12 +155,14 @@ export async function PollCard({
           </p>
         ) : open && poll.me && !poll.me.eligible ? (
           <p className="flex flex-wrap gap-x-2 text-body-sm text-fg">
-            {t('membersNote')}
+            {poll.organization && poll.audience !== 'everyone'
+              ? t(`audienceNote.${poll.audience}`, { organization: poll.organization.name })
+              : t('membersNote')}
             <Link
-              href={sectionPath('membership')}
+              href={sectionPath('membership', poll.organization?.slug)}
               className="text-link underline underline-offset-2"
             >
-              {t('becomeMember')}
+              {poll.organization ? t('joinOrganization') : t('becomeMember')}
             </Link>
           </p>
         ) : open ? (
@@ -146,6 +170,9 @@ export async function PollCard({
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="pollId" value={poll.id} />
             {level === 1 && <input type="hidden" name="detail" value="1" />}
+            {level === 2 && fromOrganization && (
+              <input type="hidden" name="organization" value={fromOrganization} />
+            )}
             <fieldset aria-describedby={hintId} className="flex flex-col gap-2">
               <legend className="sr-only">{poll.question}</legend>
               <p id={hintId} className="text-body-sm text-fg-muted">

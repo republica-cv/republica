@@ -43,6 +43,7 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 - **Quem responde:** escolhe-se ao abrir cada uma: só os filiados, os filiados e os simpatizantes, ou qualquer conta.
 - **Quem vê as perguntas e os resultados:** a organização escolhe, em cada uma, se é pública ou interna (interna: só quem pode responder).
 - **As da plataforma ficam da plataforma:** para qualquer conta, públicas e sem ligação a nenhuma organização (Ágora global e espaço cívico). As «só para membros» que já existiam passaram para o Movimento Libertário, no painel dele.
+- **Na web (3B.7c),** cada organização tem «Sondagens» e «Consultas» na página dela (`/organizacoes/<slug>/sondagens` e `/consultas`), com as internas só para quem pode responder. A página de cada uma continua na Ágora (`/agora/sondagens/<id>`, a ligação que se partilha), com o caminho a passar pela organização; o espaço cívico só tem as da plataforma.
 
 ### Membros (decididos em 2026-12-29, para a 3B.6)
 

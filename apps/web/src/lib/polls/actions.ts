@@ -1,7 +1,7 @@
 'use server';
 
 import { ApiClientError } from '@republica/api-client';
-import { idSchema } from '@republica/validation';
+import { idSchema, slugSchema } from '@republica/validation';
 import { hasLocale } from 'next-intl';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
@@ -26,8 +26,9 @@ export async function answerPollAction(form: FormData) {
   const id = idSchema.safeParse(text(form, 'pollId'));
   if (!id.success) redirect({ href: pollsPath({}), locale });
   const pollId = id.data ?? '';
-  // Volta à página de onde veio (lista ou sondagem).
-  const page = text(form, 'detail') === '1' ? { id: pollId } : {};
+  // Volta à página de onde veio: a sondagem, ou a lista (da Ágora ou de uma organização).
+  const organization = slugSchema.safeParse(text(form, 'organization')).data;
+  const page = text(form, 'detail') === '1' ? { id: pollId } : { organization };
   const back = (outcome: Record<string, string>) =>
     pollsPath({ ...page, outcome: { sondagem: pollId, ...outcome } });
 

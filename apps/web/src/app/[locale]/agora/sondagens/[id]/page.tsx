@@ -10,6 +10,7 @@ import { PollCard } from '@/components/polls/poll-card';
 import { authedApi } from '@/lib/auth/server';
 import { getFlags, isFlagOn } from '@/lib/flags';
 import { outcomeFrom, pollsPath } from '@/lib/polls/present';
+import { organizationPath, ORGANIZATIONS_PATH } from '@/lib/organizations/paths';
 import { pageAlternates } from '@/lib/seo';
 
 /** A sondagem (uma vez por pedido: metadados e página); null se não existe ou é rascunho. */
@@ -43,16 +44,21 @@ export default async function PollPage({
   const poll = await loadPoll(locale, id);
   if (!poll) notFound();
   const t = await getTranslations('polls');
+  const to = await getTranslations('organizations');
   const query = await searchParams;
+  // As de uma organização (3B.7c): o caminho passa pela página dela.
+  const owner = poll !== 'error' ? poll.organization : null;
+  const crumbs = owner
+    ? [
+        { label: to('title'), href: ORGANIZATIONS_PATH },
+        { label: owner.name, href: organizationPath(owner.slug) },
+        { label: t('title'), href: pollsPath({ organization: owner.slug }) },
+      ]
+    : [{ label: t('title'), href: pollsPath({}) }];
 
   return (
     <PageShell>
-      <Breadcrumbs
-        items={[
-          { label: t('title'), href: pollsPath({}) },
-          { label: poll === 'error' ? t('title') : poll.question },
-        ]}
-      />
+      <Breadcrumbs items={[...crumbs, { label: poll === 'error' ? t('title') : poll.question }]} />
       {poll === 'error' ? (
         <>
           <h1 className="font-editorial text-h2 text-fg">{t('title')}</h1>
