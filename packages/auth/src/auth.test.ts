@@ -60,13 +60,8 @@ describe('catálogo', () => {
     expect(ROLE_PERMISSIONS.USER).toContain('group:create');
   });
 
-  it('só a administração e os editores têm event:manage', () => {
-    const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes('event:manage'));
-    expect(managers.sort()).toEqual(['ADMIN', 'EDITOR', 'SUPER_ADMIN']);
-  });
-
-  it.each(['poll:manage', 'consultation:manage'] as const)(
-    'a administração, os editores e a direção de uma organização têm %s (3B.7)',
+  it.each(['poll:manage', 'consultation:manage', 'event:manage'] as const)(
+    'a administração, os editores e a direção de uma organização têm %s (3B.7 e 3B.8)',
     (permission) => {
       const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes(permission));
       expect(managers.sort()).toEqual(['ADMIN', 'EDITOR', 'ORG_ADMIN', 'SUPER_ADMIN']);

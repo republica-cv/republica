@@ -2,6 +2,10 @@
  * Agenda simulada para os E2E (entrega 2.9b): eventos publicados, cancelados e passados,
  * inscrição com capacidade e público, calendário .ics e gestão no painel (event:manage).
  * O bloqueio da capacidade, a auditoria e os avisos são testados na API.
+ *
+ * Dono (3B.8a): a plataforma (`organization: null`, para qualquer conta e públicos, no
+ * painel da plataforma) ou uma organização. A lista sem `organization` só tem os da
+ * plataforma.
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
@@ -10,6 +14,7 @@ const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const HOUR = 60 * 60 * 1000;
 const at = (hours) => new Date(Date.now() + hours * HOUR).toISOString();
 const NOTE = 'Texto de demonstração para testes E2E.';
+const LIBERTARIO = { slug: 'libertario', name: 'Movimento Libertário' };
 
 const base = {
   summary: null,
@@ -21,7 +26,9 @@ const base = {
   municipality: { slug: 'praia', name: 'Praia' },
   streamUrl: null,
   capacity: null,
+  organization: null,
   audience: 'everyone',
+  visibility: 'public',
   registrationClosesAt: null,
   status: 'published',
   cancelReason: null,
@@ -53,6 +60,8 @@ const events = [
     streamUrl: 'https://exemplo.invalid/e2e',
     startsAt: at(24 * 12),
     endsAt: at(24 * 12 + 3),
+    // Só para os filiados do Movimento Libertário: é dele (3B.8a).
+    organization: LIBERTARIO,
     audience: 'members',
     registrants: new Set(),
   },
@@ -112,7 +121,9 @@ function common(e) {
     capacity: e.capacity,
     registered: e.registrants.size,
     spotsLeft: e.capacity === null ? null : Math.max(0, e.capacity - e.registrants.size),
+    organization: e.organization,
     audience: e.audience,
+    visibility: e.visibility,
     registrationClosesAt: e.registrationClosesAt,
     registration: state(e),
     cancelReason: e.cancelReason,
@@ -138,6 +149,7 @@ function view(e, user) {
 
 const adminView = (e) => ({
   ...common(e),
+  organization: undefined,
   status: e.status,
   publishedAt: e.publishedAt,
   createdAt: e.createdAt,
@@ -177,9 +189,14 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
     const past = searchParams.get('when') === 'past';
     const now = Date.now();
     const limit = Number(searchParams.get('limit') ?? 20);
+    // Sem `organization`: só os da plataforma.
+    const owner = searchParams.get('organization');
     const list = events
       .filter(
-        (e) => isPublic(e) && (past ? Date.parse(e.endsAt) <= now : Date.parse(e.endsAt) > now),
+        (e) =>
+          isPublic(e) &&
+          (e.organization?.slug ?? null) === owner &&
+          (past ? Date.parse(e.endsAt) <= now : Date.parse(e.endsAt) > now),
       )
       .sort((a, b) =>
         past ? b.startsAt.localeCompare(a.startsAt) : a.startsAt.localeCompare(b.startsAt),
@@ -246,9 +263,12 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
     return fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
   }
   const [, id, action] = admin;
+  // O painel da plataforma só vê os da plataforma.
   if (!id && method === 'GET') {
     const status = searchParams.get('status');
-    const list = events.filter((e) => !status || e.status === status).reverse();
+    const list = events
+      .filter((e) => e.organization === null && (!status || e.status === status))
+      .reverse();
     return { status: 200, body: { data: list.map(adminView), nextCursor: null } };
   }
   if (!id && method === 'POST') {
@@ -270,12 +290,16 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
       publishedAt: null,
       createdAt: now,
       updatedAt: now,
+      // Os da plataforma são para qualquer conta e públicos.
+      organization: null,
+      audience: 'everyone',
+      visibility: 'public',
       registrants: new Set(),
     };
     events.push(e);
     return { status: 201, body: adminView(e) };
   }
-  const e = events.find((x) => x.id === id);
+  const e = events.find((x) => x.id === id && x.organization === null);
   if (!e) return fail(404, 'NOT_FOUND');
   if (method === 'GET' && !action) return { status: 200, body: adminView(e) };
   if (method === 'GET' && action === 'attendees') {

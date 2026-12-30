@@ -55,8 +55,8 @@ export const organizationListSchema = z.object({ data: z.array(organizationSchem
 
 /**
  * Secções públicas que uma organização já tem na plataforma (3B.5b). Todas as verificadas têm
- * sondagens, consultas (3B.7) e adesão (3B.6); o resto passa a ser por organização nas
- * entregas seguintes (3B.8 e 3B.9) e, até lá, só a organização n.º 1 o tem (o conteúdo de
+ * agenda (3B.8), sondagens, consultas (3B.7) e adesão (3B.6); o resto passa a ser por
+ * organização nas entregas seguintes e, até lá, só a organização n.º 1 o tem (o conteúdo de
  * antes da Fase 3B).
  */
 export const ORGANIZATION_SECTIONS = [
@@ -71,7 +71,12 @@ export const ORGANIZATION_SECTIONS = [
 ] as const;
 
 /** As secções de todas as organizações verificadas. */
-export const SHARED_ORGANIZATION_SECTIONS = ['polls', 'consultations', 'membership'] as const;
+export const SHARED_ORGANIZATION_SECTIONS = [
+  'agenda',
+  'polls',
+  'consultations',
+  'membership',
+] as const;
 export type OrganizationSection = (typeof ORGANIZATION_SECTIONS)[number];
 
 /** A página pública de uma organização: o público e as secções que já tem. */

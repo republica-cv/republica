@@ -98,6 +98,7 @@ export async function updateEventAction(prev: EditorState, form: FormData): Prom
       streamUrl: d.streamUrl ?? null,
       capacity: d.capacity ?? null,
       audience: d.audience,
+      visibility: d.visibility,
       registrationClosesAt: d.registrationClosesAt ?? null,
     });
     const changed = (key: string) => sent[key] !== saved[key];
@@ -116,6 +117,7 @@ export async function updateEventAction(prev: EditorState, form: FormData): Prom
       ...(changed('streamUrl') && { streamUrl: d.streamUrl ?? null }),
       ...(changed('capacity') && { capacity: d.capacity ?? null }),
       ...(changed('audience') && { audience: d.audience }),
+      ...(changed('visibility') && { visibility: d.visibility }),
       ...((changed('registrationClosesAt') || changed('timeZone')) && {
         registrationClosesAt: d.registrationClosesAt ?? null,
       }),

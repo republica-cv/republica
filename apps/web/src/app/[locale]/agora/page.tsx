@@ -39,7 +39,9 @@ export default async function AgoraPage({ params }: PageProps<'/[locale]/agora'>
   const flags = await getPublicFlags();
   const polls = isFlagOn(flags, 'polls');
   const consultations = isFlagOn(flags, 'consultations');
-  const more = (polls || consultations) && (
+  // A agenda da plataforma (3B.8a): os eventos abertos a todos.
+  const events = isFlagOn(flags, 'events');
+  const more = (polls || consultations || events) && (
     <div className="flex flex-wrap gap-3">
       {polls && (
         <Link href="/agora/sondagens" className={buttonVariants({ variant: 'secondary' })}>
@@ -49,6 +51,11 @@ export default async function AgoraPage({ params }: PageProps<'/[locale]/agora'>
       {consultations && (
         <Link href="/agora/consultas" className={buttonVariants({ variant: 'secondary' })}>
           {t('consultations.agoraLink')}
+        </Link>
+      )}
+      {events && (
+        <Link href="/agora/eventos" className={buttonVariants({ variant: 'secondary' })}>
+          {t('agenda.agoraLink')}
         </Link>
       )}
     </div>

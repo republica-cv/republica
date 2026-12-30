@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { pageSchema } from './content';
+import { POLL_AUDIENCES, pollAudienceSchema, pollOwnerSchema, pollVisibilitySchema } from './polls';
+
 /**
- * Quem se inscreve num evento: qualquer conta ou só membros (do Movimento Libertário, até os
- * eventos passarem a ser de cada organização, 3B.8). A BD partilha o tipo com as sondagens,
- * que também têm os simpatizantes (3B.7).
+ * Quem se inscreve num evento (3B.8, como nas sondagens): qualquer conta, os filiados e
+ * simpatizantes da organização dona, ou só os filiados. Os da plataforma são para qualquer
+ * conta e públicos.
  */
-export const EVENT_AUDIENCES = ['everyone', 'members'] as const;
-export const eventAudienceSchema = z.enum(EVENT_AUDIENCES);
+export const EVENT_AUDIENCES = POLL_AUDIENCES;
+export const eventAudienceSchema = pollAudienceSchema;
 export type EventAudience = z.infer<typeof eventAudienceSchema>;
 
 /**
@@ -66,7 +68,7 @@ export function isTimeZone(value: string): boolean {
 export const eventMeSchema = z.object({
   registered: z.boolean(),
   eligible: z.boolean(),
-  /** Porque não se pode inscrever: o evento é só para membros. */
+  /** Porque não se pode inscrever: fora do público (filiados, ou filiados e simpatizantes). */
   reason: z.enum(['members_only']).nullable(),
 });
 export type EventMe = z.infer<typeof eventMeSchema>;
@@ -93,7 +95,10 @@ export const eventSchema = z.object({
   registered: z.number().int().min(0),
   /** null: sem limite. */
   spotsLeft: z.number().int().min(0).nullable(),
+  /** A organização dona (null: a plataforma). */
+  organization: pollOwnerSchema,
   audience: eventAudienceSchema,
+  visibility: pollVisibilitySchema,
   registrationClosesAt: isoDateTime.nullable(),
   registration: eventRegistrationStateSchema,
   status: z.enum(['published', 'cancelled']),
@@ -110,6 +115,8 @@ export const eventListQuerySchema = paginationQuerySchema.extend({
   when: z.enum(EVENT_WHEN).default('upcoming'),
   /** Só os deste concelho (slug). */
   municipality: slugSchema.optional(),
+  /** Os de uma organização; sem ela, os da plataforma. */
+  organization: slugSchema.optional(),
 });
 export type EventListQuery = z.infer<typeof eventListQuerySchema>;
 export const eventParamsSchema = z.object({ slug: slugSchema });
@@ -188,6 +195,7 @@ const eventFields = {
   streamUrl: httpsUrlSchema.nullable().optional(),
   capacity: z.number().int().min(1).max(EVENT_CAPACITY_MAX).nullable().optional(),
   audience: eventAudienceSchema.default('everyone'),
+  visibility: pollVisibilitySchema.default('public'),
   registrationClosesAt: isoDateTime.nullable().optional(),
 };
 
@@ -215,6 +223,7 @@ export const eventUpdateSchema = z
     streamUrl: httpsUrlSchema.nullable(),
     capacity: z.number().int().min(1).max(EVENT_CAPACITY_MAX).nullable(),
     audience: eventAudienceSchema,
+    visibility: pollVisibilitySchema,
     registrationClosesAt: isoDateTime.nullable(),
   })
   .partial()
@@ -228,12 +237,14 @@ export const eventCancelSchema = z.object({
 });
 export type EventCancel = z.infer<typeof eventCancelSchema>;
 
-export const adminEventSchema = eventSchema.omit({ status: true, me: true }).extend({
-  status: eventStatusSchema,
-  publishedAt: isoDateTime.nullable(),
-  createdAt: isoDateTime,
-  updatedAt: isoDateTime,
-});
+export const adminEventSchema = eventSchema
+  .omit({ status: true, me: true, organization: true })
+  .extend({
+    status: eventStatusSchema,
+    publishedAt: isoDateTime.nullable(),
+    createdAt: isoDateTime,
+    updatedAt: isoDateTime,
+  });
 export type AdminEvent = z.infer<typeof adminEventSchema>;
 export const adminEventPageSchema = pageSchema(adminEventSchema);
 export const adminEventListQuerySchema = paginationQuerySchema.extend({

@@ -1027,7 +1027,8 @@
         "cancelled": "Cancelled"
       },
       "audience": {
-        "everyone": "All accounts",
+        "everyone": "Any account",
+        "supporters": "Members and supporters",
         "members": "Members only"
       },
       "format": {
@@ -1077,7 +1078,9 @@
         "capacity": "Places (optional)",
         "capacityHint": "Empty: no limit.",
         "registrationClosesAt": "Registrations until (optional)",
-        "registrationClosesAtHint": "Empty: until the event starts."
+        "registrationClosesAtHint": "Empty: until the event starts.",
+        "visibility": "Who sees it",
+        "platformNote": "Platform events are open to any account and public."
       },
       "create": "Create draft",
       "creating": "Creating…",
@@ -1114,6 +1117,10 @@
         "locked": "A published event cannot be deleted: cancel it.",
         "draft": "A draft cannot be cancelled: delete it.",
         "reasonRequired": "Give the reason for cancelling (at least 3 characters)."
+      },
+      "visibility": {
+        "public": "Public (anyone)",
+        "internal": "Internal (only those who can register)"
       }
     },
     "volunteering": {
@@ -2580,7 +2587,8 @@
       "registrationUntil": "Registrations until",
       "audience": "Who can register",
       "everyone": "Anyone with an account",
-      "members": "Members only"
+      "members": "Members only",
+      "supporters": "Members and supporters"
     },
     "registration": {
       "title": "Registration",
@@ -2600,7 +2608,13 @@
       "addToCalendarHint": "An .ics file with reminders the day before and one hour before.",
       "done": "You are registered. See you there!",
       "removed": "Your registration was cancelled.",
-      "privacy": "Only the number of registrations is public. The team sees your display name to organise the event."
+      "privacy": "Only the number of registrations is public. The team sees your display name to organise the event.",
+      "audienceNote": {
+        "members": "This event is only for the members of {organization}.",
+        "supporters": "This event is for the members and supporters of {organization}."
+      },
+      "membersOnlyNote": "This event is for members only.",
+      "joinOrganization": "Follow or join"
     },
     "errors": {
       "full": "It has filled up in the meantime.",
@@ -2616,7 +2630,16 @@
     "emptyMine": "You have not registered for any event yet.",
     "signInRegister": "Sign in to register.",
     "offlineRegister": "No connection: the registration was not sent. Try again when the network is back.",
-    "notFound": "This event does not exist."
+    "notFound": "This event does not exist.",
+    "audienceBadge": {
+      "members": "Members only",
+      "supporters": "For members and supporters"
+    },
+    "internalBadge": "Internal",
+    "from": "Event by {organization}",
+    "platformIntro": "The platform’s events, open to everyone. Each organisation’s events are on its page.",
+    "organizationIntro": "The events of {organization}. Some are only for its members (or also its supporters); internal ones are only visible to those who can register.",
+    "agoraLink": "See the events"
   },
   "volunteering": {
     "title": "Volunteering",

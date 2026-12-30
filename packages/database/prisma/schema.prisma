@@ -1426,43 +1426,46 @@ enum EventFormat {
 /// capacidade opcional e público escolhido por evento (qualquer conta ou só membros).
 /// O local é público (sala, morada do espaço); nunca a localização de pessoas.
 model Event {
-  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug                 String       @unique @db.VarChar(120)
-  title                String       @db.VarChar(200)
-  summary              String?      @db.VarChar(300)
-  description          String?      @db.VarChar(8000)
-  format               EventFormat  @default(in_person)
-  startsAt             DateTime     @map("starts_at") @db.Timestamptz(3)
-  endsAt               DateTime     @map("ends_at") @db.Timestamptz(3)
+  id                   String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                 String         @unique @db.VarChar(120)
+  title                String         @db.VarChar(200)
+  summary              String?        @db.VarChar(300)
+  description          String?        @db.VarChar(8000)
+  format               EventFormat    @default(in_person)
+  startsAt             DateTime       @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime       @map("ends_at") @db.Timestamptz(3)
   /// Fuso horário do evento (IANA): as horas mostram-se na hora local do evento.
-  timeZone             String       @default("Atlantic/Cape_Verde") @map("time_zone") @db.VarChar(60)
-  venue                String?      @db.VarChar(200)
-  address              String?      @db.VarChar(300)
-  municipalityId       String?      @map("municipality_id") @db.Uuid
+  timeZone             String         @default("Atlantic/Cape_Verde") @map("time_zone") @db.VarChar(60)
+  venue                String?        @db.VarChar(200)
+  address              String?        @db.VarChar(300)
+  municipalityId       String?        @map("municipality_id") @db.Uuid
   /// Transmissão (só https).
-  streamUrl            String?      @map("stream_url") @db.VarChar(500)
+  streamUrl            String?        @map("stream_url") @db.VarChar(500)
   /// Lugares; null: sem limite.
   capacity             Int?
-  audience             PollAudience @default(everyone)
+  /// Quem se inscreve e quem o vê (3B.8, como nas sondagens). Nos da plataforma, para
+  /// qualquer conta e público.
+  audience             PollAudience   @default(everyone)
+  visibility           PollVisibility @default(public)
   /// Inscrições até esta hora; null: até ao início.
-  registrationClosesAt DateTime?    @map("registration_closes_at") @db.Timestamptz(3)
-  status               EventStatus  @default(draft)
-  cancelReason         String?      @map("cancel_reason") @db.VarChar(500)
-  authorId             String?      @map("author_id") @db.Uuid
-  isDemo               Boolean      @default(false) @map("is_demo")
-  publishedAt          DateTime?    @map("published_at") @db.Timestamptz(3)
-  cancelledAt          DateTime?    @map("cancelled_at") @db.Timestamptz(3)
-  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  registrationClosesAt DateTime?      @map("registration_closes_at") @db.Timestamptz(3)
+  status               EventStatus    @default(draft)
+  cancelReason         String?        @map("cancel_reason") @db.VarChar(500)
+  authorId             String?        @map("author_id") @db.Uuid
+  isDemo               Boolean        @default(false) @map("is_demo")
+  publishedAt          DateTime?      @map("published_at") @db.Timestamptz(3)
+  cancelledAt          DateTime?      @map("cancelled_at") @db.Timestamptz(3)
+  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   municipality  Municipality?       @relation(fields: [municipalityId], references: [id], onDelete: Restrict)
   author        User?               @relation("EventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   registrations EventRegistration[]
 
-  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
-  /// a indicar a organização.
-  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Organização dona (ADR-019, 3B.8). Sem organização, é da plataforma: aberto a todos e
+  /// público (restrição na migração).
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([status, startsAt])
   @@index([status, updatedAt])

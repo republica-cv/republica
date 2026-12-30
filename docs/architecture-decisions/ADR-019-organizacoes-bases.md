@@ -37,6 +37,14 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 | Aspeto             | O layout da plataforma, com o símbolo, a sigla e **a cor de destaque da organização**, com o contraste validado                       |
 | Painéis            | **Dois painéis separados:** o atual só da equipa da plataforma, e um painel novo para as organizações                                 |
 
+### Eventos e conteúdo (decididos em 2026-12-30, para a 3B.8)
+
+- **Eventos como as sondagens:** a direção e os editores criam-nos no painel da organização; em cada evento escolhem quem se inscreve (qualquer conta, filiados e simpatizantes, ou só filiados) e se é público ou interno.
+- **A plataforma fica com os seus eventos,** abertos a todos (na agenda da Ágora). Os «só para membros» que já existiam passaram para o Movimento Libertário.
+- **Propostas, notícias e documentos passam para o painel de cada organização** (o Movimento Libertário incluído); a equipa da plataforma deixa de editar conteúdo de organizações e fica só com o da plataforma (páginas legais, sobre).
+- **Notícias e documentos internos:** cada organização escolhe, em cada um, se é público ou interno (só para os filiados, ou para os filiados e simpatizantes).
+- **Na web (3B.8a):** a página de cada evento é na Ágora (`/agora/eventos/<slug>`), como as sondagens e as consultas; cada organização tem a sua agenda na página dela.
+
 ### Consultas e sondagens (decididas em 2026-12-29, para a 3B.7)
 
 - **Quem cria:** a direção e os editores da organização, no painel dela; publicar pede o segundo fator.

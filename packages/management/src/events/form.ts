@@ -39,7 +39,9 @@ export function eventFromForm(form: FormData) {
     municipality: text(form, 'municipality') || null,
     streamUrl: text(form, 'streamUrl') || null,
     capacity: capacity === '' ? null : Number(capacity),
-    audience: text(form, 'audience'),
+    // Os da plataforma não mostram estes campos: para qualquer conta e públicos.
+    audience: text(form, 'audience') || 'everyone',
+    visibility: text(form, 'visibility') || 'public',
     registrationClosesAt: zonedInputToIso(text(form, 'registrationClosesAt'), timeZone),
   };
 }
@@ -61,6 +63,7 @@ export function eventToFields(event: AdminEvent | null): Record<string, string> 
     streamUrl: event?.streamUrl ?? '',
     capacity: event?.capacity === null || event === null ? '' : String(event.capacity),
     audience: event?.audience ?? 'everyone',
+    visibility: event?.visibility ?? 'public',
     registrationClosesAt: isoToZonedInput(event?.registrationClosesAt ?? null, timeZone),
   };
 }

@@ -761,7 +761,9 @@ function mockAgenda() {
     capacity: 30,
     registered: state.registered ? 1 : 0,
     spotsLeft: state.registered ? 29 : 30,
+    organization: null,
     audience: 'everyone',
+    visibility: 'public',
     registrationClosesAt: null,
     registration: 'open',
     status: 'published',
@@ -1025,15 +1027,13 @@ describe('ligações (2.11b)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     await renderApp('/agenda/encontro-praia');
     await userEvent.click(await screen.findByRole('button', { name: 'Copiar a ligação' }));
-    expect(writeText).toHaveBeenCalledWith(
-      'http://localhost:3000/organizacoes/libertario/agenda/encontro-praia',
-    );
+    expect(writeText).toHaveBeenCalledWith('http://localhost:3000/agora/eventos/encontro-praia');
     expect(await screen.findByText('Ligação copiada.')).toBeTruthy();
 
     writeText.mockRejectedValueOnce(new Error('bloqueado'));
     await userEvent.click(screen.getByRole('button', { name: 'Copiar a ligação' }));
     expect(((await screen.findByLabelText('Copie a ligação:')) as HTMLInputElement).value).toBe(
-      'http://localhost:3000/organizacoes/libertario/agenda/encontro-praia',
+      'http://localhost:3000/agora/eventos/encontro-praia',
     );
   });
 });

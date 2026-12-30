@@ -1,16 +1,18 @@
 /**
  * Eventos e agenda (entrega 2.9) contra a BD real (desenvolvimento): a equipa cria,
  * publica, edita e cancela (com auditoria e aviso a quem se inscreveu); qualquer conta se
- * inscreve, com capacidade garantida mesmo com pedidos ao mesmo tempo, e eventos só para
- * membros. As pessoas são contas de teste (DEMO); a equipa é a editora DEMO do seed. Tudo o
- * que o teste cria é apagado no fim (a auditoria fica: é só de acrescento).
+ * inscreve, com capacidade garantida mesmo com pedidos ao mesmo tempo. Os da plataforma são
+ * para qualquer conta e públicos; os só para filiados são de uma organização (3B.8a, o
+ * Movimento Libertário), geridos no painel dela. As pessoas são contas de teste (DEMO); a
+ * equipa é a editora DEMO do seed. Tudo o que o teste cria é apagado no fim (a auditoria
+ * fica: é só de acrescento).
  */
 import { existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import type { Principal } from '@republica/auth';
 import { createPrismaClient, type Database } from '@republica/database';
-import type { AdminEvent, AgendaEvent } from '@republica/validation';
+import { FIRST_ORGANIZATION_ID, type AdminEvent, type AgendaEvent } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
@@ -62,9 +64,15 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
     };
   }
 
-  /** Um evento criado e publicado pela equipa (daqui a 2 dias, durante 2 horas). */
-  async function publishedEvent(fields: object = {}): Promise<AdminEvent> {
-    const created = await call('editora', 'POST', '/admin/events', {
+  /** Os eventos do Movimento Libertário, no painel dele (3B.8a). */
+  const MOVEMENT = '/console/organizations/libertario/events';
+
+  /** Um evento criado e publicado (daqui a 2 dias, durante 2 horas): da plataforma ou do movimento. */
+  async function publishedEvent(
+    fields: object = {},
+    { who = 'editora', base = '/admin/events' } = {},
+  ): Promise<AdminEvent> {
+    const created = await call(who, 'POST', base, {
       title: '[DEMO] Evento de teste da agenda',
       startsAt: inHours(48),
       endsAt: inHours(50),
@@ -73,7 +81,7 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
     });
     expect(created.status).toBe(201);
     events.push(created.body.id);
-    const published = await call('editora', 'POST', `/admin/events/${created.body.id}/publish`);
+    const published = await call(who, 'POST', `${base}/${created.body.id}/publish`);
     expect(published.status).toBe(200);
     return published.body;
   }
@@ -82,13 +90,29 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
 
   beforeAll(async () => {
     db = createPrismaClient(databaseUrl ?? '');
+    const municipalityId = (await db.municipality.findFirstOrThrow({ select: { id: true } })).id;
     for (const [id, name] of [
       [ana, '[DEMO] Ana (teste da agenda)'],
       [bruno, '[DEMO] Bruno (teste da agenda)'],
       [membro, '[DEMO] Membro (teste da agenda)'],
     ] as const) {
       await db.user.create({
-        data: { id, isDemo: true, profile: { create: { displayName: name } } },
+        data: {
+          id,
+          isDemo: true,
+          profile: { create: { displayName: name } },
+          // Filiado aprovado no Movimento Libertário (3B.8a).
+          ...(id === membro && {
+            organizationMemberships: {
+              create: {
+                organizationId: FIRST_ORGANIZATION_ID,
+                status: 'approved',
+                municipalityId,
+                isDemo: true,
+              },
+            },
+          }),
+        },
       });
     }
     editorId = (
@@ -107,6 +131,13 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
       roles: [...user, { role: 'MEMBER' }],
     });
     principals.set('editora', { ...s, userId: editorId, aal: 'aal2', roles: [{ role: 'EDITOR' }] });
+    // A direção do Movimento Libertário (organização n.º 1).
+    principals.set('direcao', {
+      ...s,
+      userId: editorId,
+      aal: 'aal2',
+      roles: [{ role: 'ORG_ADMIN', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
+    });
     app = await buildTestApp({ db, auth: fakeAuth });
   });
 
@@ -184,7 +215,7 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
     expect(audit.every((a) => a.actorId === editorId)).toBe(true);
   });
 
-  it('inscrição: capacidade (também ao mesmo tempo), idempotente, cancelar e só membros', async () => {
+  it('inscrição: capacidade (também ao mesmo tempo), idempotente e cancelar', async () => {
     const event = await publishedEvent({ capacity: 1 });
     const first = await call('ana', 'PUT', `/me/events/${event.id}/registration`);
     expect(first.body).toEqual({ registered: true, registeredCount: 1, spotsLeft: 0 });
@@ -214,18 +245,79 @@ describe.skipIf(!databaseUrl)('Eventos (integração)', () => {
     );
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     expect(await db.eventRegistration.count({ where: { eventId: race.id } })).toBe(1);
+  });
 
-    // Só membros: quem não é membro vê o motivo e não se inscreve.
-    const members = await publishedEvent({ audience: 'members' });
+  it('da plataforma: para qualquer conta e públicos; listados à parte dos das organizações', async () => {
+    for (const [fields, path] of [
+      [{ audience: 'members' }, 'body.audience'],
+      [{ visibility: 'internal' }, 'body.visibility'],
+    ] as const) {
+      const res = await call('editora', 'POST', '/admin/events', {
+        title: '[DEMO] x',
+        startsAt: inHours(48),
+        endsAt: inHours(50),
+        venue: '[DEMO] Sala',
+        ...fields,
+      });
+      expect(res.status).toBe(400);
+      expect(res.body.error.details).toEqual([{ path, issue: 'platform' }]);
+    }
+    const platform = await publishedEvent();
+    const listed = (await call(null, 'GET', '/events?limit=50')).body.data as AgendaEvent[];
+    expect(listed.find((e) => e.id === platform.id)).toMatchObject({
+      organization: null,
+      audience: 'everyone',
+      visibility: 'public',
+    });
+    const ofMovement = (await call(null, 'GET', '/events?organization=libertario&limit=50')).body
+      .data as AgendaEvent[];
+    expect(ofMovement.map((e) => e.id)).not.toContain(platform.id);
+  });
+
+  it('do movimento: só filiados e internos; a direção gere no painel dele', async () => {
+    const members = await publishedEvent(
+      { audience: 'members' },
+      { who: 'direcao', base: MOVEMENT },
+    );
+    // Público, só para filiados: quem não é filiado vê o motivo e não se inscreve.
     const refused = await call('ana', 'PUT', `/me/events/${members.id}/registration`);
     expect(refused.status).toBe(403);
     expect(refused.body.error.details).toEqual([{ path: 'event', issue: 'members_only' }]);
-    expect((await call('ana', 'GET', `/events/${members.slug}`)).body.me).toEqual({
-      registered: false,
-      eligible: false,
-      reason: 'members_only',
+    expect((await call('ana', 'GET', `/events/${members.slug}`)).body).toMatchObject({
+      organization: { slug: 'libertario' },
+      me: { registered: false, eligible: false, reason: 'members_only' },
     });
     expect((await call('membro', 'PUT', `/me/events/${members.id}/registration`)).status).toBe(200);
+
+    // Interno: quem não é filiado nem o vê; nem o calendário (sem sessão).
+    const internal = await publishedEvent(
+      { audience: 'members', visibility: 'internal' },
+      { who: 'direcao', base: MOVEMENT },
+    );
+    expect((await call('ana', 'GET', `/events/${internal.slug}`)).status).toBe(404);
+    expect((await call('ana', 'PUT', `/me/events/${internal.id}/registration`)).status).toBe(404);
+    expect((await call(null, 'GET', `/events/${internal.slug}/calendar.ics`)).status).toBe(404);
+    expect((await call('membro', 'GET', `/events/${internal.slug}`)).status).toBe(200);
+    const ids = async (who: string | null) =>
+      (
+        (await call(who, 'GET', '/events?organization=libertario&limit=50')).body
+          .data as AgendaEvent[]
+      ).map((e) => e.id);
+    expect(await ids(null)).toContain(members.id);
+    expect(await ids(null)).not.toContain(internal.id);
+    expect(await ids('membro')).toEqual(expect.arrayContaining([members.id, internal.id]));
+    // Não aparecem com os da plataforma.
+    expect(
+      ((await call(null, 'GET', '/events?limit=50')).body.data as AgendaEvent[]).map((e) => e.id),
+    ).not.toContain(members.id);
+
+    // Cada painel só vê os do seu dono: a equipa da plataforma não vê os do movimento.
+    expect((await call('editora', 'GET', `/admin/events/${members.id}`)).status).toBe(404);
+    expect((await call('editora', 'GET', MOVEMENT)).status).toBe(404);
+    const mine = (await call('direcao', 'GET', `${MOVEMENT}?limit=100`)).body.data as AdminEvent[];
+    expect(mine.map((e) => e.id)).toEqual(expect.arrayContaining([members.id, internal.id]));
+    const attendees = await call('direcao', 'GET', `${MOVEMENT}/${members.id}/attendees`);
+    expect(attendees.body.data).toHaveLength(1);
   });
 
   it('mudar a hora avisa quem se inscreveu; cancelar avisa com o motivo e fecha', async () => {

@@ -49,7 +49,8 @@ const ROLE_DESCRIPTIONS: Record<Role, string> = {
   ELECTION_COMMISSION: 'Comissão eleitoral (votação vinculativa)',
   ELECTION_TRUSTEE: 'Guardião de chave eleitoral',
   IDENTITY_REVIEWER: 'Revisão de verificações de identidade',
-  ORG_ADMIN: 'Direção de uma organização: perfil, equipa, adesões, sondagens e consultas (ADR-019)',
+  ORG_ADMIN:
+    'Direção de uma organização: perfil, equipa, adesões, sondagens, consultas e eventos (ADR-019)',
 };
 
 // ─────────────── Referência: ilhas e concelhos de Cabo Verde ───────────────
@@ -871,7 +872,10 @@ async function seedDemoEvents() {
       address: '[DEMO] Morada fictícia, Mindelo',
       municipalityId: await municipality('sao-vicente'),
       capacity: 2,
+      // Só para os filiados do Movimento Libertário: é dele (os abertos a todos são da
+      // plataforma, 3B.8).
       audience: 'members' as const,
+      organizationId: FIRST_ORGANIZATION_ID,
       registrants: [demoId(4)],
     },
     {

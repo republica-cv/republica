@@ -1027,8 +1027,9 @@
         "cancelled": "Cancelado"
       },
       "audience": {
-        "everyone": "Todas as contas",
-        "members": "Só membros"
+        "everyone": "Qualquer conta",
+        "supporters": "Filiados e simpatizantes",
+        "members": "Só filiados"
       },
       "format": {
         "in_person": "Presencial",
@@ -1077,7 +1078,9 @@
         "capacity": "Lugares (opcional)",
         "capacityHint": "Vazio: sem limite.",
         "registrationClosesAt": "Inscrições até (opcional)",
-        "registrationClosesAtHint": "Vazio: até o evento começar."
+        "registrationClosesAtHint": "Vazio: até o evento começar.",
+        "visibility": "Quem vê",
+        "platformNote": "Os eventos da plataforma são para qualquer conta e públicos."
       },
       "create": "Criar rascunho",
       "creating": "A criar…",
@@ -1114,6 +1117,10 @@
         "locked": "Um evento publicado não se apaga: cancele-o.",
         "draft": "Um rascunho não se cancela: apague-o.",
         "reasonRequired": "Indique o motivo do cancelamento (pelo menos 3 caracteres)."
+      },
+      "visibility": {
+        "public": "Público (qualquer pessoa)",
+        "internal": "Interno (só quem se pode inscrever)"
       }
     },
     "volunteering": {
@@ -2580,7 +2587,8 @@
       "registrationUntil": "Inscrições até",
       "audience": "Quem se pode inscrever",
       "everyone": "Qualquer pessoa com conta",
-      "members": "Só membros"
+      "members": "Só membros",
+      "supporters": "Filiados e simpatizantes"
     },
     "registration": {
       "title": "Inscrição",
@@ -2600,7 +2608,13 @@
       "addToCalendarHint": "Ficheiro .ics com lembretes na véspera e uma hora antes.",
       "done": "Inscrição feita. Até lá!",
       "removed": "A sua inscrição foi cancelada.",
-      "privacy": "Só a contagem de inscrições é pública. A equipa vê o seu nome de apresentação para organizar o evento."
+      "privacy": "Só a contagem de inscrições é pública. A equipa vê o seu nome de apresentação para organizar o evento.",
+      "audienceNote": {
+        "members": "Este evento é só para os filiados de {organization}.",
+        "supporters": "Este evento é para os filiados e simpatizantes de {organization}."
+      },
+      "membersOnlyNote": "Este evento é só para membros.",
+      "joinOrganization": "Seguir ou filiar-se"
     },
     "errors": {
       "full": "Entretanto ficou esgotado.",
@@ -2616,7 +2630,16 @@
     "emptyMine": "Ainda não se inscreveu em nenhum evento.",
     "signInRegister": "Entre na sua conta para se inscrever.",
     "offlineRegister": "Sem ligação: a inscrição não foi enviada. Tente de novo quando a rede voltar.",
-    "notFound": "Este evento não existe."
+    "notFound": "Este evento não existe.",
+    "audienceBadge": {
+      "members": "Só para filiados",
+      "supporters": "Para filiados e simpatizantes"
+    },
+    "internalBadge": "Interno",
+    "from": "Evento de {organization}",
+    "platformIntro": "Os eventos da plataforma, abertos a todos. Os de cada organização estão na página dela.",
+    "organizationIntro": "Os eventos de {organization}. Alguns são só para os filiados (ou também para os simpatizantes); os internos só os vê quem se pode inscrever.",
+    "agoraLink": "Ver os eventos"
   },
   "volunteering": {
     "title": "Voluntariado",
