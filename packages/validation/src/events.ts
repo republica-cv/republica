@@ -257,4 +257,5 @@ export const eventAttendeeSchema = z.object({
   displayName: z.string().nullable(),
   registeredAt: isoDateTime,
 });
+export type EventAttendee = z.infer<typeof eventAttendeeSchema>;
 export const eventAttendeePageSchema = pageSchema(eventAttendeeSchema);

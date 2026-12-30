@@ -1121,6 +1121,9 @@
       "visibility": {
         "public": "Público (qualquer pessoa)",
         "internal": "Interno (só quem se pode inscrever)"
+      },
+      "badges": {
+        "internal": "Interno"
       }
     },
     "volunteering": {
@@ -1540,7 +1543,8 @@
       "viewSite": "Ver a plataforma",
       "members": "Membros",
       "polls": "Sondagens",
-      "consultations": "Consultas"
+      "consultations": "Consultas",
+      "events": "Eventos"
     },
     "kind": {
       "party": "Partido",
@@ -1575,7 +1579,8 @@
       "teamLink": "Gerir a equipa (quem tem acesso a este painel)",
       "membersLink": "Rever os pedidos de filiação e ver os membros",
       "pollsLink": "Criar e acompanhar as sondagens da organização",
-      "consultationsLink": "Criar e acompanhar as consultas da organização"
+      "consultationsLink": "Criar e acompanhar as consultas da organização",
+      "eventsLink": "Criar e acompanhar os eventos da organização"
     },
     "profile": {
       "title": "Perfil",

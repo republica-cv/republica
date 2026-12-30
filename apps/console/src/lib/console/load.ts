@@ -47,5 +47,9 @@ export const canManagePolls = (org: Pick<ConsoleOrganization, 'permissions'>) =>
 export const canManageConsultations = (org: Pick<ConsoleOrganization, 'permissions'>) =>
   org.permissions.includes('consultation:manage');
 
+/** Eventos (3B.8b): a direção e os editores. A API volta a verificar. */
+export const canManageEvents = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('event:manage');
+
 /** Só as organizações verificadas aceitam mudanças (suspensas e arquivadas: só leitura). */
 export const isWritable = (org: Pick<ConsoleOrganization, 'status'>) => org.status === 'verified';

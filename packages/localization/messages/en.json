@@ -1121,6 +1121,9 @@
       "visibility": {
         "public": "Public (anyone)",
         "internal": "Internal (only those who can register)"
+      },
+      "badges": {
+        "internal": "Internal"
       }
     },
     "volunteering": {
@@ -1540,7 +1543,8 @@
       "viewSite": "View the platform",
       "members": "Members",
       "polls": "Polls",
-      "consultations": "Consultations"
+      "consultations": "Consultations",
+      "events": "Events"
     },
     "kind": {
       "party": "Party",
@@ -1575,7 +1579,8 @@
       "teamLink": "Manage the team (who has access to this panel)",
       "membersLink": "Review membership requests and see the members",
       "pollsLink": "Create and follow the organisation’s polls",
-      "consultationsLink": "Create and follow the organisation’s consultations"
+      "consultationsLink": "Create and follow the organisation’s consultations",
+      "eventsLink": "Create and follow the organisation’s events"
     },
     "profile": {
       "title": "Profile",

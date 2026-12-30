@@ -252,4 +252,42 @@ test.describe('uma organização', () => {
     await expect(page.getByText('Esta organização não está ativa: o painel só lê.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Criar rascunho' })).toHaveCount(0);
   });
+
+  test('eventos: a direção cria um evento interno só para filiados e publica-o', async ({
+    page,
+  }, info) => {
+    const title = `[DEMO] Evento do partido ${info.project.name} ${Date.now().toString(36)}`;
+    await signInAsDirection(page, PARTY);
+    await page
+      .getByRole('navigation', { name: 'Navegação da organização' })
+      .getByRole('link', { name: 'Eventos' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eventos');
+    await page.getByRole('link', { name: 'Novo evento' }).click();
+    await page.getByLabel('Título').fill(title);
+    await page.getByLabel('Começa', { exact: true }).fill(cvLocal(3 * 24 * 60 * 60 * 1000));
+    await page
+      .getByLabel('Termina', { exact: true })
+      .fill(cvLocal(3 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000));
+    await page.getByLabel('Local', { exact: true }).fill('[DEMO] Sede do partido');
+    await page.getByLabel('Quem se pode inscrever').selectOption('members');
+    await page.getByLabel('Quem vê').selectOption('internal');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/eventos\/[0-9a-f-]{36}\?feito=created$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page).toHaveURL(/\?feito=published$/);
+    await expect(page.getByText('Só filiados').first()).toBeVisible();
+    await expect(page.getByText('Interno', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver na agenda do site' })).toHaveAttribute(
+      'href',
+      /\/agora\/eventos\//,
+    );
+    await page.goto(`${PARTY}/eventos?estado=published`);
+    await expect(page.getByRole('link', { name: title })).toBeVisible();
+  });
 });

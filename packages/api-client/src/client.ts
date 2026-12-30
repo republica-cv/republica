@@ -340,6 +340,30 @@ export function createApiClient(options: ApiClientOptions) {
     report: (id: string) =>
       request(consultationReportSchema, `${path}/${encodeURIComponent(id)}/report`),
   });
+  /** Gerir eventos (2.9; 3B.8b): as mesmas rotas no painel da plataforma e no de cada organização. */
+  const eventsAt = (path: string) => ({
+    list: (q: { status?: EventStatus; cursor?: string; limit?: number } = {}) =>
+      request(adminEventPageSchema, path, {
+        query: { status: q.status, limit: q.limit, cursor: q.cursor },
+      }),
+    get: (id: string) => request(adminEventSchema, `${path}/${encodeURIComponent(id)}`),
+    create: (body: EventCreate) => request(adminEventSchema, path, { method: 'POST', body }),
+    update: (id: string, body: EventUpdate) =>
+      request(adminEventSchema, `${path}/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+    publish: (id: string) =>
+      request(adminEventSchema, `${path}/${encodeURIComponent(id)}/publish`, { method: 'POST' }),
+    cancel: (id: string, body: EventCancel) =>
+      request(adminEventSchema, `${path}/${encodeURIComponent(id)}/cancel`, {
+        method: 'POST',
+        body,
+      }),
+    remove: (id: string) =>
+      request(z.null(), `${path}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    attendees: (id: string, q: { cursor?: string; limit?: number } = {}) =>
+      request(eventAttendeePageSchema, `${path}/${encodeURIComponent(id)}/attendees`, {
+        query: { limit: q.limit, cursor: q.cursor },
+      }),
+  });
   const inOrganization = (slug: string, what: string) =>
     `/console/organizations/${encodeURIComponent(slug)}/${what}`;
 
@@ -497,6 +521,8 @@ export function createApiClient(options: ApiClientOptions) {
       polls: (slug: string) => pollsAt(inOrganization(slug, 'polls')),
       /** Consultas da organização (3B.7, consultation:manage nela). */
       consultations: (slug: string) => consultationsAt(inOrganization(slug, 'consultations')),
+      /** Eventos da organização (3B.8b, event:manage nela: a direção e os editores). */
+      events: (slug: string) => eventsAt(inOrganization(slug, 'events')),
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */
@@ -993,36 +1019,8 @@ export function createApiClient(options: ApiClientOptions) {
             { method: 'POST' },
           ),
       },
-      /** Agenda (2.9): eventos da equipa (event:manage). */
-      events: {
-        list: (q: { status?: EventStatus; cursor?: string; limit?: number } = {}) =>
-          request(adminEventPageSchema, '/admin/events', {
-            query: { status: q.status, limit: q.limit, cursor: q.cursor },
-          }),
-        get: (id: string) => request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}`),
-        create: (body: EventCreate) =>
-          request(adminEventSchema, '/admin/events', { method: 'POST', body }),
-        update: (id: string, body: EventUpdate) =>
-          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        publish: (id: string) =>
-          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}/publish`, {
-            method: 'POST',
-          }),
-        cancel: (id: string, body: EventCancel) =>
-          request(adminEventSchema, `/admin/events/${encodeURIComponent(id)}/cancel`, {
-            method: 'POST',
-            body,
-          }),
-        remove: (id: string) =>
-          request(z.null(), `/admin/events/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-        attendees: (id: string, q: { cursor?: string; limit?: number } = {}) =>
-          request(eventAttendeePageSchema, `/admin/events/${encodeURIComponent(id)}/attendees`, {
-            query: { limit: q.limit, cursor: q.cursor },
-          }),
-      },
+      /** Agenda (2.9): os eventos da plataforma (event:manage). */
+      events: eventsAt('/admin/events'),
       /** Território (3.3): núcleos no meu território; comunidades (equipa nacional). */
       chapters: {
         list: (q: { status?: TerritoryUnitStatus } = {}) =>

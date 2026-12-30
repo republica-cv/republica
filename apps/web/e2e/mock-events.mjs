@@ -9,6 +9,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
+import { publicOrganization } from './mock-console.mjs';
 
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const HOUR = 60 * 60 * 1000;
@@ -223,7 +224,12 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
     /^\/api\/v1\/admin\/events(?:\/([0-9a-f-]{36})(?:\/(publish|cancel|attendees))?)?$/.exec(
       pathname,
     );
-  if (!mine && !registration && !admin) return undefined;
+  // No painel de uma organização (3B.8b): a permissão já foi verificada em mock-console.mjs.
+  const inConsole =
+    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/events(?:\/([0-9a-f-]{36})(?:\/(publish|cancel|attendees))?)?$/.exec(
+      pathname,
+    );
+  if (!mine && !registration && !admin && !inConsole) return undefined;
   const current = sessionOf(headers);
   if (!current) return fail(401, 'UNAUTHORIZED');
 
@@ -258,17 +264,22 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
     };
   }
 
-  // Gestão: só com event:manage (com MFA, como na API real).
-  if (!permissionsOf(current.user, current.session).includes('event:manage')) {
+  // Gestão: no painel da plataforma, só com event:manage (com MFA, como na API real).
+  if (admin && !permissionsOf(current.user, current.session).includes('event:manage')) {
     return fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
   }
-  const [, id, action] = admin;
+  const owner = inConsole
+    ? {
+        slug: inConsole[1],
+        name: publicOrganization(inConsole[1])?.name ?? inConsole[1],
+      }
+    : null;
+  const sameOwner = (e) => (e.organization?.slug ?? null) === (owner?.slug ?? null);
+  const [, id, action] = admin ?? [null, inConsole[2], inConsole[3]];
   // O painel da plataforma só vê os da plataforma.
   if (!id && method === 'GET') {
     const status = searchParams.get('status');
-    const list = events
-      .filter((e) => e.organization === null && (!status || e.status === status))
-      .reverse();
+    const list = events.filter((e) => sameOwner(e) && (!status || e.status === status)).reverse();
     return { status: 200, body: { data: list.map(adminView), nextCursor: null } };
   }
   if (!id && method === 'POST') {
@@ -291,15 +302,15 @@ export function handleEvents(method, pathname, searchParams, headers, body) {
       createdAt: now,
       updatedAt: now,
       // Os da plataforma são para qualquer conta e públicos.
-      organization: null,
-      audience: 'everyone',
-      visibility: 'public',
+      organization: owner,
+      audience: owner ? (body.audience ?? 'everyone') : 'everyone',
+      visibility: owner ? (body.visibility ?? 'public') : 'public',
       registrants: new Set(),
     };
     events.push(e);
     return { status: 201, body: adminView(e) };
   }
-  const e = events.find((x) => x.id === id && x.organization === null);
+  const e = events.find((x) => x.id === id && sameOwner(x));
   if (!e) return fail(404, 'NOT_FOUND');
   if (method === 'GET' && !action) return { status: 200, body: adminView(e) };
   if (method === 'GET' && action === 'attendees') {

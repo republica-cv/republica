@@ -19,7 +19,13 @@ const error = (status, code, details = []) => ({
 
 /** Permissões de cada papel dentro de uma organização (só as que o painel usa). */
 const ROLE_PERMISSIONS = {
-  ORG_ADMIN: ['organization:manage', 'member:manage', 'poll:manage', 'consultation:manage'],
+  ORG_ADMIN: [
+    'organization:manage',
+    'member:manage',
+    'poll:manage',
+    'consultation:manage',
+    'event:manage',
+  ],
   EDITOR: [
     'post:create',
     'post:edit',
@@ -169,11 +175,15 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
   // Sondagens e consultas (3B.7b): aqui só a permissão na organização (e, nas mudanças, que
   // esteja verificada); as rotas são as de mock-polls.mjs e mock-consultations.mjs.
   const participation = pathname.match(
-    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/(polls|consultations)(?:\/|$)/,
+    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/(polls|consultations|events)(?:\/|$)/,
   );
   if (participation) {
     const entry = mine.find((e) => e.org.slug === participation[1]);
-    const permission = participation[2] === 'polls' ? 'poll:manage' : 'consultation:manage';
+    const permission = {
+      polls: 'poll:manage',
+      consultations: 'consultation:manage',
+      events: 'event:manage',
+    }[participation[2]];
     if (!entry || !view(entry, user, session.aal).permissions.includes(permission)) {
       return error(404, 'NOT_FOUND');
     }

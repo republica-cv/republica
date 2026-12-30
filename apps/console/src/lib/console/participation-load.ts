@@ -17,6 +17,11 @@ export async function loadOr404<T>(load: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Ilhas e concelhos (o território dos eventos); sem resposta da API, lista vazia. */
+export async function loadTerritory() {
+  return (await authedApi()).territory().catch(() => ({ regions: [] }));
+}
+
 /**
  * O formulário da consulta: ilhas e concelhos (âmbito) e as propostas da organização a que a
  * consulta se pode ligar. Por agora, só o Movimento Libertário tem propostas na plataforma
