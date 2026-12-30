@@ -36,17 +36,32 @@ export type ListScope =
   | { kind: 'own' }
   | { kind: 'scoped'; regionIds: string[]; municipalityIds: string[] };
 
-const allowed = (p: Principal, perm: Permission, scope?: ResourceScope) =>
-  authorize(p, perm, scope).allowed;
+export type EditorialPolicy = ReturnType<typeof editorialRules>;
 
-/** Falha com MFA_REQUIRED quando a permissão existiria com o segundo fator; senão FORBIDDEN. */
-function deny(p: Principal, perm: Permission, scope?: ResourceScope): never {
-  const result = authorize(p, perm, scope);
-  throw new ApiHttpError(!result.allowed ? result.reason : 'FORBIDDEN');
+/**
+ * As regras editoriais. Com uma organização (3B.8c), só contam os papéis dessa organização
+ * (a direção, os editores, os coordenadores do território e os filiados); sem ela, os da
+ * plataforma (o CMS do painel da plataforma, até o conteúdo passar todo para as organizações).
+ */
+export function createEditorialPolicy(perms: EditorialPermissions) {
+  return {
+    ...editorialRules(perms, undefined),
+    forOrganization: (organizationId: string) => editorialRules(perms, organizationId),
+  };
 }
 
-export function createEditorialPolicy(perms: EditorialPermissions) {
+function editorialRules(perms: EditorialPermissions, organizationId: string | undefined) {
   const readAll = perms.readUnpublished ?? perms.edit;
+  const inScope = (scope?: ResourceScope): ResourceScope | undefined =>
+    organizationId === undefined ? scope : { ...scope, organizationId };
+  const allowed = (p: Principal, perm: Permission, scope?: ResourceScope) =>
+    authorize(p, perm, inScope(scope)).allowed;
+
+  /** Falha com MFA_REQUIRED quando a permissão existiria com o segundo fator; senão FORBIDDEN. */
+  function deny(p: Principal, perm: Permission, scope?: ResourceScope): never {
+    const result = authorize(p, perm, inScope(scope));
+    throw new ApiHttpError(!result.allowed ? result.reason : 'FORBIDDEN');
+  }
 
   /** Criar (papéis com âmbito: só dentro do seu território). */
   function assertCanCreate(p: Principal, scope?: ResourceScope) {
@@ -96,7 +111,15 @@ export function createEditorialPolicy(perms: EditorialPermissions) {
     const municipalityIds: string[] = [];
     for (const grant of p.roles) {
       const single: Principal = { ...p, roles: [grant] };
-      if (!allowed(single, readAll) && !allowed(single, perms.edit)) continue;
+      // Um papel com território conta no seu território (com organização, o recurso tem âmbito).
+      const own =
+        organizationId === undefined
+          ? undefined
+          : {
+              regionId: grant.scopeRegionId ?? null,
+              municipalityId: grant.scopeMunicipalityId ?? null,
+            };
+      if (!allowed(single, readAll, own) && !allowed(single, perms.edit, own)) continue;
       if (!SCOPED_ROLES.includes(grant.role)) return { kind: 'all' };
       if (grant.scopeRegionId) regionIds.push(grant.scopeRegionId);
       if (grant.scopeMunicipalityId) municipalityIds.push(grant.scopeMunicipalityId);
