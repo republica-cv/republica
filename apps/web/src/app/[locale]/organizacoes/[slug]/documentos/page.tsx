@@ -8,18 +8,22 @@ import { PageHeader, PageShell } from '@/components/content/page-header';
 import { CursorPagination } from '@/components/content/pagination';
 import { load, serverApi } from '@/lib/api';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
 import { sectionPath } from '@republica/deep-links';
 
-const PATH = sectionPath('documents');
 const PAGE_SIZE = 12;
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/documentos'>): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: 'documentsPage' });
-  return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
+  return {
+    title: t('title'),
+    description: t('intro'),
+    alternates: pageAlternates(sectionPath('documents', slug), locale),
+  };
 }
 
 export default async function DocumentsPage({
@@ -27,25 +31,36 @@ export default async function DocumentsPage({
   searchParams,
 }: PageProps<'/[locale]/organizacoes/[slug]/documentos'>) {
   const { locale, slug: org } = await params;
-  await requireSection(locale, org, 'documents');
+  const organization = await requireSection(locale, org, 'documents');
   setRequestLocale(locale);
+  const path = sectionPath('documents', org);
+  const { name, crumbs } = await organizationCrumbs(organization, org);
   const query = await searchParams;
   const t = await getTranslations();
   const filters = { categoria: pick(searchParam(query, 'categoria'), DOCUMENT_CATEGORIES) };
   const cursor = searchParam(query, 'cursor');
   const page = await load(() =>
-    serverApi(locale).documents.list({ limit: PAGE_SIZE, category: filters.categoria, cursor }),
+    serverApi(locale).documents.list({
+      limit: PAGE_SIZE,
+      organization: org,
+      category: filters.categoria,
+      cursor,
+    }),
   );
 
   return (
     <PageShell>
       <PageHeader
         title={t('documentsPage.title')}
-        intro={t('documentsPage.intro')}
-        crumbs={[{ label: t('documentsPage.title') }]}
+        intro={
+          name
+            ? t('documentsPage.organizationIntro', { organization: name })
+            : t('documentsPage.intro')
+        }
+        crumbs={[...crumbs, { label: t('documentsPage.title') }]}
       />
       <FilterForm
-        path={PATH}
+        path={path}
         label={t('documentsPage.filters.label')}
         allLabel={t('documentsPage.filters.all')}
         applyLabel={t('documentsPage.filters.apply')}
@@ -79,7 +94,7 @@ export default async function DocumentsPage({
       </Card>
       {page.ok && (
         <CursorPagination
-          path={PATH}
+          path={path}
           filters={filters}
           cursor={cursor}
           nextCursor={page.data.nextCursor}

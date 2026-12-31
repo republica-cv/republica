@@ -86,6 +86,9 @@ export const indicatorTargetSchema = z.object({
 
 export const municipalityRefSchema = z.object({ id: idSchema, slug: z.string(), name: z.string() });
 export const authorRefSchema = z.object({ displayName: z.string().nullable() });
+/** A organização dona do conteúdo (3B.8c): a página dele é na página dela. */
+export const contentOwnerSchema = z.object({ slug: z.string(), name: z.string() });
+export type ContentOwner = z.infer<typeof contentOwnerSchema>;
 
 /** Resposta paginada por cursor (docs/api.md). */
 export function pageSchema<T extends z.ZodType>(item: T) {
@@ -111,6 +114,7 @@ export const proposalSummarySchema = z.object({
   isDemo: z.boolean(),
   /** Número de apoios (nível 1 de voto). Só a contagem é pública. */
   supportCount: z.number().int().nonnegative(),
+  organization: contentOwnerSchema,
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });
@@ -156,6 +160,7 @@ export const postSummarySchema = z.object({
   coverImageAlt: z.string().nullable(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  organization: contentOwnerSchema,
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });
@@ -191,6 +196,7 @@ export const documentSummarySchema = z.object({
   currentVersion: z.number().int(),
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
+  organization: contentOwnerSchema,
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });

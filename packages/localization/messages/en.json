@@ -253,7 +253,8 @@
   },
   "proposalsPage": {
     "title": "Proposals",
-    "intro": "The movement’s proposals: problem, solution, cost, timeline and sources for each.",
+    "intro": "Proposals, each with the problem, the solution, the cost, the timeline and the sources.",
+    "organizationIntro": "Proposals by {organization}, each with the problem, the solution, the cost, the timeline and the sources.",
     "filters": {
       "label": "Filter proposals",
       "status": "Status",
@@ -295,7 +296,8 @@
   },
   "mediaPage": {
     "title": "Media",
-    "intro": "News and articles from REPÚBLICA.",
+    "intro": "News and articles.",
+    "organizationIntro": "News and articles by {organization}.",
     "news": "News",
     "articles": "Articles",
     "seeAll": "See all",
@@ -305,7 +307,8 @@
   },
   "documentsPage": {
     "title": "Documents",
-    "intro": "The movement’s documents, with versions and dates.",
+    "intro": "Documents, with versions and dates.",
+    "organizationIntro": "Documents by {organization}, with versions and dates.",
     "filters": {
       "label": "Filter documents",
       "category": "Category",

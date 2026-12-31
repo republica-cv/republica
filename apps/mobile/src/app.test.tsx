@@ -28,6 +28,7 @@ const proposal: ProposalSummary = {
   publishedAt: '2026-10-01T10:00:00Z',
   isDemo: true,
   supportCount: 3,
+  organization: { slug: 'libertario', name: 'Movimento Libertário' },
 };
 
 describe('idioma', () => {

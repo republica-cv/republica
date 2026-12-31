@@ -5,10 +5,10 @@ export const revalidate = 60;
 
 type Props = PageProps<'/[locale]/organizacoes/[slug]/media/artigos/[artigo]'>;
 
-/** A publicação, sem a organização (o conteúdo ainda não diz de que organização é). */
+/** A publicação e a organização da rota (a página leva à organização dona, se for outra). */
 const postParams = async (params: Props['params']) => {
-  const { locale, artigo } = await params;
-  return { locale, slug: artigo };
+  const { locale, slug, artigo } = await params;
+  return { locale, organization: slug, slug: artigo };
 };
 
 export function generateMetadata({ params }: Props) {

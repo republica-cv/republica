@@ -319,8 +319,11 @@ test.describe('uma organização', () => {
     await expect(page.getByText('Estado alterado.')).toBeVisible();
     await page.getByRole('button', { name: 'Publicar' }).click();
     await expect(page.locator('[data-status="published"]')).toBeVisible();
-    // A página pública das notícias deste partido chega na 3B.8c-3: ainda sem ligação.
-    await expect(page.getByRole('link', { name: 'Ver no site' })).toHaveCount(0);
+    // Na página pública do partido (3B.8c).
+    await expect(page.getByRole('link', { name: 'Ver no site' })).toHaveAttribute(
+      'href',
+      /\/organizacoes\/demo-partido-e2e\/media\/noticias\//,
+    );
     await page.goto(`${PARTY}/noticias?estado=published`);
     await expect(page.getByRole('link', { name: title })).toBeVisible();
   });

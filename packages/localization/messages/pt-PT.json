@@ -253,7 +253,8 @@
   },
   "proposalsPage": {
     "title": "Propostas",
-    "intro": "Propostas do movimento: problema, solução, custo, prazo e fontes de cada uma.",
+    "intro": "Propostas, com o problema, a solução, o custo, o prazo e as fontes de cada uma.",
+    "organizationIntro": "Propostas de {organization}, com o problema, a solução, o custo, o prazo e as fontes de cada uma.",
     "filters": {
       "label": "Filtrar propostas",
       "status": "Estado",
@@ -295,7 +296,8 @@
   },
   "mediaPage": {
     "title": "Media",
-    "intro": "Notícias e artigos da REPÚBLICA.",
+    "intro": "Notícias e artigos.",
+    "organizationIntro": "Notícias e artigos de {organization}.",
     "news": "Notícias",
     "articles": "Artigos",
     "seeAll": "Ver todos",
@@ -305,7 +307,8 @@
   },
   "documentsPage": {
     "title": "Documentos",
-    "intro": "Documentos do movimento, com versões e datas.",
+    "intro": "Documentos, com versões e datas.",
+    "organizationIntro": "Documentos de {organization}, com versões e datas.",
     "filters": {
       "label": "Filtrar documentos",
       "category": "Categoria",

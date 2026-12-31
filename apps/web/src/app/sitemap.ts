@@ -75,8 +75,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...sections,
-    ...proposals.map((p) => entry(webPath({ kind: 'proposal', slug: p.slug }), p.publishedAt)),
+    ...proposals.map((p) =>
+      entry(
+        webPath({ kind: 'proposal', slug: p.slug, organization: p.organization.slug }),
+        p.publishedAt,
+      ),
+    ),
     ...posts.map((p) => entry(postPath(p), p.publishedAt)),
-    ...documents.map((d) => entry(webPath({ kind: 'document', slug: d.slug }), d.publishedAt)),
+    ...documents.map((d) =>
+      entry(
+        webPath({ kind: 'document', slug: d.slug, organization: d.organization.slug }),
+        d.publishedAt,
+      ),
+    ),
   ];
 }

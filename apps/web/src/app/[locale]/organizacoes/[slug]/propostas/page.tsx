@@ -8,18 +8,22 @@ import { PageHeader, PageShell } from '@/components/content/page-header';
 import { CursorPagination } from '@/components/content/pagination';
 import { load, serverApi } from '@/lib/api';
 import { pageAlternates, searchParam } from '@/lib/seo';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
 import { sectionPath } from '@republica/deep-links';
 
-const PATH = sectionPath('proposals');
 const PAGE_SIZE = 12;
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/propostas'>): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: 'proposalsPage' });
-  return { title: t('title'), description: t('intro'), alternates: pageAlternates(PATH, locale) };
+  return {
+    title: t('title'),
+    description: t('intro'),
+    alternates: pageAlternates(sectionPath('proposals', slug), locale),
+  };
 }
 
 export default async function ProposalsPage({
@@ -27,8 +31,10 @@ export default async function ProposalsPage({
   searchParams,
 }: PageProps<'/[locale]/organizacoes/[slug]/propostas'>) {
   const { locale, slug: org } = await params;
-  await requireSection(locale, org, 'proposals');
+  const organization = await requireSection(locale, org, 'proposals');
   setRequestLocale(locale);
+  const path = sectionPath('proposals', org);
+  const { name, crumbs } = await organizationCrumbs(organization, org);
   const query = await searchParams;
   const api = serverApi(locale);
   const { t, sector } = await contentLabels();
@@ -45,6 +51,7 @@ export default async function ProposalsPage({
     load(() =>
       api.proposals.list({
         limit: PAGE_SIZE,
+        organization: org,
         status: filters.estado,
         sector: filters.setor,
         municipality: filters.concelho,
@@ -62,12 +69,16 @@ export default async function ProposalsPage({
     <PageShell>
       <PageHeader
         title={t('proposalsPage.title')}
-        intro={t('proposalsPage.intro')}
-        crumbs={[{ label: t('proposalsPage.title') }]}
+        intro={
+          name
+            ? t('proposalsPage.organizationIntro', { organization: name })
+            : t('proposalsPage.intro')
+        }
+        crumbs={[...crumbs, { label: t('proposalsPage.title') }]}
       />
 
       <FilterForm
-        path={PATH}
+        path={path}
         label={t('proposalsPage.filters.label')}
         allLabel={t('proposalsPage.filters.all')}
         applyLabel={t('proposalsPage.filters.apply')}
@@ -118,7 +129,7 @@ export default async function ProposalsPage({
 
       {page.ok && (
         <CursorPagination
-          path={PATH}
+          path={path}
           filters={filters}
           cursor={cursor}
           nextCursor={page.data.nextCursor}

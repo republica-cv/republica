@@ -15,8 +15,13 @@ export async function contentLabels() {
   return { t, locale, sector };
 }
 
-export const postPath = (post: Pick<PostSummary, 'type' | 'slug'>) =>
-  webPath({ kind: post.type === 'news' ? 'news' : 'article', slug: post.slug });
+/** A página de uma notícia ou artigo, na página da organização dona (3B.8c). */
+export const postPath = (post: Pick<PostSummary, 'type' | 'slug' | 'organization'>) =>
+  webPath({
+    kind: post.type === 'news' ? 'news' : 'article',
+    slug: post.slug,
+    organization: post.organization.slug,
+  });
 
 /** Proposta numa lista: título, estado, resumo, setor, concelho, custo e prazo. */
 export async function ProposalItem({
@@ -33,7 +38,10 @@ export async function ProposalItem({
     <article className="flex flex-col gap-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Heading className="font-heading text-h6 text-fg">
-          <Link href={webPath({ kind: 'proposal', slug: p.slug })} className="hover:underline">
+          <Link
+            href={webPath({ kind: 'proposal', slug: p.slug, organization: p.organization.slug })}
+            className="hover:underline"
+          >
             {p.title}
           </Link>
         </Heading>
@@ -115,7 +123,10 @@ export async function DocumentItem({ document: d }: { document: DocumentSummary 
           )}
         </p>
         <h2 className="font-heading text-h6 text-fg">
-          <Link href={webPath({ kind: 'document', slug: d.slug })} className="hover:underline">
+          <Link
+            href={webPath({ kind: 'document', slug: d.slug, organization: d.organization.slug })}
+            className="hover:underline"
+          >
             {d.title}
           </Link>
         </h2>
