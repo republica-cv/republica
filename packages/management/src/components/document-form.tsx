@@ -1,6 +1,6 @@
 'use client';
 
-import { DOCUMENT_CATEGORIES, type CmsDocument } from '@republica/validation';
+import { DOCUMENT_CATEGORIES, POLL_AUDIENCES, type CmsDocument } from '@republica/validation';
 import { SelectField, SubmitButton, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -122,6 +122,17 @@ export function DocumentForm({
           defaultValue={value('category', d?.category)}
           required
           error={error('category')}
+        />
+        <SelectField
+          name="audience"
+          label={tf('audience')}
+          hint={t('admin.editor.hints.audience')}
+          options={POLL_AUDIENCES.map((a) => ({
+            value: a,
+            label: t(`admin.editor.audience.${a}`),
+          }))}
+          defaultValue={value('audience', d?.audience ?? 'everyone')}
+          error={error('audience')}
         />
         <TextAreaField
           name="description"

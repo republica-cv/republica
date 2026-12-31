@@ -32,6 +32,7 @@ import {
   handleConsole,
   handleOrganizationRequests,
   handlePublicOrganizations,
+  isFiliado,
 } from './mock-console.mjs';
 
 const PORT = Number(process.argv[2] ?? process.env.MOCK_API_PORT ?? 4100);
@@ -104,6 +105,8 @@ const proposals = Array.from({ length: 14 }, (_, i) => {
     organization: LIBERTARIO,
   };
 });
+/** Quem vê (3B.8d): o conteúdo do seed é todo público. */
+const PUBLIC_ACCESS = { visibility: 'public', audience: 'everyone' };
 const proposalDetail = (p) => ({
   ...p,
   problem: `Problema: ${NOTE}`,
@@ -134,6 +137,7 @@ const posts = [1, 2, 3, 4, 5].map((i) => ({
   publishedAt: day(i),
   isDemo: true,
   organization: LIBERTARIO,
+  ...PUBLIC_ACCESS,
 }));
 /** Uma notícia de outra organização (3B.8c): na página dela, não na do Movimento Libertário. */
 const partyPost = {
@@ -143,6 +147,18 @@ const partyPost = {
   title: '[DEMO] Notícia do partido E2E',
   organization: { slug: 'demo-partido-e2e', name: '[DEMO] Partido E2E' },
 };
+/** E uma interna, só para os filiados do partido (3B.8d): membro@e2e.test vê-a. */
+const partyInternalPost = {
+  ...partyPost,
+  id: uuid(151),
+  slug: 'e2e-noticia-interna-partido',
+  title: '[DEMO] Notícia interna do partido E2E',
+  visibility: 'internal',
+  audience: 'members',
+};
+/** Quem pede vê o item (os internos, só os filiados da organização dona). */
+const canSee = (item, user) =>
+  item.visibility !== 'internal' || isFiliado(user, item.organization.slug);
 const postDetail = (p) => ({
   ...p,
   body: [
@@ -168,6 +184,7 @@ const documents = CATEGORIES.map((category, i) => ({
   publishedAt: day(i),
   isDemo: true,
   organization: LIBERTARIO,
+  ...PUBLIC_ACCESS,
 }));
 const documentDetail = (d) => ({
   ...d,
@@ -195,7 +212,7 @@ const lists = {
     },
   },
   '/api/v1/posts': {
-    items: [...posts, partyPost],
+    items: [...posts, partyPost, partyInternalPost],
     filters: { type: 'type', category: 'category', organization: 'organization.slug' },
   },
   '/api/v1/documents': {
@@ -205,7 +222,7 @@ const lists = {
 };
 const details = {
   proposals: [proposals, proposalDetail],
-  posts: [[...posts, partyPost], postDetail],
+  posts: [[...posts, partyPost, partyInternalPost], postDetail],
   documents: [documents, documentDetail],
 };
 
@@ -232,7 +249,8 @@ function translate(item, lang) {
   };
 }
 
-function handle(pathname, searchParams) {
+function handle(pathname, searchParams, headers = {}) {
+  const user = sessionOf(headers)?.user ?? null;
   if (routes[pathname]) return routes[pathname];
   const lang = searchParams.get('translate');
 
@@ -248,7 +266,7 @@ function handle(pathname, searchParams) {
   if (list) {
     // Conteúdo só existe em português: outros idiomas de conteúdo dão lista vazia.
     const locale = searchParams.get('locale') ?? 'pt-PT';
-    let items = locale === 'pt-PT' ? list.items : [];
+    let items = locale === 'pt-PT' ? list.items.filter((item) => canSee(item, user)) : [];
     for (const [param, field] of Object.entries(list.filters)) {
       const value = searchParams.get(param);
       if (value) items = items.filter((item) => get(item, field) === value);
@@ -263,7 +281,7 @@ function handle(pathname, searchParams) {
   const detail = DETAIL_PATH.exec(pathname);
   if (detail) {
     const [items, toDetail] = details[detail[1]];
-    const item = items.find((i) => i.slug === detail[2]);
+    const item = items.find((i) => i.slug === detail[2] && canSee(i, user));
     if (item && (searchParams.get('locale') ?? 'pt-PT') === 'pt-PT') {
       return translate(toDetail(item), lang);
     }
@@ -403,7 +421,7 @@ createServer(async (req, res) => {
     return;
   }
 
-  let body = method === 'GET' ? handle(pathname, searchParams) : undefined;
+  let body = method === 'GET' ? handle(pathname, searchParams, req.headers) : undefined;
   if (!body) {
     res.statusCode = 404;
     body = { error: { code: 'NOT_FOUND', message: 'x', details: [], requestId: 'e2e' } };

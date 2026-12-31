@@ -5,8 +5,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
+import { InternalTag } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
-import { serverApi } from '@/lib/api';
+import type { serverApi } from '@/lib/api';
+import { authedApi } from '@/lib/auth/server';
 import { config } from '@/lib/config';
 import { formatDate, formatFileSize } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
@@ -22,7 +24,7 @@ type Result = Awaited<ReturnType<ReturnType<typeof serverApi>['documents']['get'
 /** Um só pedido por página (metadados e conteúdo). 404 da API → página 404. */
 const getDocument = cache(async (locale: string, slug: string): Promise<Result | null> => {
   try {
-    return await serverApi(locale).documents.get(slug);
+    return await (await authedApi(locale)).documents.get(slug);
   } catch (error) {
     if (error instanceof ApiClientError && error.code === 'NOT_FOUND') notFound();
     return null;
@@ -74,8 +76,11 @@ export default async function DocumentPage({
   const versions = [...d.versions].sort((a, b) => b.version - a.version);
   const current = versions.find((v) => v.version === d.currentVersion);
   // A API só entrega ficheiros de documentos publicados, por ligação temporária.
+  // Os internos (3B.8d) descarregam-se pela rota do site, que leva a sessão de quem pede.
   const fileUrl = (version: number) =>
-    documentFileUrl(config.publicApiUrl, d.slug, version, d.locale);
+    d.visibility === 'internal'
+      ? `${pathOf(d)}/versoes/${version}/ficheiro`
+      : documentFileUrl(config.publicApiUrl, d.slug, version, d.locale);
   const fileSize = (bytes: number) => formatFileSize(bytes, locale);
 
   return (
@@ -85,6 +90,7 @@ export default async function DocumentPage({
           <span className="font-semibold text-link">
             {t(`documentsPage.categories.${d.category}`)}
           </span>
+          <InternalTag item={d} />
           <span>{t('documentsPage.version', { version: d.currentVersion })}</span>
         </p>
       </PageHeader>

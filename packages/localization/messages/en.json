@@ -624,7 +624,8 @@
         "category": "Category",
         "coverImageAlt": "Cover image alternative text",
         "description": "Description",
-        "tags": "Tags"
+        "tags": "Tags",
+        "audience": "Who can see it"
       },
       "hints": {
         "summary": "Up to 600 characters. Shown in lists and search.",
@@ -633,7 +634,8 @@
         "sources": "Empty rows are ignored.",
         "estimatedCost": "Numbers only (e.g. 25000000 or 1500.50).",
         "tags": "Separated by commas.",
-        "sourceUrl": "https://…"
+        "sourceUrl": "https://…",
+        "audience": "Internal items only appear to signed-in members (or supporters) of the organisation."
       },
       "status": {
         "current": "Current status",
@@ -724,6 +726,11 @@
         "done": "File uploaded.",
         "lockedHint": "Published document: to change the file, create a new version.",
         "optionalHint": "Optional: you can also upload the PDF later, on the document page."
+      },
+      "audience": {
+        "everyone": "Anyone",
+        "supporters": "Members and supporters only",
+        "members": "Members only"
       }
     },
     "flags": {
@@ -3091,5 +3098,11 @@
     "copy": "Copy link",
     "copied": "Link copied.",
     "manual": "Copy the link:"
+  },
+  "content": {
+    "internal": {
+      "members": "Internal: members only",
+      "supporters": "Internal: members and supporters"
+    }
   }
 }

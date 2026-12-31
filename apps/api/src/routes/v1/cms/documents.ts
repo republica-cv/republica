@@ -31,7 +31,7 @@ import { requirePrincipal } from '../../../plugins/access-policy.ts';
 import { documentDetailSelect, toDocumentDetail, toDocumentSummary } from '../mappers.ts';
 import { contentTransitionKind } from './posts.ts';
 import { FILE_LINK_TTL_SECONDS, isPdf, type FileStore } from '../../../storage/file-store.ts';
-import { audit, listWhere, sentFields } from './shared.ts';
+import { audit, listWhere, sentFields, withVisibility } from './shared.ts';
 import { contentSurface, withSlug, type ContentContext } from '../../../cms/owner.ts';
 import { ensureWritable } from '../../../lib/participation.ts';
 
@@ -204,7 +204,7 @@ export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
       const id = await db.$transaction(async (tx) => {
         const created = await tx.document.create({
           data: {
-            ...fields,
+            ...withVisibility(fields),
             slug,
             locale,
             authorId: p.userId,
@@ -245,7 +245,7 @@ export const cmsDocumentRoutes: FastifyPluginAsyncZod<{
       ctx.policy.assertCanEdit(p, row);
       const { version, changeNote, slug, ...fields } = request.body;
       if (version !== row.version) throw stale();
-      const changes: Prisma.DocumentUncheckedUpdateManyInput = sentFields(fields);
+      const changes: Prisma.DocumentUncheckedUpdateManyInput = sentFields(withVisibility(fields));
       if (slug !== undefined && slug !== row.slug) {
         if (row.publishedAt) {
           throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'locked' }]);

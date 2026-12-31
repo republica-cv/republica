@@ -6,7 +6,8 @@ import { SectionCard } from '@/components/home/section-card';
 import { PostItem } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { POST_SECTIONS, postSectionPath } from '@/components/content/post-pages';
-import { load, serverApi } from '@/lib/api';
+import { load } from '@/lib/api';
+import { authedApi } from '@/lib/auth/server';
 import { pageAlternates } from '@/lib/seo';
 import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
@@ -33,7 +34,8 @@ export default async function MediaPage({
   const organization = await requireSection(locale, org, 'news');
   setRequestLocale(locale);
   const { name, crumbs } = await organizationCrumbs(organization, org);
-  const api = serverApi(locale);
+  // Com a sessão de quem vê: também as internas da organização dele (3B.8d).
+  const api = await authedApi(locale);
   const t = await getTranslations();
   const types: PostType[] = ['news', 'article'];
   const results = await Promise.all(

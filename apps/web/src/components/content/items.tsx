@@ -1,10 +1,29 @@
 import type { DocumentSummary, PostSummary, ProposalSummary } from '@republica/validation';
 import { StatusBadge } from '@republica/ui';
-import { FileText, MapPin } from 'lucide-react';
+import { FileText, Lock, MapPin } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { formatDate, formatMoney } from '@republica/localization/format';
 import { webPath } from '@republica/deep-links';
+
+/**
+ * Interno (3B.8d): só para os filiados, ou para os filiados e os simpatizantes da organização.
+ * Os públicos não levam etiqueta.
+ */
+export async function InternalTag({
+  item,
+}: {
+  item: { visibility: 'public' | 'internal'; audience: 'everyone' | 'supporters' | 'members' };
+}) {
+  if (item.visibility !== 'internal') return null;
+  const t = await getTranslations('content.internal');
+  return (
+    <span className="inline-flex items-center gap-1 font-semibold text-fg">
+      <Lock aria-hidden className="size-3.5" />
+      {t(item.audience === 'members' ? 'members' : 'supporters')}
+    </span>
+  );
+}
 
 /** Etiquetas partilhadas (setor e categoria têm fallback "Outro"). */
 export async function contentLabels() {
@@ -82,6 +101,12 @@ export async function PostItem({
       <div className="flex flex-col gap-1">
         <p className="text-caption text-fg-muted">
           <span className="font-semibold text-link">{sector(post.category)}</span>
+          {post.visibility === 'internal' && (
+            <>
+              {' · '}
+              <InternalTag item={post} />
+            </>
+          )}
           {post.publishedAt && (
             <>
               {' · '}
@@ -113,6 +138,12 @@ export async function DocumentItem({ document: d }: { document: DocumentSummary 
           <span className="font-semibold text-link">
             {t(`documentsPage.categories.${d.category}`)}
           </span>
+          {d.visibility === 'internal' && (
+            <>
+              {' · '}
+              <InternalTag item={d} />
+            </>
+          )}
           {' · '}
           {t('documentsPage.version', { version: d.currentVersion })}
           {d.publishedAt && (

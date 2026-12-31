@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { signIn } from './accounts';
 
 /**
  * Organizações na web (ADR-019, 3B.5a) contra a API simulada
@@ -122,6 +123,26 @@ test.describe('organizações', () => {
     ).toBeVisible();
     // Uma cor amarela pura também fica legível (tons ajustados).
     await page.goto('/organizacoes/demo-associacao-alfa-e2e');
+    await expectNoA11yViolations(page);
+  });
+
+  test('notícias internas: só os filiados as veem, com a etiqueta (3B.8d)', async ({ page }) => {
+    const list = '/organizacoes/demo-partido-e2e/media/noticias';
+    const title = '[DEMO] Notícia interna do partido E2E';
+    await page.goto(list);
+    await expect(page.getByRole('link', { name: '[DEMO] Notícia do partido E2E' })).toBeVisible();
+    await expect(page.getByRole('link', { name: title })).toHaveCount(0);
+    expect((await page.goto(`${list}/e2e-noticia-interna-partido`))?.status()).toBe(404);
+
+    // O filiado do partido vê-a, com a etiqueta (na lista e na página dela).
+    await page.goto(`/entrar?next=${encodeURIComponent(list)}`);
+    await signIn(page, 'membro@e2e.test');
+    await expect(page).toHaveURL(new RegExp(`${list}$`));
+    const item = page.getByRole('article').filter({ hasText: title });
+    await expect(item.getByText('Interno: só filiados')).toBeVisible();
+    await item.getByRole('link', { name: title }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByText('Interno: só filiados')).toBeVisible();
     await expectNoA11yViolations(page);
   });
 

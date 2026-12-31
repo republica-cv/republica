@@ -51,7 +51,7 @@ describe.skipIf(!databaseUrl)('Conteúdo das organizações (integração)', () 
       ...(who && { headers: { authorization: `Bearer ${who}` } }),
       ...(payload && { payload }),
     });
-    return { status: res.statusCode, body: res.json() };
+    return { status: res.statusCode, body: res.json(), cache: res.headers['cache-control'] };
   }
 
   /** O painel de uma organização (a do teste, por defeito). */
@@ -143,6 +143,13 @@ describe.skipIf(!databaseUrl)('Conteúdo das organizações (integração)', () 
       userId: memberId,
       aal: 'aal1',
       roles: [{ role: 'USER' }, { role: 'MEMBER', scopeOrganizationId: orgs[0]?.id ?? null }],
+    });
+    // O simpatizante aprovado (vê os internos para os filiados e os simpatizantes, 3B.8d).
+    principals.set('simpatizante', {
+      ...s,
+      userId: supporterId,
+      aal: 'aal1',
+      roles: [{ role: 'USER' }],
     });
     app = await buildTestApp({ db, auth: fakeAuth });
   });
@@ -321,6 +328,58 @@ describe.skipIf(!databaseUrl)('Conteúdo das organizações (integração)', () 
     });
     expect(row.organizationId).toBe(orgs[0]?.id);
     expect(ids((await call('editor-org', 'GET', panel('documents'))).body)).toEqual([res.body.id]);
+  });
+
+  it('internas: só os filiados (ou também os simpatizantes) as veem (3B.8d)', async () => {
+    const draft = await call('direcao', 'POST', panel('posts'), {
+      title: `[DEMO] Notícia interna ${run}`,
+      category: 'economia',
+      excerpt: '[DEMO] Excerto.',
+      body: '[DEMO] Corpo.',
+      audience: 'members',
+    });
+    expect(draft.status).toBe(201);
+    expect(draft.body).toMatchObject({ visibility: 'internal', audience: 'members' });
+    const { id, slug } = draft.body;
+    created.posts.push(id);
+    await call('direcao', 'POST', `${panel('posts')}/${id}/transition`, {
+      to: 'in_review',
+      version: 1,
+    });
+    const published = await call('direcao', 'POST', `${panel('posts')}/${id}/transition`, {
+      to: 'published',
+      version: 1,
+    });
+    expect(published.status).toBe(200);
+
+    const list = `/posts?organization=${orgs[0]?.slug}&limit=50`;
+    // Sem sessão: não existe (e a lista pública fica em cache).
+    const anonymous = await call(null, 'GET', list);
+    expect(ids(anonymous.body)).not.toContain(id);
+    expect(anonymous.cache).toContain('public');
+    expect((await call(null, 'GET', `/posts/${slug}`)).status).toBe(404);
+    // O filiado vê-a (nunca em cache partilhada); o simpatizante não.
+    const member = await call('filiado', 'GET', list);
+    expect(ids(member.body)).toContain(id);
+    expect(member.cache).toBe('private, no-store');
+    expect((await call('filiado', 'GET', `/posts/${slug}`)).body).toMatchObject({
+      visibility: 'internal',
+      audience: 'members',
+    });
+    expect((await call('simpatizante', 'GET', `/posts/${slug}`)).status).toBe(404);
+    // Também para os simpatizantes: passa a vê-la.
+    const widened = await call('direcao', 'PATCH', `${panel('posts')}/${id}`, {
+      version: 1,
+      audience: 'supporters',
+    });
+    expect(widened.body).toMatchObject({ visibility: 'internal', audience: 'supporters' });
+    expect((await call('simpatizante', 'GET', `/posts/${slug}`)).status).toBe(200);
+    // Outra organização: ninguém de fora a vê.
+    expect(ids((await call('direcao-outra', 'GET', list)).body)).not.toContain(id);
+    // A BD não deixa uma pública só para alguns.
+    await expect(
+      db.post.update({ where: { id }, data: { visibility: 'public' } }),
+    ).rejects.toThrow();
   });
 
   it('organização suspensa: o painel fica só de leitura e o conteúdo sai das listas públicas', async () => {
