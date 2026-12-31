@@ -33,7 +33,7 @@ export default async function EditPostPage({
     loadOr404(() => api.posts.get(id)),
     readNotice(await searchParams),
   ]);
-  const hidden = { slug: org.slug };
+  const hidden = { organization: org.slug };
   return (
     <EditorPage
       back={contentPaths(org.slug).posts}

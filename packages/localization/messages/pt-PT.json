@@ -514,9 +514,6 @@
     "nav": {
       "label": "Navegação do painel",
       "dashboard": "Início",
-      "proposals": "Propostas",
-      "posts": "Notícias e artigos",
-      "documents": "Documentos",
       "viewSite": "Ver o site público",
       "flags": "Funcionalidades",
       "moderation": "Moderação",
@@ -544,8 +541,8 @@
     "dashboard": {
       "title": "Início",
       "greeting": "Olá, {name}",
-      "intro": "Os conteúdos alterados mais recentemente.",
-      "seeAll": "Ver todos"
+      "intro": "Escolha o que quer gerir. O conteúdo das organizações (propostas, notícias e documentos) é gerido no painel de cada uma.",
+      "sections": "As suas secções"
     },
     "list": {
       "filterLabel": "Filtrar a lista",

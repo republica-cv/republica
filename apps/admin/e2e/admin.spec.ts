@@ -33,33 +33,33 @@ test.describe('porta do painel', () => {
   test('sem sessão: login, com regresso à página pedida; página privada e noindex', async ({
     page,
   }) => {
-    const res = await page.goto('/propostas');
-    await expect(page).toHaveURL(/\/entrar\?next=%2Fpropostas$/);
+    const res = await page.goto('/sondagens');
+    await expect(page).toHaveURL(/\/entrar\?next=%2Fsondagens$/);
     expect(res?.headers()['x-robots-tag']).toBe('noindex, nofollow');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrar');
     await expectNoA11yViolations(page);
 
     await signIn(page, 'editor@e2e.test');
-    await expect(page).toHaveURL(/\/entrar\/verificar\?next=%2Fpropostas$/);
+    await expect(page).toHaveURL(/\/entrar\/verificar\?next=%2Fsondagens$/);
     await page.getByLabel('Código de 6 dígitos').fill('123456');
     await page.getByRole('button', { name: 'Verificar' }).click();
-    await expect(page).toHaveURL(/\/propostas$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Propostas');
+    await expect(page).toHaveURL(/\/sondagens$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sondagens');
   });
 
   test('editor sem o código: não entra no painel', async ({ page }) => {
     await page.goto('/entrar');
     await signIn(page, 'editor@e2e.test');
     await expect(page).toHaveURL(/\/entrar\/verificar$/);
-    await page.goto('/documentos');
-    await expect(page).toHaveURL(/\/entrar\/verificar\?next=%2Fdocumentos$/);
+    await page.goto('/eventos');
+    await expect(page).toHaveURL(/\/entrar\/verificar\?next=%2Feventos$/);
   });
 
   test('administrador sem MFA: obrigado a ativar antes de entrar', async ({ page }) => {
     await page.goto('/');
     await signIn(page, 'admin.novo@e2e.test');
     await expect(page).toHaveURL(/\/seguranca$/);
-    await page.goto('/noticias');
+    await page.goto('/sondagens');
     await expect(page).toHaveURL(/\/seguranca$/);
 
     await page.getByRole('button', { name: 'Ativar verificação em dois passos' }).click();
@@ -73,7 +73,7 @@ test.describe('porta do painel', () => {
     await signIn(page, 'membro@e2e.test');
     await expect(page).toHaveURL(/\/sem-acesso$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sem acesso ao painel');
-    await page.goto('/propostas');
+    await page.goto('/sondagens');
     await expect(page).toHaveURL(/\/sem-acesso$/);
     await page.getByRole('button', { name: 'Terminar sessão' }).click();
     await expect(page).toHaveURL(/\/entrar$/);
@@ -81,47 +81,33 @@ test.describe('porta do painel', () => {
 });
 
 test.describe('painel', () => {
-  test('início com as três secções, sem violações de acessibilidade', async ({ page }) => {
+  test('início com as secções da conta, sem violações de acessibilidade', async ({ page }) => {
     await signInAsEditor(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Olá, [DEMO] Editor E2E');
-    for (const section of ['Propostas', 'Notícias e artigos', 'Documentos']) {
-      await expect(page.getByRole('list', { name: section })).toBeVisible();
+    const sections = page.getByRole('region', { name: 'As suas secções' });
+    for (const section of ['Sondagens', 'Consultas', 'Eventos']) {
+      await expect(sections.getByRole('link', { name: section })).toBeVisible();
     }
+    // O conteúdo é de cada organização, no painel dela (3B.8c-3b).
+    await expect(page.getByText(/é gerido no painel de cada uma/)).toBeVisible();
+    await expect(sections.getByRole('link', { name: 'Propostas' })).toHaveCount(0);
+    expect((await page.goto('/propostas'))?.status()).toBe(404);
+    await page.goto('/');
     await expect(page.getByText('Sessão de [DEMO] Editor E2E')).toBeVisible();
     await expectNoA11yViolations(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('lista de propostas com filtro por estado (GET, no URL)', async ({ page }) => {
-    await signInAsEditor(page, '/propostas');
-    const list = page.getByRole('list', { name: 'Propostas' });
-    await expect(list.getByRole('listitem').first()).toBeVisible();
-    await expect(list.locator('[data-status]').filter({ hasNotText: 'Rascunho' })).not.toHaveCount(
-      0,
-    );
-
-    await page.getByLabel('Estado').selectOption('draft');
-    await page.getByRole('button', { name: 'Filtrar' }).click();
-    await expect(page).toHaveURL(/estado=draft/);
-    await expect(list.getByRole('listitem').first()).toBeVisible();
-    // Com o filtro, todos os itens estão em rascunho.
-    await expect(list.locator('[data-status]').filter({ hasNotText: 'Rascunho' })).toHaveCount(0);
-    await expectNoA11yViolations(page);
-
-    await page.getByRole('link', { name: 'Limpar' }).click();
-    await expect(page).toHaveURL(/\/propostas$/);
-  });
-
   test('menu marca a página atual e terminar sessão volta ao login', async ({ page }) => {
-    await signInAsEditor(page, '/documentos');
+    await signInAsEditor(page, '/sondagens');
     const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
-    await expect(nav.getByRole('link', { name: 'Documentos' })).toHaveAttribute(
+    await expect(nav.getByRole('link', { name: 'Sondagens' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await nav.getByRole('link', { name: 'Notícias e artigos' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notícias e artigos');
+    await nav.getByRole('link', { name: 'Eventos' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eventos');
 
     await page.getByRole('button', { name: 'Terminar sessão' }).click();
     await expect(page).toHaveURL(/\/entrar$/);
@@ -187,7 +173,7 @@ test.describe('membros', () => {
   }) => {
     await signInAsEditor(page, '/');
     const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
-    await expect(nav.getByRole('link', { name: 'Propostas' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Sondagens' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Membros' })).toHaveCount(0);
     const res = await page.goto('/membros');
     expect(res?.status()).toBe(404);

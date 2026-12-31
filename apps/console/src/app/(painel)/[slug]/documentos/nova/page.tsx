@@ -38,7 +38,7 @@ export default async function NewDocumentPage({ params }: PageProps<'/[slug]/doc
           prepare: prepareDocumentUploadAction.bind(null, org.slug),
           complete: completeDocumentUploadAction.bind(null, org.slug),
         }}
-        hidden={{ slug: org.slug }}
+        hidden={{ organization: org.slug }}
       />
     </EditorPage>
   );

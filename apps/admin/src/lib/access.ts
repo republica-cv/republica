@@ -4,11 +4,11 @@ import type { Me } from '@republica/validation';
 /**
  * Que secções do painel cada conta vê (pelas permissões efetivas que a API devolve em
  * `/me`). Só decide o que se mostra: cada pedido volta a ser autorizado na API.
+ *
+ * O conteúdo (propostas, notícias e documentos) não está aqui: é de cada organização e gere-se
+ * no painel dela (3B.8c-3b).
  */
 export const SECTION_PERMISSIONS = {
-  proposals: ['proposal:create', 'proposal:edit', 'proposal:publish'],
-  posts: ['post:create', 'post:edit', 'post:publish'],
-  documents: ['document:create', 'document:edit', 'document:publish'],
   organizations: ['organization:verify'],
   moderation: ['comment:moderate'],
   polls: ['poll:manage'],
@@ -22,6 +22,20 @@ export const SECTION_PERMISSIONS = {
 } as const satisfies Record<string, readonly Permission[]>;
 
 export type Section = keyof typeof SECTION_PERMISSIONS;
+
+/** O caminho de cada secção no painel (menu e início). */
+export const SECTION_PATHS: Record<Section, string> = {
+  organizations: '/organizacoes',
+  moderation: '/moderacao',
+  polls: '/sondagens',
+  consultations: '/consultas',
+  events: '/eventos',
+  volunteering: '/voluntariado',
+  territory: '/territorio',
+  data: '/dados',
+  finance: '/financas',
+  flags: '/funcionalidades',
+};
 
 export const canSee = (permissions: readonly string[], section: Section) =>
   SECTION_PERMISSIONS[section].some((p) => permissions.includes(p));

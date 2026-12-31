@@ -37,7 +37,7 @@ export default async function EditProposalPage({
     loadTerritory(),
     readNotice(await searchParams),
   ]);
-  const hidden = { slug: org.slug };
+  const hidden = { organization: org.slug };
   return (
     <EditorPage
       back={contentPaths(org.slug).proposals}

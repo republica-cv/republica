@@ -28,15 +28,16 @@ import {
 } from '../form';
 
 /**
- * Ações do editor de conteúdo (propostas, notícias e documentos), iguais nos dois painéis
- * (1.7c e 3B.8c-2): cada um passa a sua API (`cms` ou `console.cms(slug)`) e os caminhos das
- * secções nele; as Server Actions de cada app só chamam estas funções. Validação local com os
+ * Ações do editor de conteúdo (propostas, notícias e documentos), no painel de cada
+ * organização (3B.8c): a API da organização (`console.cms(slug)`) e os caminhos das secções
+ * nele; as Server Actions do painel só chamam estas funções. Validação local com os
  * mesmos esquemas Zod da API (erros junto aos campos, sem ida à rede); a API volta a validar e
  * decide permissões e estados. Edição: só se envia o que mudou, com a `version` lida
  * (conflito → aviso).
  */
 
-export type CmsApi = ApiClient['cms'];
+/** O CMS de uma organização (`console.cms(slug)`). */
+export type CmsApi = ReturnType<ApiClient['console']['cms']>;
 export type ContentSection = 'proposals' | 'posts' | 'documents';
 /** O caminho de cada secção no painel (ex.: `/propostas` ou `/<organização>/propostas`). */
 export type ContentPaths = Record<ContentSection, string>;

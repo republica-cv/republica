@@ -41,7 +41,7 @@ Pela Lei n.º 133/V/2001, a filiação partidária e as convicções políticas 
 
 - **Eventos como as sondagens:** a direção e os editores criam-nos no painel da organização; em cada evento escolhem quem se inscreve (qualquer conta, filiados e simpatizantes, ou só filiados) e se é público ou interno.
 - **A plataforma fica com os seus eventos,** abertos a todos (na agenda da Ágora). Os «só para membros» que já existiam passaram para o Movimento Libertário.
-- **Propostas, notícias e documentos passam para o painel de cada organização** (o Movimento Libertário incluído); a equipa da plataforma deixa de editar conteúdo de organizações e fica só com o da plataforma (páginas legais, sobre).
+- **Propostas, notícias e documentos passam para o painel de cada organização** (o Movimento Libertário incluído); a equipa da plataforma deixa de editar conteúdo de organizações e fica só com o da plataforma (páginas legais, sobre). Feito na 3B.8c (o painel da plataforma deixou de ter CMS na 3B.8c-3b).
 - **Propostas:** os filiados aprovados escrevem-nas em rascunho e enviam-nas para revisão; a direção e os editores reveem e publicam. As notícias e os documentos são só da direção e dos editores.
 - **Coordenação territorial por organização:** cada organização pode nomear coordenadores de ilha ou de concelho na sua equipa, que gerem as propostas desse território; os papéis de coordenação da plataforma que já existiam passam para o Movimento Libertário.
 - **Notícias e documentos internos:** cada organização escolhe, em cada um, se é público ou interno (só para os filiados, ou para os filiados e simpatizantes).

@@ -51,8 +51,8 @@ export const uploadedBytes = (path) => uploads.get(path);
 const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 
 /**
- * Itens criados durante os testes (os mais recentes primeiro nas listas), por dono: o CMS do
- * painel da plataforma (`platform`) ou uma organização no painel dela (uma cópia por sessão).
+ * Itens criados durante os testes (os mais recentes primeiro nas listas), por dono: uma
+ * organização no painel dela (`<sessão>:<organização>`, uma cópia por sessão; 3B.8c).
  */
 const stores = new Map();
 function storeOf(owner) {
@@ -63,8 +63,7 @@ function storeOf(owner) {
   }
   return store;
 }
-export const createdItems = (kind, owner = 'platform') =>
-  [...storeOf(owner)[kind].values()].reverse();
+export const createdItems = (kind, owner) => [...storeOf(owner)[kind].values()].reverse();
 
 const fail = (status, code, details = []) => ({
   status,
@@ -95,11 +94,8 @@ function create(kind, body, owner) {
     createdAt: now(),
     updatedAt: now(),
     author,
-    // A organização dona (3B.8c): a do painel ou, no da plataforma, a n.º 1.
-    organization:
-      owner === 'platform'
-        ? { slug: 'libertario', name: 'Movimento Libertário' }
-        : { slug: owner.split(':').pop(), name: owner.split(':').pop() },
+    // A organização dona (3B.8c): a do painel.
+    organization: { slug: owner.split(':').pop(), name: owner.split(':').pop() },
   };
   let item;
   if (kind === 'proposals') {
@@ -223,7 +219,7 @@ const UPLOAD_PATH = new RegExp('/versions/(\\d+)/upload(/complete)?' + '$');
  * Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada).
  * `owner`: de quem são os itens (ver `storeOf`).
  */
-export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0), owner = 'platform') {
+export function handleCmsItem(method, pathname, body, raw, owner) {
   const m = ITEM_PATH.exec(pathname);
   if (!m) return undefined;
   const [, kind, id, action] = m;

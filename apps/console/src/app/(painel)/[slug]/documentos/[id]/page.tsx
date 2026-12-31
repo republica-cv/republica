@@ -43,7 +43,7 @@ export default async function EditDocumentPage({
   ]);
   const t = await getTranslations('admin.editor.newVersion');
   const base = contentPaths(org.slug).documents;
-  const hidden = { slug: org.slug };
+  const hidden = { organization: org.slug };
   const upload = {
     prepare: prepareDocumentUploadAction.bind(null, org.slug),
     complete: completeDocumentUploadAction.bind(null, org.slug),
