@@ -39,21 +39,18 @@ export type ListScope =
 export type EditorialPolicy = ReturnType<typeof editorialRules>;
 
 /**
- * As regras editoriais. Com uma organização (3B.8c), só contam os papéis dessa organização
- * (a direção, os editores, os coordenadores do território e os filiados); sem ela, os da
- * plataforma (o CMS do painel da plataforma, até o conteúdo passar todo para as organizações).
+ * As regras editoriais, sempre numa organização (3B.8c): só contam os papéis dela (a direção,
+ * os editores, os coordenadores do território e os filiados).
  */
 export function createEditorialPolicy(perms: EditorialPermissions) {
   return {
-    ...editorialRules(perms, undefined),
     forOrganization: (organizationId: string) => editorialRules(perms, organizationId),
   };
 }
 
-function editorialRules(perms: EditorialPermissions, organizationId: string | undefined) {
+function editorialRules(perms: EditorialPermissions, organizationId: string) {
   const readAll = perms.readUnpublished ?? perms.edit;
-  const inScope = (scope?: ResourceScope): ResourceScope | undefined =>
-    organizationId === undefined ? scope : { ...scope, organizationId };
+  const inScope = (scope?: ResourceScope): ResourceScope => ({ ...scope, organizationId });
   const allowed = (p: Principal, perm: Permission, scope?: ResourceScope) =>
     authorize(p, perm, inScope(scope)).allowed;
 
@@ -111,14 +108,11 @@ function editorialRules(perms: EditorialPermissions, organizationId: string | un
     const municipalityIds: string[] = [];
     for (const grant of p.roles) {
       const single: Principal = { ...p, roles: [grant] };
-      // Um papel com território conta no seu território (com organização, o recurso tem âmbito).
-      const own =
-        organizationId === undefined
-          ? undefined
-          : {
-              regionId: grant.scopeRegionId ?? null,
-              municipalityId: grant.scopeMunicipalityId ?? null,
-            };
+      // Um papel com território conta no seu território.
+      const own = {
+        regionId: grant.scopeRegionId ?? null,
+        municipalityId: grant.scopeMunicipalityId ?? null,
+      };
       if (!allowed(single, readAll, own) && !allowed(single, perms.edit, own)) continue;
       if (!SCOPED_ROLES.includes(grant.role)) return { kind: 'all' };
       if (grant.scopeRegionId) regionIds.push(grant.scopeRegionId);

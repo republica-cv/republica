@@ -23,7 +23,7 @@ import { ApiHttpError } from '../../../lib/errors.ts';
 import { requirePrincipal } from '../../../plugins/access-policy.ts';
 import { proposalDetailSelect, toProposalDetail, toProposalSummary } from '../mappers.ts';
 import { audit, listWhere, sentFields } from './shared.ts';
-import { contentSurfaces, withSlug, type ContentContext } from '../../../cms/owner.ts';
+import { contentSurface, withSlug, type ContentContext } from '../../../cms/owner.ts';
 import { ensureWritable } from '../../../lib/participation.ts';
 
 const errors = {
@@ -159,285 +159,274 @@ export const cmsProposalRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: bo
     });
   }
 
-  /**
-   * As mesmas rotas no painel de cada organização (`/console/organizations/:slug/cms/proposals`)
-   * e, até o conteúdo passar todo para lá (3B.8c-3), no CMS do painel da plataforma
-   * (`/cms/proposals`, o do Movimento Libertário). Cada pedido tem o seu contexto.
-   */
-  for (const surface of contentSurfaces(db, policy, 'proposal:create', 'proposals')) {
-    const { base, access } = surface;
-    // ── Listar ──
-    app.get(
-      `${base}`,
-      {
-        config: { access },
-        schema: {
-          tags: ['cms'],
-          summary: 'Propostas no CMS (as minhas e, com permissão, as de outros autores)',
-          querystring: cmsProposalListQuerySchema,
-          response: { 200: pageSchema(cmsProposalSummarySchema), ...errors },
-        },
+  /** No painel de cada organização (`/console/organizations/:slug/cms/proposals`, 3B.8c). */
+  const surface = contentSurface(db, policy, 'proposal:create', 'proposals');
+  const { base, access } = surface;
+  // ── Listar ──
+  app.get(
+    `${base}`,
+    {
+      config: { access },
+      schema: {
+        tags: ['cms'],
+        summary: 'Propostas no CMS (as minhas e, com permissão, as de outros autores)',
+        querystring: cmsProposalListQuerySchema,
+        response: { 200: pageSchema(cmsProposalSummarySchema), ...errors },
       },
-      async (request) => {
-        const p = requirePrincipal(request);
-        const ctx = await surface.context(request);
-        const { query } = request;
-        const where: Prisma.ProposalWhereInput = {
-          deletedAt: null,
-          organizationId: ctx.organizationId,
-          ...(query.status && { status: query.status }),
-          ...(query.locale && { locale: query.locale }),
-          AND: [
-            listWhere(p, query.mine ? { kind: 'own' } : ctx.policy.listScope(p), (s) => [
-              { municipalityId: { in: s.municipalityIds } },
-              { municipality: { regionId: { in: s.regionIds } } },
-            ]),
-            afterCursorBy('updatedAt', query.cursor),
-          ],
-        };
-        const rows = await db.proposal.findMany({
-          where,
-          select: { ...cmsSelect, updatedAt: true },
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-          take: query.limit + 1,
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const ctx = await surface.context(request);
+      const { query } = request;
+      const where: Prisma.ProposalWhereInput = {
+        deletedAt: null,
+        organizationId: ctx.organizationId,
+        ...(query.status && { status: query.status }),
+        ...(query.locale && { locale: query.locale }),
+        AND: [
+          listWhere(p, query.mine ? { kind: 'own' } : ctx.policy.listScope(p), (s) => [
+            { municipalityId: { in: s.municipalityIds } },
+            { municipality: { regionId: { in: s.regionIds } } },
+          ]),
+          afterCursorBy('updatedAt', query.cursor),
+        ],
+      };
+      const rows = await db.proposal.findMany({
+        where,
+        select: { ...cmsSelect, updatedAt: true },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take: query.limit + 1,
+      });
+      const { page, nextCursor } = paginateBy(rows, query.limit, (r) => r.updatedAt);
+      return {
+        data: page.map((r) => ({
+          ...toProposalSummary(r),
+          version: r.version,
+          updatedAt: r.updatedAt.toISOString(),
+        })),
+        nextCursor,
+      };
+    },
+  );
+
+  // ── Ver ──
+  app.get(
+    `${base}/:id`,
+    {
+      config: { access },
+      schema: {
+        tags: ['cms'],
+        summary: 'Proposta no CMS (qualquer estado)',
+        params: withSlug(cmsIdParamsSchema),
+        response: { 200: cmsProposalSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const ctx = await surface.context(request);
+      const row = await findRef(request.params.id, ctx);
+      ctx.policy.assertCanRead(p, toRef(row));
+      return load(row.id);
+    },
+  );
+
+  // ── Criar ──
+  app.post(
+    `${base}`,
+    {
+      config: { access },
+      schema: {
+        tags: ['cms'],
+        summary: 'Criar proposta (em rascunho)',
+        body: proposalCreateSchema,
+        response: { 201: cmsProposalSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const p = requirePrincipal(request);
+      const ctx = await surface.context(request);
+      ensureWritable(ctx);
+      const { slug: wanted, municipality: municipalitySlug, locale, ...fields } = request.body;
+      const municipality = await resolveMunicipality(municipalitySlug);
+      // Papéis com âmbito só criam no seu território.
+      ctx.policy.assertCanCreate(p, scopeOf(municipality));
+
+      const taken = slugTaken(locale);
+      if (wanted && (await taken(wanted))) {
+        throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'taken' }]);
+      }
+      const slug = wanted ?? (await uniqueSlug(slugify(fields.title), taken));
+
+      const id = await db.$transaction(async (tx) => {
+        const created = await tx.proposal.create({
+          data: {
+            ...fields,
+            indicators: fields.indicators,
+            sources: fields.sources,
+            slug,
+            locale,
+            municipalityId: municipality?.id ?? null,
+            authorId: p.userId,
+            organizationId: ctx.organizationId,
+            status: 'draft',
+            isDemo,
+          },
+          select: { id: true },
         });
-        const { page, nextCursor } = paginateBy(rows, query.limit, (r) => r.updatedAt);
-        return {
-          data: page.map((r) => ({
-            ...toProposalSummary(r),
-            version: r.version,
-            updatedAt: r.updatedAt.toISOString(),
-          })),
-          nextCursor,
-        };
-      },
-    );
+        await snapshot(tx, created.id, 1, p);
+        await audit(tx, request, p, 'proposal.create', 'proposal', created.id, null, { slug });
+        return created.id;
+      });
+      return reply.status(201).send(await load(id));
+    },
+  );
 
-    // ── Ver ──
-    app.get(
-      `${base}/:id`,
-      {
-        config: { access },
-        schema: {
-          tags: ['cms'],
-          summary: 'Proposta no CMS (qualquer estado)',
-          params: withSlug(cmsIdParamsSchema),
-          response: { 200: cmsProposalSchema, ...errors },
-        },
+  // ── Editar ──
+  app.patch(
+    `${base}/:id`,
+    {
+      config: { access },
+      schema: {
+        tags: ['cms'],
+        summary: 'Editar proposta (nova versão; CONFLICT se a versão mudou entretanto)',
+        params: withSlug(cmsIdParamsSchema),
+        body: proposalUpdateSchema,
+        response: { 200: cmsProposalSchema, ...errors },
       },
-      async (request) => {
-        const p = requirePrincipal(request);
-        const ctx = await surface.context(request);
-        const row = await findRef(request.params.id, ctx);
-        ctx.policy.assertCanRead(p, toRef(row));
-        return load(row.id);
-      },
-    );
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const ctx = await surface.context(request);
+      ensureWritable(ctx);
+      const row = await findRef(request.params.id, ctx);
+      ctx.policy.assertCanEdit(p, toRef(row));
 
-    // ── Criar ──
-    app.post(
-      `${base}`,
-      {
-        config: { access },
-        schema: {
-          tags: ['cms'],
-          summary: 'Criar proposta (em rascunho)',
-          body: proposalCreateSchema,
-          response: { 201: cmsProposalSchema, ...errors },
-        },
-      },
-      async (request, reply) => {
-        const p = requirePrincipal(request);
-        const ctx = await surface.context(request);
-        ensureWritable(ctx);
-        const { slug: wanted, municipality: municipalitySlug, locale, ...fields } = request.body;
+      const { version, changeNote, slug, municipality: municipalitySlug, ...fields } = request.body;
+      if (version !== row.version)
+        throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
+
+      const changes: Prisma.ProposalUncheckedUpdateManyInput = sentFields(fields);
+      if (municipalitySlug !== undefined) {
         const municipality = await resolveMunicipality(municipalitySlug);
-        // Papéis com âmbito só criam no seu território.
-        ctx.policy.assertCanCreate(p, scopeOf(municipality));
-
-        const taken = slugTaken(locale);
-        if (wanted && (await taken(wanted))) {
+        // Mudar de território exige poder editar também no destino.
+        ctx.policy.assertCanEdit(p, { ...toRef(row), scope: scopeOf(municipality) });
+        changes.municipalityId = municipality?.id ?? null;
+      }
+      if (slug !== undefined && slug !== row.slug) {
+        // Depois de publicada, o endereço não muda (ligações partilhadas).
+        if (row.publishedAt)
+          throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'locked' }]);
+        if (await slugTaken(row.locale, row.id)(slug)) {
           throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'taken' }]);
         }
-        const slug = wanted ?? (await uniqueSlug(slugify(fields.title), taken));
+        changes.slug = slug;
+      }
+      const changed = Object.keys(changes);
+      if (changed.length === 0) {
+        throw new ApiHttpError('VALIDATION_ERROR', [{ path: '', issue: 'no_changes' }]);
+      }
 
-        const id = await db.$transaction(async (tx) => {
-          const created = await tx.proposal.create({
-            data: {
-              ...fields,
-              indicators: fields.indicators,
-              sources: fields.sources,
-              slug,
-              locale,
-              municipalityId: municipality?.id ?? null,
-              authorId: p.userId,
-              organizationId: ctx.organizationId,
-              status: 'draft',
-              isDemo,
-            },
-            select: { id: true },
-          });
-          await snapshot(tx, created.id, 1, p);
-          await audit(tx, request, p, 'proposal.create', 'proposal', created.id, null, { slug });
-          return created.id;
+      await db.$transaction(async (tx) => {
+        const updated = await tx.proposal.updateMany({
+          where: { id: row.id, version },
+          data: { ...changes, version: { increment: 1 } },
         });
-        return reply.status(201).send(await load(id));
-      },
-    );
-
-    // ── Editar ──
-    app.patch(
-      `${base}/:id`,
-      {
-        config: { access },
-        schema: {
-          tags: ['cms'],
-          summary: 'Editar proposta (nova versão; CONFLICT se a versão mudou entretanto)',
-          params: withSlug(cmsIdParamsSchema),
-          body: proposalUpdateSchema,
-          response: { 200: cmsProposalSchema, ...errors },
-        },
-      },
-      async (request) => {
-        const p = requirePrincipal(request);
-        const ctx = await surface.context(request);
-        ensureWritable(ctx);
-        const row = await findRef(request.params.id, ctx);
-        ctx.policy.assertCanEdit(p, toRef(row));
-
-        const {
-          version,
-          changeNote,
-          slug,
-          municipality: municipalitySlug,
-          ...fields
-        } = request.body;
-        if (version !== row.version)
+        if (updated.count === 0)
           throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
+        await snapshot(tx, row.id, version + 1, p, changeNote);
+        await audit(
+          tx,
+          request,
+          p,
+          'proposal.update',
+          'proposal',
+          row.id,
+          { version },
+          {
+            version: version + 1,
+            fields: changed,
+          },
+        );
+      });
+      return load(row.id);
+    },
+  );
 
-        const changes: Prisma.ProposalUncheckedUpdateManyInput = sentFields(fields);
-        if (municipalitySlug !== undefined) {
-          const municipality = await resolveMunicipality(municipalitySlug);
-          // Mudar de território exige poder editar também no destino.
-          ctx.policy.assertCanEdit(p, { ...toRef(row), scope: scopeOf(municipality) });
-          changes.municipalityId = municipality?.id ?? null;
-        }
-        if (slug !== undefined && slug !== row.slug) {
-          // Depois de publicada, o endereço não muda (ligações partilhadas).
-          if (row.publishedAt)
-            throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'locked' }]);
-          if (await slugTaken(row.locale, row.id)(slug)) {
-            throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'taken' }]);
-          }
-          changes.slug = slug;
-        }
-        const changed = Object.keys(changes);
-        if (changed.length === 0) {
-          throw new ApiHttpError('VALIDATION_ERROR', [{ path: '', issue: 'no_changes' }]);
-        }
+  // ── Mudar de estado ──
+  app.post(
+    `${base}/:id/transition`,
+    {
+      config: { access },
+      schema: {
+        tags: ['cms'],
+        summary: 'Mudar o estado (rever, publicar, arquivar…)',
+        params: withSlug(cmsIdParamsSchema),
+        body: proposalTransitionSchema,
+        response: { 200: cmsProposalSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const ctx = await surface.context(request);
+      ensureWritable(ctx);
+      const row = await findRef(request.params.id, ctx);
+      const { to, version } = request.body;
+      if (!canTransitionProposal(row.status, to)) {
+        throw new ApiHttpError('BAD_REQUEST', [
+          { path: 'to', issue: `invalid_transition:${row.status}` },
+        ]);
+      }
+      ctx.policy.assertCanTransition(p, toRef(row), transitionKind(row.status, to));
+      if (version !== row.version)
+        throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
 
-        await db.$transaction(async (tx) => {
-          const updated = await tx.proposal.updateMany({
-            where: { id: row.id, version },
-            data: { ...changes, version: { increment: 1 } },
-          });
-          if (updated.count === 0)
-            throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
-          await snapshot(tx, row.id, version + 1, p, changeNote);
-          await audit(
-            tx,
-            request,
-            p,
-            'proposal.update',
-            'proposal',
-            row.id,
-            { version },
-            {
-              version: version + 1,
-              fields: changed,
-            },
-          );
+      if (isPublicStatus(to) && !isPublicStatus(row.status)) {
+        const full = await db.proposal.findUniqueOrThrow({
+          where: { id: row.id },
+          select: snapshotSelect,
         });
-        return load(row.id);
-      },
-    );
-
-    // ── Mudar de estado ──
-    app.post(
-      `${base}/:id/transition`,
-      {
-        config: { access },
-        schema: {
-          tags: ['cms'],
-          summary: 'Mudar o estado (rever, publicar, arquivar…)',
-          params: withSlug(cmsIdParamsSchema),
-          body: proposalTransitionSchema,
-          response: { 200: cmsProposalSchema, ...errors },
-        },
-      },
-      async (request) => {
-        const p = requirePrincipal(request);
-        const ctx = await surface.context(request);
-        ensureWritable(ctx);
-        const row = await findRef(request.params.id, ctx);
-        const { to, version } = request.body;
-        if (!canTransitionProposal(row.status, to)) {
-          throw new ApiHttpError('BAD_REQUEST', [
-            { path: 'to', issue: `invalid_transition:${row.status}` },
+        assertPublishable({
+          summary: full.summary,
+          problem: full.problem,
+          diagnosis: full.diagnosis,
+          objective: full.objective,
+          solution: full.solution,
+          beneficiaries: full.beneficiaries,
+        });
+        // Princípio editorial: indicadores sem fonte não são publicados.
+        const indicators = full.indicators as unknown[];
+        const sources = full.sources as unknown[];
+        if (indicators.length > 0 && sources.length === 0) {
+          throw new ApiHttpError('VALIDATION_ERROR', [
+            { path: 'sources', issue: 'required_for_publication' },
           ]);
         }
-        ctx.policy.assertCanTransition(p, toRef(row), transitionKind(row.status, to));
-        if (version !== row.version)
-          throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
+      }
 
-        if (isPublicStatus(to) && !isPublicStatus(row.status)) {
-          const full = await db.proposal.findUniqueOrThrow({
-            where: { id: row.id },
-            select: snapshotSelect,
-          });
-          assertPublishable({
-            summary: full.summary,
-            problem: full.problem,
-            diagnosis: full.diagnosis,
-            objective: full.objective,
-            solution: full.solution,
-            beneficiaries: full.beneficiaries,
-          });
-          // Princípio editorial: indicadores sem fonte não são publicados.
-          const indicators = full.indicators as unknown[];
-          const sources = full.sources as unknown[];
-          if (indicators.length > 0 && sources.length === 0) {
-            throw new ApiHttpError('VALIDATION_ERROR', [
-              { path: 'sources', issue: 'required_for_publication' },
-            ]);
-          }
-        }
-
-        await db.$transaction(async (tx) => {
-          const updated = await tx.proposal.updateMany({
-            where: { id: row.id, version, status: row.status },
-            data: {
-              status: to,
-              ...(isPublicStatus(to) && !row.publishedAt && { publishedAt: new Date() }),
-            },
-          });
-          if (updated.count === 0)
-            throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
-          await audit(
-            tx,
-            request,
-            p,
-            'proposal.transition',
-            'proposal',
-            row.id,
-            { status: row.status },
-            {
-              status: to,
-            },
-          );
+      await db.$transaction(async (tx) => {
+        const updated = await tx.proposal.updateMany({
+          where: { id: row.id, version, status: row.status },
+          data: {
+            status: to,
+            ...(isPublicStatus(to) && !row.publishedAt && { publishedAt: new Date() }),
+          },
         });
-        return load(row.id);
-      },
-    );
-  }
+        if (updated.count === 0)
+          throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
+        await audit(
+          tx,
+          request,
+          p,
+          'proposal.transition',
+          'proposal',
+          row.id,
+          { status: row.status },
+          {
+            status: to,
+          },
+        );
+      });
+      return load(row.id);
+    },
+  );
 };

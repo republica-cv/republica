@@ -165,14 +165,15 @@ describe('ficheiros dos documentos', () => {
       },
     });
     const api = createApiClient({ baseUrl: 'http://x', fetch });
-    const error = await api.cms.documents
-      .uploadFile('00000000-0000-4000-8000-000000000001', 2, new Blob(['x']), 'a.pdf')
+    const error = await api.console
+      .cms('libertario')
+      .documents.uploadFile('00000000-0000-4000-8000-000000000001', 2, new Blob(['x']), 'a.pdf')
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiClientError);
     expect((error as ApiClientError).details).toEqual([{ path: 'file', issue: 'not_pdf' }]);
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(url).toBe(
-      'http://x/api/v1/cms/documents/00000000-0000-4000-8000-000000000001/versions/2/file',
+      'http://x/api/v1/console/organizations/libertario/cms/documents/00000000-0000-4000-8000-000000000001/versions/2/file',
     );
     expect(init?.body).toBeInstanceOf(FormData);
     expect((init?.headers as Record<string, string>)['Content-Type']).toBeUndefined();
@@ -272,9 +273,6 @@ describe('conteúdo por organização (3B.8c)', () => {
     expect(fetch.mock.calls[0]?.[0]).toBe(
       'http://x/api/v1/console/organizations/demo-partido/cms/posts?status=draft&limit=5',
     );
-    // O CMS do painel da plataforma não muda.
-    await api.cms.posts.list({ limit: 5 });
-    expect(fetch.mock.calls[1]?.[0]).toBe('http://x/api/v1/cms/posts?limit=5');
   });
 });
 

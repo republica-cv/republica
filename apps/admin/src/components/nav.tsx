@@ -5,13 +5,10 @@ import {
   BarChart3,
   CalendarDays,
   ClipboardList,
-  FileText,
-  FolderOpen,
   HandHeart,
   House,
   Landmark,
   MapPin,
-  Newspaper,
   Scale,
   ShieldAlert,
   ToggleRight,
@@ -21,7 +18,7 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { canSee, type Section } from '@/lib/access';
+import { canSee, SECTION_PATHS, type Section } from '@/lib/access';
 
 interface Item {
   key: 'dashboard' | Section;
@@ -29,21 +26,26 @@ interface Item {
   icon: LucideIcon;
 }
 
+const ICONS: Record<Section, LucideIcon> = {
+  organizations: Landmark,
+  moderation: ShieldAlert,
+  polls: Vote,
+  consultations: ClipboardList,
+  events: CalendarDays,
+  volunteering: HandHeart,
+  territory: MapPin,
+  data: BarChart3,
+  finance: Scale,
+  flags: ToggleRight,
+};
+
 export const ADMIN_NAV: readonly Item[] = [
   { key: 'dashboard', href: '/', icon: House },
-  { key: 'proposals', href: '/propostas', icon: FileText },
-  { key: 'posts', href: '/noticias', icon: Newspaper },
-  { key: 'documents', href: '/documentos', icon: FolderOpen },
-  { key: 'organizations', href: '/organizacoes', icon: Landmark },
-  { key: 'moderation', href: '/moderacao', icon: ShieldAlert },
-  { key: 'polls', href: '/sondagens', icon: Vote },
-  { key: 'consultations', href: '/consultas', icon: ClipboardList },
-  { key: 'events', href: '/eventos', icon: CalendarDays },
-  { key: 'volunteering', href: '/voluntariado', icon: HandHeart },
-  { key: 'territory', href: '/territorio', icon: MapPin },
-  { key: 'data', href: '/dados', icon: BarChart3 },
-  { key: 'finance', href: '/financas', icon: Scale },
-  { key: 'flags', href: '/funcionalidades', icon: ToggleRight },
+  ...(Object.keys(SECTION_PATHS) as Section[]).map((key) => ({
+    key,
+    href: SECTION_PATHS[key],
+    icon: ICONS[key],
+  })),
 ];
 
 const isActive = (pathname: string, href: string) =>

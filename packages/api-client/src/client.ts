@@ -365,10 +365,9 @@ export function createApiClient(options: ApiClientOptions) {
       }),
   });
   /**
-   * Conteúdo (propostas, notícias e documentos; requer sessão, editores com MFA): as mesmas
-   * rotas no CMS do painel da plataforma (`/cms/…`) e no de cada organização
-   * (`/console/organizations/:slug/cms/…`, 3B.8c). Edições levam a `version` lida: CONFLICT
-   * se mudou.
+   * Conteúdo (propostas, notícias e documentos; requer sessão, editores com MFA), no painel de
+   * cada organização (`/console/organizations/:slug/cms/…`, 3B.8c). Edições levam a `version`
+   * lida: CONFLICT se mudou.
    */
   const cmsAt = (base: string) => ({
     proposals: {
@@ -687,9 +686,6 @@ export function createApiClient(options: ApiClientOptions) {
           query: withLocale({ locale }),
         }),
     },
-
-    /** CMS do painel da plataforma (3B.8c-3: só o conteúdo da plataforma). */
-    cms: cmsAt('/cms'),
 
     me: {
       get: () => request(meSchema, '/me'),

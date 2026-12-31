@@ -219,9 +219,8 @@ describe.skipIf(!databaseUrl)('Conteúdo das organizações (integração)', () 
     const ofMovement = await call(null, 'GET', '/posts?organization=libertario&limit=50');
     expect(ids(ofMovement.body)).not.toContain(post.id);
 
-    // O CMS do painel da plataforma (ainda o do Movimento Libertário) não a vê.
+    // A equipa da plataforma não tem CMS (3B.8c-3b): o conteúdo é só do painel da organização.
     expect((await call('editor', 'GET', `/cms/posts/${post.id}`)).status).toBe(404);
-    expect(ids((await call('editor', 'GET', '/cms/posts?limit=50')).body)).not.toContain(post.id);
   });
 
   it('quem não é da organização: 404; a direção sem segundo fator: MFA obrigatório', async () => {

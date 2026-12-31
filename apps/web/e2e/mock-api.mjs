@@ -11,10 +11,9 @@ import {
   handlePasswordReset,
   handleRegister,
   lastEmail,
-  permissionsOf,
   sessionOf,
 } from './mock-auth.mjs';
-import { createdItems, handleCmsItem, receiveUpload, setStorageBase } from './mock-cms.mjs';
+import { receiveUpload, setStorageBase } from './mock-cms.mjs';
 import { handleFlags } from './mock-flags.mjs';
 import { handleComments } from './mock-comments.mjs';
 import { handleEndorsements } from './mock-endorsements.mjs';
@@ -233,54 +232,6 @@ function translate(item, lang) {
   };
 }
 
-/**
- * CMS (/api/v1/cms/*): listas aqui; o resto em e2e/mock-cms.mjs. Exige sessão com permissões editoriais
- * (MFA verificado), como a API real: 401 sem sessão, 403 sem permissão.
- */
-const CMS_STATUS = ['draft', 'in_review', 'published', 'archived'];
-const CMS_PATH = new RegExp('^/api/v1/cms/(proposals|posts|documents)' + '$');
-const cmsLists = {
-  proposals: () =>
-    proposals.map((p, i) => ({
-      ...p,
-      status: i === 0 ? 'draft' : p.status,
-      version: 1,
-      updatedAt: day(i),
-    })),
-  posts: () =>
-    posts.map((p, i) => ({ ...p, status: CMS_STATUS[i % 4], version: 1, updatedAt: day(i) })),
-  documents: () =>
-    documents.map((d, i) => ({ ...d, status: CMS_STATUS[i % 4], version: 1, updatedAt: day(i) })),
-};
-const CMS_PERMISSION = {
-  proposals: 'proposal:create',
-  posts: 'post:create',
-  documents: 'document:create',
-};
-
-function handleCms(method, pathname, searchParams, headers, body, raw) {
-  const kind = new RegExp('^/api/v1/cms/(proposals|posts|documents)').exec(pathname)?.[1];
-  if (!kind) return undefined;
-  const error = (status, code) => ({
-    status,
-    body: { error: { code, message: 'x', details: [], requestId: 'e2e' } },
-  });
-  const current = sessionOf(headers);
-  if (!current) return error(401, 'UNAUTHORIZED');
-  if (!permissionsOf(current.user, current.session).includes(CMS_PERMISSION[kind])) {
-    return error(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
-  }
-  // Criar, ver, editar, mudar estado: CMS em memória (e2e/mock-cms.mjs).
-  if (!(method === 'GET' && CMS_PATH.test(pathname)))
-    return handleCmsItem(method, pathname, body, raw);
-  const status = searchParams.get('status');
-  const items = [...createdItems(kind), ...cmsLists[kind]()].filter(
-    (i) => !status || i.status === status,
-  );
-  const limit = Number(searchParams.get('limit') ?? 20);
-  return { status: 200, body: { data: items.slice(0, limit), nextCursor: null } };
-}
-
 function handle(pathname, searchParams) {
   if (routes[pathname]) return routes[pathname];
   const lang = searchParams.get('translate');
@@ -439,8 +390,7 @@ createServer(async (req, res) => {
     handleConsultations(method, pathname, searchParams, req.headers, payload) ??
     handleSaved(method, pathname, req.headers) ??
     handleFlags(method, pathname, req.headers, payload) ??
-    handleMe(method, pathname, req.headers) ??
-    handleCms(method, pathname, searchParams, req.headers, payload, raw);
+    handleMe(method, pathname, req.headers);
   if (auth) {
     res.statusCode = auth.status;
     // Respostas que não são JSON (ex.: o calendário .ics da agenda, o CSV dos indicadores).

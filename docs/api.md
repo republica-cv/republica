@@ -40,7 +40,7 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 ## CMS (entrega 1.7c)
 
-Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem MFA (`aal2`), caso contrário a resposta é `403 MFA_REQUIRED`.
+Escrita de conteúdo no painel de cada organização, em `/api/v1/console/organizations/:slug/cms` (desde a 3B.8c-3b; antes, `/api/v1/cms`, no painel da plataforma). Na tabela, `/cms/…` é esse caminho. Exige sessão; papéis editoriais exigem MFA (`aal2`), caso contrário a resposta é `403 MFA_REQUIRED`.
 
 | Rota                                                        | Função                                                                                                                                                                                                                                               |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@ Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem 
 - Cada edição de proposta guarda uma versão completa em `proposal_versions`. Todas as escritas ficam em `audit_logs`, na mesma transação.
 - Fora de produção, o conteúdo criado fica marcado como DEMO.
 
-### Conteúdo por organização (entrega 3B.8c-1)
+### Conteúdo por organização (entregas 3B.8c-1 a 3B.8c-3b)
 
 As propostas, as notícias e os documentos são sempre de uma organização. As mesmas rotas estão no painel de cada organização, em `/console/organizations/:slug/cms/proposals`, `…/cms/posts` e `…/cms/documents` (lista, detalhe, criar, editar, mudar de estado, versões e PDFs dos documentos), só com os conteúdos dela:
 
@@ -79,7 +79,8 @@ As propostas, as notícias e os documentos são sempre de uma organização. As 
 - **Organização suspensa ou arquivada:** só leitura (`409`, `organization: <estado>`).
 - **Público:** só aparece o conteúdo das organizações verificadas; o filtro `organization` (slug) dá só o de uma. Cada proposta, notícia ou documento traz `organization` (`slug` e `name`), a dona: a página dele na web é na página dela (3B.8c-3a), e as ligações por outra organização levam lá.
 - **Secções:** todas as organizações verificadas têm `proposals`, `news` e `documents` em `sections` (3B.8c-3a); a transparência, por agora, só a n.º 1.
-- **O CMS do painel da plataforma** (`/cms/...`) ainda gere o conteúdo do Movimento Libertário, até ele passar para o painel do movimento (3B.8c-3).
+- **O painel da plataforma não tem CMS** (3B.8c-3b): a equipa da plataforma não edita o conteúdo de nenhuma organização, e `/cms/...` deixou de existir. O conteúdo do Movimento Libertário gere-se no painel dele.
+- **Coordenação territorial:** um papel com ilha ou concelho numa organização (ex.: `LOCAL_COORDINATOR` com concelho) entra no painel dela e só cria, vê e edita as propostas desse território.
 
 ## Sincronização (entrega 1.11a, ADR-007)
 

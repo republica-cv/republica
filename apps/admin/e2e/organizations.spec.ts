@@ -83,7 +83,7 @@ test.describe('organizações no painel da plataforma', () => {
   test('quem não é da equipa da plataforma não vê a secção', async ({ page }) => {
     await signIn(page, 'editor@e2e.test', '/');
     const nav = page.getByRole('navigation', { name: 'Navegação do painel' });
-    await expect(nav.getByRole('link', { name: 'Propostas' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Sondagens' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Organizações' })).toHaveCount(0);
   });
 });

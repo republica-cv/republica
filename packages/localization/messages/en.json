@@ -514,9 +514,6 @@
     "nav": {
       "label": "Panel navigation",
       "dashboard": "Home",
-      "proposals": "Proposals",
-      "posts": "News and articles",
-      "documents": "Documents",
       "viewSite": "View the public site",
       "flags": "Features",
       "moderation": "Moderation",
@@ -544,8 +541,8 @@
     "dashboard": {
       "title": "Home",
       "greeting": "Hello, {name}",
-      "intro": "The most recently changed content.",
-      "seeAll": "See all"
+      "intro": "Choose what you want to manage. Each organisation's content (proposals, news and documents) is managed in its own panel.",
+      "sections": "Your sections"
     },
     "list": {
       "filterLabel": "Filter the list",

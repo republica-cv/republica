@@ -30,7 +30,7 @@ export default async function NewProposalPage({ params }: PageProps<'/[slug]/pro
         proposal={null}
         territory={await loadTerritory()}
         action={createProposalAction}
-        hidden={{ slug: org.slug }}
+        hidden={{ organization: org.slug }}
       />
     </EditorPage>
   );

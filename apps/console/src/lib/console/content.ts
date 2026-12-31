@@ -22,8 +22,8 @@ import { contentPaths } from './content-paths';
 /**
  * Propostas, notícias e documentos de uma organização (3B.8c-2): a lógica é a partilhada com
  * o painel da plataforma (@republica/management); aqui só a API e os caminhos de cada
- * organização. A organização vem do formulário (ou, no envio direto do PDF, do primeiro
- * argumento) e a API decide o que a conta pode fazer nela (a direção e os editores, com o
+ * organização. A organização vem do formulário (o campo `organization`: `slug` é o endereço
+ * do conteúdo; ou, no envio direto do PDF, do primeiro argumento) e a API decide o que a conta pode fazer nela (a direção e os editores, com o
  * segundo fator; os filiados, as suas propostas; suspensa ou arquivada: só leitura).
  */
 
@@ -34,7 +34,7 @@ function slugOf(value: unknown) {
 }
 
 async function contentOf(form: FormData) {
-  const slug = slugOf(form.get('slug'));
+  const slug = slugOf(form.get('organization'));
   return { api: (await authedApi()).console.cms(slug), paths: contentPaths(slug) };
 }
 

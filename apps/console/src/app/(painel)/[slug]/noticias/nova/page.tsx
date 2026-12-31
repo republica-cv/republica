@@ -25,7 +25,7 @@ export default async function NewPostPage({ params }: PageProps<'/[slug]/noticia
   const t = await getTranslations('admin.editor.new');
   return (
     <EditorPage back={contentPaths(org.slug).posts} title={t('posts')}>
-      <PostForm post={null} action={createPostAction} hidden={{ slug: org.slug }} />
+      <PostForm post={null} action={createPostAction} hidden={{ organization: org.slug }} />
     </EditorPage>
   );
 }

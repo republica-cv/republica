@@ -1,5 +1,7 @@
 /**
- * CMS contra a BD real (Supabase de desenvolvimento), com utilizadores DEMO do seed.
+ * CMS contra a BD real (Supabase de desenvolvimento), com utilizadores DEMO do seed, no
+ * painel do Movimento Libertário (a organização n.º 1, dona do conteúdo do seed): desde a
+ * 3B.8c-3b, o conteúdo só se gere no painel de cada organização, com os papéis dela.
  * A autenticação é simulada (o token diz quem é e com que nível de MFA): assim
  * testa-se o RBAC, as transições e as versões sem depender de códigos TOTP.
  * Tudo o que os testes criam é apagado no fim (a auditoria, append-only, fica).
@@ -9,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Principal } from '@republica/auth';
 import { createPrismaClient, type Database } from '@republica/database';
+import { FIRST_ORGANIZATION_ID } from '@republica/validation';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { App } from './app.ts';
 import type { AuthService } from './auth/service.ts';
@@ -35,6 +38,8 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
   const principals = new Map<string, Principal>();
   const created = { proposals: [] as string[], posts: [] as string[], documents: [] as string[] };
   const tag = `teste-cms-${Date.now()}`;
+  /** O painel do Movimento Libertário. */
+  const CMS = '/console/organizations/libertario/cms';
 
   /** Token = nome do principal. Sem token → 401, como na API real. */
   const fakeAuth: AuthService = {
@@ -76,26 +81,42 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     ]);
     const praia = await db.municipality.findUniqueOrThrow({ where: { slug: 'praia' } });
     const base = { sessionId: '00000000-0000-4000-8000-000000000000' };
-    principals.set('editor', { ...base, userId: editor, aal: 'aal2', roles: [{ role: 'EDITOR' }] });
+    principals.set('editor', {
+      ...base,
+      userId: editor,
+      aal: 'aal2',
+      roles: [{ role: 'EDITOR', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
+    });
     principals.set('editor-sem-mfa', {
       ...base,
       userId: editor,
       aal: 'aal1',
-      roles: [{ role: 'EDITOR' }],
+      roles: [{ role: 'EDITOR', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
     });
-    principals.set('membro', { ...base, userId: member, aal: 'aal1', roles: [{ role: 'MEMBER' }] });
+    principals.set('membro', {
+      ...base,
+      userId: member,
+      aal: 'aal1',
+      roles: [{ role: 'MEMBER', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
+    });
     principals.set('outro-membro', {
       ...base,
       userId: other,
       aal: 'aal1',
-      roles: [{ role: 'MEMBER' }],
+      roles: [{ role: 'MEMBER', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
     });
     principals.set('utilizador', { ...base, userId: user, aal: 'aal1', roles: [{ role: 'USER' }] });
     principals.set('coordenador-praia', {
       ...base,
       userId: other,
       aal: 'aal1',
-      roles: [{ role: 'LOCAL_COORDINATOR', scopeMunicipalityId: praia.id }],
+      roles: [
+        {
+          role: 'LOCAL_COORDINATOR',
+          scopeMunicipalityId: praia.id,
+          scopeOrganizationId: FIRST_ORGANIZATION_ID,
+        },
+      ],
     });
     app = await buildTestApp({
       db,
@@ -114,10 +135,15 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
   });
 
   describe('acesso', () => {
-    it('sem sessão: 401; sem permissão: 403; editor sem MFA: MFA_REQUIRED', async () => {
-      expect((await call(null, 'GET', '/cms/proposals')).status).toBe(401);
-      expect((await call('utilizador', 'GET', '/cms/proposals')).status).toBe(403);
-      const res = await call('editor-sem-mfa', 'POST', '/cms/posts', { title: `${tag} x` });
+    it('sem sessão: 401; sem papel na organização: 404; editor sem MFA: MFA_REQUIRED', async () => {
+      expect((await call(null, 'GET', `${CMS}/proposals`)).status).toBe(401);
+      expect((await call('utilizador', 'GET', `${CMS}/proposals`)).status).toBe(404);
+      // O CMS do painel da plataforma já não existe (3B.8c-3b).
+      expect((await call('editor', 'GET', '/cms/proposals')).status).toBe(404);
+      const res = await call('editor-sem-mfa', 'POST', `${CMS}/posts`, {
+        title: `${tag} x`,
+        category: 'economia',
+      });
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe('MFA_REQUIRED');
     });
@@ -128,7 +154,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     let slug: string;
 
     it('o membro cria um rascunho: slug gerado, DEMO, versão 1 guardada e auditada', async () => {
-      const res = await call('membro', 'POST', '/cms/proposals', {
+      const res = await call('membro', 'POST', `${CMS}/proposals`, {
         title: `Água para ${tag}`,
         sector: 'ambiente',
       });
@@ -144,8 +170,8 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('outro membro não a vê (404) nem a edita', async () => {
-      expect((await call('outro-membro', 'GET', `/cms/proposals/${id}`)).status).toBe(404);
-      const list = await call('outro-membro', 'GET', '/cms/proposals');
+      expect((await call('outro-membro', 'GET', `${CMS}/proposals/${id}`)).status).toBe(404);
+      const list = await call('outro-membro', 'GET', `${CMS}/proposals`);
       expect(list.body.data.map((p: { id: string }) => p.id)).not.toContain(id);
     });
 
@@ -154,12 +180,12 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('edição com versão antiga: CONFLICT; com a certa: versão 2', async () => {
-      const stale = await call('membro', 'PATCH', `/cms/proposals/${id}`, {
+      const stale = await call('membro', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 7,
         summary: 'x',
       });
       expect(stale.status).toBe(409);
-      const ok = await call('membro', 'PATCH', `/cms/proposals/${id}`, {
+      const ok = await call('membro', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 1,
         summary: '[DEMO] Resumo de teste.',
         changeNote: 'Resumo',
@@ -170,18 +196,18 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('o membro envia para revisão e deixa de poder editar ou publicar', async () => {
-      const review = await call('membro', 'POST', `/cms/proposals/${id}/transition`, {
+      const review = await call('membro', 'POST', `${CMS}/proposals/${id}/transition`, {
         to: 'in_review',
         version: 2,
       });
       expect(review.body.status).toBe('in_review');
       expect(
-        (await call('membro', 'PATCH', `/cms/proposals/${id}`, { version: 2, summary: 'y' }))
+        (await call('membro', 'PATCH', `${CMS}/proposals/${id}`, { version: 2, summary: 'y' }))
           .status,
       ).toBe(403);
       expect(
         (
-          await call('membro', 'POST', `/cms/proposals/${id}/transition`, {
+          await call('membro', 'POST', `${CMS}/proposals/${id}/transition`, {
             to: 'public',
             version: 2,
           })
@@ -190,7 +216,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('publicar exige os campos editoriais (lista o que falta)', async () => {
-      const res = await call('editor', 'POST', `/cms/proposals/${id}/transition`, {
+      const res = await call('editor', 'POST', `${CMS}/proposals/${id}/transition`, {
         to: 'public',
         version: 2,
       });
@@ -211,12 +237,12 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
           `[DEMO] ${k}`,
         ]),
       );
-      await call('editor', 'PATCH', `/cms/proposals/${id}`, {
+      await call('editor', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 2,
         ...texts,
         indicators: [{ name: '[DEMO] Indicador', target: 10, unit: '%' }],
       });
-      const res = await call('editor', 'POST', `/cms/proposals/${id}/transition`, {
+      const res = await call('editor', 'POST', `${CMS}/proposals/${id}/transition`, {
         to: 'public',
         version: 3,
       });
@@ -226,11 +252,11 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('o editor publica: aparece na API pública; o slug fica bloqueado', async () => {
-      await call('editor', 'PATCH', `/cms/proposals/${id}`, {
+      await call('editor', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 3,
         sources: [{ title: '[DEMO] Fonte', url: 'https://example.org' }],
       });
-      const res = await call('editor', 'POST', `/cms/proposals/${id}/transition`, {
+      const res = await call('editor', 'POST', `${CMS}/proposals/${id}/transition`, {
         to: 'public',
         version: 4,
       });
@@ -239,7 +265,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       expect(res.body.publishedAt).not.toBeNull();
       expect((await call(null, 'GET', `/proposals/${slug}`)).status).toBe(200);
 
-      const slugChange = await call('editor', 'PATCH', `/cms/proposals/${id}`, {
+      const slugChange = await call('editor', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 4,
         slug: `${tag}-novo`,
       });
@@ -247,7 +273,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('transição fora do fluxo: 400', async () => {
-      const res = await call('editor', 'POST', `/cms/proposals/${id}/transition`, {
+      const res = await call('editor', 'POST', `${CMS}/proposals/${id}/transition`, {
         to: 'draft',
         version: 4,
       });
@@ -255,7 +281,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('fontes só aceitam ligações web', async () => {
-      const res = await call('editor', 'PATCH', `/cms/proposals/${id}`, {
+      const res = await call('editor', 'PATCH', `${CMS}/proposals/${id}`, {
         version: 4,
         sources: [{ title: 'x y', url: 'javascript:alert(1)' }],
       });
@@ -265,13 +291,13 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
 
   describe('território', () => {
     it('coordenador da Praia só cria propostas na Praia', async () => {
-      const fora = await call('coordenador-praia', 'POST', '/cms/proposals', {
+      const fora = await call('coordenador-praia', 'POST', `${CMS}/proposals`, {
         title: `${tag} fora`,
         sector: 'turismo',
         municipality: 'sal',
       });
       expect(fora.status).toBe(403);
-      const dentro = await call('coordenador-praia', 'POST', '/cms/proposals', {
+      const dentro = await call('coordenador-praia', 'POST', `${CMS}/proposals`, {
         title: `${tag} dentro`,
         sector: 'turismo',
         municipality: 'praia',
@@ -284,7 +310,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
 
   describe('notícias', () => {
     it('criar, publicar (exige excerto e corpo), arquivar', async () => {
-      const res = await call('editor', 'POST', '/cms/posts', {
+      const res = await call('editor', 'POST', `${CMS}/posts`, {
         title: `Notícia ${tag}`,
         category: 'economia',
       });
@@ -292,33 +318,36 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       const { id, slug } = res.body;
       created.posts.push(id);
 
-      const incomplete = await call('editor', 'POST', `/cms/posts/${id}/transition`, {
+      const incomplete = await call('editor', 'POST', `${CMS}/posts/${id}/transition`, {
         to: 'published',
         version: 1,
       });
       expect(incomplete.status).toBe(400);
 
-      await call('editor', 'PATCH', `/cms/posts/${id}`, {
+      await call('editor', 'PATCH', `${CMS}/posts/${id}`, {
         version: 1,
         excerpt: '[DEMO] Excerto.',
         body: '[DEMO] Corpo **em Markdown**.',
       });
-      await call('editor', 'POST', `/cms/posts/${id}/transition`, { to: 'in_review', version: 2 });
-      const published = await call('editor', 'POST', `/cms/posts/${id}/transition`, {
+      await call('editor', 'POST', `${CMS}/posts/${id}/transition`, {
+        to: 'in_review',
+        version: 2,
+      });
+      const published = await call('editor', 'POST', `${CMS}/posts/${id}/transition`, {
         to: 'published',
         version: 2,
       });
       expect(published.body.status).toBe('published');
       expect((await call(null, 'GET', `/posts/${slug}`)).status).toBe(200);
 
-      await call('editor', 'POST', `/cms/posts/${id}/transition`, { to: 'archived', version: 2 });
+      await call('editor', 'POST', `${CMS}/posts/${id}/transition`, { to: 'archived', version: 2 });
       expect((await call(null, 'GET', `/posts/${slug}`)).status).toBe(404);
     });
   });
 
   describe('documentos', () => {
     it('criar com a versão 1 e acrescentar a versão 2', async () => {
-      const res = await call('editor', 'POST', '/cms/documents', {
+      const res = await call('editor', 'POST', `${CMS}/documents`, {
         title: `Documento ${tag}`,
         category: 'report',
         tags: ['Demo', 'teste'],
@@ -329,7 +358,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       expect(res.body.tags).toEqual(['demo', 'teste']);
       expect(res.body.versions).toHaveLength(1);
 
-      const v2 = await call('editor', 'POST', `/cms/documents/${res.body.id}/versions`, {
+      const v2 = await call('editor', 'POST', `${CMS}/documents/${res.body.id}/versions`, {
         version: 1,
         changeNote: 'Revisão de números',
       });
@@ -367,7 +396,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     let slug: string;
 
     beforeAll(async () => {
-      const res = await call('editor', 'POST', '/cms/documents', {
+      const res = await call('editor', 'POST', `${CMS}/documents`, {
         title: `Ficheiro ${tag}`,
         category: 'report',
         description: '[DEMO] Documento com ficheiro.',
@@ -379,7 +408,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     it('recusa o que não é PDF (pelo conteúdo, não pelo nome)', async () => {
       const res = await upload(
         'editor',
-        `/cms/documents/${id}/versions/1/file`,
+        `${CMS}/documents/${id}/versions/1/file`,
         Buffer.from('<html>'),
       );
       expect(res.status).toBe(400);
@@ -388,18 +417,18 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
 
     it('recusa ficheiros acima do limite', async () => {
       const big = Buffer.concat([PDF, Buffer.alloc(5000, 32)]);
-      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, big);
+      const res = await upload('editor', `${CMS}/documents/${id}/versions/1/file`, big);
       expect(res.status).toBe(400);
       expect(res.body.error.details).toEqual([{ path: 'file', issue: 'too_large' }]);
     });
 
     it('sem permissão: 403 (o ficheiro nem chega a ser lido)', async () => {
-      const res = await upload('membro', `/cms/documents/${id}/versions/1/file`, PDF);
+      const res = await upload('membro', `${CMS}/documents/${id}/versions/1/file`, PDF);
       expect(res.status).toBe(403);
     });
 
     it('carrega o PDF: tamanho, impressão digital e auditoria', async () => {
-      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, PDF);
+      const res = await upload('editor', `${CMS}/documents/${id}/versions/1/file`, PDF);
       expect(res.status).toBe(200);
       expect(res.body.versions[0]).toMatchObject({
         version: 1,
@@ -420,7 +449,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('o painel obtém uma ligação temporária', async () => {
-      const res = await call('editor', 'GET', `/cms/documents/${id}/versions/1/file`);
+      const res = await call('editor', 'GET', `${CMS}/documents/${id}/versions/1/file`);
       expect(res.status).toBe(200);
       expect(res.body.expiresInSeconds).toBe(300);
       expect(res.body.url).toContain(`filename=${slug}-v1.pdf`);
@@ -430,11 +459,11 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       const before = await app.inject(`/api/v1/documents/${slug}/versions/1/file`);
       expect(before.statusCode).toBe(404);
 
-      await call('editor', 'POST', `/cms/documents/${id}/transition`, {
+      await call('editor', 'POST', `${CMS}/documents/${id}/transition`, {
         to: 'in_review',
         version: 1,
       });
-      const pub = await call('editor', 'POST', `/cms/documents/${id}/transition`, {
+      const pub = await call('editor', 'POST', `${CMS}/documents/${id}/transition`, {
         to: 'published',
         version: 1,
       });
@@ -447,7 +476,7 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
     });
 
     it('publicado: o ficheiro da versão não muda (cria-se uma versão nova)', async () => {
-      const res = await upload('editor', `/cms/documents/${id}/versions/1/file`, PDF);
+      const res = await upload('editor', `${CMS}/documents/${id}/versions/1/file`, PDF);
       expect(res.status).toBe(409);
       expect(res.body.error.details).toEqual([{ path: 'file', issue: 'locked' }]);
     });
@@ -473,16 +502,16 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
         'application/pdf',
       );
     const ticket = (who: string, docId: string, sizeBytes: number) =>
-      call(who, 'POST', `/cms/documents/${docId}/versions/1/upload`, { sizeBytes });
+      call(who, 'POST', `${CMS}/documents/${docId}/versions/1/upload`, { sizeBytes });
     const complete = (who: string, docId: string, uploadId: string) =>
-      call(who, 'POST', `/cms/documents/${docId}/versions/1/upload/complete`, { uploadId });
+      call(who, 'POST', `${CMS}/documents/${docId}/versions/1/upload/complete`, { uploadId });
     const fileKeyOf = async (docId: string) =>
       (await db.documentVersion.findFirstOrThrow({ where: { documentId: docId, version: 1 } }))
         .fileKey;
 
     beforeAll(async () => {
       const make = async (title: string) => {
-        const res = await call('editor', 'POST', '/cms/documents', {
+        const res = await call('editor', 'POST', `${CMS}/documents`, {
           title: `${title} ${tag}`,
           category: 'report',
         });

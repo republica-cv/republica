@@ -1,11 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-/** Editor do painel contra o CMS simulado em memória (apps/web/e2e/mock-cms.mjs). */
+/**
+ * Editor de conteúdo no painel das organizações (3B.8c), contra o CMS simulado em memória
+ * (apps/web/e2e/mock-cms.mjs, uma cópia por sessão). A direção do [DEMO] Partido E2E escreve,
+ * revê e publica; o editor é o mesmo do painel da plataforma de antes (@republica/management).
+ */
+const PARTY = '/demo-partido-e2e';
 
-async function signInAsEditor(page: Page, path: string) {
+async function signInAsDirection(page: Page, path: string) {
   await page.goto(path);
-  await page.getByLabel('Email').fill('editor@e2e.test');
+  await page.getByLabel('Email').fill('direcao@e2e.test');
   await page.getByLabel('Password', { exact: true }).fill('e2e-password-123');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.getByLabel('Código de 6 dígitos').fill('123456');
@@ -32,7 +37,7 @@ test.describe('propostas', () => {
   test('criar: validação junto aos campos, sem perder o que se escreveu', async ({
     page,
   }, info) => {
-    await signInAsEditor(page, '/propostas');
+    await signInAsDirection(page, `${PARTY}/propostas`);
     await page.getByRole('link', { name: 'Nova proposta' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nova proposta');
 
@@ -63,7 +68,7 @@ test.describe('propostas', () => {
   test('rever → publicar exige os campos editoriais → guardar → publicar', async ({
     page,
   }, info) => {
-    await signInAsEditor(page, '/propostas/nova');
+    await signInAsDirection(page, `${PARTY}/propostas/nova`);
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Publicar'));
     await page.getByLabel('Setor').selectOption('ambiente');
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
@@ -98,7 +103,7 @@ test.describe('propostas', () => {
   });
 
   test('guardar sem alterações e conflito entre duas janelas', async ({ page, context }, info) => {
-    await signInAsEditor(page, '/propostas/nova');
+    await signInAsDirection(page, `${PARTY}/propostas/nova`);
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Conflito'));
     await page.getByLabel('Setor').selectOption('saude');
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
@@ -121,7 +126,7 @@ test.describe('propostas', () => {
   });
 
   test('indicadores e fontes cabem na caixa (sem sair para fora)', async ({ page }) => {
-    await signInAsEditor(page, '/propostas/nova');
+    await signInAsDirection(page, `${PARTY}/propostas/nova`);
     const section = page.getByRole('region', { name: 'Fontes' });
     const box = await section.boundingBox();
     const field = await page.getByLabel('Data da fonte 1').boundingBox();
@@ -129,11 +134,41 @@ test.describe('propostas', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('lista com filtro por estado (GET, no URL)', async ({ page }, info) => {
+    const draft = unique(info, 'Filtro rascunho');
+    const review = unique(info, 'Filtro revisão');
+    await signInAsDirection(page, `${PARTY}/propostas/nova`);
+    for (const title of [draft, review]) {
+      await page.goto(`${PARTY}/propostas/nova`);
+      await page.getByLabel('Título', { exact: true }).fill(title);
+      await page.getByLabel('Setor').selectOption('energia');
+      await page.getByRole('button', { name: 'Criar rascunho' }).click();
+      await expect(page).toHaveURL(/criado=1/);
+    }
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(statusMessage(page)).toHaveText('Estado alterado.');
+
+    await page.goto(`${PARTY}/propostas`);
+    const list = page.getByRole('list', { name: 'Propostas' });
+    await expect(list.getByRole('link', { name: draft })).toBeVisible();
+    await expect(list.getByRole('link', { name: review })).toBeVisible();
+    await page.getByLabel('Estado').selectOption('draft');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    await expect(page).toHaveURL(/estado=draft/);
+    await expect(list.getByRole('link', { name: draft })).toBeVisible();
+    await expect(list.getByRole('link', { name: review })).toHaveCount(0);
+    await expect(list.locator('[data-status]').filter({ hasNotText: 'Rascunho' })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    await page.getByRole('link', { name: 'Limpar' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/propostas$/);
+  });
 });
 
 test.describe('notícias e documentos', () => {
   test('notícia: criar, rever e publicar', async ({ page }, info) => {
-    await signInAsEditor(page, '/noticias');
+    await signInAsDirection(page, `${PARTY}/noticias`);
     await page.getByRole('link', { name: 'Nova notícia ou artigo' }).click();
     await page.getByLabel('Categoria').selectOption('economia');
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Notícia'));
@@ -154,7 +189,7 @@ test.describe('notícias e documentos', () => {
   });
 
   test('documento: criar com etiquetas e acrescentar uma versão', async ({ page }, info) => {
-    await signInAsEditor(page, '/documentos/nova');
+    await signInAsDirection(page, `${PARTY}/documentos/nova`);
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Documento'));
     await page.getByLabel('Categoria').selectOption('report');
     await page.getByLabel('Etiquetas').fill('Demo, Teste');
@@ -176,7 +211,7 @@ test.describe('notícias e documentos', () => {
   test('documento: carregar o PDF (recusa o que não é PDF) e descarregar', async ({
     page,
   }, info) => {
-    await signInAsEditor(page, '/documentos/nova');
+    await signInAsDirection(page, `${PARTY}/documentos/nova`);
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Com PDF'));
     await page.getByLabel('Categoria').selectOption('report');
     await page.getByLabel('Descrição').fill('[DEMO] Documento com PDF.');
@@ -240,7 +275,7 @@ test.describe('notícias e documentos', () => {
   });
 
   test('novo documento: escolher o PDF logo na criação', async ({ page }, info) => {
-    await signInAsEditor(page, '/documentos/nova');
+    await signInAsDirection(page, `${PARTY}/documentos/nova`);
     const title = unique(info, 'PDF na criação');
     await page.getByLabel('Título', { exact: true }).fill(title);
     await page.getByLabel('Categoria').selectOption('program');
@@ -279,7 +314,7 @@ test.describe('notícias e documentos', () => {
   test('envio direto interrompido: erro claro e nenhum ficheiro registado', async ({
     page,
   }, info) => {
-    await signInAsEditor(page, '/documentos/nova');
+    await signInAsDirection(page, `${PARTY}/documentos/nova`);
     await page.getByLabel('Título', { exact: true }).fill(unique(info, 'Envio falhado'));
     await page.getByLabel('Categoria').selectOption('report');
     await page.getByRole('button', { name: 'Criar rascunho' }).click();
@@ -302,7 +337,7 @@ test.describe('notícias e documentos', () => {
   });
 
   test('a lista abre o editor do conteúdo criado', async ({ page }, info) => {
-    await signInAsEditor(page, '/documentos/nova');
+    await signInAsDirection(page, `${PARTY}/documentos/nova`);
     const title = unique(info, 'Na lista');
     await page.getByLabel('Título', { exact: true }).fill(title);
     await page.getByLabel('Categoria').selectOption('study');
