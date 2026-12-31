@@ -145,6 +145,8 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
         'name',
         'slug',
         'website',
+        // A versão do símbolo (3B.5d), nunca a chave do storage.
+        'symbolVersion',
       ].sort(),
     );
 

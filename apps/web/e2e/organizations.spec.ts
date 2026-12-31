@@ -146,6 +146,24 @@ test.describe('organizações', () => {
     await expectNoA11yViolations(page);
   });
 
+  test('o símbolo na página da organização; sem símbolo, as iniciais (3B.5d)', async ({ page }) => {
+    await page.goto('/organizacoes/demo-partido-e2e');
+    const symbol = page.locator('header img[src*="/organizations/demo-partido-e2e/symbol?v=e2e1"]');
+    await expect(symbol).toBeVisible();
+    await expect.poll(() => symbol.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
+    await expectNoA11yViolations(page);
+    // Na lista: o partido com o símbolo; a Zeta (sem símbolo) com a sigla.
+    await page.goto('/organizacoes');
+    const zeta = page.getByRole('listitem').filter({ hasText: '[DEMO] Associação Zeta E2E' });
+    await expect(zeta.getByText('AZ', { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ hasText: '[DEMO] Partido E2E' })
+        .locator('img[src*="/organizations/demo-partido-e2e/symbol"]'),
+    ).toBeVisible();
+  });
+
   test('organização que não existe ou não está verificada: 404', async ({ page }) => {
     const res = await page.goto('/organizacoes/nao-existe');
     expect(res?.status()).toBe(404);

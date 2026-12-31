@@ -215,7 +215,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
   await app.register(notificationRoutes, { prefix: '/api/v1', db });
   await app.register(membershipRoutes, { prefix: '/api/v1', db });
   // Organizações (ADR-019): partidos e associações com bases na plataforma.
-  await app.register(organizationRoutes, { prefix: '/api/v1', db });
+  await app.register(organizationRoutes, { prefix: '/api/v1', db, fileStore });
   await app.register(endorsementRoutes, { prefix: '/api/v1', db });
   await app.register(commentRoutes, { prefix: '/api/v1', db, notifier });
   await app.register(moderationRoutes, { prefix: '/api/v1', db, notifier });
@@ -256,7 +256,7 @@ export async function buildApp({ config, db, checkDatabase, ...deps }: AppDepend
     allowLocalhost: !strict,
   });
   // Painel das organizações (ADR-019, 3B.3a): perfil e equipa de cada organização.
-  await app.register(consoleRoutes, { prefix: '/api/v1', db, accounts });
+  await app.register(consoleRoutes, { prefix: '/api/v1', db, accounts, fileStore });
   await app.register(flagRoutes, { prefix: '/api/v1', db, environment: config.appEnv });
   // CMS: fora de produção, tudo o que se cria fica marcado DEMO.
   const isDemo = config.appEnv !== 'production';

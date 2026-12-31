@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { Link } from '@/i18n/navigation';
 import { organizationPath } from '@/lib/organizations/paths';
+import { OrganizationSymbol } from './symbol';
 
 /** Uma organização numa lista: a faixa e o nome com a cor dela (tons acessíveis). */
 export async function OrganizationCard({
@@ -21,7 +22,8 @@ export async function OrganizationCard({
     <li style={accentVariables(org.accentColor) as CSSProperties | undefined}>
       <Card className="flex h-full overflow-hidden">
         <span aria-hidden className="org-band w-2 shrink-0" />
-        <div className="flex flex-col gap-2 p-5">
+        <OrganizationSymbol org={org} className="mt-5 ml-5" />
+        <div className="flex min-w-0 flex-col gap-2 p-5">
           <Heading className="font-heading text-h6">
             <Link href={organizationPath(org.slug)} className="org-text hover:underline">
               {org.name}

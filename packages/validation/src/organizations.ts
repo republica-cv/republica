@@ -48,10 +48,18 @@ export const organizationSchema = z.object({
   website: z.string().nullable(),
   contactEmail: z.string().nullable(),
   isDemo: z.boolean(),
+  /**
+   * O símbolo (3B.5d): a versão da imagem, para a ligação em cache
+   * (`organizationSymbolUrl` no cliente da API); null sem símbolo.
+   */
+  symbolVersion: z.string().nullable(),
 });
 export type Organization = z.infer<typeof organizationSchema>;
 
 export const organizationListSchema = z.object({ data: z.array(organizationSchema) });
+
+/** A versão do símbolo pedida (`?v=`): com a certa, a imagem fica em cache para sempre. */
+export const symbolQuerySchema = z.object({ v: z.string().max(64).optional() });
 
 /**
  * Secções públicas que uma organização pode ter na plataforma (3B.5b). As de todas as

@@ -42,6 +42,11 @@ export interface FileStore {
   inspect(key: string, maxBytes: number): Promise<StoredFileInfo | null>;
   /** Ligação temporária para descarregar, com o nome de ficheiro indicado. */
   signedDownloadUrl(key: string, filename: string, ttlSeconds: number): Promise<string>;
+  /**
+   * O conteúdo de um ficheiro pequeno (ex.: o símbolo de uma organização, 3B.5d), para a API o
+   * servir ela mesma. null se não existir ou se exceder `maxBytes`.
+   */
+  read(key: string, maxBytes: number): Promise<{ body: Uint8Array; contentType: string } | null>;
   delete(key: string): Promise<void>;
 }
 
@@ -106,6 +111,18 @@ export function createS3FileStore(storage: NonNullable<AppConfig['storage']>): F
         { expiresIn: ttlSeconds },
       );
     },
+    async read(key, maxBytes) {
+      try {
+        const res = await client.send(new GetObjectCommand({ Bucket, Key: key }));
+        if ((res.ContentLength ?? 0) > maxBytes || !res.Body) return null;
+        const body = await res.Body.transformToByteArray();
+        return { body, contentType: res.ContentType ?? 'application/octet-stream' };
+      } catch (error) {
+        const e = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+        if (e.name === 'NoSuchKey' || e.$metadata?.httpStatusCode === 404) return null;
+        throw error;
+      }
+    },
     async delete(key) {
       await client.send(new DeleteObjectCommand({ Bucket, Key: key }));
     },
@@ -148,6 +165,10 @@ export function createMemoryFileStore() {
     async signedDownloadUrl(key, filename, ttlSeconds) {
       if (!files.has(key)) throw new Error(`ficheiro inexistente: ${key}`);
       return `https://ficheiros.test/${key}?filename=${safeFilename(filename)}&expires=${ttlSeconds}`;
+    },
+    async read(key, maxBytes) {
+      const file = files.get(key);
+      return file && file.body.length <= maxBytes ? file : null;
     },
     async delete(key) {
       files.delete(key);

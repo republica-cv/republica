@@ -5,6 +5,7 @@ import { BadgeCheck, Globe, Mail } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { OrganizationSymbol } from '@/components/organizations/symbol';
 import type { CSSProperties } from 'react';
 import { Breadcrumbs, PageShell } from '@/components/content/page-header';
 import { DemoNote, Section } from '@/components/territory/units';
@@ -90,11 +91,14 @@ export default async function OrganizationPage({
       >
         <header className="flex flex-col gap-3">
           <Breadcrumbs items={[...crumbs, { label: org.name }]} />
-          <div className="org-band flex flex-col gap-1 rounded-lg p-5">
-            <p className="text-body-sm">
-              {[t(`kind.${org.kind}`), org.acronym].filter(Boolean).join(' · ')}
-            </p>
-            <h1 className="font-editorial text-h2 desktop:text-h1">{org.name}</h1>
+          <div className="org-band flex items-center gap-4 rounded-lg p-5">
+            <OrganizationSymbol org={org} size="lg" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="text-body-sm">
+                {[t(`kind.${org.kind}`), org.acronym].filter(Boolean).join(' · ')}
+              </p>
+              <h1 className="font-editorial text-h2 desktop:text-h1">{org.name}</h1>
+            </div>
           </div>
           <p className="inline-flex items-center gap-2 text-body-sm text-fg-muted">
             <BadgeCheck aria-hidden className="size-4 shrink-0" />

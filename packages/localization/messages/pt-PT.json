@@ -1626,7 +1626,21 @@
       },
       "save": "Guardar o perfil",
       "saving": "A guardar…",
-      "saved": "Perfil guardado."
+      "saved": "Perfil guardado.",
+      "symbol": {
+        "title": "Símbolo",
+        "intro": "Aparece na página pública da organização e nas listas. Sem símbolo, mostram-se as iniciais.",
+        "none": "Ainda sem símbolo.",
+        "alt": "Símbolo de {name}",
+        "label": "Imagem do símbolo",
+        "replaceLabel": "Trocar a imagem do símbolo",
+        "hint": "PNG, JPEG ou WebP, até 512 KB. Quadrada fica melhor.",
+        "submit": "Carregar o símbolo",
+        "pending": "A carregar…",
+        "done": "Símbolo carregado.",
+        "remove": "Retirar o símbolo",
+        "removed": "Símbolo retirado."
+      }
     },
     "team": {
       "title": "Equipa",
@@ -1690,7 +1704,10 @@
       "declaration": "Confirme a declaração para enviar o pedido.",
       "too_many_open": "Já tem 3 pedidos por verificar. Espere pela decisão antes de fazer outro.",
       "territoryRequired": "Escolha uma ilha para a coordenação de ilha, ou um concelho para a de concelho.",
-      "territoryNotAllowed": "Este papel não leva território."
+      "territoryNotAllowed": "Este papel não leva território.",
+      "symbolRequired": "Escolha uma imagem.",
+      "symbolTooLarge": "A imagem tem mais de 512 KB.",
+      "symbolNotImage": "A imagem tem de ser PNG, JPEG ou WebP."
     },
     "requested": "O pedido está a ser revisto pela equipa da plataforma. Até ser verificada, a organização fica só de leitura.",
     "reason": "Motivo: {reason}",

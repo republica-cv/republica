@@ -136,6 +136,42 @@ test.describe('uma organização', () => {
     await expect(page.getByText('Não há alterações para guardar.')).toBeVisible();
   });
 
+  test('perfil: carregar e retirar o símbolo (3B.5d)', async ({ page }) => {
+    // Um PNG de 1×1.
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    await signInAsDirection(page, `${PARTY}/perfil`);
+    const section = page.getByRole('region', { name: 'Símbolo' });
+    await expect(section.getByText('Ainda sem símbolo.')).toBeVisible();
+
+    // O tipo vê-se pelo conteúdo, não pelo nome.
+    await section.getByLabel('Imagem do símbolo').setInputFiles({
+      name: 'falso.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('não sou uma imagem'),
+    });
+    await section.getByRole('button', { name: 'Carregar o símbolo' }).click();
+    await expect(section.getByLabel('Imagem do símbolo')).toHaveAccessibleDescription(
+      /A imagem tem de ser PNG, JPEG ou WebP\./,
+    );
+
+    await section
+      .getByLabel('Imagem do símbolo')
+      .setInputFiles({ name: 'simbolo.png', mimeType: 'image/png', buffer: png });
+    await section.getByRole('button', { name: 'Carregar o símbolo' }).click();
+    await expect(section.getByText('Símbolo carregado.')).toBeVisible();
+    const img = section.getByRole('img', { name: 'Símbolo de [DEMO] Partido E2E' });
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
+    await expectNoA11yViolations(page);
+
+    await section.getByRole('button', { name: 'Retirar o símbolo' }).click();
+    await expect(section.getByText('Símbolo retirado.')).toBeVisible();
+    await expect(section.getByText('Ainda sem símbolo.')).toBeVisible();
+  });
+
   test('equipa: dar e retirar um papel; a única pessoa na direção não sai', async ({
     page,
   }, testInfo) => {
