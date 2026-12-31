@@ -167,6 +167,30 @@ test.describe('uma organização', () => {
     await expectNoA11yViolations(page);
   });
 
+  test('equipa: a coordenação de concelho leva o concelho (3B.8c-4)', async ({ page }) => {
+    await signInAsDirection(page, `${PARTY}/equipa`);
+    await page.getByLabel('Email da conta').fill('editor@e2e.test');
+    await page.getByLabel('Papel', { exact: true }).selectOption('LOCAL_COORDINATOR');
+    await page.getByRole('button', { name: 'Dar o papel' }).click();
+    // Sem o concelho: erro junto ao campo; o papel escolhido fica.
+    await expect(page.getByLabel('Território')).toHaveAccessibleDescription(
+      /Escolha uma ilha para a coordenação de ilha, ou um concelho para a de concelho\./,
+    );
+    await expect(page.getByLabel('Papel', { exact: true })).toHaveValue('LOCAL_COORDINATOR');
+    await page.getByLabel('Território').selectOption('municipality:praia');
+    await page.getByRole('button', { name: 'Dar o papel' }).click();
+    await expect(page.getByText('Papel atribuído.')).toBeVisible();
+    await expect(page.getByText('Coordenação de concelho · Praia')).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await page
+      .getByRole('button', {
+        name: 'Retirar o papel Coordenação de concelho (Praia) a [DEMO] Editor E2E',
+      })
+      .click();
+    await expect(page.getByText('Coordenação de concelho · Praia')).toHaveCount(0);
+  });
+
   test('membros: a direção aprova e recusa pedidos de filiação; vê os simpatizantes', async ({
     page,
   }) => {

@@ -1,14 +1,25 @@
 'use client';
 
 import { Button, FormMessage, SelectField, SubmitButton, TextField } from '@republica/ui';
-import { ORGANIZATION_TEAM_ROLES } from '@republica/validation';
+import { ORGANIZATION_TEAM_ROLES, type Territory } from '@republica/validation';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { ConsoleAction, ConsoleFormState } from '@/lib/console/state';
 
-/** Dar um papel na organização a uma conta já confirmada, pelo email. */
-export function AddTeamMemberForm({ slug, action }: { slug: string; action: ConsoleAction }) {
+/**
+ * Dar um papel na organização a uma conta já confirmada, pelo email. A coordenação leva o
+ * território (3B.8c-4): uma ilha (coordenação de ilha) ou um concelho (de concelho).
+ */
+export function AddTeamMemberForm({
+  slug,
+  action,
+  territory,
+}: {
+  slug: string;
+  action: ConsoleAction;
+  territory: Territory;
+}) {
   const t = useTranslations('console');
   const [state, formAction] = useActionState(action, {} as ConsoleFormState);
   const error = (field: string) => {
@@ -52,6 +63,27 @@ export function AddTeamMemberForm({ slug, action }: { slug: string; action: Cons
           defaultValue={state.done ? 'EDITOR' : (state.values?.role ?? 'EDITOR')}
           required
           error={error('role')}
+        />
+        <SelectField
+          name="territory"
+          label={t('team.add.territory')}
+          hint={t('team.add.territoryHint')}
+          placeholder={t('team.add.noTerritory')}
+          options={[
+            {
+              group: t('team.add.islands'),
+              options: territory.regions.map((r) => ({ value: `region:${r.slug}`, label: r.name })),
+            },
+            ...territory.regions.map((r) => ({
+              group: r.name,
+              options: r.municipalities.map((m) => ({
+                value: `municipality:${m.slug}`,
+                label: m.name,
+              })),
+            })),
+          ]}
+          defaultValue={state.done ? '' : (state.values?.territory ?? '')}
+          error={error('territory')}
         />
         <div>
           <SubmitButton label={t('team.add.submit')} pending={t('team.add.pending')} />

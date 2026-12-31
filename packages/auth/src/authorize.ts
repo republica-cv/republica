@@ -1,5 +1,5 @@
 import { ROLES_REQUIRING_MFA, type Role } from '@republica/validation';
-import { ROLE_PERMISSIONS, SCOPED_ROLES, type Permission } from './permissions';
+import { permissionsOfGrant, SCOPED_ROLES, type Permission } from './permissions';
 
 /** Nível de garantia da sessão: aal2 = segundo fator (MFA) verificado nesta sessão. */
 export type AssuranceLevel = 'aal1' | 'aal2';
@@ -70,7 +70,7 @@ export function authorize(
   let wouldBeAllowedWithMfa = false;
 
   for (const grant of principal.roles) {
-    if (!ROLE_PERMISSIONS[grant.role].includes(permission)) continue;
+    if (!permissionsOfGrant(grant).includes(permission)) continue;
     if (!grantCoversScope(grant, scope)) continue;
     if (requiresMfa(grant.role) && principal.aal !== 'aal2') {
       wouldBeAllowedWithMfa = true;
@@ -122,13 +122,15 @@ export function organizationPermissions(
   principal: Principal,
   organizationId: string,
 ): Permission[] {
-  return permissionsOf(organizationRoles(principal, organizationId));
+  return permissionsOf(organizationRoles(principal, organizationId), organizationId);
 }
 
-function permissionsOf(roles: Role[]): Permission[] {
+/** As permissões dos papéis (numa organização, as próprias dela; ver ORGANIZATION_ROLE_PERMISSIONS). */
+function permissionsOf(roles: Role[], organizationId: string | null = null): Permission[] {
   const result = new Set<Permission>();
   for (const role of roles) {
-    for (const p of ROLE_PERMISSIONS[role]) result.add(p);
+    for (const p of permissionsOfGrant({ role, scopeOrganizationId: organizationId }))
+      result.add(p);
   }
   return [...result].sort();
 }

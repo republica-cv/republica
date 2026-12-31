@@ -397,15 +397,19 @@ async function seedDemo() {
     }
   }
 
-  // Coordenadora local DEMO, com âmbito limitado à ilha de Santiago.
-  await db.userRole.create({
-    data: {
-      userId: demoId(4),
-      roleKey: 'LOCAL_COORDINATOR',
-      scopeRegionId: regions.get('santiago') ?? null,
-      grantedById: demoId(1),
-    },
-  });
+  // Coordenadora local DEMO, com âmbito limitado à ilha de Santiago: na plataforma (núcleos e
+  // voluntariado) e no Movimento Libertário (as propostas da ilha, 3B.8c-4).
+  for (const scopeOrganizationId of [null, FIRST_ORGANIZATION_ID]) {
+    await db.userRole.create({
+      data: {
+        userId: demoId(4),
+        roleKey: 'LOCAL_COORDINATOR',
+        scopeRegionId: regions.get('santiago') ?? null,
+        scopeOrganizationId,
+        grantedById: demoId(1),
+      },
+    });
+  }
 
   const editor = demoId(2);
   const allMunicipalityIds = [...municipalities.values()];

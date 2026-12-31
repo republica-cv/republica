@@ -71,6 +71,9 @@ const grantSelect = {
   roleKey: true,
   createdAt: true,
   user: { select: { profile: { select: { displayName: true } } } },
+  // O território da coordenação (3B.8c-4).
+  scopeRegion: { select: { slug: true, name: true } },
+  scopeMunicipality: { select: { slug: true, name: true } },
 } as const satisfies Prisma.UserRoleSelect;
 type Grant = Prisma.UserRoleGetPayload<{ select: typeof grantSelect }>;
 const toMember = (g: Grant) => ({
@@ -78,6 +81,8 @@ const toMember = (g: Grant) => ({
   userId: g.userId,
   displayName: g.user.profile?.displayName ?? null,
   role: g.roleKey,
+  region: g.scopeRegion,
+  municipality: g.scopeMunicipality,
   grantedAt: g.createdAt.toISOString(),
 });
 
@@ -213,6 +218,11 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
 
   // ───────────────────────── Equipa (organization:manage) ─────────────────────────
 
+  /** Uma ilha ou um concelho que não existe: erro no campo. */
+  const invalidTerritory = (field: 'region' | 'municipality'): never => {
+    throw new ApiHttpError('VALIDATION_ERROR', [{ path: `body.${field}`, issue: 'invalid' }]);
+  };
+
   const activeGrants = (organizationId: string) => ({
     scopeOrganizationId: organizationId,
     revokedAt: null,
@@ -271,7 +281,23 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
       const row = await loadFor(p, request.params.slug);
       ensure(p, 'organization:manage', row);
       if (!accounts) throw new ApiHttpError('SERVICE_UNAVAILABLE');
-      const { email, role } = request.body;
+      const { email, role, region, municipality } = request.body;
+      // O território da coordenação: uma ilha ou um concelho que existam (o esquema já exige o
+      // certo para cada papel).
+      const scope = {
+        scopeRegionId: region
+          ? ((await db.region.findUnique({ where: { slug: region }, select: { id: true } }))?.id ??
+            invalidTerritory('region'))
+          : null,
+        scopeMunicipalityId: municipality
+          ? ((
+              await db.municipality.findUnique({
+                where: { slug: municipality },
+                select: { id: true },
+              })
+            )?.id ?? invalidTerritory('municipality'))
+          : null,
+      };
       const noAccount = new ApiHttpError('VALIDATION_ERROR', [
         { path: 'body.email', issue: 'no_account' },
       ]);
@@ -289,8 +315,9 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
       if (!user) throw noAccount;
 
       const grant = await db.$transaction(async (tx) => {
+        // O mesmo papel no mesmo território (outra ilha ou outro concelho é outro papel).
         const existing = await tx.userRole.findFirst({
-          where: { ...activeGrants(row.id), userId: user.id, roleKey: role },
+          where: { ...activeGrants(row.id), userId: user.id, roleKey: role, ...scope },
           select: { id: true },
         });
         if (existing) throw new ApiHttpError('CONFLICT', [{ path: 'body.role', issue: 'exists' }]);
@@ -299,6 +326,7 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
             userId: user.id,
             roleKey: role,
             scopeOrganizationId: row.id,
+            ...scope,
             grantedById: p.userId,
           },
           select: grantSelect,
@@ -306,6 +334,8 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
         await audit(tx, p.userId, request.id, 'organization.team.add', row.id, undefined, {
           userId: user.id,
           role,
+          ...(region && { region }),
+          ...(municipality && { municipality }),
         });
         return created;
       });

@@ -48,7 +48,9 @@ const ROLE_PERMISSIONS = {
   EDITOR: [...CONTENT, 'event:manage', 'poll:manage', 'consultation:manage'],
   FINANCE: ['finance:manage'],
 };
-const TEAM_ROLES = Object.keys(ROLE_PERMISSIONS);
+const TEAM_ROLES = [...Object.keys(ROLE_PERMISSIONS), 'REGIONAL_ADMIN', 'LOCAL_COORDINATOR'];
+/** Os nomes das ilhas e dos concelhos do território simulado (mock-api.mjs). */
+const PLACES = { santiago: 'Santiago', sal: 'Sal', praia: 'Praia', tarrafal: 'Tarrafal' };
 /** Os filiados aprovados: o papel de membro na organização (sem segundo fator). */
 const MEMBER_PERMISSIONS = ['proposal:create'];
 
@@ -145,6 +147,8 @@ function stateFor(sessionId) {
           userId: account?.id ?? randomUUID(),
           displayName: account?.name ?? null,
           role,
+          region: null,
+          municipality: null,
           grantedAt: '2026-12-01T10:00:00.000Z',
         };
       }),
@@ -322,11 +326,23 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
     if (!TEAM_ROLES.includes(body.role)) {
       return error(400, 'VALIDATION_ERROR', [{ path: 'body.role', issue: 'invalid' }]);
     }
+    // A coordenação leva o território (3B.8c-4); o esquema do painel já o valida.
+    const territory = {
+      region: body.region ? { slug: body.region, name: PLACES[body.region] ?? body.region } : null,
+      municipality: body.municipality
+        ? { slug: body.municipality, name: PLACES[body.municipality] ?? body.municipality }
+        : null,
+    };
     const account = accountByEmail(body.email ?? '');
     if (!account) {
       return error(400, 'VALIDATION_ERROR', [{ path: 'body.email', issue: 'no_account' }]);
     }
-    if (entry.team.some((m) => m.userId === account.id && m.role === body.role)) {
+    const same = (m) =>
+      m.userId === account.id &&
+      m.role === body.role &&
+      m.region?.slug === territory.region?.slug &&
+      m.municipality?.slug === territory.municipality?.slug;
+    if (entry.team.some(same)) {
       return error(409, 'CONFLICT', [{ path: 'body.role', issue: 'exists' }]);
     }
     const member = {
@@ -334,6 +350,7 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
       userId: account.id,
       displayName: account.name,
       role: body.role,
+      ...territory,
       grantedAt: new Date().toISOString(),
     };
     entry.team.push(member);
@@ -435,6 +452,8 @@ export function handleOrganizationRequests(method, pathname, headers, body) {
         userId: current.user.id,
         displayName: current.user.name,
         role: 'ORG_ADMIN',
+        region: null,
+        municipality: null,
         grantedAt: new Date().toISOString(),
       },
     ],

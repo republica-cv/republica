@@ -3,6 +3,7 @@
 import { ApiClientError } from '@republica/api-client';
 import { changedFields, formValues, text, zodFieldErrors } from '@republica/management/form';
 import {
+  ORGANIZATION_TERRITORY_ROLES,
   organizationProfileUpdateSchema,
   organizationRequestSchema,
   teamAddSchema,
@@ -99,12 +100,26 @@ export async function addTeamMemberAction(
   form: FormData,
 ): Promise<ConsoleFormState> {
   const slug = text(form, 'slug');
-  const raw = { email: text(form, 'email'), role: text(form, 'role') };
+  // O território vem num só campo: `region:<ilha>` ou `municipality:<concelho>` (3B.8c-4).
+  const [kind, place] = text(form, 'territory').split(':');
+  const raw = {
+    email: text(form, 'email'),
+    role: text(form, 'role'),
+    ...(kind === 'region' && place && { region: place }),
+    ...(kind === 'municipality' && place && { municipality: place }),
+  };
   const parsed = teamAddSchema.safeParse(raw);
   if (!parsed.success) {
     const fields = zodFieldErrors(parsed.error, raw);
     if (fields.email && fields.email !== 'required') fields.email = 'invalidEmail';
     if (fields.role) fields.role = 'required';
+    // A coordenação sem o território certo, ou outro papel com território.
+    if (fields.region || fields.municipality) {
+      const needs = (ORGANIZATION_TERRITORY_ROLES as Partial<Record<string, string>>)[raw.role];
+      fields.territory = needs ? 'territoryRequired' : 'territoryNotAllowed';
+    }
+    delete fields.region;
+    delete fields.municipality;
     return failed(prev, form, { error: 'form', fields });
   }
   try {

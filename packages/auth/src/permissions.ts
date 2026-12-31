@@ -150,3 +150,29 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
 
 /** Papéis cujas permissões são limitadas a uma ilha ou concelho (user_roles.scope_*). */
 export const SCOPED_ROLES: readonly Role[] = ['REGIONAL_ADMIN', 'LOCAL_COORDINATOR'];
+
+/**
+ * Dentro de uma organização, a coordenação de uma ilha ou de um concelho só trata das
+ * propostas desse território (3B.8c-4, decisão do fundador): os filiados continuam com a
+ * direção, e o voluntariado e os núcleos ainda são da plataforma. A coordenação de ilha
+ * escreve, revê e edita; a de concelho escreve. Publicar é da direção e dos editores.
+ */
+export const ORGANIZATION_ROLE_PERMISSIONS: Readonly<Partial<Record<Role, readonly Permission[]>>> =
+  {
+    REGIONAL_ADMIN: [
+      ...SELF,
+      ...PARTICIPATION,
+      'proposal:create',
+      'proposal:edit',
+      'proposal:read_unpublished',
+    ],
+    LOCAL_COORDINATOR: [...SELF, ...PARTICIPATION, 'proposal:create'],
+  };
+
+/** As permissões de um papel: as da organização, quando é de uma e a tem, senão as gerais. */
+export const permissionsOfGrant = (grant: {
+  role: Role;
+  scopeOrganizationId?: string | null;
+}): readonly Permission[] =>
+  (grant.scopeOrganizationId && ORGANIZATION_ROLE_PERMISSIONS[grant.role]) ||
+  ROLE_PERMISSIONS[grant.role];

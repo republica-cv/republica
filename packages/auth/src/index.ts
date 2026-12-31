@@ -1,6 +1,8 @@
 export {
   ALL_PERMISSIONS,
+  ORGANIZATION_ROLE_PERMISSIONS,
   PERMISSIONS,
+  permissionsOfGrant,
   ROLE_PERMISSIONS,
   SCOPED_ROLES,
   type Permission,

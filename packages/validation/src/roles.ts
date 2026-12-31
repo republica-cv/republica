@@ -35,6 +35,8 @@ export const ROLES_REQUIRING_MFA: readonly Role[] = [
   'ANALYST',
   'FINANCE',
   'REGIONAL_ADMIN',
+  // Desde a 3B.8c-4 (decisão do fundador): todos os papéis da equipa de uma organização.
+  'LOCAL_COORDINATOR',
   'ELECTION_COMMISSION',
   'ELECTION_TRUSTEE',
   'IDENTITY_REVIEWER',
@@ -42,13 +44,23 @@ export const ROLES_REQUIRING_MFA: readonly Role[] = [
 ];
 
 /**
- * Papéis que a direção de uma organização atribui na sua equipa (ADR-019, 3B.3). Os de
- * território (coordenação) entram com as adesões das organizações (3B.6).
+ * Papéis que a direção de uma organização atribui na sua equipa (ADR-019, 3B.3). A coordenação
+ * de uma ilha ou de um concelho (3B.8c-4) leva o território e só trata das propostas dele.
  */
 export const ORGANIZATION_TEAM_ROLES = [
   'ORG_ADMIN',
   'EDITOR',
   'FINANCE',
+  'REGIONAL_ADMIN',
+  'LOCAL_COORDINATOR',
 ] as const satisfies readonly Role[];
+
+/** O território de cada papel de coordenação na equipa: uma ilha ou um concelho. */
+export const ORGANIZATION_TERRITORY_ROLES = {
+  REGIONAL_ADMIN: 'region',
+  LOCAL_COORDINATOR: 'municipality',
+} as const satisfies Partial<
+  Record<(typeof ORGANIZATION_TEAM_ROLES)[number], 'region' | 'municipality'>
+>;
 export const organizationTeamRoleSchema = z.enum(ORGANIZATION_TEAM_ROLES);
 export type OrganizationTeamRole = z.infer<typeof organizationTeamRoleSchema>;
