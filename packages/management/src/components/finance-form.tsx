@@ -7,6 +7,7 @@ import {
   FINANCE_COUNTERPARTY_MAX,
   FINANCE_DESCRIPTION_MAX,
   FINANCE_KINDS,
+  FINANCE_PAYMENT_METHODS,
   type AdminFinanceEntry,
 } from '@republica/validation';
 import { useTranslations } from 'next-intl';
@@ -17,7 +18,8 @@ import { EditorError, Section, useEditor } from './editor-shared';
 /**
  * Lançar ou editar uma entrada (só enquanto está por confirmar). Funciona sem JavaScript:
  * as categorias aparecem agrupadas por tipo e a API valida a combinação. Doações e
- * pessoas singulares nunca levam nome.
+ * pessoas singulares nunca levam nome. Sem documentos para escolher (as contas da
+ * plataforma), não há secção de suporte.
  */
 export function FinanceForm({
   entry,
@@ -90,6 +92,18 @@ export function FinanceForm({
             required
             error={error('amount')}
           />
+          <SelectField
+            name="paymentMethod"
+            label={t('fields.paymentMethod')}
+            hint={t('fields.paymentMethodHint')}
+            placeholder={t('fields.noPaymentMethod')}
+            options={FINANCE_PAYMENT_METHODS.map((m) => ({
+              value: m,
+              label: t(`paymentMethod.${m}`),
+            }))}
+            defaultValue={field('paymentMethod', entry?.paymentMethod)}
+            error={error('paymentMethod')}
+          />
         </div>
         <TextAreaField
           name="description"
@@ -126,16 +140,18 @@ export function FinanceForm({
         </div>
       </Section>
 
-      <Section id="sec-suporte" title={t('sections.support')} hint={t('sections.supportHint')}>
-        <SelectField
-          name="document"
-          label={t('fields.document')}
-          placeholder={t('fields.noDocument')}
-          options={documents.map((d) => ({ value: d.slug, label: d.title }))}
-          defaultValue={field('document', entry?.document?.slug)}
-          error={error('document')}
-        />
-      </Section>
+      {(documents.length > 0 || entry?.document) && (
+        <Section id="sec-suporte" title={t('sections.support')} hint={t('sections.supportHint')}>
+          <SelectField
+            name="document"
+            label={t('fields.document')}
+            placeholder={t('fields.noDocument')}
+            options={documents.map((d) => ({ value: d.slug, label: d.title }))}
+            defaultValue={field('document', entry?.document?.slug)}
+            error={error('document')}
+          />
+        </Section>
+      )}
 
       <div>
         <SubmitButton

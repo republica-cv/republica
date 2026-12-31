@@ -1750,11 +1750,24 @@ enum FinanceCategory {
   @@map("finance_category")
 }
 
-/// Quem paga ou recebe: organização (com nome, salvo nas doações) ou pessoa singular
-/// (nunca com nome, até haver parecer jurídico).
+/// Como entrou ou saiu o dinheiro (3B.9a).
+enum FinancePaymentMethod {
+  /// Moeda escritural: transferência, depósito, cheque ou cartão.
+  bank
+  /// Numerário.
+  cash
+  other
+
+  @@map("finance_payment_method")
+}
+
+/// Quem paga ou recebe: organização (com nome, salvo nas doações), pessoa singular
+/// (nunca com nome, até haver parecer jurídico) ou, só nas doações, anónimo.
 enum FinanceCounterparty {
   organization
   person
+  /// Doação anónima (3B.9a): nos partidos, com os limites da Lei n.º 102/V/99, art. 24.º.
+  anonymous
 
   @@map("finance_counterparty")
 }
@@ -1771,37 +1784,42 @@ enum FinanceStatus {
 /// confirmada por uma segunda pessoa com finance:manage (princípio dos quatro olhos, com
 /// CHECK). Anular deixa-a visível com o motivo.
 model FinanceEntry {
-  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   kind             FinanceKind
   category         FinanceCategory?
-  occurredOn       DateTime             @map("occurred_on") @db.Date
-  amount           Decimal              @db.Decimal(14, 2)
-  currency         String               @default("CVE") @db.Char(3)
-  counterpartyKind FinanceCounterparty? @map("counterparty_kind")
-  counterpartyName String?              @map("counterparty_name") @db.VarChar(200)
-  description      String               @db.VarChar(1000)
-  documentId       String?              @map("document_id") @db.Uuid
-  status           FinanceStatus        @default(pending)
+  occurredOn       DateTime              @map("occurred_on") @db.Date
+  amount           Decimal               @db.Decimal(14, 2)
+  currency         String                @default("CVE") @db.Char(3)
+  counterpartyKind FinanceCounterparty?  @map("counterparty_kind")
+  /// Como entrou ou saiu o dinheiro (3B.9a): nos partidos, as doações acima de 10 000$00 só
+  /// por banco.
+  paymentMethod    FinancePaymentMethod? @map("payment_method")
+  counterpartyName String?               @map("counterparty_name") @db.VarChar(200)
+  description      String                @db.VarChar(1000)
+  documentId       String?               @map("document_id") @db.Uuid
+  status           FinanceStatus         @default(pending)
   /// Quem lançou ou editou por último (não pode ser quem confirma).
-  preparedById     String?              @map("prepared_by_id") @db.Uuid
-  confirmedById    String?              @map("confirmed_by_id") @db.Uuid
-  confirmedAt      DateTime?            @map("confirmed_at") @db.Timestamptz(3)
-  voidedById       String?              @map("voided_by_id") @db.Uuid
-  voidedAt         DateTime?            @map("voided_at") @db.Timestamptz(3)
-  voidReason       String?              @map("void_reason") @db.VarChar(500)
-  isDemo           Boolean              @default(false) @map("is_demo")
-  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  preparedById     String?               @map("prepared_by_id") @db.Uuid
+  confirmedById    String?               @map("confirmed_by_id") @db.Uuid
+  confirmedAt      DateTime?             @map("confirmed_at") @db.Timestamptz(3)
+  voidedById       String?               @map("voided_by_id") @db.Uuid
+  voidedAt         DateTime?             @map("voided_at") @db.Timestamptz(3)
+  voidReason       String?               @map("void_reason") @db.VarChar(500)
+  /// Os avisos da lei que quem lançou aceitou (3B.9a, só nos partidos): quem confirma vê-os.
+  lawWarnings      String[]              @default([]) @map("law_warnings")
+  isDemo           Boolean               @default(false) @map("is_demo")
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   document    Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
   preparedBy  User?     @relation("FinancePreparedBy", fields: [preparedById], references: [id], onDelete: SetNull)
   confirmedBy User?     @relation("FinanceConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
   voidedBy    User?     @relation("FinanceVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
 
-  /// Organização dona (ADR-019). Por omissão, a REPÚBLICA (n.º 1), até as rotas passarem
-  /// a indicar a organização.
-  organizationId String       @default(dbgenerated("'00000000-0000-4000-9000-000000000001'::uuid")) @map("organization_id") @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  /// Dona (ADR-019, 3B.9a): uma organização, ou a plataforma REPÚBLICA (vazio), cada uma com
+  /// as suas contas.
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([status, occurredOn])
   @@index([kind, status, occurredOn])

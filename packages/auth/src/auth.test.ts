@@ -68,6 +68,11 @@ describe('catálogo', () => {
     },
   );
 
+  it('as contas são da administração, da tesouraria e da direção de uma organização (3B.9)', () => {
+    const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes('finance:manage'));
+    expect(managers.sort()).toEqual(['ADMIN', 'FINANCE', 'ORG_ADMIN', 'SUPER_ADMIN']);
+  });
+
   it('os indicadores do Observatório são da administração, dos editores e dos analistas', () => {
     const managers = ROLES.filter((role) => ROLE_PERMISSIONS[role].includes('data:manage'));
     expect(managers.sort()).toEqual(['ADMIN', 'ANALYST', 'EDITOR', 'SUPER_ADMIN']);

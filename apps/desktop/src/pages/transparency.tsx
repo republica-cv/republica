@@ -1,7 +1,13 @@
 import { financeCsvUrl, financeReportUrl } from '@republica/api-client';
+import { FIRST_ORGANIZATION_SLUG } from '@republica/deep-links';
 import { formatAmount, formatDate } from '@republica/localization/format';
 import { BarList, Button, EmptyState, LoadingState } from '@republica/ui';
-import { FINANCE_KINDS, type FinanceEntry } from '@republica/validation';
+import {
+  FINANCE_DONOR_KEYS,
+  FINANCE_KINDS,
+  summaryDonors,
+  type FinanceEntry,
+} from '@republica/validation';
 import { useQuery } from '@tanstack/react-query';
 import { Download, FileText } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -40,7 +46,7 @@ function useWho() {
   const t = useTranslations('transparency.counterparty');
   return (e: FinanceEntry) =>
     e.kind === 'donation'
-      ? t(e.counterparty.kind === 'organization' ? 'donorOrganization' : 'donorPerson')
+      ? t(FINANCE_DONOR_KEYS[e.counterparty.kind ?? 'person'])
       : e.counterparty.kind === 'organization'
         ? (e.counterparty.name ?? t('organization'))
         : e.counterparty.kind === 'person'
@@ -56,12 +62,14 @@ export function TransparencyPage() {
   const who = useWho();
   const summary = useQuery({
     queryKey: [...KEY, 'summary', locale],
-    queryFn: () => api.finance.summary(),
+    // As contas do Movimento Libertário (as apps passam a ser por organização na 3B.10).
+    queryFn: () => api.finance.summary({ organization: FIRST_ORGANIZATION_SLUG }),
   });
   const year = summary.data?.year;
   const latest = useQuery({
     queryKey: [...KEY, 'latest', year],
-    queryFn: async () => (await api.finance.list({ year, limit: 10 })).data,
+    queryFn: async () =>
+      (await api.finance.list({ organization: FIRST_ORGANIZATION_SLUG, year, limit: 10 })).data,
     enabled: year !== undefined,
   });
   const amount = (v: string) => formatAmount(v, locale);
@@ -118,14 +126,10 @@ export function TransparencyPage() {
             <div className="grid gap-8 lg:grid-cols-2">
               <Section id="doacoes" title={t('donations')}>
                 <ul className="grid gap-4 sm:grid-cols-2">
-                  {(['person', 'organization'] as const).map((k) => (
+                  {summaryDonors(summary.data).map((k) => (
                     <li key={k} className="flex flex-col gap-1 rounded-xl bg-card p-5 shadow-sm">
                       <p className="text-body-sm text-fg-muted">
-                        {t(
-                          k === 'person'
-                            ? 'counterparty.donorPerson'
-                            : 'counterparty.donorOrganization',
-                        )}
+                        {t(`counterparty.${FINANCE_DONOR_KEYS[k]}`)}
                       </p>
                       <p className="font-heading text-h6 font-semibold text-fg">
                         {amount(summary.data.donations[k].total)}
@@ -192,7 +196,11 @@ export function TransparencyPage() {
                   variant="secondary"
                   size="sm"
                   className="gap-2"
-                  onClick={() => void openExternal(financeCsvUrl(config.apiUrl, summary.data.year))}
+                  onClick={() =>
+                    void openExternal(
+                      financeCsvUrl(config.apiUrl, summary.data.year, FIRST_ORGANIZATION_SLUG),
+                    )
+                  }
                 >
                   <Download aria-hidden className="size-4" />
                   {t('csv', { year: summary.data.year })}
@@ -202,7 +210,14 @@ export function TransparencyPage() {
                   size="sm"
                   className="gap-2"
                   onClick={() =>
-                    void openExternal(financeReportUrl(config.apiUrl, summary.data.year, locale))
+                    void openExternal(
+                      financeReportUrl(
+                        config.apiUrl,
+                        summary.data.year,
+                        locale,
+                        FIRST_ORGANIZATION_SLUG,
+                      ),
+                    )
                   }
                 >
                   <FileText aria-hidden className="size-4" />

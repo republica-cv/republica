@@ -1,3 +1,4 @@
+import { sectionPath } from '@republica/deep-links';
 import {
   DEFAULT_LOCALE,
   getMessages,
@@ -100,7 +101,14 @@ function about(t: T, url: string, before: Block[] = []): Block[] {
 
 // ───────────────────────── Transparência ─────────────────────────
 
-export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean }): Report {
+/**
+ * O relatório das contas de um dono (3B.9a): uma organização, com a página dela no site, ou a
+ * plataforma REPÚBLICA (sem organização).
+ */
+export function financeReport(
+  s: FinanceSummary,
+  ctx: Context & { demo: boolean; organization: { slug: string; name: string } | null },
+): Report {
   const t = translator(ctx.locale);
   const { locale } = ctx;
   const amount = (v: string) => formatAmount(v, locale, FINANCE_CURRENCY);
@@ -158,11 +166,13 @@ export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean 
         { header: t('transparency.kinds.donation'), width: 0.2, align: 'right' },
         { header: t('reports.finance.total'), width: 0.35, align: 'right' },
       ],
-      rows: (['person', 'organization'] as const).map((who) => [
+      rows: (['person', 'organization', 'anonymous'] as const).map((who) => [
         t(
           who === 'person'
             ? 'transparency.counterparty.donorPerson'
-            : 'transparency.counterparty.donorOrganization',
+            : who === 'organization'
+              ? 'transparency.counterparty.donorOrganization'
+              : 'transparency.counterparty.donorAnonymous',
         ),
         formatNumber(s.donations[who].count, locale),
         amount(s.donations[who].total),
@@ -206,17 +216,24 @@ export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean 
     },
   );
 
-  const entries = pageUrl(ctx.webUrl, locale, `/transparencia/entradas?ano=${year}`);
-  blocks.push(
-    ...about(t, pageUrl(ctx.webUrl, locale, `/transparencia?ano=${year}`), [
-      {
-        type: 'paragraph',
-        text: t('reports.finance.entries', { year, url: entries }),
-        muted: true,
-        link: entries,
-      },
-    ]),
-  );
+  // A página das contas no site: a da organização; as da plataforma ainda não têm página.
+  const { organization } = ctx;
+  if (organization) {
+    const page = sectionPath('transparency', organization.slug);
+    const entries = pageUrl(ctx.webUrl, locale, `${page}/entradas?ano=${year}`);
+    blocks.push(
+      ...about(t, pageUrl(ctx.webUrl, locale, `${page}?ano=${year}`), [
+        {
+          type: 'paragraph',
+          text: t('reports.finance.entries', { year, url: entries }),
+          muted: true,
+          link: entries,
+        },
+      ]),
+    );
+  } else {
+    blocks.push(...about(t, pageUrl(ctx.webUrl, locale, '/sobre')));
+  }
 
   return {
     ...common(t, ctx),
@@ -224,6 +241,10 @@ export function financeReport(s: FinanceSummary, ctx: Context & { demo: boolean 
     subtitle: t('reports.finance.subtitle'),
     documentType: t('reports.finance.type'),
     meta: [
+      {
+        label: t('reports.finance.owner'),
+        value: organization?.name ?? t('reports.finance.platform'),
+      },
       { label: t('reports.finance.period'), value: t('reports.finance.periodValue', { year }) },
       { label: t('reports.finance.currency'), value: t('reports.finance.currencyValue') },
       issued(t, ctx),

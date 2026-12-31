@@ -3,6 +3,7 @@ import {
   ApiClientError,
   createApiClient,
   documentFileUrl,
+  financeCsvUrl,
   financeReportUrl,
   indicatorCsvUrl,
   indicatorReportUrl,
@@ -44,6 +45,13 @@ describe('createApiClient', () => {
     );
     expect(financeReportUrl('https://api.republica.cv', 2026, 'pt-PT')).toBe(
       'https://api.republica.cv/api/v1/finance/report.pdf?year=2026&locale=pt-PT',
+    );
+    // As contas de uma organização (3B.9a); sem ela, as da plataforma.
+    expect(financeReportUrl('https://api.republica.cv', 2026, 'en', 'libertario')).toBe(
+      'https://api.republica.cv/api/v1/finance/report.pdf?year=2026&locale=en&organization=libertario',
+    );
+    expect(financeCsvUrl('https://api.republica.cv', 2026, 'libertario')).toBe(
+      'https://api.republica.cv/api/v1/finance/entries.csv?year=2026&organization=libertario',
     );
   });
 

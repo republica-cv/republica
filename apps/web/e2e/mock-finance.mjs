@@ -1,7 +1,8 @@
 /**
  * Transparência simulada para os E2E (entregas 3.2b e 3.2c): entradas confirmadas e
  * anuladas, o resumo do ano e o CSV, e a gestão no painel (finance:manage, quatro olhos),
- * no formato exato do contrato. As regras completas são testadas na API.
+ * no formato exato do contrato. As regras completas são testadas na API (também as contas
+ * de cada dono e os avisos da lei, 3B.9a): aqui, todas as entradas são de um só dono.
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
@@ -72,6 +73,8 @@ const entries = [
   document: null,
   status: 'published',
   voidReason: null,
+  paymentMethod: 'bank',
+  lawWarnings: [],
   ...e,
   currency: 'CVE',
   voidedAt: e.status === 'voided' ? '2026-03-21T10:00:00.000Z' : null,
@@ -95,7 +98,7 @@ const adminView = (e, userId) => ({
   createdAt: '2026-03-01T10:00:00.000Z',
   updatedAt: '2026-03-01T10:00:00.000Z',
 });
-const publicView = ({ preparedBy: _p, confirmedBy: _c, ...e }) => e;
+const publicView = ({ preparedBy: _p, confirmedBy: _c, lawWarnings: _l, ...e }) => e;
 
 function handleAdmin(method, pathname, searchParams, headers, body) {
   const m = /^\/api\/v1\/admin\/finance\/entries(?:\/([0-9a-f-]{36})(?:\/(confirm|void))?)?$/.exec(
@@ -132,9 +135,11 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
             ? body.counterpartyName
             : null,
       },
+      paymentMethod: body.paymentMethod ?? null,
       description: body.description,
       document: null,
       status: 'pending',
+      lawWarnings: [],
       voidReason: null,
       voidedAt: null,
       publishedAt: null,
@@ -152,6 +157,7 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
     if (e.status !== 'pending') return conflict('locked');
     if (body.description) e.description = body.description;
     if (body.amount) e.amount = Number(body.amount).toFixed(2);
+    if (body.paymentMethod !== undefined) e.paymentMethod = body.paymentMethod;
     e.preparedBy = me;
     return { status: 200, body: adminView(e, me.id) };
   }
@@ -190,7 +196,11 @@ function summary() {
   const totals = { revenue: 0, expense: 0, donation: 0, contract: 0 };
   const months = Array.from({ length: 12 }, () => ({ revenue: 0, expense: 0, donation: 0 }));
   const categories = new Map();
-  const donations = { person: { count: 0, total: 0 }, organization: { count: 0, total: 0 } };
+  const donations = {
+    person: { count: 0, total: 0 },
+    organization: { count: 0, total: 0 },
+    anonymous: { count: 0, total: 0 },
+  };
   const suppliers = new Map();
   for (const e of live) {
     const c = cents(e.amount);
@@ -233,6 +243,7 @@ function summary() {
         count: donations.organization.count,
         total: money(donations.organization.total),
       },
+      anonymous: { count: donations.anonymous.count, total: money(donations.anonymous.total) },
     },
     suppliers: [...suppliers.entries()].map(([name, s]) => ({
       name,
@@ -260,7 +271,7 @@ export function handleFinance(method, pathname, searchParams, headers, body) {
     return {
       status: 200,
       contentType: 'text/csv; charset=utf-8',
-      body: 'date,kind,category,amount,currency,counterparty_kind,counterparty_name,description,document,status,void_reason\r\n',
+      body: 'date,kind,category,amount,currency,counterparty_kind,counterparty_name,payment_method,description,document,status,void_reason\r\n',
     };
   }
   return undefined;

@@ -1,7 +1,7 @@
 import { formatAmount, formatDate } from '@republica/localization/format';
 import { Button, ErrorState, FormMessage } from '@republica/ui';
 import { FINANCE_VOID_REASON_MAX } from '@republica/validation';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -11,11 +11,8 @@ import { FinanceStatusBadge } from '@republica/management/components/finance-sta
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
 import { loadOr404 } from '@/lib/cms/load';
-import { config } from '@/lib/config';
 import { financeCommandAction } from '@/lib/finance/actions';
-import { loadPublishedDocuments } from '@/lib/finance/documents';
 import { updateFinanceAction } from '@/lib/finance/actions';
-import { sectionPath } from '@republica/deep-links';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.finance');
@@ -137,15 +134,6 @@ export default async function FinanceEntryPage({
             {tPublic('voidedReason', { reason: entry.voidReason ?? '' })}
           </p>
         )}
-        {!pending && (
-          <a
-            href={`${config.webUrl}${sectionPath('transparency')}/entradas`}
-            className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
-          >
-            {t('viewOnSite')}
-            <ExternalLink aria-hidden className="size-4" />
-          </a>
-        )}
       </div>
       {done && t.has(`done.${done}`) && (
         <FormMessage tone="success">{t(`done.${done}`)}</FormMessage>
@@ -154,13 +142,7 @@ export default async function FinanceEntryPage({
 
       <div className="grid gap-6 desktop:grid-cols-[1fr_20rem] desktop:items-start">
         <div className="order-2 min-w-0 desktop:order-1">
-          {pending && (
-            <FinanceForm
-              entry={entry}
-              documents={await loadPublishedDocuments()}
-              action={updateFinanceAction}
-            />
-          )}
+          {pending && <FinanceForm entry={entry} documents={[]} action={updateFinanceAction} />}
         </div>
         <div className="order-1 flex flex-col gap-6 desktop:order-2">
           <Panel id="sec-publicacao" title={t('sections.publication')}>

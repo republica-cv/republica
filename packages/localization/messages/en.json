@@ -1417,6 +1417,9 @@
         "date": "Date of the movement",
         "amount": "Amount (CVE)",
         "amountHint": "With a comma or a point for the cents (e.g. 1500.50).",
+        "paymentMethod": "Payment method",
+        "paymentMethodHint": "Bank includes transfer, deposit, cheque and card.",
+        "noPaymentMethod": "Not stated",
         "counterpartyKind": "Who",
         "counterpartyName": "Organisation name",
         "counterpartyNameHint": "Only for organisations (not for donations).",
@@ -1428,7 +1431,13 @@
       },
       "counterparty": {
         "organization": "Organisation (company or institution)",
-        "person": "Private individual (no name)"
+        "person": "Private individual (no name)",
+        "anonymous": "Anonymous (donations only)"
+      },
+      "paymentMethod": {
+        "bank": "Bank",
+        "cash": "Cash",
+        "other": "Other"
       },
       "create": "Record the entry",
       "creating": "Recording…",
@@ -1456,7 +1465,7 @@
         "not_published": "Only a published entry can be voided.",
         "locked": "A confirmed entry cannot be edited or deleted: void it.",
         "reasonRequired": "Write the reason for voiding (at least 5 characters).",
-        "rules": "Check the type, the category and who pays or receives: donations and private individuals have no name; organisations must have one."
+        "rules": "Check the type, the category and who pays or receives: donations, private individuals and anonymous donors have no name; organisations must have a name; anonymous only for donations."
       }
     },
     "organizations": {
@@ -2927,6 +2936,8 @@
       "type": "Transparency report",
       "subtitle": "Revenue, expenses, donations and contracts confirmed by two members of the treasury.",
       "summary": "Year summary",
+      "owner": "Entity",
+      "platform": "REPÚBLICA platform",
       "period": "Period",
       "periodValue": "1 January to 31 December {year}",
       "currency": "Currency",
@@ -2980,8 +2991,10 @@
     "counterparty": {
       "person": "Private individual",
       "organization": "Organisation",
+      "anonymous": "Anonymous",
       "donorPerson": "Individual",
       "donorOrganization": "Company or institution",
+      "donorAnonymous": "Anonymous",
       "none": "Various"
     },
     "totals": "{year} totals",

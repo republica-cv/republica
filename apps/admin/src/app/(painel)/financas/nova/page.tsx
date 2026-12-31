@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { FinanceForm } from '@republica/management/components/finance-form';
 import { canSee } from '@/lib/access';
 import { getMe } from '@/lib/auth/server';
-import { loadPublishedDocuments } from '@/lib/finance/documents';
 import { createFinanceAction } from '@/lib/finance/actions';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('new') };
 }
 
-/** Lançar uma entrada: fica por confirmar até outra pessoa da tesouraria a confirmar. */
+/**
+ * Lançar uma entrada nas contas da plataforma (3B.9a): fica por confirmar até outra pessoa da
+ * tesouraria a confirmar. A plataforma não tem documentos (3B.8c): sem documento de suporte.
+ */
 export default async function NewFinancePage() {
   const t = await getTranslations('admin.finance');
   const te = await getTranslations('admin.editor');
@@ -31,11 +33,7 @@ export default async function NewFinancePage() {
       </Link>
       <h1 className="font-editorial text-h2 text-fg">{t('new')}</h1>
       {allowed ? (
-        <FinanceForm
-          entry={null}
-          documents={await loadPublishedDocuments()}
-          action={createFinanceAction}
-        />
+        <FinanceForm entry={null} documents={[]} action={createFinanceAction} />
       ) : (
         <ErrorState message={te('errors.forbidden')} />
       )}

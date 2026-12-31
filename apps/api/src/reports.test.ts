@@ -27,6 +27,7 @@ const summary: FinanceSummary = {
   donations: {
     person: { count: 42, total: '61000.00' },
     organization: { count: 3, total: '37000.00' },
+    anonymous: { count: 0, total: '0.00' },
   },
   suppliers: [{ name: '[DEMO] Gráfica Atlântico, Lda.', total: '520000.00', count: 4 }],
 };
@@ -86,22 +87,33 @@ describe('niceTicks', () => {
   });
 });
 
+const libertario = { slug: 'libertario', name: 'Movimento Libertário' };
+
 describe('relatório da Transparência', () => {
   it('as secções da página, montantes exatos e doações só por tipo de doador', () => {
-    const r = financeReport(summary, { locale: 'pt-PT', webUrl, now, demo: false });
+    const r = financeReport(summary, {
+      locale: 'pt-PT',
+      webUrl,
+      now,
+      demo: false,
+      organization: libertario,
+    });
     expect(r.title).toBe('Contas de 2026');
     // Documento formal: a marca, o tipo de documento e os dados do documento.
     expect(r.brand).toEqual({ name: 'REPÚBLICA', tagline: 'Participar é mais fácil aqui' });
     expect(r.documentType).toBe('Relatório de Transparência');
     expect(r.site).toBe('republica.cv');
     expect(r.meta.map((m) => m.value)).toEqual([
+      'Movimento Libertário',
       '1 de janeiro a 31 de dezembro de 2026',
       'Escudo cabo-verdiano (CVE)',
       '28/12/2026',
     ]);
     const all = texts(r.blocks);
     expect(all).toContain(formatAmount('1834500.00', 'pt-PT'));
-    expect(all).toEqual(expect.arrayContaining(['Particular', 'Empresa ou instituição', '42']));
+    expect(all).toEqual(
+      expect.arrayContaining(['Particular', 'Empresa ou instituição', 'Anónimo', '42']),
+    );
     expect(all).toContain('[DEMO] Gráfica Atlântico, Lda.');
     // Sem despesas por categoria: diz que não há, em vez de uma tabela vazia.
     expect(all).toContain('Despesas por categoria');
@@ -111,13 +123,32 @@ describe('relatório da Transparência', () => {
   });
 
   it('DEMO fora da produção; em inglês, as ligações levam /en', () => {
-    const r = financeReport(summary, { locale: 'en', webUrl, now, demo: true });
+    const r = financeReport(summary, {
+      locale: 'en',
+      webUrl,
+      now,
+      demo: true,
+      organization: libertario,
+    });
     expect(r.blocks.find((b) => b.type === 'notice')).toMatchObject({ type: 'notice' });
     const links = r.blocks.flatMap((b) => (b.type === 'paragraph' && b.link ? [b.link] : []));
     expect(links).toEqual([
-      'https://republica.cv/en/transparencia/entradas?ano=2026',
-      'https://republica.cv/en/transparencia?ano=2026',
+      'https://republica.cv/en/organizacoes/libertario/transparencia/entradas?ano=2026',
+      'https://republica.cv/en/organizacoes/libertario/transparencia?ano=2026',
     ]);
+  });
+
+  it('as contas da plataforma dizem que são dela e ligam à página «Sobre» (3B.9a)', () => {
+    const r = financeReport(summary, {
+      locale: 'pt-PT',
+      webUrl,
+      now,
+      demo: false,
+      organization: null,
+    });
+    expect(r.meta[0]).toEqual({ label: 'Entidade', value: 'Plataforma REPÚBLICA' });
+    const links = r.blocks.flatMap((b) => (b.type === 'paragraph' && b.link ? [b.link] : []));
+    expect(links).toEqual(['https://republica.cv/sobre']);
   });
 });
 

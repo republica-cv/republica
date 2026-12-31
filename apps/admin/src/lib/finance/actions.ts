@@ -41,6 +41,7 @@ function fromForm(form: FormData) {
     amount: amountOf(text(form, 'amount')),
     counterpartyKind: text(form, 'counterpartyKind') || null,
     counterpartyName: text(form, 'counterpartyName') || null,
+    paymentMethod: text(form, 'paymentMethod') || null,
     description: text(form, 'description'),
     document: text(form, 'document') || null,
   };
@@ -87,6 +88,7 @@ export async function updateFinanceAction(prev: EditorState, form: FormData): Pr
     amount: d.amount,
     counterpartyKind: d.counterpartyKind,
     counterpartyName: d.counterpartyName,
+    paymentMethod: d.paymentMethod,
     description: d.description,
     document: d.document,
   };

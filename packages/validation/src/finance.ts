@@ -9,6 +9,10 @@ import { pageSchema } from './content';
  * nome (só particular ou empresa) e as pessoas singulares aparecem só como tal; as
  * organizações que recebem aparecem com o nome. Anular deixa a entrada visível com o
  * motivo.
+ *
+ * Cada organização tem as suas contas, e a plataforma REPÚBLICA as dela (ADR-019, 3B.9a).
+ * Nos partidos, a API avisa quando uma entrada passa um limite da lei (Lei n.º 102/V/99) e
+ * só a grava com a confirmação de quem lança (`acknowledgeLaw`). Nunca bloqueia.
  */
 
 export const FINANCE_KINDS = ['revenue', 'expense', 'donation', 'contract'] as const;
@@ -48,9 +52,54 @@ export const FINANCE_CATEGORIES_BY_KIND: Record<FinanceKind, readonly FinanceCat
   donation: [],
 };
 
-export const FINANCE_COUNTERPARTIES = ['organization', 'person'] as const;
+/** Anónimo só nas doações (3B.9a). */
+export const FINANCE_COUNTERPARTIES = ['organization', 'person', 'anonymous'] as const;
 export const financeCounterpartySchema = z.enum(FINANCE_COUNTERPARTIES);
 export type FinanceCounterparty = z.infer<typeof financeCounterpartySchema>;
+
+/** Como entrou ou saiu o dinheiro (3B.9a). Banco: transferência, depósito, cheque ou cartão. */
+export const FINANCE_PAYMENT_METHODS = ['bank', 'cash', 'other'] as const;
+export const financePaymentMethodSchema = z.enum(FINANCE_PAYMENT_METHODS);
+export type FinancePaymentMethod = z.infer<typeof financePaymentMethodSchema>;
+
+/**
+ * Limites da lei dos partidos (Lei n.º 102/V/99), em CVE. Só se verificam nos partidos.
+ * Como as doações não guardam quem doou, os limites «por doador» verificam-se em cada entrada.
+ */
+export const FINANCE_LAW = {
+  /** Art. 24.º, n.º 5: acima deste valor, só em moeda escritural (banco). */
+  bankAbove: 10_000,
+  /** Art. 24.º, n.º 3: por pessoa singular. */
+  personMax: 500_000,
+  /** Art. 24.º, n.º 4: por doador anónimo. */
+  anonymousMax: 100_000,
+  /** Art. 24.º, n.º 4: as anónimas, em percentagem das receitas do ano. */
+  anonymousSharePercent: 2,
+  /** Art. 24.º, n.º 2: as de pessoas coletivas, em percentagem das receitas do ano. */
+  organizationSharePercent: 10,
+} as const;
+
+/**
+ * Avisos da lei (3B.9a), com o artigo de cada um:
+ * - `cash_over_limit`: doação acima de 10 000$00 que não entrou pelo banco (art. 24.º, n.º 5);
+ * - `person_over_limit`: doação de uma pessoa acima de 500 000$00 (art. 24.º, n.º 3);
+ * - `anonymous_over_limit`: doação anónima acima de 100 000$00 (art. 24.º, n.º 4);
+ * - `anonymous_over_share`: as anónimas passam 2% das receitas do ano (art. 24.º, n.º 4);
+ * - `organization_over_share`: as de pessoas coletivas passam 10% das receitas do ano
+ *   (art. 24.º, n.º 2);
+ * - `cash_expense`: despesa paga em numerário, quando a lei pede a conta bancária
+ *   (art. 32.º, n.º 2).
+ */
+export const FINANCE_LAW_WARNINGS = [
+  'cash_over_limit',
+  'person_over_limit',
+  'anonymous_over_limit',
+  'anonymous_over_share',
+  'organization_over_share',
+  'cash_expense',
+] as const;
+export const financeLawWarningSchema = z.enum(FINANCE_LAW_WARNINGS);
+export type FinanceLawWarning = z.infer<typeof financeLawWarningSchema>;
 
 export const FINANCE_STATUSES = ['pending', 'published', 'voided'] as const;
 export const financeStatusSchema = z.enum(FINANCE_STATUSES);
@@ -85,6 +134,8 @@ export const financeEntrySchema = z.object({
     /** Só organizações (nunca pessoas nem doadores). */
     name: z.string().nullable(),
   }),
+  /** Como entrou ou saiu (vazio nas entradas de antes da 3B.9a). */
+  paymentMethod: financePaymentMethodSchema.nullable(),
   description: z.string(),
   document: z.object({ slug: slugSchema, title: z.string() }).nullable(),
   status: z.enum(['published', 'voided']),
@@ -96,7 +147,11 @@ export const financeEntrySchema = z.object({
 export type FinanceEntry = z.infer<typeof financeEntrySchema>;
 export const financeEntryPageSchema = pageSchema(financeEntrySchema);
 
+/** As contas de uma organização verificada; sem ela, as da plataforma REPÚBLICA (3B.9a). */
+const ownerQuery = { organization: slugSchema.optional() };
+
 export const financeListQuerySchema = paginationQuerySchema.extend({
+  ...ownerQuery,
   kind: financeKindSchema.optional(),
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });
@@ -120,12 +175,25 @@ export const financeSummarySchema = z.object({
   donations: z.object({
     person: z.object({ count: z.number().int(), total }),
     organization: z.object({ count: z.number().int(), total }),
+    anonymous: z.object({ count: z.number().int(), total }),
   }),
   /** Organizações que mais receberam em despesas e contratos (com o total). */
   suppliers: z.array(z.object({ name: z.string(), total, count: z.number().int() })),
 });
 export type FinanceSummary = z.infer<typeof financeSummarySchema>;
+
+/** O texto de cada tipo de doador (`transparency.counterparty.*`): nunca o nome. */
+export const FINANCE_DONOR_KEYS = {
+  person: 'donorPerson',
+  organization: 'donorOrganization',
+  anonymous: 'donorAnonymous',
+} as const satisfies Record<FinanceCounterparty, string>;
+
+/** Os tipos de doador do resumo: as anónimas só aparecem quando as há (3B.9a). */
+export const summaryDonors = (s: FinanceSummary): FinanceCounterparty[] =>
+  FINANCE_COUNTERPARTIES.filter((k) => k !== 'anonymous' || s.donations.anonymous.count > 0);
 export const financeSummaryQuerySchema = z.object({
+  ...ownerQuery,
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });
 /** Relatório do ano em PDF (ADR-018). Um idioma sem tradução nossa cai no português. */
@@ -146,6 +214,9 @@ function entryIssues(
   ctx: z.RefinementCtx,
 ) {
   if (!v.kind) return;
+  if (v.counterpartyKind === 'anonymous' && v.kind !== 'donation') {
+    ctx.addIssue({ code: 'custom', path: ['counterpartyKind'], message: 'Só nas doações.' });
+  }
   if (v.kind === 'donation') {
     if (v.category) ctx.addIssue({ code: 'custom', path: ['category'], message: 'Sem categoria.' });
     if (!v.counterpartyKind) {
@@ -174,10 +245,17 @@ const entryFields = {
   amount: financeAmountSchema,
   counterpartyKind: financeCounterpartySchema.nullable(),
   counterpartyName: z.string().trim().max(FINANCE_COUNTERPARTY_MAX).nullable(),
+  paymentMethod: financePaymentMethodSchema.nullable(),
   description: z.string().trim().min(3).max(FINANCE_DESCRIPTION_MAX),
   /** Documento publicado de suporte (slug), opcional. */
   document: slugSchema.nullable(),
 };
+
+/**
+ * Gravar apesar dos avisos da lei (nos partidos). Sem ele, a API responde CONFLICT com os
+ * avisos (`path: "law"`); com ele, grava e regista-os na entrada e na auditoria.
+ */
+const acknowledgeLaw = z.boolean().optional();
 
 export const financeEntryCreateSchema = z
   .object({
@@ -185,7 +263,9 @@ export const financeEntryCreateSchema = z
     category: entryFields.category.default(null),
     counterpartyKind: entryFields.counterpartyKind.default(null),
     counterpartyName: entryFields.counterpartyName.default(null),
+    paymentMethod: entryFields.paymentMethod.default(null),
     document: entryFields.document.default(null),
+    acknowledgeLaw,
   })
   .superRefine(entryIssues);
 export type FinanceEntryCreate = z.input<typeof financeEntryCreateSchema>;
@@ -194,7 +274,10 @@ export type FinanceEntryCreate = z.input<typeof financeEntryCreateSchema>;
 export const financeEntryUpdateSchema = z
   .object(entryFields)
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { message: 'Indique pelo menos um campo.' });
+  .extend({ acknowledgeLaw })
+  .refine((v) => Object.keys(v).some((k) => k !== 'acknowledgeLaw'), {
+    message: 'Indique pelo menos um campo.',
+  });
 export type FinanceEntryUpdate = z.infer<typeof financeEntryUpdateSchema>;
 
 export const financeVoidSchema = z.object({
@@ -209,6 +292,8 @@ export const adminFinanceEntrySchema = financeEntrySchema
     status: financeStatusSchema,
     publishedAt: isoDateTime.nullable(),
     preparedBy: z.object({ name: z.string().nullable() }).nullable(),
+    /** Os avisos da lei que quem lançou aceitou (nos partidos), para quem confirma ver. */
+    lawWarnings: z.array(financeLawWarningSchema),
     confirmedBy: z.object({ name: z.string().nullable() }).nullable(),
     /** Quem pede pode confirmar (não foi quem preparou e está por confirmar). */
     canConfirm: z.boolean(),

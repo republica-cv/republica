@@ -313,6 +313,37 @@ export function createApiClient(options: ApiClientOptions) {
     remove: (id: string) =>
       request(z.null(), `${path}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   });
+  /**
+   * Gerir as contas (3.2, 3B.9a): lançar, editar, confirmar (outra pessoa), anular e apagar.
+   * As mesmas rotas no painel da plataforma (as contas dela) e no de cada organização (as
+   * suas, com a tesouraria e a direção). Nos partidos, `create` e `update` podem responder
+   * CONFLICT com os avisos da lei (`path: "law"`); repete-se com `acknowledgeLaw: true`.
+   */
+  const financeAt = (path: string) => ({
+    list: (q: Partial<AdminFinanceListQuery> = {}) =>
+      request(adminFinanceEntryPageSchema, path, {
+        query: { status: q.status, kind: q.kind, limit: q.limit, cursor: q.cursor },
+      }),
+    get: (id: string) => request(adminFinanceEntrySchema, `${path}/${encodeURIComponent(id)}`),
+    create: (body: FinanceEntryCreate) =>
+      request(adminFinanceEntrySchema, path, { method: 'POST', body }),
+    update: (id: string, body: FinanceEntryUpdate) =>
+      request(adminFinanceEntrySchema, `${path}/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body,
+      }),
+    confirm: (id: string) =>
+      request(adminFinanceEntrySchema, `${path}/${encodeURIComponent(id)}/confirm`, {
+        method: 'POST',
+      }),
+    void: (id: string, body: FinanceVoid) =>
+      request(adminFinanceEntrySchema, `${path}/${encodeURIComponent(id)}/void`, {
+        method: 'POST',
+        body,
+      }),
+    remove: (id: string) =>
+      request(z.null(), `${path}/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  });
   const consultationsAt = (path: string) => ({
     list: (q: Partial<AdminConsultationListQuery> = {}) =>
       request(adminConsultationPageSchema, path, {
@@ -650,6 +681,8 @@ export function createApiClient(options: ApiClientOptions) {
        * filiados escrevem propostas e enviam-nas para revisão.
        */
       cms: (slug: string) => cmsAt(inOrganization(slug, 'cms')),
+      /** As contas da organização (3B.9a, finance:manage nela: a tesouraria e a direção). */
+      finance: (slug: string) => financeAt(inOrganization(slug, 'finance/entries')),
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */
@@ -671,13 +704,25 @@ export function createApiClient(options: ApiClientOptions) {
     },
 
     /** Transparência (3.2): entradas confirmadas e o resumo de um ano. */
+    /**
+     * Transparência (3.2): as contas confirmadas de uma organização (`organization`) ou, sem
+     * ela, as da plataforma REPÚBLICA (3B.9a).
+     */
     finance: {
       list: (q: Partial<FinanceListQuery> = {}) =>
         request(financeEntryPageSchema, '/finance/entries', {
-          query: { kind: q.kind, year: q.year, limit: q.limit, cursor: q.cursor },
+          query: {
+            organization: q.organization,
+            kind: q.kind,
+            year: q.year,
+            limit: q.limit,
+            cursor: q.cursor,
+          },
         }),
-      summary: (year?: number) =>
-        request(financeSummarySchema, '/finance/summary', { query: { year } }),
+      summary: (q: { organization?: string | undefined; year?: number | undefined } = {}) =>
+        request(financeSummarySchema, '/finance/summary', {
+          query: { organization: q.organization, year: q.year },
+        }),
     },
 
     /** Observatório (3.1): indicadores publicados, sempre com fonte e metodologia. */
@@ -1111,41 +1156,8 @@ export function createApiClient(options: ApiClientOptions) {
             { method: 'POST' },
           ),
       },
-      /** Transparência (3.2): a tesouraria lança, outra pessoa confirma (finance:manage). */
-      finance: {
-        list: (q: Partial<AdminFinanceListQuery> = {}) =>
-          request(adminFinanceEntryPageSchema, '/admin/finance/entries', {
-            query: { status: q.status, kind: q.kind, limit: q.limit, cursor: q.cursor },
-          }),
-        get: (id: string) =>
-          request(adminFinanceEntrySchema, `/admin/finance/entries/${encodeURIComponent(id)}`),
-        create: (body: FinanceEntryCreate) =>
-          request(adminFinanceEntrySchema, '/admin/finance/entries', { method: 'POST', body }),
-        update: (id: string, body: FinanceEntryUpdate) =>
-          request(adminFinanceEntrySchema, `/admin/finance/entries/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        confirm: (id: string) =>
-          request(
-            adminFinanceEntrySchema,
-            `/admin/finance/entries/${encodeURIComponent(id)}/confirm`,
-            { method: 'POST' },
-          ),
-        void: (id: string, body: FinanceVoid) =>
-          request(
-            adminFinanceEntrySchema,
-            `/admin/finance/entries/${encodeURIComponent(id)}/void`,
-            {
-              method: 'POST',
-              body,
-            },
-          ),
-        remove: (id: string) =>
-          request(z.null(), `/admin/finance/entries/${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-          }),
-      },
+      /** As contas da plataforma (3.2, 3B.9a): a tesouraria lança, outra pessoa confirma. */
+      finance: financeAt('/admin/finance/entries'),
       /** Observatório (3.1): editores e analistas (data:manage). */
       indicators: {
         list: (q: AdminIndicatorListQuery = {}) =>
@@ -1267,9 +1279,13 @@ export function eventCalendarUrl(baseUrl: string, slug: string): string {
   return `${baseUrl.replace(/\/$/, '')}/api/v1/events/${encodeURIComponent(slug)}/calendar.ics`;
 }
 
+/** As contas de uma organização no endereço (3B.9a); sem ela, as da plataforma. */
+const ofOrganization = (organization: string | undefined) =>
+  organization ? `&organization=${encodeURIComponent(organization)}` : '';
+
 /** Entradas de um ano em CSV (Transparência, 3.2). */
-export function financeCsvUrl(baseUrl: string, year: number): string {
-  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/entries.csv?year=${year}`;
+export function financeCsvUrl(baseUrl: string, year: number, organization?: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/entries.csv?year=${year}${ofOrganization(organization)}`;
 }
 
 /** Histórico de um indicador em CSV (ligação direta: cada linha leva a fonte). */
@@ -1278,8 +1294,13 @@ export function indicatorCsvUrl(baseUrl: string, slug: string): string {
 }
 
 /** Relatório de um ano da Transparência em PDF (ADR-018), no idioma de quem lê. */
-export function financeReportUrl(baseUrl: string, year: number, locale: string): string {
-  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/report.pdf?year=${year}&locale=${encodeURIComponent(locale)}`;
+export function financeReportUrl(
+  baseUrl: string,
+  year: number,
+  locale: string,
+  organization?: string,
+): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/finance/report.pdf?year=${year}&locale=${encodeURIComponent(locale)}${ofOrganization(organization)}`;
 }
 
 /** Relatório de um indicador do Observatório em PDF (ADR-018), no idioma de quem lê. */

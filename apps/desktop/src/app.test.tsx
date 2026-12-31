@@ -1118,6 +1118,7 @@ const FINANCE_SUMMARY = {
   donations: {
     person: { count: 1, total: '10000.00' },
     organization: { count: 1, total: '25000.00' },
+    anonymous: { count: 0, total: '0.00' },
   },
   suppliers: [{ name: '[DEMO] Imobiliária', total: '30000.00', count: 1 }],
 };
@@ -1132,8 +1133,10 @@ describe('Transparência (3.2d)', () => {
         const json = (body: unknown) =>
           new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
         if (url.pathname === '/api/v1/flags') return json({ flags: { transparency: true } });
-        if (url.pathname === '/api/v1/finance/summary') return json(FINANCE_SUMMARY);
-        if (url.pathname === '/api/v1/finance/entries') {
+        // As contas do Movimento Libertário (3B.9a): sem a organização, seriam as da plataforma.
+        const libertario = url.searchParams.get('organization') === 'libertario';
+        if (url.pathname === '/api/v1/finance/summary' && libertario) return json(FINANCE_SUMMARY);
+        if (url.pathname === '/api/v1/finance/entries' && libertario) {
           return json({
             data: [
               {
@@ -1144,6 +1147,7 @@ describe('Transparência (3.2d)', () => {
                 amount: '25000.00',
                 currency: 'CVE',
                 counterparty: { kind: 'organization', name: null },
+                paymentMethod: 'bank',
                 description: '[DEMO] Doação',
                 document: null,
                 status: 'published',
