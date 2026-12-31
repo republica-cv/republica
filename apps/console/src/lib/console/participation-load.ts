@@ -1,6 +1,5 @@
 import 'server-only';
 import { ApiClientError } from '@republica/api-client';
-import { FIRST_ORGANIZATION_SLUG } from '@republica/deep-links';
 import type { ConsultationFormData } from '@republica/management/components/consultation-screens';
 import { notFound } from 'next/navigation';
 import { authedApi } from '../auth/server';
@@ -23,21 +22,18 @@ export async function loadTerritory() {
 }
 
 /**
- * O formulário da consulta: ilhas e concelhos (âmbito) e as propostas da organização a que a
- * consulta se pode ligar. Por agora, só o Movimento Libertário tem propostas na plataforma
- * (as das outras organizações chegam com os módulos delas); a API confirma que a proposta é
- * da organização. Sem resposta da API, listas vazias.
+ * O formulário da consulta: ilhas e concelhos (âmbito) e as propostas publicadas da
+ * organização a que a consulta se pode ligar (3B.8c); a API confirma que a proposta é da
+ * organização. Sem resposta da API, listas vazias.
  */
 export async function loadConsultationFormData(slug: string): Promise<ConsultationFormData> {
   const api = await authedApi();
   const [territory, proposals] = await Promise.all([
     api.territory().catch(() => ({ regions: [] })),
-    slug === FIRST_ORGANIZATION_SLUG
-      ? api.proposals
-          .list({ limit: 50 })
-          .then((page) => page.data.map((p) => ({ id: p.id, title: p.title })))
-          .catch(() => [])
-      : Promise.resolve([]),
+    api.proposals
+      .list({ limit: 50, organization: slug })
+      .then((page) => page.data.map((p) => ({ id: p.id, title: p.title })))
+      .catch(() => []),
   ]);
   return { territory, proposals };
 }

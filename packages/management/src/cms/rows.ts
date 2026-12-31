@@ -1,17 +1,16 @@
-import 'server-only';
-import type { ApiClient } from '@republica/api-client';
 import { getTranslations } from 'next-intl/server';
-import type { Row } from '@republica/management/components/content-list';
+import type { Row } from '../components/content-list';
+import type { CmsApi, ContentPaths } from './actions';
 
 /**
- * Converte as listas do CMS em linhas para o ecrã (textos já traduzidos).
- * Uma função por tipo, para o painel inicial e as páginas de lista.
+ * Converte as listas do CMS em linhas para o ecrã (textos já traduzidos), nos dois painéis:
+ * cada um passa os caminhos das suas secções. Uma função por tipo, para o início do painel e
+ * as páginas de lista.
  */
 
-type CmsLists = ApiClient['cms'];
-type ProposalPage = Awaited<ReturnType<CmsLists['proposals']['list']>>;
-type PostPage = Awaited<ReturnType<CmsLists['posts']['list']>>;
-type DocumentPage = Awaited<ReturnType<CmsLists['documents']['list']>>;
+type ProposalPage = Awaited<ReturnType<CmsApi['proposals']['list']>>;
+type PostPage = Awaited<ReturnType<CmsApi['posts']['list']>>;
+type DocumentPage = Awaited<ReturnType<CmsApi['documents']['list']>>;
 
 const date = (iso: string) =>
   new Intl.DateTimeFormat('pt-PT', {
@@ -32,14 +31,17 @@ async function labels() {
   return { t, sector, common };
 }
 
-export async function proposalRows(page: ProposalPage['data']): Promise<Row[]> {
+export async function proposalRows(
+  page: ProposalPage['data'],
+  paths: Pick<ContentPaths, 'proposals'>,
+): Promise<Row[]> {
   const { t, sector, common } = await labels();
   return page.map((p) => ({
     id: p.id,
     title: p.title,
     status: p.status,
     statusLabel: t(`proposals.status.${p.status}`),
-    href: `/propostas/${p.id}`,
+    href: `${paths.proposals}/${p.id}`,
     isDemo: p.isDemo,
     meta: [
       sector(p.sector),
@@ -49,27 +51,33 @@ export async function proposalRows(page: ProposalPage['data']): Promise<Row[]> {
   }));
 }
 
-export async function postRows(page: PostPage['data']): Promise<Row[]> {
+export async function postRows(
+  page: PostPage['data'],
+  paths: Pick<ContentPaths, 'posts'>,
+): Promise<Row[]> {
   const { t, sector, common } = await labels();
   return page.map((p) => ({
     id: p.id,
     title: p.title,
     status: p.status,
     statusLabel: t(`admin.status.${p.status}`),
-    href: `/noticias/${p.id}`,
+    href: `${paths.posts}/${p.id}`,
     isDemo: p.isDemo,
     meta: [t(`admin.postType.${p.type}`), sector(p.category), ...common(p.version, p.updatedAt)],
   }));
 }
 
-export async function documentRows(page: DocumentPage['data']): Promise<Row[]> {
+export async function documentRows(
+  page: DocumentPage['data'],
+  paths: Pick<ContentPaths, 'documents'>,
+): Promise<Row[]> {
   const { t, common } = await labels();
   return page.map((d) => ({
     id: d.id,
     title: d.title,
     status: d.status,
     statusLabel: t(`admin.status.${d.status}`),
-    href: `/documentos/${d.id}`,
+    href: `${paths.documents}/${d.id}`,
     isDemo: d.isDemo,
     meta: [t(`documentsPage.categories.${d.category}`), ...common(d.version, d.updatedAt)],
   }));

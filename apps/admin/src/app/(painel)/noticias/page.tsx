@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ListPage, readListQuery } from '@republica/management/components/list-page';
 import { authedApi, getMe } from '@/lib/auth/server';
-import { postRows } from '@/lib/rows';
+import { postRows } from '@republica/management/cms/rows';
+import { CONTENT_PATHS } from '@/lib/cms/paths';
 
 const PAGE_SIZE = 20;
 
@@ -27,7 +28,7 @@ export default async function PostsPage({ searchParams }: PageProps<'/noticias'>
     })
     .then(async (page) => ({
       ok: true as const,
-      rows: await postRows(page.data),
+      rows: await postRows(page.data, CONTENT_PATHS),
       nextCursor: page.nextCursor,
     }))
     .catch(() => ({ ok: false as const }));

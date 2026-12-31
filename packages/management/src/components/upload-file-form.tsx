@@ -4,10 +4,10 @@ import { SubmitButton, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useActionState, useState, type FormEvent } from 'react';
-import { uploadDocumentFileAction } from '@/lib/cms/actions';
-import { DOCUMENT_MAX_MB, fileError, type EditorState } from '@republica/management/form';
-import { uploadPdfDirect } from './direct-upload';
-import { EditorError, useEditor } from '@republica/management/components/editor-shared';
+import { DOCUMENT_MAX_MB, fileError, type EditorAction, type EditorState } from '../form';
+import { uploadPdfDirect, type DirectUpload } from './direct-upload';
+import { EditorError, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
 /**
  * Carregar (ou substituir, antes de publicar) o PDF da versão em vigor. Com JavaScript,
@@ -18,14 +18,24 @@ export function UploadFileForm({
   id,
   version,
   replace,
+  base,
+  action: uploadAction,
+  upload,
+  hidden,
 }: {
   id: string;
   version: number;
   replace: boolean;
+  /** O caminho dos documentos no painel. */
+  base: string;
+  /** Envio pelo servidor do painel (sem JavaScript). */
+  action: EditorAction;
+  upload: DirectUpload;
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations('admin.editor.files');
   const router = useRouter();
-  const [state, action] = useActionState(uploadDocumentFileAction, {} as EditorState);
+  const [state, action] = useActionState(uploadAction, {} as EditorState);
   const [direct, setDirect] = useState<EditorState | null>(null);
   const [busy, setBusy] = useState(false);
   const { error, general } = useEditor(direct ?? state);
@@ -40,14 +50,14 @@ export function UploadFileForm({
       return;
     }
     setBusy(true);
-    const problem = await uploadPdfDirect(id, version, file);
+    const problem = await uploadPdfDirect(upload, id, version, file);
     if (problem) {
       setDirect(problem);
       setBusy(false);
       return;
     }
     setDirect(null);
-    router.push(`/documentos/${id}?ficheiro=1`);
+    router.push(`${base}/${id}?ficheiro=1`);
     router.refresh();
     setBusy(false);
   }
@@ -61,6 +71,7 @@ export function UploadFileForm({
       noValidate
       className="flex flex-col gap-3"
     >
+      <HiddenFields fields={hidden} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="fileVersion" value={version} />
       <EditorError message={general} />

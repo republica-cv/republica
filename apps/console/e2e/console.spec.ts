@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Painel das organizações (3B.3b) contra a API simulada (apps/web/e2e/mock-console.mjs).
  * Contas do Supabase Auth simulado: password comum, código TOTP válido "123456".
- * direcao@e2e.test dirige o [DEMO] Partido E2E e só edita na [DEMO] Associação E2E (suspensa).
+ * direcao@e2e.test dirige o [DEMO] Partido E2E e só edita na [DEMO] Associação E2E (suspensa);
+ * membro@e2e.test é filiado do partido (escreve propostas, sem o segundo fator).
  */
 const PASSWORD = 'e2e-password-123';
 const PARTY = '/demo-partido-e2e';
@@ -289,5 +290,77 @@ test.describe('uma organização', () => {
     );
     await page.goto(`${PARTY}/eventos?estado=published`);
     await expect(page.getByRole('link', { name: title })).toBeVisible();
+  });
+
+  test('conteúdo: a direção escreve uma notícia, envia-a para revisão e publica-a', async ({
+    page,
+  }, info) => {
+    const title = `[DEMO] Notícia do partido ${info.project.name} ${Date.now().toString(36)}`;
+    await signInAsDirection(page, PARTY);
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await expect(nav.getByRole('link', { name: 'Propostas' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Documentos' })).toBeVisible();
+    await nav.getByRole('link', { name: 'Notícias e artigos' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notícias e artigos');
+    await page.getByRole('link', { name: 'Nova notícia ou artigo' }).click();
+    await page.getByLabel('Categoria').selectOption('economia');
+    await page.getByLabel('Título', { exact: true }).fill(title);
+    await page.getByLabel('Excerto').fill('[DEMO] Excerto.');
+    await page.getByLabel('Texto', { exact: true }).fill('[DEMO] Corpo da notícia.');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/noticias\/[0-9a-f-]{36}\?criado=1$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(page.getByText('Estado alterado.')).toBeVisible();
+    await page.getByRole('button', { name: 'Publicar' }).click();
+    await expect(page.locator('[data-status="published"]')).toBeVisible();
+    // A página pública das notícias deste partido chega na 3B.8c-3: ainda sem ligação.
+    await expect(page.getByRole('link', { name: 'Ver no site' })).toHaveCount(0);
+    await page.goto(`${PARTY}/noticias?estado=published`);
+    await expect(page.getByRole('link', { name: title })).toBeVisible();
+  });
+
+  test('conteúdo: o filiado escreve uma proposta e envia-a para revisão, sem publicar', async ({
+    page,
+  }, info) => {
+    const title = `[DEMO] Proposta de um filiado ${info.project.name} ${Date.now().toString(36)}`;
+    await page.goto('/');
+    await signIn(page, 'membro@e2e.test');
+    // Só é filiado do partido: entra diretamente nele, sem o segundo fator.
+    await expect(page).toHaveURL(/\/demo-partido-e2e$/);
+    const nav = page.getByRole('navigation', { name: 'Navegação da organização' });
+    await expect(nav.getByRole('link', { name: 'Notícias e artigos' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Membros' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Escrever propostas e enviá-las para revisão' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Propostas');
+    await expect(page.getByText(/Aqui escreve as suas propostas/)).toBeVisible();
+    await page.getByRole('link', { name: 'Nova proposta' }).click();
+    await page.getByLabel('Título', { exact: true }).fill(title);
+    await page.getByLabel('Setor').selectOption('ambiente');
+    await page.getByRole('button', { name: 'Criar rascunho' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/propostas\/[0-9a-f-]{36}\?criado=1$/);
+
+    await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+    await expect(page.getByText('Estado alterado.')).toBeVisible();
+    await expect(page.locator('[data-status="in_review"]')).toBeVisible();
+    // Publicar é da direção e dos editores.
+    await expect(page.getByRole('button', { name: 'Publicar' })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await page.goto(`${PARTY}/noticias`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página não encontrada');
+  });
+
+  test('conteúdo numa organização suspensa: só leitura', async ({ page }) => {
+    await signInAsDirection(page, `${ASSOCIATION}/noticias`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notícias e artigos');
+    await expect(page.getByRole('link', { name: 'Nova notícia ou artigo' })).toHaveCount(0);
+    await page.goto(`${ASSOCIATION}/noticias/nova`);
+    await expect(page.getByText('Esta organização não está ativa: o painel só lê.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Criar rascunho' })).toHaveCount(0);
   });
 });

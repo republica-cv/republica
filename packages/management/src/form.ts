@@ -225,6 +225,8 @@ export function apiErrorState(error: unknown): EditorState {
   for (const d of error.details) {
     const path = d.path.replace(/^body\./, '');
     if (!path) continue;
+    // Organização suspensa ou arquivada (painel das organizações): só leitura.
+    if (path === 'organization') return { error: 'readOnly' };
     if (path === 'version') return { error: 'conflict' };
     if (path === 'file') {
       // Ficheiros: mensagem própria por motivo (tipo, tamanho, versão já publicada).

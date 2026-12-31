@@ -7,15 +7,33 @@
  * Também o pedido de registo (3B.4b, com o comprovativo no storage simulado) e a revisão
  * pela equipa da plataforma, cada uma com a sua cópia por sessão; o caminho completo é
  * testado na API (organization-requests.integration.test.ts).
+ *
+ * O conteúdo de cada organização (3B.8c-2) usa o CMS simulado (mock-cms.mjs), com os itens à
+ * parte por sessão e organização; membro@e2e.test é filiado do partido (escreve propostas).
  */
 import { randomUUID } from 'node:crypto';
 import { accountByEmail, sessionOf } from './mock-auth.mjs';
-import { storageUrl, uploadedBytes } from './mock-cms.mjs';
+import { createdItems, handleCmsItem, storageUrl, uploadedBytes } from './mock-cms.mjs';
 
 const error = (status, code, details = []) => ({
   status,
   body: { error: { code, message: 'x', details, requestId: 'e2e' } },
 });
+
+/** O conteúdo (3B.8c): a direção e os editores escrevem, reveem e publicam. */
+const CONTENT = [
+  'proposal:create',
+  'proposal:edit',
+  'proposal:publish',
+  'proposal:archive',
+  'proposal:read_unpublished',
+  'post:create',
+  'post:edit',
+  'post:publish',
+  'document:create',
+  'document:edit',
+  'document:publish',
+];
 
 /** Permissões de cada papel dentro de uma organização (só as que o painel usa). */
 const ROLE_PERMISSIONS = {
@@ -25,19 +43,14 @@ const ROLE_PERMISSIONS = {
     'poll:manage',
     'consultation:manage',
     'event:manage',
+    ...CONTENT,
   ],
-  EDITOR: [
-    'post:create',
-    'post:edit',
-    'document:create',
-    'document:edit',
-    'event:manage',
-    'poll:manage',
-    'consultation:manage',
-  ],
+  EDITOR: [...CONTENT, 'event:manage', 'poll:manage', 'consultation:manage'],
   FINANCE: ['finance:manage'],
 };
 const TEAM_ROLES = Object.keys(ROLE_PERMISSIONS);
+/** Os filiados aprovados: o papel de membro na organização (sem segundo fator). */
+const MEMBER_PERMISSIONS = ['proposal:create'];
 
 const BASE = [
   {
@@ -55,6 +68,7 @@ const BASE = [
     verifiedAt: '2026-12-01T10:00:00.000Z',
     statusReason: null,
     team: [{ email: 'direcao@e2e.test', role: 'ORG_ADMIN' }],
+    filiados: ['membro@e2e.test'],
     members: [
       {
         displayName: '[DEMO] Pessoa E2E',
@@ -113,8 +127,9 @@ const copies = new Map();
 function stateFor(sessionId) {
   let state = copies.get(sessionId);
   if (!state) {
-    state = BASE.map(({ team, members = [], ...org }) => ({
+    state = BASE.map(({ team, members = [], filiados = [], ...org }) => ({
       org: { ...org },
+      filiados: filiados.map((email) => accountByEmail(email)?.id).filter(Boolean),
       members: members.map((m) => ({
         ...m,
         userId: randomUUID(),
@@ -140,15 +155,28 @@ function stateFor(sessionId) {
 }
 
 function view(entry, user, aal) {
-  // Os papéis das organizações pedem o segundo fator: em aal1, ainda não contam.
-  const roles =
-    aal === 'aal2' ? entry.team.filter((m) => m.userId === user.id).map((m) => m.role) : [];
+  // Os papéis da equipa pedem o segundo fator: em aal1, ainda não contam. O de membro (dos
+  // filiados) conta sempre.
+  const roles = [
+    ...(aal === 'aal2' ? entry.team.filter((m) => m.userId === user.id).map((m) => m.role) : []),
+    ...(entry.filiados.includes(user.id) ? ['MEMBER'] : []),
+  ];
   return {
     ...entry.org,
     roles: [...new Set(roles)],
-    permissions: [...new Set(roles.flatMap((r) => ROLE_PERMISSIONS[r] ?? []))],
+    permissions: [
+      ...new Set(
+        roles.flatMap((r) => (r === 'MEMBER' ? MEMBER_PERMISSIONS : (ROLE_PERMISSIONS[r] ?? []))),
+      ),
+    ],
   };
 }
+
+const CONTENT_PERMISSION = {
+  proposals: { create: 'proposal:create', publish: 'proposal:publish' },
+  posts: { create: 'post:create', publish: 'post:publish' },
+  documents: { create: 'document:create', publish: 'document:publish' },
+};
 
 const COLOR = /^#[0-9A-F]{6}$/;
 const clean = (v) => (typeof v === 'string' && v.trim() === '' ? null : v);
@@ -159,7 +187,9 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
   if (!current) return error(401, 'UNAUTHORIZED');
   const { user, session } = current;
   const state = stateFor(current.id);
-  const mine = state.filter((e) => e.team.some((m) => m.userId === user.id));
+  const mine = state.filter(
+    (e) => e.team.some((m) => m.userId === user.id) || e.filiados.includes(user.id),
+  );
 
   if (method === 'GET' && pathname === '/api/v1/console/organizations') {
     return {
@@ -170,6 +200,36 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
           .sort((a, b) => a.name.localeCompare(b.name)),
       },
     };
+  }
+
+  // Conteúdo (3B.8c-2): a permissão na organização e, nas mudanças, que esteja verificada;
+  // publicar e arquivar só com a permissão própria (os filiados só enviam para revisão).
+  const content = pathname.match(
+    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/cms\/(proposals|posts|documents)(\/.*)?$/,
+  );
+  if (content) {
+    const [, slug, kind, rest = ''] = content;
+    const entry = mine.find((e) => e.org.slug === slug);
+    if (!entry) return error(404, 'NOT_FOUND');
+    const org = view(entry, user, session.aal);
+    const perms = CONTENT_PERMISSION[kind];
+    if (!org.permissions.includes(perms.create)) {
+      return org.roles.length > 0 ? error(403, 'FORBIDDEN') : error(404, 'NOT_FOUND');
+    }
+    if (method !== 'GET' && entry.org.status !== 'verified') {
+      return error(409, 'CONFLICT', [{ path: 'organization', issue: entry.org.status }]);
+    }
+    const review = ['draft', 'in_review'].includes(body?.to);
+    if (rest.endsWith('/transition') && !review && !org.permissions.includes(perms.publish)) {
+      return error(403, 'FORBIDDEN');
+    }
+    const owner = `${current.id}:${slug}`;
+    if (method === 'GET' && !rest) {
+      const status = searchParams.get('status');
+      const data = createdItems(kind, owner).filter((i) => !status || i.status === status);
+      return { status: 200, body: { data, nextCursor: null } };
+    }
+    return handleCmsItem(method, `/api/v1/cms/${kind}${rest}`, body, Buffer.alloc(0), owner);
   }
 
   // Sondagens e consultas (3B.7b): aqui só a permissão na organização (e, nas mudanças, que
@@ -367,6 +427,7 @@ export function handleOrganizationRequests(method, pathname, headers, body) {
       verifiedAt: null,
       statusReason: null,
     },
+    filiados: [],
     // Quem pede fica na direção.
     team: [
       {

@@ -1544,7 +1544,10 @@
       "members": "Membros",
       "polls": "Sondagens",
       "consultations": "Consultas",
-      "events": "Eventos"
+      "events": "Eventos",
+      "proposals": "Propostas",
+      "posts": "Notícias e artigos",
+      "documents": "Documentos"
     },
     "kind": {
       "party": "Partido",
@@ -1580,7 +1583,11 @@
       "membersLink": "Rever os pedidos de filiação e ver os membros",
       "pollsLink": "Criar e acompanhar as sondagens da organização",
       "consultationsLink": "Criar e acompanhar as consultas da organização",
-      "eventsLink": "Criar e acompanhar os eventos da organização"
+      "eventsLink": "Criar e acompanhar os eventos da organização",
+      "proposalsLink": "Rever e publicar as propostas da organização",
+      "proposalsMemberLink": "Escrever propostas e enviá-las para revisão",
+      "postsLink": "Escrever e publicar as notícias e os artigos da organização",
+      "documentsLink": "Publicar os documentos da organização"
     },
     "profile": {
       "title": "Perfil",
@@ -1735,6 +1742,9 @@
         "mfa": "Esta ação pede o segundo fator. Entre novamente.",
         "unavailable": "Não foi possível concluir. Tente novamente."
       }
+    },
+    "content": {
+      "memberHint": "Aqui escreve as suas propostas e envia-as para revisão. A direção e os editores da organização reveem e publicam."
     }
   },
   "pwa": {

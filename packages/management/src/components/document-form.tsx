@@ -6,40 +6,40 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useActionState, useState, type FormEvent } from 'react';
 import {
-  createDocumentAction,
-  newDocumentVersionAction,
-  updateDocumentAction,
-} from '@/lib/cms/actions';
-import {
   DOCUMENT_MAX_MB,
   fileError,
   pdfProblem,
+  type EditorAction,
   type EditorState,
-} from '@republica/management/form';
-import { uploadPdfDirect } from './direct-upload';
-import {
-  EditorError,
-  SaveBar,
-  Section,
-  useEditor,
-} from '@republica/management/components/editor-shared';
+} from '../form';
+import { uploadPdfDirect, type DirectUpload } from './direct-upload';
+import { EditorError, SaveBar, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
 type Doc = CmsDocument & { version: number };
 
-/** Criar ou editar os dados de um documento. */
+/**
+ * Criar ou editar os dados de um documento, com a ação do painel (`action`), o caminho dos
+ * documentos nele (`base`) e o envio direto do PDF (`upload`).
+ */
 export function DocumentForm({
   document: d,
   initialFields,
+  action,
+  base,
+  upload,
+  hidden,
 }: {
   document: Doc | null;
-  initialFields?: Record<string, string>;
+  initialFields?: Record<string, string> | undefined;
+  action: EditorAction;
+  base: string;
+  upload: DirectUpload;
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations();
   const tf = useTranslations('admin.editor.fields');
-  const [state, formAction] = useActionState(
-    d ? updateDocumentAction : createDocumentAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const router = useRouter();
   // Erros do caminho com PDF (tratado no navegador, fora da ação do formulário).
   const [direct, setDirect] = useState<EditorState | null>(null);
@@ -68,16 +68,16 @@ export function DocumentForm({
     const data = new FormData(form);
     data.delete('file');
     data.set('pdf', '1');
-    const result = await createDocumentAction(state, data);
+    const result = await action(state, data);
     if (!result.created) {
       setDirect(result);
       setBusy(false);
       return;
     }
     // O documento já existe: abre-se o editor, com o erro do PDF se o envio falhar.
-    const failed = await uploadPdfDirect(result.created, 1, file);
+    const failed = await uploadPdfDirect(upload, result.created, 1, file);
     const erro = failed?.error ? `&erro=${failed.error}` : '';
-    router.push(`/documentos/${result.created}?criado=1${erro}`);
+    router.push(`${base}/${result.created}?criado=1${erro}`);
   }
   // Erros de uma etiqueta concreta ("tags.2") mostram-se no campo único das etiquetas.
   const tagsError =
@@ -94,6 +94,7 @@ export function DocumentForm({
       noValidate
       className="flex flex-col gap-6"
     >
+      <HiddenFields fields={hidden} />
       {d && (
         <>
           <input type="hidden" name="id" value={d.id} />
@@ -164,13 +165,22 @@ export function DocumentForm({
   );
 }
 
-/** Registar uma nova versão do documento (o ficheiro chega na entrega seguinte). */
-export function NewVersionForm({ document: d }: { document: Doc }) {
+/** Registar uma nova versão do documento (o ficheiro carrega-se depois, no painel dos ficheiros). */
+export function NewVersionForm({
+  document: d,
+  action,
+  hidden,
+}: {
+  document: Doc;
+  action: EditorAction;
+  hidden?: Record<string, string> | undefined;
+}) {
   const t = useTranslations('admin.editor.newVersion');
-  const [state, formAction] = useActionState(newDocumentVersionAction, {} as EditorState);
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, general } = useEditor(state);
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-3">
+      <HiddenFields fields={hidden} />
       <input type="hidden" name="id" value={d.id} />
       <input type="hidden" name="version" value={d.version} />
       <EditorError message={general} />

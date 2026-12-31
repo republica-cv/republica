@@ -1,9 +1,15 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { EditorPage, readNotice, StatusPanel } from '@/components/editor/page';
-import { PostForm } from '@/components/editor/post-form';
+import {
+  EditorPage,
+  readNotice,
+  StatusPanel,
+} from '@republica/management/components/content-editor';
+import { PostForm } from '@republica/management/components/post-form';
 import { authedApi, getMe } from '@/lib/auth/server';
+import { transitionAction, updatePostAction } from '@/lib/cms/actions';
 import { loadOr404, publicUrl } from '@/lib/cms/load';
+import { CONTENT_PATHS } from '@/lib/cms/paths';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.editor.edit');
@@ -20,7 +26,7 @@ export default async function EditPostPage({ params, searchParams }: PageProps<'
   ]);
   return (
     <EditorPage
-      section="posts"
+      back={CONTENT_PATHS.posts}
       title={post.title}
       notice={notice}
       publicHref={publicUrl.post(post)}
@@ -31,10 +37,11 @@ export default async function EditPostPage({ params, searchParams }: PageProps<'
           status={post.status}
           version={post.version}
           permissions={me?.permissions ?? []}
+          action={transitionAction}
         />
       }
     >
-      <PostForm post={post} initialFields={notice.fields} />
+      <PostForm post={post} initialFields={notice.fields} action={updatePostAction} />
     </EditorPage>
   );
 }

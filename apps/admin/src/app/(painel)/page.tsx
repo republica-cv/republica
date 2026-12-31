@@ -7,7 +7,8 @@ import type { Row } from '@republica/management/components/content-list';
 import { ContentList } from '@republica/management/components/content-list';
 import { canSee } from '@/lib/access';
 import { authedApi, getMe } from '@/lib/auth/server';
-import { documentRows, postRows, proposalRows } from '@/lib/rows';
+import { documentRows, postRows, proposalRows } from '@republica/management/cms/rows';
+import { CONTENT_PATHS } from '@/lib/cms/paths';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.dashboard');
@@ -31,17 +32,20 @@ export default async function DashboardPage() {
     {
       key: 'proposals',
       href: '/propostas',
-      load: () => api.cms.proposals.list({ limit: LATEST }).then((p) => proposalRows(p.data)),
+      load: () =>
+        api.cms.proposals.list({ limit: LATEST }).then((p) => proposalRows(p.data, CONTENT_PATHS)),
     },
     {
       key: 'posts',
       href: '/noticias',
-      load: () => api.cms.posts.list({ limit: LATEST }).then((p) => postRows(p.data)),
+      load: () =>
+        api.cms.posts.list({ limit: LATEST }).then((p) => postRows(p.data, CONTENT_PATHS)),
     },
     {
       key: 'documents',
       href: '/documentos',
-      load: () => api.cms.documents.list({ limit: LATEST }).then((p) => documentRows(p.data)),
+      load: () =>
+        api.cms.documents.list({ limit: LATEST }).then((p) => documentRows(p.data, CONTENT_PATHS)),
     },
   ] as const;
   const visible = all.filter((s) => canSee(permissions, s.key));

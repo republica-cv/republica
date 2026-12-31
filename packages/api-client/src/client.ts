@@ -364,6 +364,111 @@ export function createApiClient(options: ApiClientOptions) {
         query: { limit: q.limit, cursor: q.cursor },
       }),
   });
+  /**
+   * Conteúdo (propostas, notícias e documentos; requer sessão, editores com MFA): as mesmas
+   * rotas no CMS do painel da plataforma (`/cms/…`) e no de cada organização
+   * (`/console/organizations/:slug/cms/…`, 3B.8c). Edições levam a `version` lida: CONFLICT
+   * se mudou.
+   */
+  const cmsAt = (base: string) => ({
+    proposals: {
+      list: (q: CmsListQuery<ProposalStatus> = {}) =>
+        request(pageSchema(cmsProposalSummarySchema), `${base}/proposals`, { query: cmsQuery(q) }),
+      get: (id: string) =>
+        request(cmsProposalSchema, `${base}/proposals/${encodeURIComponent(id)}`),
+      create: (body: Partial<ProposalCreate> & Pick<ProposalCreate, 'title' | 'sector'>) =>
+        request(cmsProposalSchema, `${base}/proposals`, { method: 'POST', body }),
+      update: (id: string, body: ProposalUpdate) =>
+        request(cmsProposalSchema, `${base}/proposals/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body,
+        }),
+      transition: (id: string, to: ProposalStatus, version: number) =>
+        request(cmsProposalSchema, `${base}/proposals/${encodeURIComponent(id)}/transition`, {
+          method: 'POST',
+          body: { to, version },
+        }),
+    },
+    posts: {
+      list: (q: CmsListQuery<ContentStatus> = {}) =>
+        request(pageSchema(cmsPostSummarySchema), `${base}/posts`, { query: cmsQuery(q) }),
+      get: (id: string) => request(cmsPostSchema, `${base}/posts/${encodeURIComponent(id)}`),
+      create: (body: Partial<PostCreate> & Pick<PostCreate, 'title' | 'category'>) =>
+        request(cmsPostSchema, `${base}/posts`, { method: 'POST', body }),
+      update: (id: string, body: PostUpdate) =>
+        request(cmsPostSchema, `${base}/posts/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body,
+        }),
+      transition: (id: string, to: ContentStatus, version: number) =>
+        request(cmsPostSchema, `${base}/posts/${encodeURIComponent(id)}/transition`, {
+          method: 'POST',
+          body: { to, version },
+        }),
+    },
+    documents: {
+      list: (q: CmsListQuery<ContentStatus> = {}) =>
+        request(
+          pageSchema(cmsDocumentSummarySchema.extend({ version: z.number().int() })),
+          `${base}/documents`,
+          {
+            query: cmsQuery(q),
+          },
+        ),
+      get: (id: string) => request(cmsDocument, `${base}/documents/${encodeURIComponent(id)}`),
+      create: (body: Partial<DocumentCreate> & Pick<DocumentCreate, 'title' | 'category'>) =>
+        request(cmsDocument, `${base}/documents`, { method: 'POST', body }),
+      update: (id: string, body: DocumentUpdate) =>
+        request(cmsDocument, `${base}/documents/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body,
+        }),
+      /** Carregar o PDF de uma versão (a API verifica o conteúdo e o tamanho). */
+      uploadFile: (id: string, version: number, file: Blob, filename: string) => {
+        const form = new FormData();
+        form.append('file', file, filename);
+        return request(
+          cmsDocument,
+          `${base}/documents/${encodeURIComponent(id)}/versions/${version}/file`,
+          { method: 'POST', body: form },
+        );
+      },
+      /**
+       * Envio direto (o PDF vai do navegador para o storage): autorização com o
+       * tamanho; depois PUT para `url`; depois `completeUpload` com o `uploadId`.
+       */
+      uploadTicket: (id: string, version: number, sizeBytes: number) =>
+        request(
+          documentUploadTicketSchema,
+          `${base}/documents/${encodeURIComponent(id)}/versions/${version}/upload`,
+          { method: 'POST', body: { sizeBytes } },
+        ),
+      /** Confirmar o envio direto: a API verifica o ficheiro guardado e regista-o. */
+      completeUpload: (id: string, version: number, uploadId: string) =>
+        request(
+          cmsDocument,
+          `${base}/documents/${encodeURIComponent(id)}/versions/${version}/upload/complete`,
+          { method: 'POST', body: { uploadId } },
+        ),
+      /** Ligação temporária para descarregar (qualquer estado). */
+      fileLink: (id: string, version: number) =>
+        request(
+          fileLinkSchema,
+          `${base}/documents/${encodeURIComponent(id)}/versions/${version}/file`,
+        ),
+      newVersion: (id: string, version: number, changeNote: string) =>
+        request(cmsDocument, `${base}/documents/${encodeURIComponent(id)}/versions`, {
+          method: 'POST',
+          body: { version, changeNote },
+        }),
+      transition: (id: string, to: ContentStatus, version: number) =>
+        request(cmsDocument, `${base}/documents/${encodeURIComponent(id)}/transition`, {
+          method: 'POST',
+          body: { to, version },
+        }),
+    },
+  });
+
   const inOrganization = (slug: string, what: string) =>
     `/console/organizations/${encodeURIComponent(slug)}/${what}`;
 
@@ -523,6 +628,11 @@ export function createApiClient(options: ApiClientOptions) {
       consultations: (slug: string) => consultationsAt(inOrganization(slug, 'consultations')),
       /** Eventos da organização (3B.8b, event:manage nela: a direção e os editores). */
       events: (slug: string) => eventsAt(inOrganization(slug, 'events')),
+      /**
+       * Conteúdo da organização (3B.8c): a direção e os editores escrevem e publicam; os
+       * filiados escrevem propostas e enviam-nas para revisão.
+       */
+      cms: (slug: string) => cmsAt(inOrganization(slug, 'cms')),
     },
 
     /** Território (3.3): ilhas, concelhos e núcleos publicados. */
@@ -578,101 +688,8 @@ export function createApiClient(options: ApiClientOptions) {
         }),
     },
 
-    /** CMS (requer sessão; editores com MFA). Edições levam a `version` lida: CONFLICT se mudou. */
-    cms: {
-      proposals: {
-        list: (q: CmsListQuery<ProposalStatus> = {}) =>
-          request(pageSchema(cmsProposalSummarySchema), '/cms/proposals', { query: cmsQuery(q) }),
-        get: (id: string) => request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}`),
-        create: (body: Partial<ProposalCreate> & Pick<ProposalCreate, 'title' | 'sector'>) =>
-          request(cmsProposalSchema, '/cms/proposals', { method: 'POST', body }),
-        update: (id: string, body: ProposalUpdate) =>
-          request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        transition: (id: string, to: ProposalStatus, version: number) =>
-          request(cmsProposalSchema, `/cms/proposals/${encodeURIComponent(id)}/transition`, {
-            method: 'POST',
-            body: { to, version },
-          }),
-      },
-      posts: {
-        list: (q: CmsListQuery<ContentStatus> = {}) =>
-          request(pageSchema(cmsPostSummarySchema), '/cms/posts', { query: cmsQuery(q) }),
-        get: (id: string) => request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}`),
-        create: (body: Partial<PostCreate> & Pick<PostCreate, 'title' | 'category'>) =>
-          request(cmsPostSchema, '/cms/posts', { method: 'POST', body }),
-        update: (id: string, body: PostUpdate) =>
-          request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
-        transition: (id: string, to: ContentStatus, version: number) =>
-          request(cmsPostSchema, `/cms/posts/${encodeURIComponent(id)}/transition`, {
-            method: 'POST',
-            body: { to, version },
-          }),
-      },
-      documents: {
-        list: (q: CmsListQuery<ContentStatus> = {}) =>
-          request(
-            pageSchema(cmsDocumentSummarySchema.extend({ version: z.number().int() })),
-            '/cms/documents',
-            {
-              query: cmsQuery(q),
-            },
-          ),
-        get: (id: string) => request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}`),
-        create: (body: Partial<DocumentCreate> & Pick<DocumentCreate, 'title' | 'category'>) =>
-          request(cmsDocument, '/cms/documents', { method: 'POST', body }),
-        update: (id: string, body: DocumentUpdate) =>
-          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            body,
-          }),
-        /** Carregar o PDF de uma versão (a API verifica o conteúdo e o tamanho). */
-        uploadFile: (id: string, version: number, file: Blob, filename: string) => {
-          const form = new FormData();
-          form.append('file', file, filename);
-          return request(
-            cmsDocument,
-            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/file`,
-            { method: 'POST', body: form },
-          );
-        },
-        /**
-         * Envio direto (o PDF vai do navegador para o storage): autorização com o
-         * tamanho; depois PUT para `url`; depois `completeUpload` com o `uploadId`.
-         */
-        uploadTicket: (id: string, version: number, sizeBytes: number) =>
-          request(
-            documentUploadTicketSchema,
-            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/upload`,
-            { method: 'POST', body: { sizeBytes } },
-          ),
-        /** Confirmar o envio direto: a API verifica o ficheiro guardado e regista-o. */
-        completeUpload: (id: string, version: number, uploadId: string) =>
-          request(
-            cmsDocument,
-            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/upload/complete`,
-            { method: 'POST', body: { uploadId } },
-          ),
-        /** Ligação temporária para descarregar (qualquer estado). */
-        fileLink: (id: string, version: number) =>
-          request(
-            fileLinkSchema,
-            `/cms/documents/${encodeURIComponent(id)}/versions/${version}/file`,
-          ),
-        newVersion: (id: string, version: number, changeNote: string) =>
-          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}/versions`, {
-            method: 'POST',
-            body: { version, changeNote },
-          }),
-        transition: (id: string, to: ContentStatus, version: number) =>
-          request(cmsDocument, `/cms/documents/${encodeURIComponent(id)}/transition`, {
-            method: 'POST',
-            body: { to, version },
-          }),
-      },
-    },
+    /** CMS do painel da plataforma (3B.8c-3: só o conteúdo da plataforma). */
+    cms: cmsAt('/cms'),
 
     me: {
       get: () => request(meSchema, '/me'),

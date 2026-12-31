@@ -2,13 +2,28 @@ import type { CmsDocument } from '@republica/validation';
 import { Download, FileText } from 'lucide-react';
 import { formatFileSize } from '@republica/localization/format';
 import { getLocale, getTranslations } from 'next-intl/server';
+import type { EditorAction } from '../form';
+import type { DirectUpload } from './direct-upload';
 import { UploadFileForm } from './upload-file-form';
 
 /**
  * Ficheiros (PDF) das versões de um documento: descarregar (ligação temporária) e
- * carregar o da versão em vigor. Publicado com ficheiro: a versão fica fechada.
+ * carregar o da versão em vigor. Publicado com ficheiro: a versão fica fechada. `base`: o
+ * caminho dos documentos no painel (descarregar passa pela rota dele).
  */
-export async function FilesPanel({ document: d }: { document: CmsDocument & { version: number } }) {
+export async function FilesPanel({
+  document: d,
+  base,
+  uploadAction,
+  upload,
+  hidden,
+}: {
+  document: CmsDocument & { version: number };
+  base: string;
+  uploadAction: EditorAction;
+  upload: DirectUpload;
+  hidden?: Record<string, string> | undefined;
+}) {
   const t = await getTranslations('admin.editor.files');
   const locale = await getLocale();
   const current = d.versions.find((v) => v.version === d.currentVersion);
@@ -35,7 +50,7 @@ export async function FilesPanel({ document: d }: { document: CmsDocument & { ve
             </span>
             {v.hasFile && (
               <a
-                href={`/documentos/${d.id}/versoes/${v.version}/ficheiro`}
+                href={`${base}/${d.id}/versoes/${v.version}/ficheiro`}
                 aria-label={t('downloadLabel', { n: v.version })}
                 className="inline-flex min-h-11 items-center gap-1 text-body-sm font-semibold text-link hover:underline"
               >
@@ -49,7 +64,15 @@ export async function FilesPanel({ document: d }: { document: CmsDocument & { ve
       {locked ? (
         <p className="text-caption text-fg-muted">{t('lockedHint')}</p>
       ) : (
-        <UploadFileForm id={d.id} version={d.currentVersion} replace={Boolean(current?.hasFile)} />
+        <UploadFileForm
+          id={d.id}
+          version={d.currentVersion}
+          replace={Boolean(current?.hasFile)}
+          base={base}
+          action={uploadAction}
+          upload={upload}
+          hidden={hidden}
+        />
       )}
     </section>
   );

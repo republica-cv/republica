@@ -7,9 +7,12 @@ import { accentStyle } from '@/lib/console/accent';
 import {
   canManage,
   canManageConsultations,
+  canManageDocuments,
   canManageEvents,
   canManageMembers,
   canManagePolls,
+  canManagePosts,
+  canWriteProposals,
   loadOrganization,
 } from '@/lib/console/load';
 
@@ -36,6 +39,23 @@ export default async function OrganizationPage({ params }: PageProps<'/[slug]'>)
   const links = [
     ...(canManageMembers(org)
       ? [{ href: `/${org.slug}/membros`, label: t('console.overview.membersLink') }]
+      : []),
+    ...(canWriteProposals(org)
+      ? [
+          {
+            href: `/${org.slug}/propostas`,
+            // Quem só escreve (os filiados) e quem revê e publica (a direção e os editores).
+            label: org.permissions.includes('proposal:publish')
+              ? t('console.overview.proposalsLink')
+              : t('console.overview.proposalsMemberLink'),
+          },
+        ]
+      : []),
+    ...(canManagePosts(org)
+      ? [{ href: `/${org.slug}/noticias`, label: t('console.overview.postsLink') }]
+      : []),
+    ...(canManageDocuments(org)
+      ? [{ href: `/${org.slug}/documentos`, label: t('console.overview.documentsLink') }]
       : []),
     ...(canManageEvents(org)
       ? [{ href: `/${org.slug}/eventos`, label: t('console.overview.eventsLink') }]

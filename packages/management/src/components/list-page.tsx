@@ -36,9 +36,12 @@ export async function ListPage<S extends string>({
   statuses,
   result,
   newItem,
+  intro,
 }: {
   /** Botão "Novo…" (quando a conta pode criar). */
   newItem?: { href: string; label: string } | undefined;
+  /** Uma frase sob o título (ex.: o que os filiados fazem aqui). */
+  intro?: string | undefined;
   title: string;
   path: string;
   query: ListQuery<S>;
@@ -57,6 +60,7 @@ export async function ListPage<S extends string>({
           </Link>
         )}
       </div>
+      {intro && <p className="max-w-prose text-body text-fg-muted">{intro}</p>}
       <ListFilters path={path} statuses={statuses} status={query.status} mine={query.mine} />
       <ListCard>
         <ContentList rows={result.ok ? result.rows : []} failed={!result.ok} label={title} />
