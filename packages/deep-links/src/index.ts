@@ -63,15 +63,21 @@ export function legacyPath(path: string): string | null {
   return null;
 }
 
+/**
+ * O conteúdo de uma organização (3B.8c): a página dele é na página da organização dona
+ * (`organization`, o slug). Sem ela, a n.º 1; a página da web leva à organização certa.
+ */
+type OwnedBy = { organization?: string };
+
 export type LinkTarget =
-  | { kind: 'proposal'; slug: string }
+  | ({ kind: 'proposal'; slug: string } & OwnedBy)
   | { kind: 'debate'; slug: string }
   | { kind: 'group'; slug: string }
   | { kind: 'event'; slug: string }
   | { kind: 'opportunity'; slug: string }
-  | { kind: 'news'; slug: string }
-  | { kind: 'article'; slug: string }
-  | { kind: 'document'; slug: string }
+  | ({ kind: 'news'; slug: string } & OwnedBy)
+  | ({ kind: 'article'; slug: string } & OwnedBy)
+  | ({ kind: 'document'; slug: string } & OwnedBy)
   | { kind: 'indicator'; slug: string }
   | { kind: 'chapter'; slug: string }
   | { kind: 'community'; slug: string }
@@ -158,7 +164,18 @@ const ORGANIZATION_ITEMS: Record<string, Kind> = {
 const keyOf = (t: LinkTarget) => ('slug' in t ? t.slug : t.id);
 const join = (base: string, key: string) => `${base}/${encodeURIComponent(key)}`;
 
+/** As secções das organizações onde fica o conteúdo de cada uma. */
+const OWNED: Partial<Record<Kind, OrganizationSectionPath>> = {
+  proposal: 'proposals',
+  news: 'news',
+  article: 'articles',
+  document: 'documents',
+};
+
 export function webPath(target: LinkTarget): string {
+  const section = OWNED[target.kind];
+  const organization = 'organization' in target ? target.organization : undefined;
+  if (section && organization) return join(sectionPath(section, organization), keyOf(target));
   return join(WEB[target.kind], keyOf(target));
 }
 

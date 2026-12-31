@@ -16,27 +16,34 @@ import { Markdown } from './markdown';
 import { PageHeader, PageShell } from './page-header';
 import { CursorPagination } from './pagination';
 import { sectionPath } from '@republica/deep-links';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
+import { requireSection } from '@/lib/organizations/sections';
 
 const PAGE_SIZE = 12;
 
 export const POST_SECTIONS = {
-  news: { path: sectionPath('news'), label: 'news' },
-  article: { path: sectionPath('articles'), label: 'articles' },
-} as const satisfies Record<PostType, { path: string; label: 'news' | 'articles' }>;
+  news: { section: 'news', label: 'news' },
+  article: { section: 'articles', label: 'articles' },
+} as const satisfies Record<PostType, { section: 'news' | 'articles'; label: 'news' | 'articles' }>;
 
-type Params = Promise<{ locale: string }>;
+/** As notícias ou os artigos de uma organização, na página dela (3B.8c). */
+export const postSectionPath = (type: PostType, organization: string) =>
+  sectionPath(POST_SECTIONS[type].section, organization);
+
+/** Os parâmetros da rota: o idioma e a organização (`slug`). */
+type Params = Promise<{ locale: string; slug: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // ───────────────────────── Listas ─────────────────────────
 
 export async function postListMetadata(type: PostType, params: Params): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: 'mediaPage' });
   const section = POST_SECTIONS[type];
   return {
     title: t(section.label),
     description: t('intro'),
-    alternates: pageAlternates(section.path, locale),
+    alternates: pageAlternates(postSectionPath(type, slug), locale),
   };
 }
 
@@ -49,20 +56,30 @@ export async function PostListPage({
   params: Params;
   searchParams: SearchParams;
 }) {
-  const { locale } = await params;
+  const { locale, slug: org } = await params;
+  const organization = await requireSection(locale, org, 'news');
   setRequestLocale(locale);
   const cursor = searchParam(await searchParams, 'cursor');
   const t = await getTranslations();
   const section = POST_SECTIONS[type];
-  const page = await load(() => serverApi(locale).posts.list({ type, limit: PAGE_SIZE, cursor }));
+  const page = await load(() =>
+    serverApi(locale).posts.list({ type, organization: org, limit: PAGE_SIZE, cursor }),
+  );
   const title = t(`mediaPage.${section.label}`);
+  const { name, crumbs } = await organizationCrumbs(organization, org);
 
   return (
     <PageShell>
       <PageHeader
         title={title}
-        intro={t('mediaPage.intro')}
-        crumbs={[{ label: t('mediaPage.title'), href: sectionPath('media') }, { label: title }]}
+        intro={
+          name ? t('mediaPage.organizationIntro', { organization: name }) : t('mediaPage.intro')
+        }
+        crumbs={[
+          ...crumbs,
+          { label: t('mediaPage.title'), href: sectionPath('media', org) },
+          { label: title },
+        ]}
       />
       <Card className="p-5">
         {!page.ok ? (
@@ -81,7 +98,7 @@ export async function PostListPage({
       </Card>
       {page.ok && (
         <CursorPagination
-          path={section.path}
+          path={postSectionPath(type, org)}
           filters={{}}
           cursor={cursor}
           nextCursor={page.data.nextCursor}
@@ -105,7 +122,8 @@ const getPost = cache(async (locale: string, slug: string): Promise<Post | null>
   }
 });
 
-type DetailParams = Promise<{ locale: string; slug: string }>;
+/** O idioma, a organização da rota e a publicação. */
+type DetailParams = Promise<{ locale: string; organization: string; slug: string }>;
 
 export async function postDetailMetadata(params: DetailParams): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -126,13 +144,15 @@ export async function postDetailMetadata(params: DetailParams): Promise<Metadata
 }
 
 export async function PostDetailPage({ type, params }: { type: PostType; params: DetailParams }) {
-  const { locale, slug } = await params;
+  const { locale, organization: org, slug } = await params;
+  const organization = await requireSection(locale, org, 'news');
   setRequestLocale(locale);
   const { t, sector } = await contentLabels();
   const section = POST_SECTIONS[type];
   const crumbs = [
-    { label: t('mediaPage.title'), href: sectionPath('media') },
-    { label: t(`mediaPage.${section.label}`), href: section.path },
+    ...(await organizationCrumbs(organization, org)).crumbs,
+    { label: t('mediaPage.title'), href: sectionPath('media', org) },
+    { label: t(`mediaPage.${section.label}`), href: postSectionPath(type, org) },
   ];
   const post = await getPost(locale, slug);
 
@@ -144,8 +164,11 @@ export async function PostDetailPage({ type, params }: { type: PostType; params:
       </PageShell>
     );
   }
-  // Um artigo aberto pelo caminho das notícias (ou o contrário) vai para o caminho certo.
-  if (post.type !== type) redirect({ href: postPath(post), locale });
+  // Um artigo aberto pelo caminho das notícias (ou o contrário), ou pela página de outra
+  // organização (ex.: uma ligação de antes da 3B.8c), vai para o caminho certo.
+  if (post.type !== type || post.organization.slug !== org) {
+    redirect({ href: postPath(post), locale });
+  }
 
   const published = formatDate(post.publishedAt, locale);
   const author = post.author.displayName ?? t('meta.siteName');

@@ -10,8 +10,10 @@ import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { formatDate, formatFileSize } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
-import { sectionPath } from '@republica/deep-links';
+import { sectionPath, webPath } from '@republica/deep-links';
+import { redirect } from '@/i18n/navigation';
 
 export const revalidate = 60;
 
@@ -27,6 +29,10 @@ const getDocument = cache(async (locale: string, slug: string): Promise<Result |
   }
 });
 
+/** A página do documento, na organização dona dele (3B.8c). */
+const pathOf = (d: { slug: string; organization: { slug: string } }) =>
+  webPath({ kind: 'document', slug: d.slug, organization: d.organization.slug });
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/documentos/[documento]'>): Promise<Metadata> {
@@ -36,9 +42,7 @@ export async function generateMetadata({
   return {
     title: document.title,
     description: document.description,
-    alternates: pageAlternates(`${sectionPath('documents')}/${slug}`, locale, {
-      translations: false,
-    }),
+    alternates: pageAlternates(pathOf(document), locale, { translations: false }),
   };
 }
 
@@ -46,10 +50,13 @@ export default async function DocumentPage({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/documentos/[documento]'>) {
   const { locale, slug: org, documento: slug } = await params;
-  await requireSection(locale, org, 'documents');
+  const organization = await requireSection(locale, org, 'documents');
   setRequestLocale(locale);
   const t = await getTranslations();
-  const crumbs = [{ label: t('documentsPage.title'), href: sectionPath('documents') }];
+  const crumbs = [
+    ...(await organizationCrumbs(organization, org)).crumbs,
+    { label: t('documentsPage.title'), href: sectionPath('documents', org) },
+  ];
   const d = await getDocument(locale, slug);
 
   if (!d) {
@@ -60,6 +67,9 @@ export default async function DocumentPage({
       </PageShell>
     );
   }
+
+  // Aberto pela página de outra organização (ex.: uma ligação de antes da 3B.8c): vai para a dela.
+  if (d.organization.slug !== org) redirect({ href: pathOf(d), locale });
 
   const versions = [...d.versions].sort((a, b) => b.version - a.version);
   const current = versions.find((v) => v.version === d.currentVersion);

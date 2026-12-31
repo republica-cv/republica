@@ -41,6 +41,8 @@ const NOTE = 'Texto de demonstração para testes E2E.';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const day = (n) => new Date(Date.UTC(2026, 9, 10 - n)).toISOString();
 const author = { displayName: '[DEMO] Equipa editorial' };
+/** A organização n.º 1, dona do conteúdo de antes da Fase 3B (3B.8c). */
+const LIBERTARIO = { slug: 'libertario', name: 'Movimento Libertário' };
 
 const PT_MESSAGES = JSON.parse(
   readFileSync(
@@ -100,6 +102,7 @@ const proposals = Array.from({ length: 14 }, (_, i) => {
     publishedAt: day(i),
     isDemo: true,
     supportCount: (i * 7) % 40,
+    organization: LIBERTARIO,
   };
 });
 const proposalDetail = (p) => ({
@@ -131,7 +134,16 @@ const posts = [1, 2, 3, 4, 5].map((i) => ({
   coverImageAlt: null,
   publishedAt: day(i),
   isDemo: true,
+  organization: LIBERTARIO,
 }));
+/** Uma notícia de outra organização (3B.8c): na página dela, não na do Movimento Libertário. */
+const partyPost = {
+  ...posts[0],
+  id: uuid(150),
+  slug: 'e2e-noticia-partido',
+  title: '[DEMO] Notícia do partido E2E',
+  organization: { slug: 'demo-partido-e2e', name: '[DEMO] Partido E2E' },
+};
 const postDetail = (p) => ({
   ...p,
   body: [
@@ -156,6 +168,7 @@ const documents = CATEGORIES.map((category, i) => ({
   currentVersion: 2,
   publishedAt: day(i),
   isDemo: true,
+  organization: LIBERTARIO,
 }));
 const documentDetail = (d) => ({
   ...d,
@@ -175,14 +188,25 @@ const documentDetail = (d) => ({
 const lists = {
   '/api/v1/proposals': {
     items: proposals,
-    filters: { status: 'status', sector: 'sector', municipality: 'municipality.slug' },
+    filters: {
+      status: 'status',
+      sector: 'sector',
+      municipality: 'municipality.slug',
+      organization: 'organization.slug',
+    },
   },
-  '/api/v1/posts': { items: posts, filters: { type: 'type', category: 'category' } },
-  '/api/v1/documents': { items: documents, filters: { category: 'category' } },
+  '/api/v1/posts': {
+    items: [...posts, partyPost],
+    filters: { type: 'type', category: 'category', organization: 'organization.slug' },
+  },
+  '/api/v1/documents': {
+    items: documents,
+    filters: { category: 'category', organization: 'organization.slug' },
+  },
 };
 const details = {
   proposals: [proposals, proposalDetail],
-  posts: [posts, postDetail],
+  posts: [[...posts, partyPost], postDetail],
   documents: [documents, documentDetail],
 };
 

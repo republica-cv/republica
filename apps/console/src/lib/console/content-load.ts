@@ -1,16 +1,11 @@
 import 'server-only';
-import { FIRST_ORGANIZATION_SLUG, sectionPath } from '@republica/deep-links';
+import { sectionPath } from '@republica/deep-links';
 import { PUBLIC_PROPOSAL_STATUSES, type ProposalStatus } from '@republica/validation';
 import { config } from '../config';
 
-/**
- * Ligações para o conteúdo na página pública da organização (só quando já é visível). Por
- * agora, só o Movimento Libertário tem as secções de conteúdo na página dele; as outras
- * organizações ganham-nas na 3B.8c-3, e até lá não há ligação.
- */
+/** Ligações para o conteúdo na página pública da organização (só quando já é visível). */
 export function publicContentUrl(slug: string) {
-  const at = (path: string) =>
-    slug === FIRST_ORGANIZATION_SLUG ? `${config.webUrl}${path}` : null;
+  const at = (path: string) => `${config.webUrl}${path}`;
   return {
     proposal: (p: { slug: string; status: ProposalStatus; publishedAt: string | null }) =>
       p.publishedAt && (PUBLIC_PROPOSAL_STATUSES as readonly string[]).includes(p.status)

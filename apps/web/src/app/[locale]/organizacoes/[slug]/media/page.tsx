@@ -5,9 +5,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SectionCard } from '@/components/home/section-card';
 import { PostItem } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
-import { POST_SECTIONS } from '@/components/content/post-pages';
+import { POST_SECTIONS, postSectionPath } from '@/components/content/post-pages';
 import { load, serverApi } from '@/lib/api';
 import { pageAlternates } from '@/lib/seo';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
 import { sectionPath } from '@republica/deep-links';
 
@@ -16,12 +17,12 @@ export const revalidate = 60;
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/media'>): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: 'mediaPage' });
   return {
     title: t('title'),
     description: t('intro'),
-    alternates: pageAlternates(sectionPath('media'), locale),
+    alternates: pageAlternates(sectionPath('media', slug), locale),
   };
 }
 
@@ -29,21 +30,26 @@ export default async function MediaPage({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/media'>) {
   const { locale, slug: org } = await params;
-  await requireSection(locale, org, 'news');
+  const organization = await requireSection(locale, org, 'news');
   setRequestLocale(locale);
+  const { name, crumbs } = await organizationCrumbs(organization, org);
   const api = serverApi(locale);
   const t = await getTranslations();
   const types: PostType[] = ['news', 'article'];
   const results = await Promise.all(
-    types.map((type) => load(async () => (await api.posts.list({ type, limit: 6 })).data)),
+    types.map((type) =>
+      load(async () => (await api.posts.list({ type, organization: org, limit: 6 })).data),
+    ),
   );
 
   return (
     <PageShell>
       <PageHeader
         title={t('mediaPage.title')}
-        intro={t('mediaPage.intro')}
-        crumbs={[{ label: t('mediaPage.title') }]}
+        intro={
+          name ? t('mediaPage.organizationIntro', { organization: name }) : t('mediaPage.intro')
+        }
+        crumbs={[...crumbs, { label: t('mediaPage.title') }]}
       />
       <div className="grid gap-6 desktop:grid-cols-2">
         {types.map((type, i) => {
@@ -54,7 +60,7 @@ export default async function MediaPage({
               key={type}
               id={`media-${type}`}
               title={t(`mediaPage.${section.label}`)}
-              seeAll={{ href: section.path, label: t('mediaPage.seeAll') }}
+              seeAll={{ href: postSectionPath(type, org), label: t('mediaPage.seeAll') }}
             >
               {!result?.ok ? (
                 <ErrorState message={t('states.error')} />

@@ -1,5 +1,5 @@
 import { ApiClientError } from '@republica/api-client';
-import { shareUrl } from '@republica/deep-links';
+import { shareUrl, webPath } from '@republica/deep-links';
 import { Card, ErrorState, StatusBadge } from '@republica/ui';
 import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -14,11 +14,13 @@ import { EndorseButton } from '@/components/content/endorse-button';
 import { SaveButton } from '@/components/content/save-button';
 import { ShareButton } from '@/components/content/share-button';
 import { ClientMessages } from '@/i18n/client-messages';
+import { redirect } from '@/i18n/navigation';
 import { serverApi } from '@/lib/api';
 import { config } from '@/lib/config';
 import { getPublicFlags, isFlagOn } from '@/lib/flags';
 import { formatDate, formatMoney, formatNumber } from '@republica/localization/format';
 import { pageAlternates } from '@/lib/seo';
+import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
 import { sectionPath } from '@republica/deep-links';
 
@@ -39,6 +41,10 @@ const getProposal = cache(async (locale: string, slug: string): Promise<Result |
   }
 });
 
+/** A página da proposta, na organização dona dela (3B.8c). */
+const pathOf = (p: { slug: string; organization: { slug: string } }) =>
+  webPath({ kind: 'proposal', slug: p.slug, organization: p.organization.slug });
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/propostas/[proposta]'>): Promise<Metadata> {
@@ -48,9 +54,7 @@ export async function generateMetadata({
   return {
     title: proposal.title,
     description: proposal.summary,
-    alternates: pageAlternates(`${sectionPath('proposals')}/${slug}`, locale, {
-      translations: false,
-    }),
+    alternates: pageAlternates(pathOf(proposal), locale, { translations: false }),
     openGraph: { type: 'article', title: proposal.title, description: proposal.summary },
   };
 }
@@ -59,11 +63,14 @@ export default async function ProposalPage({
   params,
 }: PageProps<'/[locale]/organizacoes/[slug]/propostas/[proposta]'>) {
   const { locale, slug: org, proposta: slug } = await params;
-  await requireSection(locale, org, 'proposals');
+  const organization = await requireSection(locale, org, 'proposals');
   setRequestLocale(locale);
   const { t, sector } = await contentLabels();
   const p = await getProposal(locale, slug);
-  const crumbs = [{ label: t('proposalsPage.title'), href: sectionPath('proposals') }];
+  const crumbs = [
+    ...(await organizationCrumbs(organization, org)).crumbs,
+    { label: t('proposalsPage.title'), href: sectionPath('proposals', org) },
+  ];
 
   if (!p) {
     return (
@@ -73,6 +80,9 @@ export default async function ProposalPage({
       </PageShell>
     );
   }
+
+  // Aberta pela página de outra organização (ex.: uma ligação de antes da 3B.8c): vai para a dela.
+  if (p.organization.slug !== org) redirect({ href: pathOf(p), locale });
 
   const cost = formatMoney(p.estimatedCost, p.currency, locale);
   const updated = formatDate(p.updatedAt, locale);
@@ -112,7 +122,11 @@ export default async function ProposalPage({
             <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
             <SaveButton targetType="proposal" targetId={p.id} />
             <ShareButton
-              url={shareUrl(config.siteUrl, { kind: 'proposal', slug: p.slug })}
+              url={shareUrl(config.siteUrl, {
+                kind: 'proposal',
+                slug: p.slug,
+                organization: p.organization.slug,
+              })}
               title={p.title}
             />
           </div>

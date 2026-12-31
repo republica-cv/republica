@@ -209,6 +209,11 @@ describe.skipIf(!databaseUrl)('Conteúdo das organizações (integração)', () 
 
     const ofOrg = await call(null, 'GET', `/posts?organization=${orgs[0]?.slug}&limit=50`);
     expect(ids(ofOrg.body)).toEqual([post.id]);
+    // Cada conteúdo diz de que organização é (a página dele é na dela).
+    expect(ofOrg.body.data[0].organization).toEqual({
+      slug: orgs[0]?.slug,
+      name: `[DEMO] Associação conteudo ${run}`,
+    });
     const ofOther = await call(null, 'GET', `/posts?organization=${orgs[1]?.slug}&limit=50`);
     expect(ofOther.body.data).toEqual([]);
     const ofMovement = await call(null, 'GET', '/posts?organization=libertario&limit=50');

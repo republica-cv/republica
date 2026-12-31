@@ -19,6 +19,8 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 const authorSelect = { select: { profile: { select: { displayName: true } } } } as const;
 const authorName = (author: { profile: { displayName: string | null } | null }) =>
   author.profile?.displayName ?? null;
+/** A organização dona (3B.8c): só o slug e o nome. */
+const ownerSelect = { select: { slug: true, name: true } } as const;
 
 /**
  * Filtro comum de conteúdo visível ao público: só o das organizações verificadas (3B.8c; as
@@ -68,6 +70,7 @@ export const proposalSummarySelect = {
   municipality: { select: { id: true, slug: true, name: true } },
   // Só a contagem de apoios é pública (quem apoiou não sai daqui).
   _count: { select: { endorsements: true } },
+  organization: ownerSelect,
 } as const satisfies Prisma.ProposalSelect;
 
 export const proposalDetailSelect = {
@@ -105,6 +108,7 @@ export function toProposalSummary(p: ProposalSummaryRow): ProposalSummary {
     publishedAt: iso(p.publishedAt),
     isDemo: p.isDemo,
     supportCount: p._count.endorsements,
+    organization: p.organization,
   };
 }
 
@@ -139,6 +143,7 @@ export const postSummarySelect = {
   coverImageAlt: true,
   publishedAt: true,
   isDemo: true,
+  organization: ownerSelect,
 } as const satisfies Prisma.PostSelect;
 
 export const postDetailSelect = {
@@ -177,6 +182,7 @@ export const documentSummarySelect = {
   currentVersion: true,
   publishedAt: true,
   isDemo: true,
+  organization: ownerSelect,
 } as const satisfies Prisma.DocumentSelect;
 
 export const documentDetailSelect = {

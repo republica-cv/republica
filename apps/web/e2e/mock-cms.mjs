@@ -95,6 +95,11 @@ function create(kind, body, owner) {
     createdAt: now(),
     updatedAt: now(),
     author,
+    // A organização dona (3B.8c): a do painel ou, no da plataforma, a n.º 1.
+    organization:
+      owner === 'platform'
+        ? { slug: 'libertario', name: 'Movimento Libertário' }
+        : { slug: owner.split(':').pop(), name: owner.split(':').pop() },
   };
   let item;
   if (kind === 'proposals') {

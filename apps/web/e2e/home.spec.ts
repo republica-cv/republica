@@ -172,7 +172,9 @@ test.describe('endereços antigos (3B.5c)', () => {
   });
 
   test('as secções só existem nas organizações que as têm', async ({ page }) => {
-    const res = await page.goto('/organizacoes/demo-partido-e2e/propostas');
+    // A transparência, por agora, só a n.º 1; o conteúdo, todas (3B.8c).
+    const res = await page.goto('/organizacoes/demo-partido-e2e/transparencia');
     expect(res?.status()).toBe(404);
+    expect((await page.goto('/organizacoes/demo-partido-e2e/propostas'))?.status()).toBe(200);
   });
 });

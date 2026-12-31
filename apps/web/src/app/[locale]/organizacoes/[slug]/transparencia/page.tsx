@@ -68,7 +68,7 @@ export default async function TransparencyPage({
   const year = summary.ok ? summary.data.year : new Date().getUTCFullYear();
   const [latest, reports] = await Promise.all([
     load(() => api.finance.list({ year, limit: 5 })),
-    load(() => api.documents.list({ category: 'transparency', limit: 10 })),
+    load(() => api.documents.list({ category: 'transparency', organization: org, limit: 10 })),
   ]);
   const amount = (v: string) => formatAmount(v, locale);
   // Na tabela, a moeda vai no cabeçalho: as células cabem no telemóvel.
@@ -296,7 +296,7 @@ export default async function TransparencyPage({
             {reports.data.data.map((d) => (
               <li key={d.id}>
                 <Link
-                  href={`${sectionPath('documents')}/${d.slug}`}
+                  href={`${sectionPath('documents', org)}/${d.slug}`}
                   className="inline-flex min-h-11 items-center gap-2 text-body font-semibold text-link hover:underline"
                 >
                   <FileText aria-hidden className="size-5 shrink-0" />

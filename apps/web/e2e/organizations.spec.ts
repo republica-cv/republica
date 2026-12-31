@@ -63,8 +63,42 @@ test.describe('organizações', () => {
       'href',
       '/organizacoes/demo-associacao-zeta-e2e/consultas',
     );
-    await expect(zeta.getByRole('link', { name: 'Propostas' })).toHaveCount(0);
+    // O conteúdo também (3B.8c); a transparência, por agora, só a n.º 1.
+    await expect(zeta.getByRole('link', { name: 'Propostas' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/propostas',
+    );
+    await expect(zeta.getByRole('link', { name: 'Transparência' })).toHaveCount(0);
     await expectNoA11yViolations(page);
+  });
+
+  test('o conteúdo de cada organização fica na página dela; as ligações de antes levam lá', async ({
+    page,
+  }) => {
+    await page.goto('/organizacoes/demo-partido-e2e/media/noticias');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notícias');
+    await expect(page.getByText('Notícias e artigos de [DEMO] Partido E2E.')).toBeVisible();
+    await expect(page.getByRole('link', { name: '[DEMO] Notícia do partido E2E' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-partido-e2e/media/noticias/e2e-noticia-partido',
+    );
+    // As do Movimento Libertário não aparecem aqui.
+    await expect(page.getByRole('link', { name: '[DEMO] Notícia E2E 1' })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    // Pela página de outra organização (ex.: uma ligação de antes da 3B.8c): vai para a dona.
+    await page.goto('/organizacoes/libertario/media/noticias/e2e-noticia-partido');
+    await expect(page).toHaveURL(
+      /\/organizacoes\/demo-partido-e2e\/media\/noticias\/e2e-noticia-partido$/,
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      '[DEMO] Notícia do partido E2E',
+    );
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Caminho' })
+        .getByRole('link', { name: '[DEMO] Partido E2E' }),
+    ).toHaveAttribute('href', '/organizacoes/demo-partido-e2e');
   });
 
   test('o Movimento Libertário é uma base como as outras; sem contactos, di-lo', async ({

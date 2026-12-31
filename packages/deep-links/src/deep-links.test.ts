@@ -107,6 +107,14 @@ describe('ligações partilháveis', () => {
       slug: 'uma',
     });
     expect(parseLink('/organizacoes/outra/membro/x')).toBeNull();
+    // O conteúdo de outra organização fica na página dela (3B.8c); as apps abrem-no pelo slug.
+    const owned: LinkTarget = { kind: 'proposal', slug: 'agua', organization: 'outra' };
+    expect(webPath(owned)).toBe('/organizacoes/outra/propostas/agua');
+    expect(mobilePath(owned)).toBe('/propostas/agua');
+    expect(parseLink(webPath(owned))).toEqual({ kind: 'proposal', slug: 'agua' });
+    expect(webPath({ kind: 'article', slug: 'a', organization: 'outra' })).toBe(
+      '/organizacoes/outra/media/artigos/a',
+    );
   });
 
   it('os endereços de antes da 3B.5c passam para dentro da organização n.º 1', () => {

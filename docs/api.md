@@ -77,7 +77,8 @@ As propostas, as notícias e os documentos são sempre de uma organização. As 
 - **Os filiados** escrevem propostas em rascunho e enviam-nas para revisão; não publicam nem escrevem notícias ou documentos (`403`). Cada filiação aprovada numa organização verificada dá, na autenticação, o papel `MEMBER` nessa organização (não fica em `user_roles`; sai quando a filiação acaba ou a organização deixa de estar verificada).
 - **Quem não tem papel na organização** recebe `404`; com papel mas sem o segundo fator, `MFA_REQUIRED`. Um conteúdo de outra organização também dá `404`.
 - **Organização suspensa ou arquivada:** só leitura (`409`, `organization: <estado>`).
-- **Público:** só aparece o conteúdo das organizações verificadas; o filtro `organization` (slug) dá só o de uma.
+- **Público:** só aparece o conteúdo das organizações verificadas; o filtro `organization` (slug) dá só o de uma. Cada proposta, notícia ou documento traz `organization` (`slug` e `name`), a dona: a página dele na web é na página dela (3B.8c-3a), e as ligações por outra organização levam lá.
+- **Secções:** todas as organizações verificadas têm `proposals`, `news` e `documents` em `sections` (3B.8c-3a); a transparência, por agora, só a n.º 1.
 - **O CMS do painel da plataforma** (`/cms/...`) ainda gere o conteúdo do Movimento Libertário, até ele passar para o painel do movimento (3B.8c-3).
 
 ## Sincronização (entrega 1.11a, ADR-007)

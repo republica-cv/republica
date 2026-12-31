@@ -88,7 +88,10 @@ function ProposalBody({ proposal: p }: { proposal: ProposalDetail }) {
       <StatusBadge status={p.status} />
       <EndorseButton proposalId={p.id} initialCount={p.supportCount} />
       <SaveButton item={{ targetType: 'proposal', targetId: p.id, title: p.title, slug: p.slug }} />
-      <ShareButton target={{ kind: 'proposal', slug: p.slug }} title={p.title} />
+      <ShareButton
+        target={{ kind: 'proposal', slug: p.slug, organization: p.organization.slug }}
+        title={p.title}
+      />
       <Editorial>{p.title}</Editorial>
       <Body size="body-lg" muted>
         {p.summary}
