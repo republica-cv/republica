@@ -199,8 +199,8 @@ importers:
         specifier: ^6.3.0
         version: 6.3.1
       nodemailer:
-        specifier: ^10.6.3
-        version: 10.6.6
+        specifier: ^11.4.1
+        version: 11.4.1
       pdfkit:
         specifier: ^0.21.0
         version: 0.21.0
@@ -6946,8 +6946,8 @@ packages:
     resolution: {integrity: sha512-lZJDB8ekFEoJtlzAyNZnUXcMYT+bXeLvC4IwVJf4J1rCUfDlMPphEVPzj9b7ysEJqIglwP5qS92CXFqDCg5VxA==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.6:
-    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+  nodemailer@11.4.1:
+    resolution: {integrity: sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==}
     engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
@@ -15558,7 +15558,7 @@ snapshots:
 
   node-releases@2.0.68: {}
 
-  nodemailer@10.6.6: {}
+  nodemailer@11.4.1: {}
 
   normalize-path@3.0.0: {}
 

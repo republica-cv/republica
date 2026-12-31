@@ -30,7 +30,7 @@
     "fastify-type-provider-zod": "^7.0.0",
     "intl-messageformat": "^12.2.0",
     "jose": "^6.3.0",
-    "nodemailer": "^10.6.3",
+    "nodemailer": "^11.4.1",
     "pdfkit": "^0.21.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
