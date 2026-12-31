@@ -50,9 +50,21 @@ export const storageUrl = (path) => `${storageBase}/__storage/${path}`;
 export const uploadedBytes = (path) => uploads.get(path);
 const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 
-/** Itens criados durante os testes (os mais recentes primeiro nas listas). */
-const store = { proposals: new Map(), posts: new Map(), documents: new Map() };
-export const createdItems = (kind) => [...store[kind].values()].reverse();
+/**
+ * Itens criados durante os testes (os mais recentes primeiro nas listas), por dono: o CMS do
+ * painel da plataforma (`platform`) ou uma organização no painel dela (uma cópia por sessão).
+ */
+const stores = new Map();
+function storeOf(owner) {
+  let store = stores.get(owner);
+  if (!store) {
+    store = { proposals: new Map(), posts: new Map(), documents: new Map() };
+    stores.set(owner, store);
+  }
+  return store;
+}
+export const createdItems = (kind, owner = 'platform') =>
+  [...storeOf(owner)[kind].values()].reverse();
 
 const fail = (status, code, details = []) => ({
   status,
@@ -68,7 +80,7 @@ const slugify = (text) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 100) || 'conteudo';
 
-function create(kind, body) {
+function create(kind, body, owner) {
   const id = randomUUID();
   const base = {
     id,
@@ -133,7 +145,7 @@ function create(kind, body) {
       ],
     };
   }
-  store[kind].set(id, item);
+  storeOf(owner)[kind].set(id, item);
   return { status: 201, body: item };
 }
 
@@ -202,13 +214,16 @@ const ITEM_PATH = new RegExp(
 const FILE_PATH = new RegExp('/versions/(\\d+)/file' + '$');
 const UPLOAD_PATH = new RegExp('/versions/(\\d+)/upload(/complete)?' + '$');
 
-/** Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada). */
-export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0)) {
+/**
+ * Escritas e leitura de um item. Devolve undefined para as listas (tratadas na API simulada).
+ * `owner`: de quem são os itens (ver `storeOf`).
+ */
+export function handleCmsItem(method, pathname, body, raw = Buffer.alloc(0), owner = 'platform') {
   const m = ITEM_PATH.exec(pathname);
   if (!m) return undefined;
   const [, kind, id, action] = m;
-  if (!id) return method === 'POST' ? create(kind, body) : undefined;
-  const item = store[kind].get(id);
+  if (!id) return method === 'POST' ? create(kind, body, owner) : undefined;
+  const item = storeOf(owner)[kind].get(id);
   if (!item) return fail(404, 'NOT_FOUND');
   if (method === 'GET' && !action) return { status: 200, body: item };
   if (method === 'PATCH' && !action) return update(kind, item, body);

@@ -4,34 +4,31 @@ import { POST_TYPES, PROPOSAL_SECTORS, type CmsPost } from '@republica/validatio
 import { SelectField, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import { createPostAction, updatePostAction } from '@/lib/cms/actions';
-import type { EditorState } from '@republica/management/form';
-import {
-  EditorError,
-  SaveBar,
-  Section,
-  useEditor,
-} from '@republica/management/components/editor-shared';
+import type { EditorAction, EditorState } from '../form';
+import { EditorError, SaveBar, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
-/** Criar ou editar uma notícia ou um artigo (corpo em Markdown). */
+/** Criar ou editar uma notícia ou um artigo (corpo em Markdown), com a ação do painel. */
 export function PostForm({
   post,
   initialFields,
+  action,
+  hidden,
 }: {
   post: CmsPost | null;
-  initialFields?: Record<string, string>;
+  initialFields?: Record<string, string> | undefined;
+  action: EditorAction;
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations();
   const tf = useTranslations('admin.editor.fields');
-  const [state, formAction] = useActionState(
-    post ? updatePostAction : createPostAction,
-    {} as EditorState,
-  );
+  const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state, initialFields);
   const p = post;
 
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {p && (
         <>
           <input type="hidden" name="id" value={p.id} />

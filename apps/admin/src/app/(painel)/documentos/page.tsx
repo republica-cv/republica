@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ListPage, readListQuery } from '@republica/management/components/list-page';
 import { authedApi, getMe } from '@/lib/auth/server';
-import { documentRows } from '@/lib/rows';
+import { documentRows } from '@republica/management/cms/rows';
+import { CONTENT_PATHS } from '@/lib/cms/paths';
 
 const PAGE_SIZE = 20;
 
@@ -27,7 +28,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<'/docume
     })
     .then(async (page) => ({
       ok: true as const,
-      rows: await documentRows(page.data),
+      rows: await documentRows(page.data, CONTENT_PATHS),
       nextCursor: page.nextCursor,
     }))
     .catch(() => ({ ok: false as const }));

@@ -5,14 +5,9 @@ import { PROPOSAL_PRIORITIES, PROPOSAL_SECTORS } from '@republica/validation';
 import { SelectField, TextAreaField, TextField, type SelectOption } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
-import { createProposalAction, updateProposalAction } from '@/lib/cms/actions';
-import { INDICATOR_ROWS, SOURCE_ROWS, type EditorState } from '@republica/management/form';
-import {
-  EditorError,
-  SaveBar,
-  Section,
-  useEditor,
-} from '@republica/management/components/editor-shared';
+import { INDICATOR_ROWS, SOURCE_ROWS, type EditorAction, type EditorState } from '../form';
+import { EditorError, SaveBar, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
 export interface Territory {
   regions: { slug: string; name: string; municipalities: { slug: string; name: string }[] }[];
@@ -20,19 +15,25 @@ export interface Territory {
 
 const LONG_FIELDS = ['problem', 'diagnosis', 'objective', 'solution', 'beneficiaries'] as const;
 
-/** Criar ou editar uma proposta. Os nomes dos campos são os da API. */
+/**
+ * Criar ou editar uma proposta. Os nomes dos campos são os da API; `action` é a de criar ou a
+ * de guardar, a do painel onde está.
+ */
 export function ProposalForm({
   proposal,
   territory,
   initialFields,
+  action,
+  hidden,
 }: {
   proposal: CmsProposal | null;
   territory: Territory;
-  initialFields?: Record<string, string>;
+  initialFields?: Record<string, string> | undefined;
+  action: EditorAction;
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations();
   const tf = useTranslations('admin.editor.fields');
-  const action = proposal ? updateProposalAction : createProposalAction;
   const [state, formAction] = useActionState(action, {} as EditorState);
   const { error, value, general } = useEditor(state, initialFields);
   const p = proposal;
@@ -53,6 +54,7 @@ export function ProposalForm({
   return (
     // `key`: depois de um envio com erro, os campos mostram o que foi enviado.
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {p && (
         <>
           <input type="hidden" name="id" value={p.id} />

@@ -53,3 +53,15 @@ export const canManageEvents = (org: Pick<ConsoleOrganization, 'permissions'>) =
 
 /** Só as organizações verificadas aceitam mudanças (suspensas e arquivadas: só leitura). */
 export const isWritable = (org: Pick<ConsoleOrganization, 'status'>) => org.status === 'verified';
+
+/**
+ * Conteúdo (3B.8c-2): propostas para a direção, os editores e os filiados (estes só as suas,
+ * para enviar para revisão); notícias e documentos para a direção e os editores. A API volta a
+ * verificar.
+ */
+export const canWriteProposals = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('proposal:create');
+export const canManagePosts = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('post:create');
+export const canManageDocuments = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('document:create');

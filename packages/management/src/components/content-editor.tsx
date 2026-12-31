@@ -9,15 +9,10 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { transitionAction } from '@/lib/cms/actions';
+import type { ContentSection } from '../cms/actions';
+import { HiddenFields } from './hidden-fields';
 
-export type EditorSection = 'proposals' | 'posts' | 'documents';
-
-const LIST_PATH: Record<EditorSection, string> = {
-  proposals: '/propostas',
-  posts: '/noticias',
-  documents: '/documentos',
-};
+export type EditorSection = ContentSection;
 
 /** Permissões que a interface usa para mostrar botões (a API volta sempre a verificar). */
 const PERMS: Record<
@@ -86,16 +81,19 @@ export async function readNotice(params: SearchParams) {
   return { success, error, fields };
 }
 
-/** Estrutura da página de edição: cabeçalho, mensagens, formulário e painel de estado. */
+/**
+ * Estrutura da página de edição: cabeçalho, mensagens, formulário e painel de estado. `back`:
+ * a lista da secção no painel.
+ */
 export async function EditorPage({
-  section,
+  back,
   title,
   notice,
   publicHref,
   aside,
   children,
 }: {
-  section: EditorSection;
+  back: string;
   title: string;
   notice?: { success?: string | undefined; error?: string | undefined };
   publicHref?: string | null | undefined;
@@ -106,7 +104,7 @@ export async function EditorPage({
   return (
     <div className="flex max-w-6xl flex-col gap-5">
       <Link
-        href={LIST_PATH[section]}
+        href={back}
         className="inline-flex min-h-11 items-center gap-1 self-start text-body-sm font-semibold text-link hover:underline"
       >
         <ArrowLeft aria-hidden className="size-4" />
@@ -136,20 +134,27 @@ export async function EditorPage({
   );
 }
 
-/** Estado atual e botões para os estados seguintes permitidos. */
+/**
+ * Estado atual e botões para os estados seguintes permitidos. `permissions`: as da conta no
+ * painel (na plataforma ou na organização); `action`: a mudança de estado desse painel.
+ */
 export async function StatusPanel({
   section,
   id,
   status,
   version,
   permissions,
+  action,
+  hidden,
   children,
 }: {
   section: EditorSection;
   id: string;
   status: ProposalStatus | ContentStatus;
   version: number;
-  permissions: string[];
+  permissions: readonly string[];
+  action: (form: FormData) => Promise<void>;
+  hidden?: Record<string, string> | undefined;
   children?: ReactNode;
 }) {
   const t = await getTranslations();
@@ -195,7 +200,8 @@ export async function StatusPanel({
         <div className="flex flex-col gap-2">
           <p className="text-body-sm font-semibold text-fg">{t('admin.editor.status.moveTo')}</p>
           {next.map((to) => (
-            <form key={to} action={transitionAction}>
+            <form key={to} action={action}>
+              <HiddenFields fields={hidden} />
               <input type="hidden" name="section" value={section} />
               <input type="hidden" name="id" value={id} />
               <input type="hidden" name="version" value={version} />

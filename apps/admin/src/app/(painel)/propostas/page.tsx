@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ListPage, readListQuery } from '@republica/management/components/list-page';
 import { authedApi, getMe } from '@/lib/auth/server';
-import { proposalRows } from '@/lib/rows';
+import { proposalRows } from '@republica/management/cms/rows';
+import { CONTENT_PATHS } from '@/lib/cms/paths';
 
 const PAGE_SIZE = 20;
 
@@ -27,7 +28,7 @@ export default async function ProposalsPage({ searchParams }: PageProps<'/propos
     })
     .then(async (page) => ({
       ok: true as const,
-      rows: await proposalRows(page.data),
+      rows: await proposalRows(page.data, CONTENT_PATHS),
       nextCursor: page.nextCursor,
     }))
     .catch(() => ({ ok: false as const }));

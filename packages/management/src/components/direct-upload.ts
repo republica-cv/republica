@@ -1,5 +1,11 @@
-import { completeDocumentUploadAction, prepareDocumentUploadAction } from '@/lib/cms/actions';
-import { fileError, pdfProblem, type EditorState } from '@republica/management/form';
+import type { UploadTicket } from '../cms/actions';
+import { fileError, pdfProblem, type EditorState } from '../form';
+
+/** Os dois passos do envio direto na API, pelas Server Actions do painel. */
+export interface DirectUpload {
+  prepare: (id: string, version: number, sizeBytes: number) => Promise<UploadTicket | EditorState>;
+  complete: (id: string, version: number, uploadId: string) => Promise<{ ok: true } | EditorState>;
+}
 
 /**
  * Envia o PDF de uma versão diretamente do navegador para o storage (o ficheiro não
@@ -8,6 +14,7 @@ import { fileError, pdfProblem, type EditorState } from '@republica/management/f
  * ou o estado de erro a mostrar no formulário.
  */
 export async function uploadPdfDirect(
+  upload: DirectUpload,
   id: string,
   version: number,
   file: File,
@@ -15,7 +22,7 @@ export async function uploadPdfDirect(
   const problem = await pdfProblem(file);
   if (problem) return fileError(problem);
 
-  const ticket = await prepareDocumentUploadAction(id, version, file.size);
+  const ticket = await upload.prepare(id, version, file.size);
   if (!('ok' in ticket)) return ticket;
 
   try {
@@ -30,6 +37,6 @@ export async function uploadPdfDirect(
     return fileError('uploadFailed');
   }
 
-  const done = await completeDocumentUploadAction(id, version, ticket.uploadId);
+  const done = await upload.complete(id, version, ticket.uploadId);
   return 'ok' in done ? null : done;
 }

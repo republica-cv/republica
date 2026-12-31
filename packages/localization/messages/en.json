@@ -1544,7 +1544,10 @@
       "members": "Members",
       "polls": "Polls",
       "consultations": "Consultations",
-      "events": "Events"
+      "events": "Events",
+      "proposals": "Proposals",
+      "posts": "News and articles",
+      "documents": "Documents"
     },
     "kind": {
       "party": "Party",
@@ -1580,7 +1583,11 @@
       "membersLink": "Review membership requests and see the members",
       "pollsLink": "Create and follow the organisation’s polls",
       "consultationsLink": "Create and follow the organisation’s consultations",
-      "eventsLink": "Create and follow the organisation’s events"
+      "eventsLink": "Create and follow the organisation’s events",
+      "proposalsLink": "Review and publish the organisation's proposals",
+      "proposalsMemberLink": "Write proposals and send them for review",
+      "postsLink": "Write and publish the organisation's news and articles",
+      "documentsLink": "Publish the organisation's documents"
     },
     "profile": {
       "title": "Profile",
@@ -1735,6 +1742,9 @@
         "mfa": "This action requires the second factor. Please sign in again.",
         "unavailable": "Could not complete. Please try again."
       }
+    },
+    "content": {
+      "memberHint": "Write your proposals here and send them for review. The organisation's board and editors review and publish them."
     }
   },
   "pwa": {

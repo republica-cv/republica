@@ -14,6 +14,8 @@
     "./consultations": "./src/consultations/form.ts",
     "./consultations/actions": "./src/consultations/actions.ts",
     "./consultations/report": "./src/consultations/report.ts",
+    "./cms/actions": "./src/cms/actions.ts",
+    "./cms/rows": "./src/cms/rows.ts",
     "./components/*": "./src/components/*.tsx"
   },
   "scripts": {

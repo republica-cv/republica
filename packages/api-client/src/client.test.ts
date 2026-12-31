@@ -263,6 +263,21 @@ describe('membros', () => {
   });
 });
 
+describe('conteúdo por organização (3B.8c)', () => {
+  it('as mesmas rotas do CMS no painel da organização, com a organização no caminho', async () => {
+    const page = { data: [], nextCursor: null };
+    const fetch = fakeFetch(200, page);
+    const api = createApiClient({ baseUrl: 'http://x', fetch });
+    await api.console.cms('demo-partido').posts.list({ status: 'draft', limit: 5 });
+    expect(fetch.mock.calls[0]?.[0]).toBe(
+      'http://x/api/v1/console/organizations/demo-partido/cms/posts?status=draft&limit=5',
+    );
+    // O CMS do painel da plataforma não muda.
+    await api.cms.posts.list({ limit: 5 });
+    expect(fetch.mock.calls[1]?.[0]).toBe('http://x/api/v1/cms/posts?limit=5');
+  });
+});
+
 describe('apoios', () => {
   it('apoiar e retirar na rota da proposta, com o estado validado', async () => {
     const id = '00000000-0000-4000-8000-0000000000aa';
