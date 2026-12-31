@@ -579,27 +579,30 @@ model ProposalVersion {
 }
 
 model Post {
-  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  type               PostType      @default(news)
-  slug               String        @db.VarChar(120)
-  locale             String        @default("pt-PT") @db.VarChar(10)
-  translationGroupId String        @default(dbgenerated("gen_random_uuid()")) @map("translation_group_id") @db.Uuid
-  title              String        @db.VarChar(200)
-  excerpt            String        @db.VarChar(400)
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type               PostType       @default(news)
+  slug               String         @db.VarChar(120)
+  locale             String         @default("pt-PT") @db.VarChar(10)
+  translationGroupId String         @default(dbgenerated("gen_random_uuid()")) @map("translation_group_id") @db.Uuid
+  title              String         @db.VarChar(200)
+  excerpt            String         @db.VarChar(400)
   /// Markdown; sanitizado no servidor antes de renderizar (security.md).
   body               String
-  category           String        @db.VarChar(60)
-  coverImageKey      String?       @map("cover_image_key")
-  coverImageAlt      String?       @map("cover_image_alt") @db.VarChar(300)
-  status             ContentStatus @default(draft)
-  visibility         Visibility    @default(public)
-  authorId           String        @map("author_id") @db.Uuid
-  version            Int           @default(1)
-  isDemo             Boolean       @default(false) @map("is_demo")
-  publishedAt        DateTime?     @map("published_at") @db.Timestamptz(3)
-  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt          DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  category           String         @db.VarChar(60)
+  coverImageKey      String?        @map("cover_image_key")
+  coverImageAlt      String?        @map("cover_image_alt") @db.VarChar(300)
+  status             ContentStatus  @default(draft)
+  /// Quem vê (3B.8d): público, ou interno (só os filiados, ou os filiados e os simpatizantes,
+  /// em `audience`). Público ⇔ `audience = everyone` (CHECK).
+  visibility         PollVisibility @default(public)
+  audience           PollAudience   @default(everyone)
+  authorId           String         @map("author_id") @db.Uuid
+  version            Int            @default(1)
+  isDemo             Boolean        @default(false) @map("is_demo")
+  publishedAt        DateTime?      @map("published_at") @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?      @map("deleted_at") @db.Timestamptz(3)
 
   author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
 
@@ -626,7 +629,10 @@ model Document {
   category           DocumentCategory
   tags               String[]         @default([])
   status             ContentStatus    @default(draft)
-  visibility         Visibility       @default(public)
+  /// Quem vê (3B.8d): público, ou interno (só os filiados, ou os filiados e os simpatizantes,
+  /// em `audience`). Público ⇔ `audience = everyone` (CHECK).
+  visibility         PollVisibility   @default(public)
+  audience           PollAudience     @default(everyone)
   authorId           String           @map("author_id") @db.Uuid
   /// Contador de edições dos metadados (controlo de concorrência no CMS).
   version            Int              @default(1)

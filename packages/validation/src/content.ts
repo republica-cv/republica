@@ -7,6 +7,7 @@ import {
   paginationQuerySchema,
   slugSchema,
 } from './common';
+import { pollAudienceSchema, pollVisibilitySchema } from './audience';
 import { proposalStatusSchema } from './proposal';
 
 /** Estados editoriais de notícias e documentos (enum `content_status` na BD). */
@@ -161,6 +162,9 @@ export const postSummarySchema = z.object({
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
   organization: contentOwnerSchema,
+  /** Quem vê (3B.8d): público, ou interno para `audience` (os filiados, com ou sem os simpatizantes). */
+  visibility: pollVisibilitySchema,
+  audience: pollAudienceSchema,
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });
@@ -197,6 +201,9 @@ export const documentSummarySchema = z.object({
   publishedAt: isoDateTime.nullable(),
   isDemo: z.boolean(),
   organization: contentOwnerSchema,
+  /** Quem vê (3B.8d), como nas notícias. */
+  visibility: pollVisibilitySchema,
+  audience: pollAudienceSchema,
   /** Presente quando o texto foi traduzido automaticamente (parâmetro `translate`). */
   machineTranslation: machineTranslationSchema.optional(),
 });

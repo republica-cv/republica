@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema, paginationQuerySchema, slugSchema } from './common';
+import { pollAudienceSchema, pollVisibilitySchema } from './audience';
 import { pageSchema } from './content';
 
 /**
@@ -13,21 +14,15 @@ export const POLL_STATUSES = ['draft', 'published'] as const;
 export const pollStatusSchema = z.enum(POLL_STATUSES);
 export type PollStatus = z.infer<typeof pollStatusSchema>;
 
-/**
- * Quem responde (3B.7): qualquer conta, os filiados e simpatizantes da organização dona, ou
- * só os filiados. As da plataforma são sempre para qualquer conta.
- */
-export const POLL_AUDIENCES = ['everyone', 'supporters', 'members'] as const;
-export const pollAudienceSchema = z.enum(POLL_AUDIENCES);
-export type PollAudience = z.infer<typeof pollAudienceSchema>;
-
-/**
- * Quem vê a pergunta e os resultados (3B.7): qualquer pessoa, ou só quem pode responder (e a
- * equipa da organização). As da plataforma são sempre públicas.
- */
-export const POLL_VISIBILITIES = ['public', 'internal'] as const;
-export const pollVisibilitySchema = z.enum(POLL_VISIBILITIES);
-export type PollVisibility = z.infer<typeof pollVisibilitySchema>;
+// Quem responde e quem vê: partilhados com os eventos (3B.8a) e o conteúdo (3B.8d).
+export {
+  POLL_AUDIENCES,
+  POLL_VISIBILITIES,
+  pollAudienceSchema,
+  pollVisibilitySchema,
+  type PollAudience,
+  type PollVisibility,
+} from './audience';
 
 /** A organização dona (null: a plataforma). */
 export const pollOwnerSchema = z.object({ slug: z.string(), name: z.string() }).nullable();

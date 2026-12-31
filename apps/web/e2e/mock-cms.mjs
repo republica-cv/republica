@@ -89,7 +89,9 @@ function create(kind, body, owner) {
     publishedAt: null,
     isDemo: true,
     status: 'draft',
-    visibility: 'public',
+    // Quem vê (3B.8d): público só para todos.
+    visibility: (body.audience ?? 'everyone') === 'everyone' ? 'public' : 'internal',
+    audience: body.audience ?? 'everyone',
     version: 1,
     createdAt: now(),
     updatedAt: now(),
@@ -163,6 +165,7 @@ function update(kind, item, body) {
   if (municipality !== undefined)
     item.municipality = municipality ? MUNICIPALITIES[municipality] : null;
   Object.assign(item, fields, { version: item.version + 1, updatedAt: now() });
+  if (fields.audience) item.visibility = fields.audience === 'everyone' ? 'public' : 'internal';
   if (kind === 'documents' && fields.tags) item.tags = fields.tags.map((t) => t.toLowerCase());
   return { status: 200, body: item };
 }

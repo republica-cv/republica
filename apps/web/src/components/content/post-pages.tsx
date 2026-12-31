@@ -6,12 +6,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { redirect } from '@/i18n/navigation';
-import { load, serverApi } from '@/lib/api';
+import { load, type serverApi } from '@/lib/api';
+import { authedApi } from '@/lib/auth/server';
 import { config } from '@/lib/config';
 import { formatDate } from '@republica/localization/format';
 import { jsonLd } from '@/lib/json-ld';
 import { pageAlternates, searchParam } from '@/lib/seo';
-import { contentLabels, PostItem, postPath } from './items';
+import { contentLabels, InternalTag, PostItem, postPath } from './items';
 import { Markdown } from './markdown';
 import { PageHeader, PageShell } from './page-header';
 import { CursorPagination } from './pagination';
@@ -62,8 +63,9 @@ export async function PostListPage({
   const cursor = searchParam(await searchParams, 'cursor');
   const t = await getTranslations();
   const section = POST_SECTIONS[type];
-  const page = await load(() =>
-    serverApi(locale).posts.list({ type, organization: org, limit: PAGE_SIZE, cursor }),
+  const page = await load(async () =>
+    // Com a sessão de quem vê: também as internas da organização dele (3B.8d).
+    (await authedApi(locale)).posts.list({ type, organization: org, limit: PAGE_SIZE, cursor }),
   );
   const title = t(`mediaPage.${section.label}`);
   const { name, crumbs } = await organizationCrumbs(organization, org);
@@ -115,7 +117,7 @@ type Post = Awaited<ReturnType<ReturnType<typeof serverApi>['posts']['get']>>;
 /** Um só pedido por página (metadados e conteúdo). 404 da API → página 404. */
 const getPost = cache(async (locale: string, slug: string): Promise<Post | null> => {
   try {
-    return await serverApi(locale).posts.get(slug);
+    return await (await authedApi(locale)).posts.get(slug);
   } catch (error) {
     if (error instanceof ApiClientError && error.code === 'NOT_FOUND') notFound();
     return null;
@@ -198,6 +200,7 @@ export async function PostDetailPage({ type, params }: { type: PostType; params:
       >
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted">
           <span className="font-semibold text-link">{sector(post.category)}</span>
+          <InternalTag item={post} />
           {published && post.publishedAt && (
             <time dateTime={post.publishedAt}>
               {t('mediaPage.publishedOn', { date: published })}

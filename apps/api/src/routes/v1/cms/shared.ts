@@ -55,3 +55,14 @@ export function sentFields<T extends object>(
     [K in keyof T]?: Exclude<T[K], undefined>;
   };
 }
+
+/**
+ * Quem vê uma notícia ou um documento (3B.8d): a visibilidade segue do público escolhido. Para
+ * todos é público; para os filiados (com ou sem os simpatizantes) é interno. A BD confirma.
+ */
+export function withVisibility<
+  T extends { audience?: 'everyone' | 'supporters' | 'members' | undefined },
+>(fields: T): T & { visibility?: 'public' | 'internal' } {
+  if (fields.audience === undefined) return fields;
+  return { ...fields, visibility: fields.audience === 'everyone' ? 'public' : 'internal' };
+}

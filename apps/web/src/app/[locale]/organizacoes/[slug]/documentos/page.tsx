@@ -6,7 +6,8 @@ import { FilterForm, pick } from '@/components/content/filters';
 import { DocumentItem } from '@/components/content/items';
 import { PageHeader, PageShell } from '@/components/content/page-header';
 import { CursorPagination } from '@/components/content/pagination';
-import { load, serverApi } from '@/lib/api';
+import { load } from '@/lib/api';
+import { authedApi } from '@/lib/auth/server';
 import { pageAlternates, searchParam } from '@/lib/seo';
 import { organizationCrumbs } from '@/lib/organizations/crumbs';
 import { requireSection } from '@/lib/organizations/sections';
@@ -39,8 +40,9 @@ export default async function DocumentsPage({
   const t = await getTranslations();
   const filters = { categoria: pick(searchParam(query, 'categoria'), DOCUMENT_CATEGORIES) };
   const cursor = searchParam(query, 'cursor');
-  const page = await load(() =>
-    serverApi(locale).documents.list({
+  const page = await load(async () =>
+    // Com a sessão de quem vê: também os internos da organização dele (3B.8d).
+    (await authedApi(locale)).documents.list({
       limit: PAGE_SIZE,
       organization: org,
       category: filters.categoria,

@@ -1,6 +1,6 @@
 'use client';
 
-import { POST_TYPES, PROPOSAL_SECTORS, type CmsPost } from '@republica/validation';
+import { POLL_AUDIENCES, POST_TYPES, PROPOSAL_SECTORS, type CmsPost } from '@republica/validation';
 import { SelectField, TextAreaField, TextField } from '@republica/ui';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
@@ -56,6 +56,17 @@ export function PostForm({
             error={error('category')}
           />
         </div>
+        <SelectField
+          name="audience"
+          label={tf('audience')}
+          hint={t('admin.editor.hints.audience')}
+          options={POLL_AUDIENCES.map((a) => ({
+            value: a,
+            label: t(`admin.editor.audience.${a}`),
+          }))}
+          defaultValue={value('audience', p?.audience ?? 'everyone')}
+          error={error('audience')}
+        />
         <TextField
           name="title"
           label={tf('title')}

@@ -23,17 +23,20 @@ const authorName = (author: { profile: { displayName: string | null } | null }) 
 const ownerSelect = { select: { slug: true, name: true } } as const;
 
 /**
- * Filtro comum de conteúdo visível ao público: só o das organizações verificadas (3B.8c; as
- * suspensas e as arquivadas não aparecem).
+ * Filtro comum de conteúdo publicado: só o das organizações verificadas (3B.8c; as suspensas e
+ * as arquivadas não aparecem). Quem o vê decide-se à parte (públicos, ou internos, 3B.8d).
  */
-export const publicContentWhere = (locale: Locale) =>
+const publishedContentWhere = (locale: Locale) =>
   ({
     locale,
-    visibility: 'public',
     deletedAt: null,
     publishedAt: { not: null },
     organization: { status: 'verified' },
   }) as const;
+
+/** O mesmo, só o público (o que qualquer pessoa vê, sem sessão). */
+export const publicContentWhere = (locale: Locale) =>
+  ({ ...publishedContentWhere(locale), visibility: 'public' }) as const;
 
 /** Com `organization`, só o dessa organização (verificada). */
 export const ofOrganization = (slug: string | undefined) =>
@@ -46,6 +49,12 @@ export const publicProposalWhere = (locale: Locale) => ({
 
 export const publicPublishedWhere = (locale: Locale) => ({
   ...publicContentWhere(locale),
+  status: 'published' as const,
+});
+
+/** Notícias e documentos publicados, de qualquer visibilidade (junta-se `contentVisibleTo`). */
+export const publishedWhere = (locale: Locale) => ({
+  ...publishedContentWhere(locale),
   status: 'published' as const,
 });
 
@@ -144,6 +153,8 @@ export const postSummarySelect = {
   publishedAt: true,
   isDemo: true,
   organization: ownerSelect,
+  visibility: true,
+  audience: true,
 } as const satisfies Prisma.PostSelect;
 
 export const postDetailSelect = {
@@ -183,6 +194,8 @@ export const documentSummarySelect = {
   publishedAt: true,
   isDemo: true,
   organization: ownerSelect,
+  visibility: true,
+  audience: true,
 } as const satisfies Prisma.DocumentSelect;
 
 export const documentDetailSelect = {

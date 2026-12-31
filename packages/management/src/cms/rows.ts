@@ -28,7 +28,10 @@ async function labels() {
     t('admin.list.updated', { date: date(updatedAt) }),
     t('admin.list.version', { version }),
   ];
-  return { t, sector, common };
+  // Os internos dizem para quem são (3B.8d); os públicos não dizem nada.
+  const audience = (a: 'everyone' | 'supporters' | 'members') =>
+    a === 'everyone' ? [] : [t(`admin.editor.audience.${a}`)];
+  return { t, sector, common, audience };
 }
 
 export async function proposalRows(
@@ -55,7 +58,7 @@ export async function postRows(
   page: PostPage['data'],
   paths: Pick<ContentPaths, 'posts'>,
 ): Promise<Row[]> {
-  const { t, sector, common } = await labels();
+  const { t, sector, common, audience } = await labels();
   return page.map((p) => ({
     id: p.id,
     title: p.title,
@@ -63,7 +66,12 @@ export async function postRows(
     statusLabel: t(`admin.status.${p.status}`),
     href: `${paths.posts}/${p.id}`,
     isDemo: p.isDemo,
-    meta: [t(`admin.postType.${p.type}`), sector(p.category), ...common(p.version, p.updatedAt)],
+    meta: [
+      t(`admin.postType.${p.type}`),
+      sector(p.category),
+      ...audience(p.audience),
+      ...common(p.version, p.updatedAt),
+    ],
   }));
 }
 
@@ -71,7 +79,7 @@ export async function documentRows(
   page: DocumentPage['data'],
   paths: Pick<ContentPaths, 'documents'>,
 ): Promise<Row[]> {
-  const { t, common } = await labels();
+  const { t, common, audience } = await labels();
   return page.map((d) => ({
     id: d.id,
     title: d.title,
@@ -79,6 +87,10 @@ export async function documentRows(
     statusLabel: t(`admin.status.${d.status}`),
     href: `${paths.documents}/${d.id}`,
     isDemo: d.isDemo,
-    meta: [t(`documentsPage.categories.${d.category}`), ...common(d.version, d.updatedAt)],
+    meta: [
+      t(`documentsPage.categories.${d.category}`),
+      ...audience(d.audience),
+      ...common(d.version, d.updatedAt),
+    ],
   }));
 }

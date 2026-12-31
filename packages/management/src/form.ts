@@ -118,6 +118,8 @@ export function postFromForm(form: FormData) {
     body: (typeof form.get('body') === 'string' ? (form.get('body') as string) : '').trimEnd(),
     category: text(form, 'category'),
     coverImageAlt: orNull(text(form, 'coverImageAlt')),
+    // Quem vê (3B.8d): por defeito, qualquer pessoa.
+    audience: text(form, 'audience') || 'everyone',
     slug: orUndefined(text(form, 'slug')),
   };
 }
@@ -131,6 +133,7 @@ export function documentFromForm(form: FormData) {
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean),
+    audience: text(form, 'audience') || 'everyone',
     slug: orUndefined(text(form, 'slug')),
   };
 }

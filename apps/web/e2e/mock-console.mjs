@@ -620,6 +620,12 @@ const PUBLIC = [
   },
 ];
 
+/** Se a conta é filiada aprovada da organização (vê o conteúdo interno dela, 3B.8d). */
+export const isFiliado = (user, slug) =>
+  BASE.some(
+    (o) => o.slug === slug && (o.filiados ?? []).some((e) => accountByEmail(e)?.id === user?.id),
+  );
+
 /** Uma organização pública (verificada), ou undefined (para a ligação de cada pessoa). */
 export const publicOrganization = (slug) => PUBLIC.find((o) => o.slug === slug);
 

@@ -137,3 +137,27 @@ export const visibleTo = (audiences: PollAudience[]) =>
   ({
     OR: [{ visibility: 'public' }, { audience: { in: audiences } }],
   }) as const satisfies Prisma.PollWhereInput & Prisma.ConsultationWhereInput;
+
+/**
+ * As notícias e os documentos que uma conta vê (3B.8d): os públicos e os internos das
+ * organizações de que é filiada ou simpatizante aprovada (os só para os filiados, só se for
+ * filiada). Sem sessão: só os públicos.
+ */
+export async function contentVisibleTo(db: Database, principal: Principal | null) {
+  if (!principal) return { visibility: 'public' } as const;
+  const links = await db.organizationMember.findMany({
+    where: { userId: principal.userId, status: 'approved' },
+    select: { organizationId: true, kind: true },
+  });
+  return {
+    OR: [
+      { visibility: 'public' as const },
+      ...links.map((l) => ({
+        organizationId: l.organizationId,
+        audience: {
+          in: (l.kind === 'member' ? ['supporters', 'members'] : ['supporters']) as PollAudience[],
+        },
+      })),
+    ],
+  } satisfies Prisma.PostWhereInput & Prisma.DocumentWhereInput;
+}

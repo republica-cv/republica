@@ -331,6 +331,8 @@ test.describe('uma organização', () => {
     await page.getByLabel('Título', { exact: true }).fill(title);
     await page.getByLabel('Excerto').fill('[DEMO] Excerto.');
     await page.getByLabel('Texto', { exact: true }).fill('[DEMO] Corpo da notícia.');
+    // Interna, só para os filiados (3B.8d).
+    await page.getByLabel('Quem vê').selectOption('members');
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
@@ -350,6 +352,9 @@ test.describe('uma organização', () => {
     );
     await page.goto(`${PARTY}/noticias?estado=published`);
     await expect(page.getByRole('link', { name: title })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: title })).toContainText(
+      'Só os filiados',
+    );
   });
 
   test('conteúdo: o filiado escreve uma proposta e envia-a para revisão, sem publicar', async ({

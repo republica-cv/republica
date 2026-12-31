@@ -16,6 +16,7 @@ import {
   proposalSummarySchema,
   type ContentStatus,
 } from './content';
+import { pollAudienceSchema } from './audience';
 import { proposalStatusSchema } from './proposal';
 
 /**
@@ -144,6 +145,11 @@ const postFields = {
   body: z.string().max(100_000),
   category: proposalSectorSchema,
   coverImageAlt: z.string().trim().max(300).nullable(),
+  /**
+   * Quem vê (3B.8d): `everyone` (público) ou só os filiados (`members`), ou os filiados e os
+   * simpatizantes (`supporters`) da organização (internos). A visibilidade segue daqui.
+   */
+  audience: pollAudienceSchema,
 };
 
 export const postCreateSchema = z.object({
@@ -152,6 +158,7 @@ export const postCreateSchema = z.object({
   excerpt: postFields.excerpt.default(''),
   body: postFields.body.default(''),
   coverImageAlt: postFields.coverImageAlt.default(null),
+  audience: postFields.audience.default('everyone'),
   locale: contentLocaleSchema.default('pt-PT'),
   slug: slugSchema.optional(),
 });
@@ -175,7 +182,6 @@ export const cmsPostSummarySchema = postSummarySchema.extend({
 });
 export const cmsPostSchema = postDetailSchema.extend({
   status: contentStatusSchema,
-  visibility: visibilitySchema,
   version: z.number().int(),
   createdAt: isoDateTime,
 });
@@ -202,12 +208,15 @@ const documentFields = {
   description: z.string().trim().max(1000),
   category: documentCategorySchema,
   tags: z.array(tag).max(20),
+  /** Quem vê (3B.8d), como nas notícias. */
+  audience: pollAudienceSchema,
 };
 
 export const documentCreateSchema = z.object({
   ...documentFields,
   description: documentFields.description.default(''),
   tags: documentFields.tags.default([]),
+  audience: documentFields.audience.default('everyone'),
   locale: contentLocaleSchema.default('pt-PT'),
   slug: slugSchema.optional(),
   changeNote: z.string().trim().max(500).optional(),
@@ -232,7 +241,6 @@ export const cmsDocumentSummarySchema = documentSummarySchema.extend({
 });
 export const cmsDocumentSchema = documentDetailSchema.extend({
   status: contentStatusSchema,
-  visibility: visibilitySchema,
   createdAt: isoDateTime,
 });
 export type CmsDocument = z.infer<typeof cmsDocumentSchema>;

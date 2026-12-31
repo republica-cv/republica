@@ -20,7 +20,7 @@ import { afterCursorBy, paginateBy } from '../../../lib/cursor.ts';
 import { ApiHttpError } from '../../../lib/errors.ts';
 import { requirePrincipal } from '../../../plugins/access-policy.ts';
 import { postDetailSelect, toPostDetail, toPostSummary } from '../mappers.ts';
-import { audit, listWhere, sentFields } from './shared.ts';
+import { audit, listWhere, sentFields, withVisibility } from './shared.ts';
 import { contentSurface, withSlug, type ContentContext } from '../../../cms/owner.ts';
 import { ensureWritable } from '../../../lib/participation.ts';
 
@@ -187,7 +187,7 @@ export const cmsPostRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolea
       const id = await db.$transaction(async (tx) => {
         const created = await tx.post.create({
           data: {
-            ...fields,
+            ...withVisibility(fields),
             slug,
             locale,
             authorId: p.userId,
@@ -226,7 +226,7 @@ export const cmsPostRoutes: FastifyPluginAsyncZod<{ db: Database; isDemo: boolea
       if (version !== row.version) {
         throw new ApiHttpError('CONFLICT', [{ path: 'version', issue: 'stale' }]);
       }
-      const changes: Prisma.PostUncheckedUpdateManyInput = sentFields(fields);
+      const changes: Prisma.PostUncheckedUpdateManyInput = sentFields(withVisibility(fields));
       if (slug !== undefined && slug !== row.slug) {
         if (row.publishedAt) {
           throw new ApiHttpError('CONFLICT', [{ path: 'slug', issue: 'locked' }]);

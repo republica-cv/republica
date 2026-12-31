@@ -624,7 +624,8 @@
         "category": "Categoria",
         "coverImageAlt": "Texto alternativo da imagem de capa",
         "description": "Descrição",
-        "tags": "Etiquetas"
+        "tags": "Etiquetas",
+        "audience": "Quem vê"
       },
       "hints": {
         "summary": "Até 600 caracteres. Aparece nas listas e nas pesquisas.",
@@ -633,7 +634,8 @@
         "sources": "Linhas vazias são ignoradas.",
         "estimatedCost": "Só números (ex.: 25000000 ou 1500,50).",
         "tags": "Separadas por vírgulas.",
-        "sourceUrl": "https://…"
+        "sourceUrl": "https://…",
+        "audience": "Os internos só aparecem a quem entra com a conta e é filiado (ou simpatizante) da organização."
       },
       "status": {
         "current": "Estado atual",
@@ -724,6 +726,11 @@
         "done": "Ficheiro carregado.",
         "lockedHint": "Documento publicado: para mudar o ficheiro, crie uma nova versão.",
         "optionalHint": "Opcional: também pode carregar o PDF depois, na página do documento."
+      },
+      "audience": {
+        "everyone": "Qualquer pessoa",
+        "supporters": "Só os filiados e os simpatizantes",
+        "members": "Só os filiados"
       }
     },
     "flags": {
@@ -3091,5 +3098,11 @@
     "copy": "Copiar a ligação",
     "copied": "Ligação copiada.",
     "manual": "Copie a ligação:"
+  },
+  "content": {
+    "internal": {
+      "members": "Interno: só filiados",
+      "supporters": "Interno: filiados e simpatizantes"
+    }
   }
 }

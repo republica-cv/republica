@@ -18,6 +18,7 @@ import {
   slugParamsSchema,
   territorySchema,
 } from '@republica/validation';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { FILE_LINK_TTL_SECONDS, type FileStore } from '../../storage/file-store.ts';
@@ -25,6 +26,7 @@ import { afterCursor, paginate } from '../../lib/cursor.ts';
 import { TRANSLATED_FIELDS, translateItems, translateOne } from '../../translation/apply.ts';
 import type { TranslationService } from '../../translation/service.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import { contentVisibleTo } from '../../lib/participation.ts';
 import {
   documentDetailSelect,
   documentSummarySelect,
@@ -35,6 +37,7 @@ import {
   proposalSummarySelect,
   publicProposalWhere,
   publicPublishedWhere,
+  publishedWhere,
   toDocumentDetail,
   toDocumentSummary,
   toPostDetail,
@@ -168,11 +171,22 @@ export const contentRoutes: FastifyPluginAsyncZod<{
     },
   );
 
+  /**
+   * Quem vê as notícias e os documentos (3B.8d): sem sessão, só os públicos (e em cache); com
+   * sessão, também os internos das organizações de quem pede (nunca em cache partilhada).
+   */
+  async function visibleFor(request: FastifyRequest, reply: FastifyReply) {
+    const principal = request.principal ?? null;
+    reply.header('cache-control', principal ? 'private, no-store' : 'public, max-age=60');
+    reply.header('vary', 'Authorization');
+    return contentVisibleTo(db, principal);
+  }
+
   // ── Notícias e artigos ──
   app.get(
     '/posts',
     {
-      config: { access: 'public' },
+      config: { access: 'optional' },
       schema: {
         tags: ['media'],
         summary: 'Lista notícias e artigos publicados',
@@ -180,9 +194,11 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         response: { 200: pageSchema(postSummarySchema), ...errors },
       },
     },
-    async ({ query }) => {
+    async (request, reply) => {
+      const { query } = request;
       const where = {
-        ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...publishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...(await visibleFor(request, reply)),
         ...(query.type && { type: query.type }),
         ...(query.category && { category: query.category }),
         ...ofOrganization(query.organization),
@@ -208,7 +224,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
   app.get(
     '/posts/:slug',
     {
-      config: { access: 'public' },
+      config: { access: 'optional' },
       schema: {
         tags: ['media'],
         summary: 'Detalhe de uma notícia ou artigo',
@@ -217,9 +233,14 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         response: { 200: postDetailSchema, ...errors },
       },
     },
-    async ({ params, query }) => {
+    async (request, reply) => {
+      const { params, query } = request;
       const post = await db.post.findFirst({
-        where: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        where: {
+          ...publishedWhere(query.locale ?? DEFAULT_LOCALE),
+          ...(await visibleFor(request, reply)),
+          slug: params.slug,
+        },
         select: postDetailSelect,
       });
       if (!post) throw new ApiHttpError('NOT_FOUND');
@@ -236,7 +257,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
   app.get(
     '/documents',
     {
-      config: { access: 'public' },
+      config: { access: 'optional' },
       schema: {
         tags: ['documentos'],
         summary: 'Lista documentos publicados',
@@ -244,9 +265,11 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         response: { 200: pageSchema(documentSummarySchema), ...errors },
       },
     },
-    async ({ query }) => {
+    async (request, reply) => {
+      const { query } = request;
       const where = {
-        ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...publishedWhere(query.locale ?? DEFAULT_LOCALE),
+        ...(await visibleFor(request, reply)),
         ...(query.category && { category: query.category }),
         ...(query.tag && { tags: { has: query.tag } }),
         ...ofOrganization(query.organization),
@@ -272,7 +295,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
   app.get(
     '/documents/:slug',
     {
-      config: { access: 'public' },
+      config: { access: 'optional' },
       schema: {
         tags: ['documentos'],
         summary: 'Detalhe de um documento, com histórico de versões',
@@ -281,9 +304,14 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         response: { 200: documentDetailSchema, ...errors },
       },
     },
-    async ({ params, query }) => {
+    async (request, reply) => {
+      const { params, query } = request;
       const document = await db.document.findFirst({
-        where: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+        where: {
+          ...publishedWhere(query.locale ?? DEFAULT_LOCALE),
+          ...(await visibleFor(request, reply)),
+          slug: params.slug,
+        },
         select: documentDetailSelect,
       });
       if (!document) throw new ApiHttpError('NOT_FOUND');
@@ -300,7 +328,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
   app.get(
     '/documents/:slug/versions/:version/file',
     {
-      config: { access: 'public' },
+      config: { access: 'optional' },
       schema: {
         tags: ['documentos'],
         summary: 'Descarregar o PDF de uma versão de um documento publicado (redireciona)',
@@ -309,14 +337,19 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         response: { 302: z.null(), ...errors, 503: apiErrorSchema },
       },
     },
-    async ({ params, query }, reply) => {
+    async (request, reply) => {
+      const { params, query } = request;
       if (!fileStore) throw new ApiHttpError('SERVICE_UNAVAILABLE');
-      // Só documentos visíveis ao público; versões antigas também (histórico).
+      // Só documentos que quem pede vê (3B.8d); versões antigas também (histórico).
       const version = await db.documentVersion.findFirst({
         where: {
           version: params.version,
           fileKey: { not: null },
-          document: { ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE), slug: params.slug },
+          document: {
+            ...publishedWhere(query.locale ?? DEFAULT_LOCALE),
+            ...(await visibleFor(request, reply)),
+            slug: params.slug,
+          },
         },
         select: { fileKey: true },
       });
