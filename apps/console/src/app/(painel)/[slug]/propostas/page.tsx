@@ -53,8 +53,9 @@ export default async function ProposalsPage({
       query={query}
       statuses={PROPOSAL_STATUSES.map((s) => ({ value: s, label: t(`proposals.status.${s}`) }))}
       result={result}
+      // Para quem só escreve (os filiados e a coordenação de concelho).
       intro={
-        org.permissions.includes('proposal:publish') ? undefined : t('console.content.memberHint')
+        org.permissions.includes('proposal:edit') ? undefined : t('console.content.memberHint')
       }
       newItem={
         isWritable(org)

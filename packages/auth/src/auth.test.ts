@@ -156,10 +156,14 @@ describe('papéis com âmbito territorial', () => {
     expect(authorize(p, 'member:manage', { regionId: FOGO }).allowed).toBe(false);
   });
 
-  it('LOCAL_COORDINATOR atua só no seu concelho', () => {
-    const p = principal([local]);
+  it('LOCAL_COORDINATOR atua só no seu concelho, com o segundo fator (3B.8c-4)', () => {
+    const p = principal([local], 'aal2');
     expect(authorize(p, 'member:manage', { municipalityId: PRAIA }).allowed).toBe(true);
     expect(authorize(p, 'member:manage', { municipalityId: SAO_FILIPE }).allowed).toBe(false);
+    expect(authorize(principal([local]), 'member:manage', { municipalityId: PRAIA })).toEqual({
+      allowed: false,
+      reason: 'MFA_REQUIRED',
+    });
   });
 
   it('papel com âmbito mas sem âmbito definido não concede nada (falha fechada)', () => {
@@ -218,16 +222,20 @@ describe('papéis por organização (ADR-019)', () => {
   });
 
   it('organização e território juntos: o coordenador só no seu concelho e na sua organização', () => {
-    const p = principal([coordA]);
+    const p = principal([coordA], 'aal2');
     const praiaA = { organizationId: PARTIDO_A, municipalityId: PRAIA };
-    expect(authorize(p, 'member:manage', praiaA).allowed).toBe(true);
+    expect(authorize(p, 'proposal:create', praiaA).allowed).toBe(true);
     expect(
-      authorize(p, 'member:manage', { organizationId: PARTIDO_A, municipalityId: SAO_FILIPE })
+      authorize(p, 'proposal:create', { organizationId: PARTIDO_A, municipalityId: SAO_FILIPE })
         .allowed,
     ).toBe(false);
     expect(
-      authorize(p, 'member:manage', { organizationId: PARTIDO_B, municipalityId: PRAIA }).allowed,
+      authorize(p, 'proposal:create', { organizationId: PARTIDO_B, municipalityId: PRAIA }).allowed,
     ).toBe(false);
+    // Numa organização, a coordenação só trata das propostas (os filiados são da direção).
+    expect(authorize(p, 'member:manage', praiaA).allowed).toBe(false);
+    expect(organizationPermissions(p, PARTIDO_A)).not.toContain('member:manage');
+    expect(organizationPermissions(p, PARTIDO_A)).toContain('proposal:create');
   });
 
   it('as permissões e os papéis da plataforma não incluem os das organizações', () => {

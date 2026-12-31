@@ -239,6 +239,66 @@ describe.skipIf(!databaseUrl)('Painel das organizações (integração)', () => 
     expect((await call('bruno', 'GET', base)).status).toBe(404);
   });
 
+  it('a coordenação leva o território e só trata das propostas dele (3B.8c-4)', async () => {
+    const base = `/console/organizations/${partido.slug}/team`;
+    const email = `carla-${run}@demo.republica.cv`;
+    // Cada coordenação com o seu território (e só esse); os outros papéis, sem nenhum.
+    const missing = await call('ana', 'POST', base, { email, role: 'LOCAL_COORDINATOR' });
+    expect(missing.status).toBe(400);
+    expect(
+      (await call('ana', 'POST', base, { email, role: 'REGIONAL_ADMIN', municipality: 'praia' }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await call('ana', 'POST', base, { email, role: 'EDITOR', municipality: 'praia' })).status,
+    ).toBe(400);
+    const unknown = await call('ana', 'POST', base, {
+      email,
+      role: 'LOCAL_COORDINATOR',
+      municipality: 'nao-existe',
+    });
+    expect(unknown.body.error.details).toEqual([{ path: 'body.municipality', issue: 'invalid' }]);
+
+    const added = await call('ana', 'POST', base, {
+      email,
+      role: 'LOCAL_COORDINATOR',
+      municipality: 'praia',
+    });
+    expect(added.status).toBe(201);
+    expect(added.body).toMatchObject({
+      role: 'LOCAL_COORDINATOR',
+      municipality: { slug: 'praia' },
+      region: null,
+    });
+    // Outro concelho é outro papel; o mesmo concelho, repetido.
+    expect(
+      (await call('ana', 'POST', base, { email, role: 'LOCAL_COORDINATOR', municipality: 'praia' }))
+        .status,
+    ).toBe(409);
+    const island = await call('ana', 'POST', base, {
+      email,
+      role: 'REGIONAL_ADMIN',
+      region: 'santiago',
+    });
+    expect(island.body).toMatchObject({ region: { slug: 'santiago' }, municipality: null });
+
+    // Na organização, a coordenação só tem as propostas (com o segundo fator).
+    const praia = (await db.municipality.findUniqueOrThrow({ where: { slug: 'praia' } })).id;
+    as('carla-coord', carla, [
+      { role: 'LOCAL_COORDINATOR', scopeMunicipalityId: praia, scopeOrganizationId: partido.id },
+    ]);
+    const seen = await call('carla-coord', 'GET', `/console/organizations/${partido.slug}`);
+    expect(seen.body.roles).toEqual(['LOCAL_COORDINATOR']);
+    expect(seen.body.permissions).toContain('proposal:create');
+    expect(seen.body.permissions).not.toContain('member:manage');
+    expect(
+      (await call('carla-coord', 'GET', `/console/organizations/${partido.slug}/members`)).status,
+    ).toBe(403);
+    for (const id of [added.body.grantId, island.body.grantId]) {
+      expect((await call('ana', 'DELETE', `${base}/${id}`)).status).toBe(204);
+    }
+  });
+
   it('uma organização suspensa fica só de leitura', async () => {
     await db.organization.update({ where: { id: associacao.id }, data: { status: 'suspended' } });
     const read = await call('bruno', 'GET', `/console/organizations/${associacao.slug}`);

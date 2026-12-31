@@ -1633,9 +1633,11 @@
       "removing": "A retirar…",
       "lastAdmin": "Única pessoa na direção",
       "roles": {
-        "ORG_ADMIN": "Direção: perfil, equipa e adesões",
-        "EDITOR": "Edição: notícias, documentos e eventos",
-        "FINANCE": "Tesouraria: contas da organização"
+        "ORG_ADMIN": "Direção: perfil, equipa, adesões e tudo o que a edição faz",
+        "EDITOR": "Edição: propostas, notícias, documentos, sondagens, consultas e eventos",
+        "FINANCE": "Tesouraria: contas da organização",
+        "REGIONAL_ADMIN": "Coordenação de ilha: as propostas da ilha",
+        "LOCAL_COORDINATOR": "Coordenação de concelho: as propostas do concelho"
       },
       "add": {
         "title": "Dar um papel",
@@ -1644,7 +1646,15 @@
         "role": "Papel",
         "submit": "Dar o papel",
         "pending": "A dar o papel…",
-        "done": "Papel atribuído."
+        "done": "Papel atribuído.",
+        "territory": "Território",
+        "territoryHint": "Só para a coordenação: uma ilha (coordenação de ilha) ou um concelho (coordenação de concelho).",
+        "noTerritory": "Sem território",
+        "islands": "Ilhas"
+      },
+      "roleNames": {
+        "REGIONAL_ADMIN": "Coordenação de ilha",
+        "LOCAL_COORDINATOR": "Coordenação de concelho"
       }
     },
     "errors": {
@@ -1671,7 +1681,9 @@
       "uploadFailed": "Não foi possível enviar o comprovativo. Verifique a ligação e tente outra vez.",
       "fileRequired": "Escolha o comprovativo (PDF).",
       "declaration": "Confirme a declaração para enviar o pedido.",
-      "too_many_open": "Já tem 3 pedidos por verificar. Espere pela decisão antes de fazer outro."
+      "too_many_open": "Já tem 3 pedidos por verificar. Espere pela decisão antes de fazer outro.",
+      "territoryRequired": "Escolha uma ilha para a coordenação de ilha, ou um concelho para a de concelho.",
+      "territoryNotAllowed": "Este papel não leva território."
     },
     "requested": "O pedido está a ser revisto pela equipa da plataforma. Até ser verificada, a organização fica só de leitura.",
     "reason": "Motivo: {reason}",

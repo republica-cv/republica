@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { idSchema, paginationQuerySchema, slugSchema } from './common';
 import { municipalityRefSchema, pageSchema } from './content';
 import { diasporaCountrySchema, membershipStatusSchema } from './membership';
-import { organizationTeamRoleSchema } from './roles';
+import { ORGANIZATION_TERRITORY_ROLES, organizationTeamRoleSchema } from './roles';
 
 /**
  * Organizações (ADR-019): partidos e associações com bases na REPÚBLICA (a plataforma). A
@@ -161,21 +161,42 @@ export const organizationProfileUpdateSchema = z.object({
 });
 export type OrganizationProfileUpdate = z.infer<typeof organizationProfileUpdateSchema>;
 
+/** Uma ilha ou um concelho (só o slug e o nome). */
+const territoryRefSchema = z.object({ slug: z.string(), name: z.string() });
+
 export const teamMemberSchema = z.object({
   grantId: z.uuid(),
   userId: z.uuid(),
   displayName: z.string().nullable(),
   role: z.string(),
+  /** O território da coordenação (3B.8c-4); os outros papéis não têm. */
+  region: territoryRefSchema.nullable(),
+  municipality: territoryRefSchema.nullable(),
   grantedAt: z.string(),
 });
 export type TeamMember = z.infer<typeof teamMemberSchema>;
 export const teamListSchema = z.object({ data: z.array(teamMemberSchema) });
 
-export const teamAddSchema = z.object({
-  /** A pessoa já tem de ter conta na plataforma (e ter entrado pelo menos uma vez). */
-  email: z.email().max(200),
-  role: organizationTeamRoleSchema,
-});
+export const teamAddSchema = z
+  .object({
+    /** A pessoa já tem de ter conta na plataforma (e ter entrado pelo menos uma vez). */
+    email: z.email().max(200),
+    role: organizationTeamRoleSchema,
+    /** A ilha (coordenação de ilha) ou o concelho (coordenação de concelho), pelo slug. */
+    region: slugSchema.optional(),
+    municipality: slugSchema.optional(),
+  })
+  .superRefine((v, ctx) => {
+    // Cada coordenação leva o seu território (e só esse); os outros papéis, nenhum.
+    const needs = (ORGANIZATION_TERRITORY_ROLES as Partial<Record<string, string>>)[v.role];
+    for (const field of ['region', 'municipality'] as const) {
+      if (needs === field && !v[field]) {
+        ctx.addIssue({ code: 'custom', path: [field], message: 'required' });
+      } else if (needs !== field && v[field]) {
+        ctx.addIssue({ code: 'custom', path: [field], message: 'not_allowed' });
+      }
+    }
+  });
 export type TeamAdd = z.infer<typeof teamAddSchema>;
 export const teamGrantParamsSchema = z.object({ slug: slugSchema, grantId: z.uuid() });
 

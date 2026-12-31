@@ -106,10 +106,11 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
       roles: [{ role: 'MEMBER', scopeOrganizationId: FIRST_ORGANIZATION_ID }],
     });
     principals.set('utilizador', { ...base, userId: user, aal: 'aal1', roles: [{ role: 'USER' }] });
+    // A coordenação pede o segundo fator (3B.8c-4).
     principals.set('coordenador-praia', {
       ...base,
       userId: other,
-      aal: 'aal1',
+      aal: 'aal2',
       roles: [
         {
           role: 'LOCAL_COORDINATOR',
@@ -290,7 +291,17 @@ describe.skipIf(!databaseUrl)('CMS (integração)', () => {
   });
 
   describe('território', () => {
-    it('coordenador da Praia só cria propostas na Praia', async () => {
+    it('coordenador da Praia só cria propostas na Praia (com o segundo fator)', async () => {
+      principals.set('coordenador-sem-mfa', {
+        ...(principals.get('coordenador-praia') as Principal),
+        aal: 'aal1',
+      });
+      const mfa = await call('coordenador-sem-mfa', 'POST', `${CMS}/proposals`, {
+        title: `${tag} sem mfa`,
+        sector: 'turismo',
+        municipality: 'praia',
+      });
+      expect(mfa.body.error.code).toBe('MFA_REQUIRED');
       const fora = await call('coordenador-praia', 'POST', `${CMS}/proposals`, {
         title: `${tag} fora`,
         sector: 'turismo',

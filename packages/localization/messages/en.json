@@ -1633,9 +1633,11 @@
       "removing": "Removing…",
       "lastAdmin": "Only person in management",
       "roles": {
-        "ORG_ADMIN": "Management: profile, team and memberships",
-        "EDITOR": "Editing: news, documents and events",
-        "FINANCE": "Treasury: the organisation's accounts"
+        "ORG_ADMIN": "Board: profile, team, memberships and everything editors do",
+        "EDITOR": "Editing: proposals, news, documents, polls, consultations and events",
+        "FINANCE": "Treasury: the organisation's accounts",
+        "REGIONAL_ADMIN": "Island coordination: the island’s proposals",
+        "LOCAL_COORDINATOR": "Municipality coordination: the municipality’s proposals"
       },
       "add": {
         "title": "Give a role",
@@ -1644,7 +1646,15 @@
         "role": "Role",
         "submit": "Give the role",
         "pending": "Giving the role…",
-        "done": "Role given."
+        "done": "Role given.",
+        "territory": "Territory",
+        "territoryHint": "Only for coordination: an island (island coordination) or a municipality (municipality coordination).",
+        "noTerritory": "No territory",
+        "islands": "Islands"
+      },
+      "roleNames": {
+        "REGIONAL_ADMIN": "Island coordination",
+        "LOCAL_COORDINATOR": "Municipality coordination"
       }
     },
     "errors": {
@@ -1671,7 +1681,9 @@
       "uploadFailed": "The proof could not be sent. Check the connection and try again.",
       "fileRequired": "Choose the proof (PDF).",
       "declaration": "Confirm the declaration to send the request.",
-      "too_many_open": "You already have 3 requests awaiting verification. Wait for the decision before making another."
+      "too_many_open": "You already have 3 requests awaiting verification. Wait for the decision before making another.",
+      "territoryRequired": "Choose an island for island coordination, or a municipality for municipality coordination.",
+      "territoryNotAllowed": "This role has no territory."
     },
     "requested": "The request is being reviewed by the platform team. Until it is verified, the organisation is read-only.",
     "reason": "Reason: {reason}",

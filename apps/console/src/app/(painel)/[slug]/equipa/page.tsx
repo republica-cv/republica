@@ -8,6 +8,7 @@ import { AddTeamMemberForm, RemoveGrantForm } from '@/components/team';
 import { getMe, authedApi } from '@/lib/auth/server';
 import { addTeamMemberAction, removeTeamMemberAction } from '@/lib/console/actions';
 import { canManage, isWritable, loadOrganization } from '@/lib/console/load';
+import { loadTerritory } from '@/lib/console/participation-load';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('console.team');
@@ -29,6 +30,8 @@ export default async function TeamPage({ params }: PageProps<'/[slug]/equipa'>) 
     .then((r) => r.data)
     .catch(() => null);
   const admins = team?.filter((m) => m.role === 'ORG_ADMIN').length ?? 0;
+  // Ilhas e concelhos: o território da coordenação (3B.8c-4).
+  const territory = isWritable(org) ? await loadTerritory() : { regions: [] };
   const writable = isWritable(org);
 
   return (
@@ -44,7 +47,11 @@ export default async function TeamPage({ params }: PageProps<'/[slug]/equipa'>) 
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-card">
           {team.map((m) => {
             const name = m.displayName ?? t('console.user.noName');
-            const role = t(`account.role.${m.role}`);
+            const role = t.has(`console.team.roleNames.${m.role}`)
+              ? t(`console.team.roleNames.${m.role}`)
+              : t(`account.role.${m.role}`);
+            // A coordenação mostra o território (a ilha ou o concelho).
+            const place = m.municipality?.name ?? m.region?.name;
             const self = m.userId === me?.id;
             const last = m.role === 'ORG_ADMIN' && admins <= 1;
             return (
@@ -57,7 +64,8 @@ export default async function TeamPage({ params }: PageProps<'/[slug]/equipa'>) 
                     )}
                   </p>
                   <p className="text-body-sm text-fg-muted">
-                    {role} · {t('console.team.since')} {formatDate(m.grantedAt, locale)}
+                    {place ? `${role} · ${place}` : role} · {t('console.team.since')}{' '}
+                    {formatDate(m.grantedAt, locale)}
                   </p>
                 </div>
                 {writable &&
@@ -68,7 +76,10 @@ export default async function TeamPage({ params }: PageProps<'/[slug]/equipa'>) 
                       slug={org.slug}
                       grantId={m.grantId}
                       self={self}
-                      label={t('console.team.removeLabel', { role, name })}
+                      label={t('console.team.removeLabel', {
+                        role: place ? `${role} (${place})` : role,
+                        name,
+                      })}
                       action={removeTeamMemberAction}
                     />
                   ))}
@@ -78,7 +89,9 @@ export default async function TeamPage({ params }: PageProps<'/[slug]/equipa'>) 
         </ul>
       )}
 
-      {writable && <AddTeamMemberForm slug={org.slug} action={addTeamMemberAction} />}
+      {writable && (
+        <AddTeamMemberForm slug={org.slug} action={addTeamMemberAction} territory={territory} />
+      )}
     </div>
   );
 }
