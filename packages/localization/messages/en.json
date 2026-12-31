@@ -1382,7 +1382,7 @@
     },
     "finance": {
       "title": "Treasury",
-      "intro": "Revenue, expenses, donations and contracts. Each entry only becomes public after another person in the treasury confirms it.",
+      "intro": "Revenue, expenses, donations and contracts. Each entry only becomes public after another person confirms it.",
       "new": "New entry",
       "filter": "Entry status",
       "filters": {
@@ -1445,7 +1445,7 @@
       "saving": "Saving…",
       "confirm": "Confirm and publish",
       "confirmHint": "Confirm only after checking the amount, the date and the document.",
-      "samePerson": "Your account prepared this entry: another person in the treasury must confirm it.",
+      "samePerson": "Your account prepared this entry: another person has to confirm it.",
       "delete": "Delete the entry",
       "void": "Void",
       "voidHint": "The entry stays visible on the website, struck through and with the reason.",
@@ -1465,7 +1465,25 @@
         "not_published": "Only a published entry can be voided.",
         "locked": "A confirmed entry cannot be edited or deleted: void it.",
         "reasonRequired": "Write the reason for voiding (at least 5 characters).",
-        "rules": "Check the type, the category and who pays or receives: donations, private individuals and anonymous donors have no name; organisations must have a name; anonymous only for donations."
+        "rules": "Check the type, the category and who pays or receives: donations, private individuals and anonymous donors have no name; organisations must have a name; anonymous only for donations.",
+        "law": "This entry goes over a legal limit. See the warnings next to the button and confirm to save."
+      },
+      "law": {
+        "title": "Party law warnings",
+        "intro": "This entry goes over a limit in Law no. 102/V/99. You can still save it: the warnings are recorded in the entry and in the audit log, and whoever confirms it sees them.",
+        "acknowledge": "I have read the warnings and want to save the entry anyway.",
+        "accepted": "Accepted law warnings",
+        "acceptedHint": "Whoever entered this saved it despite these warnings. Check them before confirming.",
+        "badge": "{count, plural, one {# law warning} other {# law warnings}}",
+        "partyNote": "Parties may not take donations from foreigners, except from Cape Verdean voters living abroad (Law no. 102/V/99, art. 24(1) and art. 25(1)(i)). Donations above 10,000$00 come in through the bank.",
+        "warnings": {
+          "cash_over_limit": "Donation above 10,000$00 that did not come through the bank: the law requires bank money (transfer, deposit, cheque or card) — art. 24(5).",
+          "person_over_limit": "Donation from a private individual above 500,000$00, the limit per donor — art. 24(3).",
+          "anonymous_over_limit": "Anonymous donation above 100,000$00, the limit per donor — art. 24(4).",
+          "anonymous_over_share": "With this one, the year's anonymous donations go over 2% of the year's revenue so far — art. 24(4). The limit applies to the year's total.",
+          "organization_over_share": "With this one, the year's donations from legal persons go over 10% of the year's revenue so far — art. 24(2). The limit applies to the year's total.",
+          "cash_expense": "Expense paid in cash: the law requires expenses to be paid from the party's bank account — art. 32(2)."
+        }
       }
     },
     "organizations": {
@@ -1560,6 +1578,7 @@
       "members": "Members",
       "polls": "Polls",
       "consultations": "Consultations",
+      "finance": "Treasury",
       "events": "Events",
       "proposals": "Proposals",
       "posts": "News and articles",
@@ -1599,6 +1618,7 @@
       "membersLink": "Review membership requests and see the members",
       "pollsLink": "Create and follow the organisation’s polls",
       "consultationsLink": "Create and follow the organisation’s consultations",
+      "financeLink": "Enter and confirm the organisation's accounts",
       "eventsLink": "Create and follow the organisation’s events",
       "proposalsLink": "Review and publish the organisation's proposals",
       "proposalsMemberLink": "Write proposals and send them for review",

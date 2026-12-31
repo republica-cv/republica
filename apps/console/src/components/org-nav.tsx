@@ -7,6 +7,7 @@ import {
   FileText,
   House,
   IdCard,
+  Landmark,
   Lightbulb,
   Newspaper,
   UserCheck,
@@ -28,6 +29,7 @@ interface Item {
     | 'events'
     | 'polls'
     | 'consultations'
+    | 'finance'
     | 'profile'
     | 'team';
   path: string;
@@ -41,7 +43,8 @@ interface Item {
     | 'document:create'
     | 'event:manage'
     | 'poll:manage'
-    | 'consultation:manage';
+    | 'consultation:manage'
+    | 'finance:manage';
 }
 
 const ITEMS: readonly Item[] = [
@@ -59,6 +62,8 @@ const ITEMS: readonly Item[] = [
     icon: ClipboardList,
     permission: 'consultation:manage',
   },
+  // As contas (3B.9b): a tesouraria e a direção.
+  { key: 'finance', path: '/tesouraria', icon: Landmark, permission: 'finance:manage' },
   { key: 'profile', path: '/perfil', icon: IdCard, permission: 'organization:manage' },
   { key: 'team', path: '/equipa', icon: UsersRound, permission: 'organization:manage' },
 ];

@@ -153,20 +153,19 @@ describe.skipIf(!databaseUrl)('Organizações (integração)', () => {
     const parties = await call(null, '/organizations?kind=party');
     expect(parties.body.data.every((o: { kind: string }) => o.kind === 'party')).toBe(true);
     const page = await call(null, `/organizations/${zeta.slug}`);
-    // Todas têm o conteúdo (3B.8c), a agenda (3B.8), sondagens, consultas (3B.7) e adesão
-    // (3B.6); a transparência, por agora, só a n.º 1.
-    expect(page.body).toMatchObject({
-      slug: zeta.slug,
-      sections: [
-        'proposals',
-        'news',
-        'documents',
-        'agenda',
-        'polls',
-        'consultations',
-        'membership',
-      ],
-    });
+    // Todas têm o conteúdo (3B.8c), a agenda (3B.8), a transparência (3B.9b), sondagens,
+    // consultas (3B.7) e adesão (3B.6), como a n.º 1.
+    const all = [
+      'proposals',
+      'news',
+      'documents',
+      'agenda',
+      'transparency',
+      'polls',
+      'consultations',
+      'membership',
+    ];
+    expect(page.body).toMatchObject({ slug: zeta.slug, sections: all });
     expect((await call(null, '/organizations/libertario')).body.sections).toEqual([
       'proposals',
       'news',

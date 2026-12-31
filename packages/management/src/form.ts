@@ -18,6 +18,11 @@ export interface EditorState {
   attempt?: number | undefined;
   /** Documento criado à espera do PDF, que o navegador envia diretamente para o storage. */
   created?: string | undefined;
+  /**
+   * Avisos da lei que a API deu e que quem lança tem de aceitar para gravar (contas dos
+   * partidos, 3B.9b).
+   */
+  law?: string[] | undefined;
 }
 
 /**

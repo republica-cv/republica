@@ -66,6 +66,8 @@ test.describe('tesouraria no painel', () => {
 
     // Outra pessoa (administração) confirma.
     await page.getByRole('button', { name: 'Terminar sessão' }).click();
+    // Só depois de a sessão terminar (volta à entrada) se abre a entrada com outra conta.
+    await expect(page).toHaveURL(/\/entrar$/);
     await signIn(page, 'admin@e2e.test', new URL(url).pathname);
     await page.getByRole('button', { name: 'Confirmar e publicar' }).click();
     await expect(page.getByText('Entrada confirmada e publicada.')).toBeVisible();

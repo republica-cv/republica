@@ -1,6 +1,7 @@
 import 'server-only';
 import { ApiClientError } from '@republica/api-client';
 import type { ConsultationFormData } from '@republica/management/components/consultation-screens';
+import type { ConsoleOrganization } from '@republica/validation';
 import { notFound } from 'next/navigation';
 import { authedApi } from '../auth/server';
 
@@ -14,6 +15,25 @@ export async function loadOr404<T>(load: () => Promise<T>): Promise<T> {
     }
     throw e;
   }
+}
+
+/**
+ * O formulário das contas (3B.9b): os documentos publicados e públicos da organização, que
+ * podem servir de suporte (a API só aceita esses), e se é um partido (com as regras da lei).
+ * Sem resposta da API, sem documentos.
+ */
+export async function loadFinanceFormData(org: Pick<ConsoleOrganization, 'slug' | 'kind'>) {
+  const documents = await (
+    await authedApi()
+  ).documents
+    .list({ organization: org.slug, limit: 100 })
+    .then((page) =>
+      page.data
+        .filter((d) => d.visibility === 'public')
+        .map((d) => ({ slug: d.slug, title: d.title })),
+    )
+    .catch(() => []);
+  return { documents, party: org.kind === 'party' };
 }
 
 /** Ilhas e concelhos (o território dos eventos); sem resposta da API, lista vazia. */

@@ -64,12 +64,15 @@ test.describe('organizações', () => {
       'href',
       '/organizacoes/demo-associacao-zeta-e2e/consultas',
     );
-    // O conteúdo também (3B.8c); a transparência, por agora, só a n.º 1.
+    // O conteúdo também (3B.8c), e a transparência (3B.9b).
     await expect(zeta.getByRole('link', { name: 'Propostas' })).toHaveAttribute(
       'href',
       '/organizacoes/demo-associacao-zeta-e2e/propostas',
     );
-    await expect(zeta.getByRole('link', { name: 'Transparência' })).toHaveCount(0);
+    await expect(zeta.getByRole('link', { name: 'Transparência' })).toHaveAttribute(
+      'href',
+      '/organizacoes/demo-associacao-zeta-e2e/transparencia',
+    );
     await expectNoA11yViolations(page);
   });
 

@@ -352,6 +352,55 @@ test.describe('uma organização', () => {
     await expect(page.getByRole('link', { name: title })).toBeVisible();
   });
 
+  test('tesouraria: num partido, os avisos da lei pedem confirmação e ficam para quem confirma', async ({
+    page,
+  }, info) => {
+    const description = `[DEMO] Doação em numerário ${info.project.name} ${Date.now().toString(36)}`;
+    await signInAsDirection(page, PARTY);
+    await page
+      .getByRole('navigation', { name: 'Navegação da organização' })
+      .getByRole('link', { name: 'Tesouraria' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tesouraria');
+    await page.getByRole('link', { name: 'Nova entrada' }).click();
+    // Nos partidos, o formulário lembra as regras da lei.
+    await expect(page.getByText(/as doações de estrangeiros são proibidas/)).toBeVisible();
+    await page.getByLabel('Tipo').selectOption({ label: 'Doação' });
+    await page.getByLabel('Data do movimento').fill('2026-05-02');
+    await page.getByLabel('Valor (CVE)').fill('20 000');
+    await page.getByLabel('Meio de pagamento').selectOption({ label: 'Numerário' });
+    await page.getByLabel('Descrição').fill(description);
+    await page
+      .getByLabel('Quem', { exact: true })
+      .selectOption({ label: 'Pessoa singular (sem nome)' });
+    await page.getByRole('button', { name: 'Lançar a entrada' }).click();
+
+    // A API avisa (art. 24.º, n.º 5) e nada se grava até quem lança aceitar.
+    const law = page.getByRole('region', { name: 'Avisos da lei dos partidos' });
+    await expect(law).toContainText('art. 24.º, n.º 5');
+    await expect(page.getByLabel('Descrição')).toHaveValue(description);
+    await expectNoA11yViolations(page);
+    await law.getByLabel('Li os avisos e quero gravar a entrada na mesma.').check();
+    await page.getByRole('button', { name: 'Lançar a entrada' }).click();
+    await expect(page).toHaveURL(/\/demo-partido-e2e\/tesouraria\/[0-9a-f-]{36}\?feito=created$/);
+    await expect(
+      page.getByText('Entrada lançada. Falta a confirmação de outra pessoa.'),
+    ).toBeVisible();
+    // Quem confirmar vê os avisos aceites; quem lançou não confirma.
+    await expect(page.getByRole('region', { name: 'Avisos da lei aceites' })).toContainText(
+      'art. 24.º, n.º 5',
+    );
+    await expect(
+      page.getByText('Foi a sua conta que preparou esta entrada', { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Confirmar e publicar' })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    await page.goto(`${PARTY}/tesouraria?estado=pending`);
+    const item = page.getByRole('listitem').filter({ hasText: description });
+    await expect(item.getByText('1 aviso da lei')).toBeVisible();
+  });
+
   test('conteúdo: a direção escreve uma notícia, envia-a para revisão e publica-a', async ({
     page,
   }, info) => {

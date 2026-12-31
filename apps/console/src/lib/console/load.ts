@@ -51,6 +51,10 @@ export const canManageConsultations = (org: Pick<ConsoleOrganization, 'permissio
 export const canManageEvents = (org: Pick<ConsoleOrganization, 'permissions'>) =>
   org.permissions.includes('event:manage');
 
+/** As contas (3B.9b): a tesouraria e a direção. A API volta a verificar. */
+export const canManageFinance = (org: Pick<ConsoleOrganization, 'permissions'>) =>
+  org.permissions.includes('finance:manage');
+
 /** Só as organizações verificadas aceitam mudanças (suspensas e arquivadas: só leitura). */
 export const isWritable = (org: Pick<ConsoleOrganization, 'status'>) => org.status === 'verified';
 

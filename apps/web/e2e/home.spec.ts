@@ -171,10 +171,12 @@ test.describe('endereços antigos (3B.5c)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Movimento Libertário');
   });
 
-  test('as secções só existem nas organizações que as têm', async ({ page }) => {
-    // A transparência, por agora, só a n.º 1; o conteúdo, todas (3B.8c).
+  test('todas as organizações têm as secções; uma que não existe, não', async ({ page }) => {
+    // A transparência em todas (3B.9b), sempre pública: sem contas, diz que ainda não há.
     const res = await page.goto('/organizacoes/demo-partido-e2e/transparencia');
-    expect(res?.status()).toBe(404);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transparência');
     expect((await page.goto('/organizacoes/demo-partido-e2e/propostas'))?.status()).toBe(200);
+    expect((await page.goto('/organizacoes/nao-existe/transparencia'))?.status()).toBe(404);
   });
 });
