@@ -48,12 +48,16 @@ test.describe('Transparência', () => {
     ).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'Descarregar as entradas de 2026 (CSV)' }),
-    ).toHaveAttribute('href', `${API}/api/v1/finance/entries.csv?year=2026`);
+    ).toHaveAttribute(
+      'href',
+      // As contas da organização da página (3B.9a).
+      `${API}/api/v1/finance/entries.csv?year=2026&organization=libertario`,
+    );
     // O relatório em PDF (ADR-018) abre noutro separador, no idioma da página.
     const pdf = page.getByRole('link', { name: 'Relatório de 2026 (PDF)' });
     await expect(pdf).toHaveAttribute(
       'href',
-      `${API}/api/v1/finance/report.pdf?year=2026&locale=pt-PT`,
+      `${API}/api/v1/finance/report.pdf?year=2026&locale=pt-PT&organization=libertario`,
     );
     await expect(pdf).toHaveAttribute('target', '_blank');
     await expectNoA11yViolations(page);
