@@ -41,6 +41,7 @@ import {
   toPostSummary,
   toProposalDetail,
   toProposalSummary,
+  ofOrganization,
 } from './mappers.ts';
 
 const errors = { 400: apiErrorSchema, 404: apiErrorSchema, 429: apiErrorSchema };
@@ -120,6 +121,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         ...(query.sector && { sector: query.sector }),
         ...(query.priority && { priority: query.priority }),
         ...(query.municipality && { municipality: { slug: query.municipality } }),
+        ...ofOrganization(query.organization),
         ...afterCursor(query.cursor),
       };
       const rows = await db.proposal.findMany({
@@ -183,6 +185,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
         ...(query.type && { type: query.type }),
         ...(query.category && { category: query.category }),
+        ...ofOrganization(query.organization),
         ...afterCursor(query.cursor),
       };
       const rows = await db.post.findMany({
@@ -246,6 +249,7 @@ export const contentRoutes: FastifyPluginAsyncZod<{
         ...publicPublishedWhere(query.locale ?? DEFAULT_LOCALE),
         ...(query.category && { category: query.category }),
         ...(query.tag && { tags: { has: query.tag } }),
+        ...ofOrganization(query.organization),
         ...afterCursor(query.cursor),
       };
       const rows = await db.document.findMany({

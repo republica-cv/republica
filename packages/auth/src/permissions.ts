@@ -137,16 +137,14 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
   ELECTION_TRUSTEE: [...SELF, ...PARTICIPATION, 'election:trustee'],
   IDENTITY_REVIEWER: [...SELF, ...PARTICIPATION, 'identity:review'],
   // Direção de uma organização: perfil, equipa, adesões e, como os editores, as sondagens, as
-  // consultas (3B.7) e os eventos (3B.8). Só conta com âmbito de organização (um papel sem
-  // organização é da plataforma, ADR-019).
+  // consultas (3B.7), os eventos e o conteúdo (propostas, notícias e documentos, 3B.8). Só
+  // conta com âmbito de organização (um papel sem organização é da plataforma, ADR-019).
   ORG_ADMIN: [
     ...SELF,
     ...PARTICIPATION,
+    ...CONTENT_EDITORIAL.filter((p) => p !== 'data:manage'),
     'organization:manage',
     'member:manage',
-    'poll:manage',
-    'consultation:manage',
-    'event:manage',
   ],
 };
 

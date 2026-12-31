@@ -117,16 +117,34 @@ export function createAuthService({ db, verifyToken, sessions }: AuthServiceDeps
         },
       });
 
+      // Cada filiação aprovada numa organização verificada é o papel de membro nela (3B.8c):
+      // os filiados escrevem propostas e enviam-nas para revisão no painel da organização.
+      const filiations = await db.organizationMember.findMany({
+        where: {
+          userId: claims.userId,
+          kind: 'member',
+          status: 'approved',
+          organization: { status: 'verified' },
+        },
+        select: { organizationId: true },
+      });
+
       const principal: Principal = {
         userId: claims.userId,
         sessionId: claims.sessionId,
         aal: claims.aal,
-        roles: grants.map((g) => ({
-          role: g.roleKey as Role,
-          scopeRegionId: g.scopeRegionId,
-          scopeMunicipalityId: g.scopeMunicipalityId,
-          scopeOrganizationId: g.scopeOrganizationId,
-        })),
+        roles: [
+          ...grants.map((g) => ({
+            role: g.roleKey as Role,
+            scopeRegionId: g.scopeRegionId,
+            scopeMunicipalityId: g.scopeMunicipalityId,
+            scopeOrganizationId: g.scopeOrganizationId,
+          })),
+          ...filiations.map((f) => ({
+            role: 'MEMBER' as const,
+            scopeOrganizationId: f.organizationId,
+          })),
+        ],
       };
 
       await touchSession(principal, meta);

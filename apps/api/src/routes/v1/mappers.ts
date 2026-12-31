@@ -20,9 +20,22 @@ const authorSelect = { select: { profile: { select: { displayName: true } } } } 
 const authorName = (author: { profile: { displayName: string | null } | null }) =>
   author.profile?.displayName ?? null;
 
-/** Filtro comum de conteúdo visível ao público. */
+/**
+ * Filtro comum de conteúdo visível ao público: só o das organizações verificadas (3B.8c; as
+ * suspensas e as arquivadas não aparecem).
+ */
 export const publicContentWhere = (locale: Locale) =>
-  ({ locale, visibility: 'public', deletedAt: null, publishedAt: { not: null } }) as const;
+  ({
+    locale,
+    visibility: 'public',
+    deletedAt: null,
+    publishedAt: { not: null },
+    organization: { status: 'verified' },
+  }) as const;
+
+/** Com `organization`, só o dessa organização (verificada). */
+export const ofOrganization = (slug: string | undefined) =>
+  slug ? { organization: { status: 'verified' as const, slug } } : {};
 
 export const publicProposalWhere = (locale: Locale) => ({
   ...publicContentWhere(locale),

@@ -4,16 +4,16 @@ Servidor: `apps/api` (Fastify + TypeScript). Base: `https://api.republica.cv/api
 
 ## Estado (entrega 1.4)
 
-| Disponível                                  | Detalhe                                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `GET /health`                               | Processo vivo (não toca na BD). Sem rate limit                                                                      |
-| `GET /ready`                                | BD acessível; 503 `SERVICE_UNAVAILABLE` se não. Sem rate limit                                                      |
-| `GET /api/v1/proposals`                     | Filtros `status` (só estados públicos), `sector`, `municipality` (slug), `priority`, `locale`; paginação por cursor |
-| `GET /api/v1/proposals/:slug`               | Detalhe; rascunhos e propostas em revisão dão 404                                                                   |
-| `GET /api/v1/posts`, `/posts/:slug`         | Notícias e artigos publicados; filtros `type`, `category`                                                           |
-| `GET /api/v1/documents`, `/documents/:slug` | Documentos publicados com versões; filtros `category`, `tag`. A chave do ficheiro no Storage nunca sai              |
-| `GET /api/v1/territory`                     | Ilhas e concelhos de Cabo Verde, por ordem (filtros de concelho). Cache 1 h                                         |
-| `/api/v1/docs`                              | OpenAPI + Swagger UI, **só fora de produção**                                                                       |
+| Disponível                                  | Detalhe                                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`                               | Processo vivo (não toca na BD). Sem rate limit                                                                                             |
+| `GET /ready`                                | BD acessível; 503 `SERVICE_UNAVAILABLE` se não. Sem rate limit                                                                             |
+| `GET /api/v1/proposals`                     | Filtros `status` (só estados públicos), `sector`, `municipality` (slug), `priority`, `locale`, `organization` (slug); paginação por cursor |
+| `GET /api/v1/proposals/:slug`               | Detalhe; rascunhos e propostas em revisão dão 404                                                                                          |
+| `GET /api/v1/posts`, `/posts/:slug`         | Notícias e artigos publicados; filtros `type`, `category`, `organization` (slug)                                                           |
+| `GET /api/v1/documents`, `/documents/:slug` | Documentos publicados com versões; filtros `category`, `tag`, `organization` (slug). A chave do ficheiro no Storage nunca sai              |
+| `GET /api/v1/territory`                     | Ilhas e concelhos de Cabo Verde, por ordem (filtros de concelho). Cache 1 h                                                                |
+| `/api/v1/docs`                              | OpenAPI + Swagger UI, **só fora de produção**                                                                                              |
 
 **Garantias implementadas e testadas:**
 
@@ -68,6 +68,17 @@ Escrita de conteúdo em `/api/v1/cms`. Exige sessão; papéis editoriais exigem 
 - Papéis com âmbito (ilha/concelho) só criam, veem e editam propostas do seu território.
 - Cada edição de proposta guarda uma versão completa em `proposal_versions`. Todas as escritas ficam em `audit_logs`, na mesma transação.
 - Fora de produção, o conteúdo criado fica marcado como DEMO.
+
+### Conteúdo por organização (entrega 3B.8c-1)
+
+As propostas, as notícias e os documentos são sempre de uma organização. As mesmas rotas estão no painel de cada organização, em `/console/organizations/:slug/cms/proposals`, `…/cms/posts` e `…/cms/documents` (lista, detalhe, criar, editar, mudar de estado, versões e PDFs dos documentos), só com os conteúdos dela:
+
+- **A direção e os editores da organização** (com o segundo fator) escrevem, reveem e publicam. Os papéis da plataforma não contam aqui.
+- **Os filiados** escrevem propostas em rascunho e enviam-nas para revisão; não publicam nem escrevem notícias ou documentos (`403`). Cada filiação aprovada numa organização verificada dá, na autenticação, o papel `MEMBER` nessa organização (não fica em `user_roles`; sai quando a filiação acaba ou a organização deixa de estar verificada).
+- **Quem não tem papel na organização** recebe `404`; com papel mas sem o segundo fator, `MFA_REQUIRED`. Um conteúdo de outra organização também dá `404`.
+- **Organização suspensa ou arquivada:** só leitura (`409`, `organization: <estado>`).
+- **Público:** só aparece o conteúdo das organizações verificadas; o filtro `organization` (slug) dá só o de uma.
+- **O CMS do painel da plataforma** (`/cms/...`) ainda gere o conteúdo do Movimento Libertário, até ele passar para o painel do movimento (3B.8c-3).
 
 ## Sincronização (entrega 1.11a, ADR-007)
 

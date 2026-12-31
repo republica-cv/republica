@@ -136,6 +136,8 @@ export const proposalListQuerySchema = paginationQuerySchema.extend({
   sector: z.string().max(60).optional(),
   municipality: slugSchema.optional(),
   priority: proposalPrioritySchema.optional(),
+  /** Só as de uma organização (slug). */
+  organization: slugSchema.optional(),
   locale: localeSchema.optional(),
   translate: machineLocaleSchema.optional(),
 });
@@ -169,6 +171,8 @@ export type PostDetail = z.infer<typeof postDetailSchema>;
 export const postListQuerySchema = paginationQuerySchema.extend({
   type: postTypeSchema.optional(),
   category: z.string().max(60).optional(),
+  /** Só as de uma organização (slug). */
+  organization: slugSchema.optional(),
   locale: localeSchema.optional(),
   translate: machineLocaleSchema.optional(),
 });
@@ -211,6 +215,8 @@ export type DocumentDetail = z.infer<typeof documentDetailSchema>;
 export const documentListQuerySchema = paginationQuerySchema.extend({
   category: documentCategorySchema.optional(),
   tag: z.string().max(60).optional(),
+  /** Só os de uma organização (slug). */
+  organization: slugSchema.optional(),
   locale: localeSchema.optional(),
   translate: machineLocaleSchema.optional(),
 });
