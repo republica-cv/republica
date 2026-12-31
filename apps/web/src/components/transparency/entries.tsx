@@ -1,5 +1,5 @@
 import { formatAmount, formatDate } from '@republica/localization/format';
-import type { FinanceEntry } from '@republica/validation';
+import { FINANCE_DONOR_KEYS, type FinanceEntry } from '@republica/validation';
 import { Ban, FileText } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -8,9 +8,7 @@ import { webPath } from '@republica/deep-links';
 /** Quem pagou ou recebeu: organizações com nome; doadores e pessoas singulares nunca. */
 export async function counterpartyLabel(e: FinanceEntry) {
   const t = await getTranslations('transparency.counterparty');
-  if (e.kind === 'donation') {
-    return e.counterparty.kind === 'organization' ? t('donorOrganization') : t('donorPerson');
-  }
+  if (e.kind === 'donation') return t(FINANCE_DONOR_KEYS[e.counterparty.kind ?? 'person']);
   if (e.counterparty.kind === 'organization') return e.counterparty.name ?? t('organization');
   if (e.counterparty.kind === 'person') return t('person');
   return t('none');

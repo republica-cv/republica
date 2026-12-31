@@ -49,11 +49,20 @@ export default async function EntriesPage({
   const cursor = searchParam(query, 'cursor');
   const api = serverApi(locale);
   const summary = await load(() =>
-    api.finance.summary(Number(searchParam(query, 'ano')) || undefined),
+    api.finance.summary({
+      organization: org,
+      year: Number(searchParam(query, 'ano')) || undefined,
+    }),
   );
   const year = summary.ok ? summary.data.year : new Date().getUTCFullYear();
   const page = await load(() =>
-    api.finance.list({ year, limit: 20, ...(kind && { kind }), ...(cursor && { cursor }) }),
+    api.finance.list({
+      organization: org,
+      year,
+      limit: 20,
+      ...(kind && { kind }),
+      ...(cursor && { cursor }),
+    }),
   );
   const href = (k: FinanceKind | undefined) => `${PATH}?ano=${year}${k ? `&tipo=${k}` : ''}`;
 
@@ -128,7 +137,7 @@ export default async function EntriesPage({
       )}
       <div>
         <a
-          href={financeCsvUrl(config.publicApiUrl, year)}
+          href={financeCsvUrl(config.publicApiUrl, year, org)}
           download
           className={buttonVariants({ variant: 'secondary', size: 'sm' })}
         >

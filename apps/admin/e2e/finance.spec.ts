@@ -52,7 +52,7 @@ test.describe('tesouraria no painel', () => {
       .selectOption({ label: 'Pessoa singular (sem nome)' });
     await page.getByLabel('Nome da organização').fill('Alguém');
     await page.getByRole('button', { name: 'Lançar a entrada' }).click();
-    await expect(page.getByText(/nas doações e nas pessoas singulares não há nome/)).toBeVisible();
+    await expect(page.getByText(/nas pessoas singulares e nos anónimos não há nome/)).toBeVisible();
     await page.getByLabel('Nome da organização').fill('');
     await page.getByRole('button', { name: 'Lançar a entrada' }).click();
     await expect(

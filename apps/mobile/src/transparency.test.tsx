@@ -31,6 +31,7 @@ const summary: FinanceSummary = {
   donations: {
     person: { count: 1, total: '10000.00' },
     organization: { count: 1, total: '25000.00' },
+    anonymous: { count: 0, total: '0.00' },
   },
   suppliers: [{ name: '[DEMO] Imobiliária', total: '30000.00', count: 1 }],
 };
@@ -43,6 +44,7 @@ const entry = (over: Partial<FinanceEntry>): FinanceEntry => ({
   amount: '8200.00',
   currency: 'CVE',
   counterparty: { kind: 'person', name: null },
+  paymentMethod: 'bank',
   description: '[DEMO] Deslocação',
   document: null,
   status: 'published',

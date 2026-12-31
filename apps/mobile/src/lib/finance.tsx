@@ -1,3 +1,4 @@
+import { FIRST_ORGANIZATION_SLUG } from '@republica/deep-links';
 import type { KeyValueStore } from '@republica/offline';
 import {
   financeSummarySchema,
@@ -37,7 +38,8 @@ export function useFinanceSummary(store: KeyValueStore = kvStore as KeyValueStor
     queryKey: [...TRANSPARENCY_KEY, 'summary', locale],
     queryFn: async (): Promise<Offline<FinanceSummary>> => {
       try {
-        const data = await api.finance.summary();
+        // As contas do Movimento Libertário (as apps passam a ser por organização na 3B.10).
+        const data = await api.finance.summary({ organization: FIRST_ORGANIZATION_SLUG });
         await store.setItem(
           SUMMARY_KEY,
           JSON.stringify({ savedAt: new Date().toISOString(), data }),
@@ -58,7 +60,13 @@ export function useLatestEntries(year: number | undefined) {
   return useQuery({
     queryKey: [...TRANSPARENCY_KEY, 'latest', year],
     queryFn: async (): Promise<FinanceEntry[]> =>
-      (await api.finance.list({ ...(year && { year }), limit: 10 })).data,
+      (
+        await api.finance.list({
+          organization: FIRST_ORGANIZATION_SLUG,
+          ...(year && { year }),
+          limit: 10,
+        })
+      ).data,
     enabled: year !== undefined,
   });
 }

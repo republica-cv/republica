@@ -7,6 +7,7 @@ import {
   apiErrorSchema,
   FINANCE_CURRENCY,
   FINANCE_KINDS,
+  FINANCE_LAW,
   financeEntryCreateSchema,
   financeEntryPageSchema,
   financeEntryUpdateSchema,
@@ -16,16 +17,22 @@ import {
   financeSummarySchema,
   financeVoidSchema,
   idParamsSchema,
+  organizationItemParamsSchema,
+  organizationParamsSchema,
   type AdminFinanceEntry,
   type FinanceCategory,
+  type FinanceCounterparty,
   type FinanceEntry,
   type FinanceKind,
+  type FinanceLawWarning,
+  type FinancePaymentMethod,
   type FinanceSummary,
 } from '@republica/validation';
 import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { ApiHttpError, type ErrorDetail } from '../../lib/errors.ts';
+import { ensureWritable, managedOwner, PLATFORM, type Owner } from '../../lib/participation.ts';
 import { financeReport, reportLocale } from '../../reports/content.ts';
 import { renderPdf } from '../../reports/render.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
@@ -49,8 +56,10 @@ const select = {
   currency: true,
   counterpartyKind: true,
   counterpartyName: true,
+  paymentMethod: true,
   description: true,
   status: true,
+  lawWarnings: true,
   preparedById: true,
   confirmedAt: true,
   voidedAt: true,
@@ -58,7 +67,9 @@ const select = {
   isDemo: true,
   createdAt: true,
   updatedAt: true,
-  document: { select: { slug: true, title: true, status: true, deletedAt: true } },
+  document: {
+    select: { slug: true, title: true, status: true, visibility: true, deletedAt: true },
+  },
   preparedBy: person,
   confirmedBy: person,
 } as const satisfies Prisma.FinanceEntrySelect;
@@ -73,6 +84,13 @@ const yearRange = (year: number) => ({
 
 /** Cêntimos exatos (sem erros de vírgula flutuante) → "1234.50". */
 const cents = (amount: Prisma.Decimal) => BigInt(amount.toFixed(2).replace('.', ''));
+/** Cêntimos de um valor já validado ("1500.5" → 150050n). */
+const centsOf = (amount: string) => {
+  const [units = '0', fraction = ''] = amount.split('.');
+  return BigInt(`${units}${fraction.padEnd(2, '0')}`);
+};
+/** Um limite da lei em cêntimos. */
+const escudos = (value: number) => BigInt(value) * 100n;
 const money = (c: bigint) => {
   const s = c.toString().padStart(3, '0');
   return `${s.slice(0, -2)}.${s.slice(-2)}`;
@@ -96,8 +114,12 @@ const order = [{ occurredOn: 'desc' }, { id: 'desc' }] as const;
 
 /** Campos públicos. Doações e pessoas singulares nunca levam nome (também na BD). */
 function base(row: Row) {
+  // Só um documento publicado e público (um interno nem o título mostra, 3B.8d).
   const document =
-    row.document && row.document.status === 'published' && !row.document.deletedAt
+    row.document &&
+    row.document.status === 'published' &&
+    row.document.visibility === 'public' &&
+    !row.document.deletedAt
       ? { slug: row.document.slug, title: row.document.title }
       : null;
   return {
@@ -114,6 +136,7 @@ function base(row: Row) {
           ? row.counterpartyName
           : null,
     },
+    paymentMethod: row.paymentMethod,
     description: row.description,
     document,
     voidReason: row.voidReason,
@@ -133,6 +156,7 @@ const toAdmin = (row: Row, principal: Principal): AdminFinanceEntry => ({
   status: row.status,
   publishedAt: row.confirmedAt?.toISOString() ?? null,
   preparedBy: row.preparedBy ? { name: row.preparedBy.profile?.displayName ?? null } : null,
+  lawWarnings: row.lawWarnings as FinanceLawWarning[],
   confirmedBy: row.confirmedBy ? { name: row.confirmedBy.profile?.displayName ?? null } : null,
   canConfirm: row.status === 'pending' && row.preparedById !== principal.userId,
   createdAt: row.createdAt.toISOString(),
@@ -147,20 +171,42 @@ const auditView = (row: Row) => ({
   amount: row.amount.toFixed(2),
   counterpartyKind: row.counterpartyKind,
   counterpartyName: row.counterpartyName,
+  paymentMethod: row.paymentMethod,
   description: row.description,
   document: row.document?.slug ?? null,
   status: row.status,
+  // Os avisos da lei aceites por quem lançou (3B.9a).
+  lawWarnings: row.lawWarnings,
 });
+
+/** O que conta para os avisos da lei: a entrada como fica depois de gravada. */
+interface Draft {
+  kind: FinanceKind;
+  date: string;
+  amount: string;
+  counterpartyKind: FinanceCounterparty | null;
+  paymentMethod: FinancePaymentMethod | null;
+}
 
 /** Campo de CSV (RFC 4180): entre aspas se tiver vírgula, aspas ou mudança de linha. */
 const csvField = (value: string) =>
   /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
+/** Nome dos ficheiros: o da organização, ou só o ano nas contas da plataforma. */
+const fileName = (organization: string | undefined, year: number) =>
+  organization ? `transparencia-${organization}-${year}` : `transparencia-${year}`;
 
 /**
  * Transparência (entrega 3.2, especificação §17). Leitura pública das entradas
  * confirmadas (e das anuladas, com o motivo); a tesouraria (`finance:manage`) lança e
  * **outra pessoa** confirma (quatro olhos, também com CHECK na BD). Doações e pessoas
  * singulares sem nome.
+ *
+ * Cada dono tem as suas contas (ADR-019, 3B.9a): a plataforma REPÚBLICA, no painel dela
+ * (`/admin/finance`), e cada organização, no dela (`/console/organizations/:slug/finance`),
+ * gerido pela tesouraria e pela direção. As públicas são sempre públicas, de qualquer
+ * organização verificada (`?organization=`). Nos partidos, a API avisa dos limites da lei
+ * (Lei n.º 102/V/99) e só grava com a confirmação de quem lança.
  */
 export const financeRoutes: FastifyPluginAsyncZod<{
   db: Database;
@@ -168,24 +214,112 @@ export const financeRoutes: FastifyPluginAsyncZod<{
   /** Para as ligações do relatório em PDF. */
   publicWebUrl: string;
 }> = async (app, { db, isDemo, publicWebUrl }) => {
-  async function load(id: string) {
-    const row = await db.financeEntry.findUnique({ where: { id }, select });
+  /** Uma entrada do dono (a de outro dono não existe aqui). */
+  async function load(id: string, owner: Owner) {
+    const row = await db.financeEntry.findFirst({
+      where: { id, organizationId: owner.organizationId },
+      select,
+    });
     if (!row) throw new ApiHttpError('NOT_FOUND');
     return row;
   }
 
-  /** O documento de suporte vem por slug e tem de estar publicado. */
-  async function documentId(slug: string | null | undefined) {
+  /**
+   * O documento de suporte vem por slug: publicado, público e do mesmo dono. A plataforma
+   * não tem documentos (3B.8c), por isso as contas dela não levam.
+   */
+  async function documentId(slug: string | null | undefined, owner: Owner) {
     if (slug === undefined) return undefined;
     if (slug === null) return null;
-    const doc = await db.document.findFirst({
-      where: { slug, status: 'published', deletedAt: null },
-      select: { id: true },
-    });
+    const doc =
+      owner.organizationId &&
+      (await db.document.findFirst({
+        where: {
+          slug,
+          organizationId: owner.organizationId,
+          status: 'published',
+          visibility: 'public',
+          deletedAt: null,
+        },
+        select: { id: true },
+      }));
     if (!doc) {
       throw new ApiHttpError('VALIDATION_ERROR', [{ path: 'body.document', issue: 'invalid' }]);
     }
     return doc.id;
+  }
+
+  /**
+   * Os avisos da lei dos partidos (Lei n.º 102/V/99) para uma entrada. Só nos partidos: as
+   * associações e a plataforma não têm estes limites. Os limites «por doador» verificam-se
+   * em cada doação, porque as doações não guardam quem doou; as percentagens, com as
+   * receitas do ano até agora (por confirmar e confirmadas, sem a própria em edição).
+   */
+  async function lawWarnings(
+    owner: Owner,
+    e: Draft,
+    editing?: string,
+  ): Promise<FinanceLawWarning[]> {
+    if (!owner.organizationId) return [];
+    const org = await db.organization.findUnique({
+      where: { id: owner.organizationId },
+      select: { kind: true },
+    });
+    if (org?.kind !== 'party') return [];
+    const amount = centsOf(e.amount);
+    const warnings: FinanceLawWarning[] = [];
+    // Art. 32.º, n.º 2: as despesas fazem-se pela conta bancária do partido.
+    if (e.kind === 'expense' && e.paymentMethod === 'cash') warnings.push('cash_expense');
+    if (e.kind !== 'donation') return warnings;
+    if (amount > escudos(FINANCE_LAW.bankAbove) && e.paymentMethod !== 'bank') {
+      warnings.push('cash_over_limit');
+    }
+    if (e.counterpartyKind === 'person' && amount > escudos(FINANCE_LAW.personMax)) {
+      warnings.push('person_over_limit');
+    }
+    if (e.counterpartyKind === 'anonymous' && amount > escudos(FINANCE_LAW.anonymousMax)) {
+      warnings.push('anonymous_over_limit');
+    }
+    if (e.counterpartyKind === 'anonymous' || e.counterpartyKind === 'organization') {
+      const rows = await db.financeEntry.findMany({
+        where: {
+          organizationId: owner.organizationId,
+          status: { in: ['pending', 'published'] },
+          kind: { in: ['revenue', 'donation'] },
+          occurredOn: yearRange(Number(e.date.slice(0, 4))),
+          ...(editing && { id: { not: editing } }),
+        },
+        select: { kind: true, counterpartyKind: true, amount: true },
+      });
+      // As receitas do ano são as receitas e as doações (art. 23.º).
+      let revenues = amount;
+      let same = amount;
+      for (const r of rows) {
+        const c = cents(r.amount);
+        revenues += c;
+        if (r.kind === 'donation' && r.counterpartyKind === e.counterpartyKind) same += c;
+      }
+      const anonymous = e.counterpartyKind === 'anonymous';
+      const percent = anonymous
+        ? FINANCE_LAW.anonymousSharePercent
+        : FINANCE_LAW.organizationSharePercent;
+      if (same * 100n > revenues * BigInt(percent)) {
+        warnings.push(anonymous ? 'anonymous_over_share' : 'organization_over_share');
+      }
+    }
+    return warnings;
+  }
+
+  /** Com avisos e sem confirmação: CONFLICT com os avisos (`path: "law"`), nada se grava. */
+  async function checkLaw(owner: Owner, e: Draft, acknowledged?: boolean, editing?: string) {
+    const warnings = await lawWarnings(owner, e, editing);
+    if (warnings.length > 0 && !acknowledged) {
+      throw new ApiHttpError(
+        'CONFLICT',
+        warnings.map((issue) => ({ path: 'law', issue })),
+      );
+    }
+    return warnings;
   }
 
   async function audit(
@@ -212,19 +346,37 @@ export const financeRoutes: FastifyPluginAsyncZod<{
 
   const visible: Prisma.FinanceEntryWhereInput = { status: { in: ['published', 'voided'] } };
 
-  async function publishedYears(): Promise<number[]> {
+  /** O dono das contas públicas: uma organização verificada, ou a plataforma (sem slug). */
+  async function publicOwner(slug: string | undefined) {
+    if (!slug) return null;
+    // As que não estão verificadas não existem para o público.
+    const org = await db.organization.findFirst({
+      where: { slug, status: 'verified' },
+      select: { id: true, slug: true, name: true },
+    });
+    if (!org) throw new ApiHttpError('NOT_FOUND');
+    return org;
+  }
+  const ownerId = async (slug: string | undefined) => (await publicOwner(slug))?.id ?? null;
+
+  async function publishedYears(organizationId: string | null): Promise<number[]> {
     const rows = await db.$queryRaw<{ year: number }[]>`
       SELECT DISTINCT EXTRACT(YEAR FROM occurred_on)::int AS year
-      FROM finance_entries WHERE status = 'published' ORDER BY year DESC`;
+      FROM finance_entries
+      WHERE status = 'published' AND organization_id IS NOT DISTINCT FROM ${organizationId}::uuid
+      ORDER BY year DESC`;
     return rows.map((r) => Number(r.year));
   }
 
   /** Resumo de um ano (o mais recente com entradas, sem `requested`), para o JSON e o PDF. */
-  async function yearSummary(requested: number | undefined): Promise<FinanceSummary> {
-    const years = await publishedYears();
+  async function yearSummary(
+    organizationId: string | null,
+    requested: number | undefined,
+  ): Promise<FinanceSummary> {
+    const years = await publishedYears(organizationId);
     const year = requested ?? years[0] ?? new Date().getUTCFullYear();
     const rows = await db.financeEntry.findMany({
-      where: { status: 'published', occurredOn: yearRange(year) },
+      where: { organizationId, status: 'published', occurredOn: yearRange(year) },
       select: {
         kind: true,
         category: true,
@@ -240,7 +392,11 @@ export const financeRoutes: FastifyPluginAsyncZod<{
     >;
     const months = Array.from({ length: 12 }, () => ({ revenue: 0n, expense: 0n, donation: 0n }));
     const categories = new Map<string, bigint>();
-    const donations = { person: { count: 0, total: 0n }, organization: { count: 0, total: 0n } };
+    const donations = {
+      person: { count: 0, total: 0n },
+      organization: { count: 0, total: 0n },
+      anonymous: { count: 0, total: 0n },
+    };
     const suppliers = new Map<string, { total: bigint; count: number }>();
     for (const r of rows) {
       const c = cents(r.amount);
@@ -292,6 +448,7 @@ export const financeRoutes: FastifyPluginAsyncZod<{
           count: donations.organization.count,
           total: money(donations.organization.total),
         },
+        anonymous: { count: donations.anonymous.count, total: money(donations.anonymous.total) },
       },
       suppliers: [...suppliers.entries()]
         .sort((a, b) => (b[1].total > a[1].total ? 1 : b[1].total < a[1].total ? -1 : 0))
@@ -315,10 +472,12 @@ export const financeRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const { kind, year, limit, cursor } = request.query;
+      const { organization, kind, year, limit, cursor } = request.query;
+      const organizationId = await ownerId(organization);
       const rows = await db.financeEntry.findMany({
         where: {
           AND: [
+            { organizationId },
             visible,
             kind ? { kind } : {},
             year ? { occurredOn: yearRange(year) } : {},
@@ -350,7 +509,8 @@ export const financeRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const summary = await yearSummary(request.query.year);
+      const organizationId = await ownerId(request.query.organization);
+      const summary = await yearSummary(organizationId, request.query.year);
       reply.header('cache-control', 'public, max-age=60');
       return summary;
     },
@@ -367,14 +527,19 @@ export const financeRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const year = request.query.year ?? (await publishedYears())[0] ?? new Date().getUTCFullYear();
+      const { organization } = request.query;
+      const organizationId = await ownerId(organization);
+      const year =
+        request.query.year ??
+        (await publishedYears(organizationId))[0] ??
+        new Date().getUTCFullYear();
       const rows = await db.financeEntry.findMany({
-        where: { AND: [visible, { occurredOn: yearRange(year) }] },
+        where: { AND: [{ organizationId }, visible, { occurredOn: yearRange(year) }] },
         select,
         orderBy: [{ occurredOn: 'asc' }, { id: 'asc' }],
       });
       const lines = [
-        'date,kind,category,amount,currency,counterparty_kind,counterparty_name,description,document,status,void_reason',
+        'date,kind,category,amount,currency,counterparty_kind,counterparty_name,payment_method,description,document,status,void_reason',
         ...rows.map((row) => {
           const e = toPublic(row);
           return [
@@ -385,6 +550,7 @@ export const financeRoutes: FastifyPluginAsyncZod<{
             e.currency,
             e.counterparty.kind ?? '',
             e.counterparty.name ?? '',
+            e.paymentMethod ?? '',
             e.description,
             e.document?.slug ?? '',
             e.status,
@@ -396,7 +562,7 @@ export const financeRoutes: FastifyPluginAsyncZod<{
       ];
       return reply
         .header('content-type', 'text/csv; charset=utf-8')
-        .header('content-disposition', `attachment; filename="transparencia-${year}.csv"`)
+        .header('content-disposition', `attachment; filename="${fileName(organization, year)}.csv"`)
         .header('cache-control', 'public, max-age=60')
         .send(`${lines.join('\r\n')}\r\n`);
     },
@@ -414,14 +580,25 @@ export const financeRoutes: FastifyPluginAsyncZod<{
       },
     },
     async (request, reply) => {
-      const summary = await yearSummary(request.query.year);
+      const { organization } = request.query;
+      const owner = await publicOwner(organization);
+      const summary = await yearSummary(owner?.id ?? null, request.query.year);
       const locale = reportLocale(request.query.locale, request.headers['accept-language']);
       const pdf = await renderPdf(
-        financeReport(summary, { locale, webUrl: publicWebUrl, now: new Date(), demo: isDemo }),
+        financeReport(summary, {
+          locale,
+          webUrl: publicWebUrl,
+          now: new Date(),
+          demo: isDemo,
+          organization: owner && { slug: owner.slug, name: owner.name },
+        }),
       );
       return reply
         .header('content-type', 'application/pdf')
-        .header('content-disposition', `inline; filename="transparencia-${summary.year}.pdf"`)
+        .header(
+          'content-disposition',
+          `inline; filename="${fileName(organization, summary.year)}.pdf"`,
+        )
         .header('cache-control', 'public, max-age=60')
         .header('vary', 'accept-language')
         .send(pdf);
@@ -430,254 +607,310 @@ export const financeRoutes: FastifyPluginAsyncZod<{
 
   // ───────────────────────── Gestão (finance:manage) ─────────────────────────
 
-  const adminSchema = (summaryText: string) => ({
-    tags: ['transparencia'],
-    summary: summaryText,
-    params: idParamsSchema,
-    response: { 200: adminFinanceEntrySchema, ...errors },
-  });
-
-  app.get(
-    '/admin/finance/entries',
+  // As mesmas rotas nos dois painéis (ADR-019, 3B.9a): a plataforma gere as contas dela, e
+  // cada organização as suas (a tesouraria e a direção). Uma entrada de outro dono: 404.
+  const surfaces = [
     {
-      config: { access: { permission: 'finance:manage' } },
-      schema: {
-        tags: ['transparencia'],
-        summary: 'Todas as entradas: por confirmar, publicadas e anuladas',
-        querystring: adminFinanceListQuerySchema,
-        response: { 200: adminFinanceEntryPageSchema, ...errors },
-      },
+      base: '/admin/finance/entries',
+      access: { permission: 'finance:manage' } as const,
+      listParams: z.object({}),
+      itemParams: idParamsSchema,
+      owner: async (): Promise<Owner> => PLATFORM,
     },
-    async (request, reply) => {
-      const p = requirePrincipal(request);
-      const { status, kind, limit, cursor } = request.query;
-      const rows = await db.financeEntry.findMany({
-        where: {
-          AND: [status ? { status } : {}, kind ? { kind } : {}, afterCursor(cursor)],
+    {
+      base: '/console/organizations/:slug/finance/entries',
+      access: 'authenticated' as const,
+      listParams: organizationParamsSchema,
+      itemParams: organizationItemParamsSchema,
+      owner: (request: FastifyRequest) =>
+        managedOwner(
+          db,
+          requirePrincipal(request),
+          (request.params as { slug: string }).slug,
+          'finance:manage',
+        ),
+    },
+  ];
+
+  for (const surface of surfaces) {
+    const { base, access, listParams, itemParams } = surface;
+    const adminSchema = (summaryText: string) => ({
+      tags: ['transparencia'],
+      summary: summaryText,
+      params: itemParams,
+      response: { 200: adminFinanceEntrySchema, ...errors },
+    });
+
+    app.get(
+      base,
+      {
+        config: { access },
+        schema: {
+          tags: ['transparencia'],
+          summary: 'Todas as entradas do dono: por confirmar, publicadas e anuladas',
+          params: listParams,
+          querystring: adminFinanceListQuerySchema,
+          response: { 200: adminFinanceEntryPageSchema, ...errors },
         },
-        select,
-        orderBy: [...order],
-        take: limit + 1,
-      });
-      const page = rows.slice(0, limit);
-      reply.header('cache-control', 'private, no-store');
-      return {
-        data: page.map((row) => toAdmin(row, p)),
-        nextCursor: rows.length > limit && page.at(-1) ? encodeCursor(page.at(-1) as Row) : null,
-      };
-    },
-  );
-
-  app.get(
-    '/admin/finance/entries/:id',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: adminSchema('Uma entrada'),
-    },
-    async (request, reply) => {
-      reply.header('cache-control', 'private, no-store');
-      return toAdmin(await load(request.params.id), requirePrincipal(request));
-    },
-  );
-
-  app.post(
-    '/admin/finance/entries',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: {
-        tags: ['transparencia'],
-        summary: 'Lançar uma entrada (fica por confirmar por outra pessoa)',
-        body: financeEntryCreateSchema,
-        response: { 201: adminFinanceEntrySchema, ...errors },
       },
-    },
-    async (request, reply) => {
-      const p = requirePrincipal(request);
-      const { document, date, counterpartyName, ...rest } = request.body;
-      const docId = await documentId(document);
-      const id = await db.$transaction(async (tx) => {
-        const row = await tx.financeEntry.create({
-          data: {
-            ...rest,
-            counterpartyName: counterpartyName || null,
-            occurredOn: new Date(`${date}T00:00:00Z`),
-            documentId: docId ?? null,
-            preparedById: p.userId,
-            isDemo,
+      async (request, reply) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        const { status, kind, limit, cursor } = request.query;
+        const rows = await db.financeEntry.findMany({
+          where: {
+            AND: [
+              { organizationId: owner.organizationId },
+              status ? { status } : {},
+              kind ? { kind } : {},
+              afterCursor(cursor),
+            ],
           },
           select,
+          orderBy: [...order],
+          take: limit + 1,
         });
-        await audit(tx, request, p.userId, 'finance.create', row.id, null, auditView(row));
-        return row.id;
-      });
-      return reply.status(201).send(toAdmin(await load(id), p));
-    },
-  );
-
-  app.patch(
-    '/admin/finance/entries/:id',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: {
-        ...adminSchema('Editar uma entrada por confirmar (quem edita passa a ter preparado)'),
-        body: financeEntryUpdateSchema,
+        const page = rows.slice(0, limit);
+        reply.header('cache-control', 'private, no-store');
+        return {
+          data: page.map((row) => toAdmin(row, p)),
+          nextCursor: rows.length > limit && page.at(-1) ? encodeCursor(page.at(-1) as Row) : null,
+        };
       },
-    },
-    async (request) => {
-      const p = requirePrincipal(request);
-      const before = await load(request.params.id);
-      if (before.status !== 'pending') throw conflict('locked');
-      const body = request.body;
-      // As regras de vários campos com o que já estava (as mesmas da criação).
-      const merged = financeEntryCreateSchema.safeParse({
-        kind: body.kind ?? before.kind,
-        category: body.category !== undefined ? body.category : before.category,
-        date: body.date ?? day(before.occurredOn),
-        amount: body.amount ?? before.amount.toFixed(2),
-        counterpartyKind:
-          body.counterpartyKind !== undefined ? body.counterpartyKind : before.counterpartyKind,
-        counterpartyName:
-          body.counterpartyName !== undefined ? body.counterpartyName : before.counterpartyName,
-        description: body.description ?? before.description,
-        document: body.document !== undefined ? body.document : (before.document?.slug ?? null),
-      });
-      if (!merged.success) {
-        const issues: ErrorDetail[] = merged.error.issues.map((i) => ({
-          path: `body.${i.path.join('.')}`,
-          issue: 'invalid',
-        }));
-        throw new ApiHttpError('VALIDATION_ERROR', issues);
-      }
-      const d = merged.data;
-      const docId = body.document !== undefined ? await documentId(body.document) : undefined;
-      const after = await db.$transaction(async (tx) => {
-        const { count } = await tx.financeEntry.updateMany({
-          where: { id: before.id, status: 'pending' },
-          data: {
-            kind: d.kind,
-            category: d.category,
-            occurredOn: new Date(`${d.date}T00:00:00Z`),
-            amount: d.amount,
-            counterpartyKind: d.counterpartyKind,
-            counterpartyName: d.counterpartyName || null,
-            description: d.description,
-            ...(docId !== undefined && { documentId: docId }),
-            preparedById: p.userId,
-          },
-        });
-        if (count === 0) throw conflict('locked');
-        const row = await tx.financeEntry.findUniqueOrThrow({ where: { id: before.id }, select });
-        await audit(
-          tx,
-          request,
-          p.userId,
-          'finance.update',
-          before.id,
-          auditView(before),
-          auditView(row),
-        );
-        return row;
-      });
-      return toAdmin(after, p);
-    },
-  );
+    );
 
-  app.post(
-    '/admin/finance/entries/:id/confirm',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: adminSchema(
-        'Confirmar e publicar (quem preparou não pode confirmar: CONFLICT `same_person`)',
-      ),
-    },
-    async (request) => {
-      const p = requirePrincipal(request);
-      const before = await load(request.params.id);
-      if (before.status !== 'pending') throw conflict('already_confirmed');
-      if (before.preparedById === p.userId) throw conflict('same_person');
-      const now = new Date();
-      await db.$transaction(async (tx) => {
-        const { count } = await tx.financeEntry.updateMany({
-          where: { id: before.id, status: 'pending', NOT: { preparedById: p.userId } },
-          data: { status: 'published', confirmedById: p.userId, confirmedAt: now },
-        });
-        if (count === 0) throw conflict('already_confirmed');
-        await audit(
-          tx,
-          request,
-          p.userId,
-          'finance.confirm',
-          before.id,
-          { status: 'pending' },
-          { status: 'published' },
-        );
-      });
-      return toAdmin(await load(before.id), p);
-    },
-  );
-
-  app.post(
-    '/admin/finance/entries/:id/void',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: {
-        ...adminSchema('Anular uma entrada publicada (fica visível, com o motivo)'),
-        body: financeVoidSchema,
+    app.get(
+      `${base}/:id`,
+      { config: { access }, schema: adminSchema('Uma entrada') },
+      async (request, reply) => {
+        const owner = await surface.owner(request);
+        reply.header('cache-control', 'private, no-store');
+        return toAdmin(await load(request.params.id, owner), requirePrincipal(request));
       },
-    },
-    async (request) => {
-      const p = requirePrincipal(request);
-      const before = await load(request.params.id);
-      if (before.status !== 'published') throw conflict('not_published');
-      const { reason } = request.body;
-      await db.$transaction(async (tx) => {
-        const { count } = await tx.financeEntry.updateMany({
-          where: { id: before.id, status: 'published' },
-          data: {
-            status: 'voided',
-            voidedById: p.userId,
-            voidedAt: new Date(),
-            voidReason: reason,
-          },
-        });
-        if (count === 0) throw conflict('not_published');
-        await audit(
-          tx,
-          request,
-          p.userId,
-          'finance.void',
-          before.id,
-          { status: 'published' },
-          { status: 'voided', reason },
-        );
-      });
-      return toAdmin(await load(before.id), p);
-    },
-  );
+    );
 
-  app.delete(
-    '/admin/finance/entries/:id',
-    {
-      config: { access: { permission: 'finance:manage' } },
-      schema: {
-        tags: ['transparencia'],
-        summary: 'Apagar uma entrada por confirmar (publicada: CONFLICT `locked`; anula-se)',
-        params: idParamsSchema,
-        response: { 204: z.null(), ...errors },
+    app.post(
+      base,
+      {
+        config: { access },
+        schema: {
+          tags: ['transparencia'],
+          summary:
+            'Lançar uma entrada (fica por confirmar por outra pessoa). Nos partidos, com ' +
+            'avisos da lei: CONFLICT `law` sem `acknowledgeLaw`',
+          params: listParams,
+          body: financeEntryCreateSchema,
+          response: { 201: adminFinanceEntrySchema, ...errors },
+        },
       },
-    },
-    async (request, reply) => {
-      const p = requirePrincipal(request);
-      const before = await load(request.params.id);
-      if (before.status !== 'pending') throw conflict('locked');
-      await db.$transaction(async (tx) => {
-        const { count } = await tx.financeEntry.deleteMany({
-          where: { id: before.id, status: 'pending' },
+      async (request, reply) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        ensureWritable(owner);
+        const { document, date, counterpartyName, acknowledgeLaw, ...rest } = request.body;
+        const docId = await documentId(document, owner);
+        const warnings = await checkLaw(owner, { ...rest, date }, acknowledgeLaw);
+        const id = await db.$transaction(async (tx) => {
+          const row = await tx.financeEntry.create({
+            data: {
+              ...rest,
+              counterpartyName: counterpartyName || null,
+              occurredOn: new Date(`${date}T00:00:00Z`),
+              documentId: docId ?? null,
+              organizationId: owner.organizationId,
+              lawWarnings: warnings,
+              preparedById: p.userId,
+              isDemo,
+            },
+            select,
+          });
+          await audit(tx, request, p.userId, 'finance.create', row.id, null, auditView(row));
+          return row.id;
         });
-        if (count === 0) throw conflict('locked');
-        await audit(tx, request, p.userId, 'finance.delete', before.id, auditView(before), null);
-      });
-      return reply.status(204).send(null);
-    },
-  );
+        return reply.status(201).send(toAdmin(await load(id, owner), p));
+      },
+    );
+
+    app.patch(
+      `${base}/:id`,
+      {
+        config: { access },
+        schema: {
+          ...adminSchema('Editar uma entrada por confirmar (quem edita passa a ter preparado)'),
+          body: financeEntryUpdateSchema,
+        },
+      },
+      async (request) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        ensureWritable(owner);
+        const before = await load(request.params.id, owner);
+        if (before.status !== 'pending') throw conflict('locked');
+        const { acknowledgeLaw, ...body } = request.body;
+        // As regras de vários campos com o que já estava (as mesmas da criação).
+        const merged = financeEntryCreateSchema.safeParse({
+          kind: body.kind ?? before.kind,
+          category: body.category !== undefined ? body.category : before.category,
+          date: body.date ?? day(before.occurredOn),
+          amount: body.amount ?? before.amount.toFixed(2),
+          counterpartyKind:
+            body.counterpartyKind !== undefined ? body.counterpartyKind : before.counterpartyKind,
+          counterpartyName:
+            body.counterpartyName !== undefined ? body.counterpartyName : before.counterpartyName,
+          paymentMethod:
+            body.paymentMethod !== undefined ? body.paymentMethod : before.paymentMethod,
+          description: body.description ?? before.description,
+          document: body.document !== undefined ? body.document : (before.document?.slug ?? null),
+        });
+        if (!merged.success) {
+          const issues: ErrorDetail[] = merged.error.issues.map((i) => ({
+            path: `body.${i.path.join('.')}`,
+            issue: 'invalid',
+          }));
+          throw new ApiHttpError('VALIDATION_ERROR', issues);
+        }
+        const d = merged.data;
+        const docId =
+          body.document !== undefined ? await documentId(body.document, owner) : undefined;
+        // Os avisos voltam a contar com a entrada como fica (sem ela própria nas somas do ano).
+        const warnings = await checkLaw(owner, d, acknowledgeLaw, before.id);
+        const after = await db.$transaction(async (tx) => {
+          const { count } = await tx.financeEntry.updateMany({
+            where: { id: before.id, organizationId: owner.organizationId, status: 'pending' },
+            data: {
+              kind: d.kind,
+              category: d.category,
+              occurredOn: new Date(`${d.date}T00:00:00Z`),
+              amount: d.amount,
+              counterpartyKind: d.counterpartyKind,
+              counterpartyName: d.counterpartyName || null,
+              paymentMethod: d.paymentMethod,
+              description: d.description,
+              ...(docId !== undefined && { documentId: docId }),
+              lawWarnings: warnings,
+              preparedById: p.userId,
+            },
+          });
+          if (count === 0) throw conflict('locked');
+          const row = await tx.financeEntry.findUniqueOrThrow({ where: { id: before.id }, select });
+          await audit(
+            tx,
+            request,
+            p.userId,
+            'finance.update',
+            before.id,
+            auditView(before),
+            auditView(row),
+          );
+          return row;
+        });
+        return toAdmin(after, p);
+      },
+    );
+
+    app.post(
+      `${base}/:id/confirm`,
+      {
+        config: { access },
+        schema: adminSchema(
+          'Confirmar e publicar (quem preparou não pode confirmar: CONFLICT `same_person`)',
+        ),
+      },
+      async (request) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        ensureWritable(owner);
+        const before = await load(request.params.id, owner);
+        if (before.status !== 'pending') throw conflict('already_confirmed');
+        if (before.preparedById === p.userId) throw conflict('same_person');
+        const now = new Date();
+        await db.$transaction(async (tx) => {
+          const { count } = await tx.financeEntry.updateMany({
+            where: { id: before.id, status: 'pending', NOT: { preparedById: p.userId } },
+            data: { status: 'published', confirmedById: p.userId, confirmedAt: now },
+          });
+          if (count === 0) throw conflict('already_confirmed');
+          await audit(
+            tx,
+            request,
+            p.userId,
+            'finance.confirm',
+            before.id,
+            { status: 'pending' },
+            { status: 'published' },
+          );
+        });
+        return toAdmin(await load(before.id, owner), p);
+      },
+    );
+
+    app.post(
+      `${base}/:id/void`,
+      {
+        config: { access },
+        schema: {
+          ...adminSchema('Anular uma entrada publicada (fica visível, com o motivo)'),
+          body: financeVoidSchema,
+        },
+      },
+      async (request) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        ensureWritable(owner);
+        const before = await load(request.params.id, owner);
+        if (before.status !== 'published') throw conflict('not_published');
+        const { reason } = request.body;
+        await db.$transaction(async (tx) => {
+          const { count } = await tx.financeEntry.updateMany({
+            where: { id: before.id, status: 'published' },
+            data: {
+              status: 'voided',
+              voidedById: p.userId,
+              voidedAt: new Date(),
+              voidReason: reason,
+            },
+          });
+          if (count === 0) throw conflict('not_published');
+          await audit(
+            tx,
+            request,
+            p.userId,
+            'finance.void',
+            before.id,
+            { status: 'published' },
+            { status: 'voided', reason },
+          );
+        });
+        return toAdmin(await load(before.id, owner), p);
+      },
+    );
+
+    app.delete(
+      `${base}/:id`,
+      {
+        config: { access },
+        schema: {
+          tags: ['transparencia'],
+          summary: 'Apagar uma entrada por confirmar (publicada: CONFLICT `locked`; anula-se)',
+          params: itemParams,
+          response: { 204: z.null(), ...errors },
+        },
+      },
+      async (request, reply) => {
+        const p = requirePrincipal(request);
+        const owner = await surface.owner(request);
+        ensureWritable(owner);
+        const before = await load(request.params.id, owner);
+        if (before.status !== 'pending') throw conflict('locked');
+        await db.$transaction(async (tx) => {
+          const { count } = await tx.financeEntry.deleteMany({
+            where: { id: before.id, status: 'pending' },
+          });
+          if (count === 0) throw conflict('locked');
+          await audit(tx, request, p.userId, 'finance.delete', before.id, auditView(before), null);
+        });
+        return reply.status(204).send(null);
+      },
+    );
+  }
 };

@@ -2,6 +2,8 @@
  * Transparência (entrega 3.2) contra a BD real (desenvolvimento): entradas lançadas por
  * uma pessoa da tesouraria e confirmadas por outra (quatro olhos, também na BD), sem
  * nomes de doadores nem de pessoas singulares, resumo do ano, CSV e anulação visível.
+ * Cada dono com as suas contas (3B.9a): a plataforma e duas organizações DEMO, um partido
+ * (com os avisos da lei) e uma associação (sem eles).
  * Usa o ano 2031 (só entradas deste teste); tudo é apagado no fim (a auditoria fica).
  */
 import { existsSync } from 'node:fs';
@@ -25,8 +27,13 @@ describe.skipIf(!databaseUrl)('Transparência (integração)', () => {
   const ana = randomUUID();
   const bruno = randomUUID();
   const membro = randomUUID();
+  const carla = randomUUID();
+  const diana = randomUUID();
+  const run = randomUUID().slice(0, 8);
   const principals = new Map<string, Principal>();
   const entries: string[] = [];
+  let party: { id: string; slug: string };
+  let association: { id: string; slug: string };
 
   const fakeAuth: AuthService = {
     async authenticate(authorization) {
@@ -75,6 +82,8 @@ describe.skipIf(!databaseUrl)('Transparência (integração)', () => {
       [ana, '[DEMO] Ana (tesouraria, teste)'],
       [bruno, '[DEMO] Bruno (tesouraria, teste)'],
       [membro, '[DEMO] Membro (teste da transparência)'],
+      [carla, '[DEMO] Carla (tesouraria de uma organização, teste)'],
+      [diana, '[DEMO] Diana (direção de uma organização, teste)'],
     ] as const) {
       await db.user.create({
         data: { id, isDemo: true, profile: { create: { displayName: name } } },
@@ -84,12 +93,37 @@ describe.skipIf(!databaseUrl)('Transparência (integração)', () => {
     principals.set('ana', { ...s, userId: ana, aal: 'aal2', roles: [{ role: 'FINANCE' }] });
     principals.set('bruno', { ...s, userId: bruno, aal: 'aal2', roles: [{ role: 'FINANCE' }] });
     principals.set('membro', { ...s, userId: membro, aal: 'aal1', roles: [{ role: 'MEMBER' }] });
+    const organization = (kind: 'party' | 'association') =>
+      db.organization.create({
+        data: {
+          slug: `demo-financas-${kind}-${run}`,
+          kind,
+          name: `[DEMO] Finanças ${kind} ${run}`,
+          status: 'verified',
+          verifiedAt: new Date(),
+          isDemo: true,
+        },
+        select: { id: true, slug: true },
+      });
+    party = await organization('party');
+    association = await organization('association');
+    // A tesouraria e a direção do partido; a mesma tesoureira também na associação.
+    const scoped = (userId: string, role: 'FINANCE' | 'ORG_ADMIN', organizationId: string) => ({
+      ...s,
+      userId,
+      aal: 'aal2' as const,
+      roles: [{ role, scopeOrganizationId: organizationId }],
+    });
+    principals.set('carla', scoped(carla, 'FINANCE', party.id));
+    principals.set('diana', scoped(diana, 'ORG_ADMIN', party.id));
+    principals.set('carla-associacao', scoped(carla, 'FINANCE', association.id));
     app = await buildTestApp({ db, auth: fakeAuth });
   });
 
   afterAll(async () => {
     await db.financeEntry.deleteMany({ where: { id: { in: entries } } });
-    await db.user.deleteMany({ where: { id: { in: [ana, bruno, membro] } } });
+    await db.organization.deleteMany({ where: { id: { in: [party.id, association.id] } } });
+    await db.user.deleteMany({ where: { id: { in: [ana, bruno, membro, carla, diana] } } });
     await app.close();
     await db.$disconnect();
   });
@@ -221,5 +255,165 @@ describe.skipIf(!databaseUrl)('Transparência (integração)', () => {
       { action: 'finance.confirm', actorId: ana },
       { action: 'finance.void', actorId: ana },
     ]);
+  });
+
+  const ids = (res: { body: { data: { id: string }[] } }) => res.body.data.map((e) => e.id);
+  const consolePath = (slug: string) => `/console/organizations/${slug}/finance/entries`;
+  async function save(who: string, path: string, body: object) {
+    const res = await call(who, 'POST', path, body);
+    expect(res.status).toBe(201);
+    entries.push(res.body.id);
+    return res.body as { id: string; lawWarnings: string[] };
+  }
+
+  it('cada dono com as suas contas: a plataforma e cada organização (3B.9a)', async () => {
+    const path = consolePath(party.slug);
+    // A tesouraria da plataforma não entra na organização, nem a da organização na plataforma.
+    expect((await call('ana', 'GET', path)).status).toBe(404);
+    expect((await call('carla', 'GET', '/admin/finance/entries')).status).toBe(403);
+
+    const entry = await save('carla', path, { ...expense, paymentMethod: 'bank' });
+    expect(entry.lawWarnings).toEqual([]);
+    // Só existe no painel do dono.
+    expect((await call('ana', 'GET', `/admin/finance/entries/${entry.id}`)).status).toBe(404);
+    expect(
+      (await call('carla-associacao', 'GET', `${consolePath(association.slug)}/${entry.id}`))
+        .status,
+    ).toBe(404);
+    // A direção também gere as contas: confirma o que a tesouraria lançou (quatro olhos).
+    const ok = await call('diana', 'POST', `${path}/${entry.id}/confirm`);
+    expect(ok.status).toBe(200);
+
+    // Público: nas contas da organização, nunca nas da plataforma.
+    const mine = await call(null, 'GET', `/finance/entries?year=2031&organization=${party.slug}`);
+    expect(ids(mine)).toEqual([entry.id]);
+    expect(mine.body.data[0].paymentMethod).toBe('bank');
+    expect(ids(await call(null, 'GET', '/finance/entries?year=2031'))).not.toContain(entry.id);
+    expect((await call(null, 'GET', '/finance/summary?organization=nao-existe')).status).toBe(404);
+    const csv = await call(
+      null,
+      'GET',
+      `/finance/entries.csv?year=2031&organization=${party.slug}`,
+    );
+    expect(csv.headers['content-disposition']).toBe(
+      `attachment; filename="transparencia-${party.slug}-2031.csv"`,
+    );
+    expect(String(csv.body)).toContain('"[DEMO] Som & Luz, Lda.",bank,');
+    const pdf = await call(null, 'GET', `/finance/report.pdf?year=2031&organization=${party.slug}`);
+    expect(pdf.status).toBe(200);
+    expect(pdf.headers['content-disposition']).toBe(
+      `inline; filename="transparencia-${party.slug}-2031.pdf"`,
+    );
+  });
+
+  it('nos partidos, os avisos da lei pedem confirmação e ficam registados', async () => {
+    const path = consolePath(party.slug);
+    const cash = {
+      kind: 'donation',
+      date: '2031-05-02',
+      amount: '20000',
+      counterpartyKind: 'person',
+      paymentMethod: 'cash',
+      description: '[DEMO] Doação em numerário (teste).',
+    };
+    // Acima de 10 000$00 fora do banco (art. 24.º, n.º 5): avisa e não grava.
+    const warned = await call('carla', 'POST', path, cash);
+    expect(warned.status).toBe(409);
+    expect(warned.body.error.details).toEqual([{ path: 'law', issue: 'cash_over_limit' }]);
+    const saved = await save('carla', path, { ...cash, acknowledgeLaw: true });
+    expect(saved.lawWarnings).toEqual(['cash_over_limit']);
+    const audit = await db.auditLog.findFirst({
+      where: { entityType: 'finance_entry', entityId: saved.id, action: 'finance.create' },
+      select: { after: true },
+    });
+    expect(audit?.after).toMatchObject({ lawWarnings: ['cash_over_limit'], paymentMethod: 'cash' });
+
+    // Uma pessoa acima de 500 000$00 (art. 24.º, n.º 3), pelo banco: só esse aviso.
+    const person = await call('carla', 'POST', path, {
+      ...cash,
+      amount: '600000',
+      paymentMethod: 'bank',
+    });
+    expect(person.body.error.details).toEqual([{ path: 'law', issue: 'person_over_limit' }]);
+
+    // Anónima acima de 100 000$00 e de 2% das receitas do ano até agora (art. 24.º, n.º 4).
+    const anonymous = { ...cash, counterpartyKind: 'anonymous', paymentMethod: 'bank' };
+    const anon = await call('carla', 'POST', path, { ...anonymous, amount: '150000' });
+    expect(anon.body.error.details).toEqual([
+      { path: 'law', issue: 'anonymous_over_limit' },
+      { path: 'law', issue: 'anonymous_over_share' },
+    ]);
+    // Com receitas que cheguem, uma anónima pequena já não avisa.
+    await save('carla', path, {
+      kind: 'revenue',
+      category: 'membership_fees',
+      date: '2031-01-31',
+      amount: '10000000',
+      paymentMethod: 'bank',
+      description: '[DEMO] Quotas do ano (teste).',
+    });
+    const small = await save('carla', path, { ...anonymous, amount: '50000' });
+    expect(small.lawWarnings).toEqual([]);
+    // Editar volta a verificar, com a entrada como fica.
+    const edit = `${path}/${small.id}`;
+    const raised = await call('carla', 'PATCH', edit, { amount: '150000' });
+    expect(raised.status).toBe(409);
+    expect(raised.body.error.details).toEqual([{ path: 'law', issue: 'anonymous_over_limit' }]);
+    const accepted = await call('carla', 'PATCH', edit, { amount: '150000', acknowledgeLaw: true });
+    expect(accepted.body).toMatchObject({
+      amount: '150000.00',
+      lawWarnings: ['anonymous_over_limit'],
+    });
+    // Quem confirma vê os avisos; no público, as anónimas contam à parte.
+    const confirmed = await call('diana', 'POST', `${edit}/confirm`);
+    expect(confirmed.body.lawWarnings).toEqual(['anonymous_over_limit']);
+    const summary = await call(
+      null,
+      'GET',
+      `/finance/summary?year=2031&organization=${party.slug}`,
+    );
+    expect(summary.body.donations.anonymous).toEqual({ count: 1, total: '150000.00' });
+    const listed = await call(null, 'GET', `/finance/entries?year=2031&organization=${party.slug}`);
+    expect(listed.body.data.find((e: { id: string }) => e.id === small.id)).not.toHaveProperty(
+      'lawWarnings',
+    );
+
+    // Despesa em numerário (art. 32.º, n.º 2).
+    const spent = await call('carla', 'POST', path, { ...expense, paymentMethod: 'cash' });
+    expect(spent.body.error.details).toEqual([{ path: 'law', issue: 'cash_expense' }]);
+    // Anónimo só nas doações.
+    const odd = await call('carla', 'POST', path, {
+      ...expense,
+      counterpartyKind: 'anonymous',
+      counterpartyName: null,
+    });
+    expect(odd.status).toBe(400);
+  });
+
+  it('numa associação não há avisos; numa organização suspensa, só se lê', async () => {
+    const entry = await save('carla-associacao', consolePath(association.slug), {
+      kind: 'donation',
+      date: '2031-06-01',
+      amount: '20000',
+      counterpartyKind: 'anonymous',
+      paymentMethod: 'cash',
+      description: '[DEMO] Doação anónima numa associação (teste).',
+    });
+    expect(entry.lawWarnings).toEqual([]);
+
+    await db.organization.update({ where: { id: party.id }, data: { status: 'suspended' } });
+    try {
+      const path = consolePath(party.slug);
+      expect((await call('carla', 'GET', path)).status).toBe(200);
+      const blocked = await call('carla', 'POST', path, { ...expense, paymentMethod: 'bank' });
+      expect(blocked.status).toBe(409);
+      expect(blocked.body.error.details).toEqual([{ path: 'organization', issue: 'suspended' }]);
+      // E deixa de ter contas públicas.
+      expect((await call(null, 'GET', `/finance/entries?organization=${party.slug}`)).status).toBe(
+        404,
+      );
+    } finally {
+      await db.organization.update({ where: { id: party.id }, data: { status: 'verified' } });
+    }
   });
 });

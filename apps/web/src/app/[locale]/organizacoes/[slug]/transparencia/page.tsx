@@ -1,7 +1,13 @@
 import { financeCsvUrl, financeReportUrl } from '@republica/api-client';
 import { formatAmount } from '@republica/localization/format';
 import { BarList, buttonVariants, Card, cn, EmptyState, ErrorState } from '@republica/ui';
-import { FINANCE_KINDS, type FinanceKind, type FinanceSummary } from '@republica/validation';
+import {
+  FINANCE_DONOR_KEYS,
+  FINANCE_KINDS,
+  summaryDonors,
+  type FinanceKind,
+  type FinanceSummary,
+} from '@republica/validation';
 import { Download, FileText } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -40,7 +46,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 const hasMoney = (s: FinanceSummary) =>
   FINANCE_KINDS.some((k) => Number(s.totals[k]) > 0) ||
-  s.donations.person.count + s.donations.organization.count > 0;
+  s.donations.person.count + s.donations.organization.count + s.donations.anonymous.count > 0;
 
 /**
  * Transparência (entrega 3.2b): o resumo de um ano (totais, por categoria, doações por
@@ -63,11 +69,14 @@ export default async function TransparencyPage({
   const requested = Number(searchParam(query, 'ano'));
   const api = serverApi(locale);
   const summary = await load(() =>
-    api.finance.summary(Number.isInteger(requested) && requested > 1999 ? requested : undefined),
+    api.finance.summary({
+      organization: org,
+      year: Number.isInteger(requested) && requested > 1999 ? requested : undefined,
+    }),
   );
   const year = summary.ok ? summary.data.year : new Date().getUTCFullYear();
   const [latest, reports] = await Promise.all([
-    load(() => api.finance.list({ year, limit: 5 })),
+    load(() => api.finance.list({ organization: org, year, limit: 5 })),
     load(() => api.documents.list({ category: 'transparency', organization: org, limit: 10 })),
   ]);
   const amount = (v: string) => formatAmount(v, locale);
@@ -164,15 +173,11 @@ export default async function TransparencyPage({
               <div className="grid gap-8 desktop:grid-cols-2">
                 <Section id="doacoes" title={t('donations')}>
                   <ul className="grid gap-4 tablet:grid-cols-2">
-                    {(['person', 'organization'] as const).map((who) => (
+                    {summaryDonors(summary.data).map((who) => (
                       <li key={who}>
                         <Card className="flex h-full flex-col gap-1 p-5">
                           <p className="text-body-sm text-fg-muted">
-                            {t(
-                              who === 'person'
-                                ? 'counterparty.donorPerson'
-                                : 'counterparty.donorOrganization',
-                            )}
+                            {t(`counterparty.${FINANCE_DONOR_KEYS[who]}`)}
                           </p>
                           <p className="font-heading text-h5 font-semibold text-fg">
                             {amount(summary.data.donations[who].total)}
@@ -265,7 +270,7 @@ export default async function TransparencyPage({
                 {t('allEntries')}
               </Link>
               <a
-                href={financeCsvUrl(config.publicApiUrl, year)}
+                href={financeCsvUrl(config.publicApiUrl, year, org)}
                 download
                 className={buttonVariants({ variant: 'secondary', size: 'sm' })}
               >
@@ -273,7 +278,7 @@ export default async function TransparencyPage({
                 {t('csv', { year })}
               </a>
               <a
-                href={financeReportUrl(config.publicApiUrl, year, locale)}
+                href={financeReportUrl(config.publicApiUrl, year, locale, org)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: 'secondary', size: 'sm' })}

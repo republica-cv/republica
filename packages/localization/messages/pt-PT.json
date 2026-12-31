@@ -1417,6 +1417,9 @@
         "date": "Data do movimento",
         "amount": "Valor (CVE)",
         "amountHint": "Com vírgula ou ponto para os cêntimos (ex.: 1500,50).",
+        "paymentMethod": "Meio de pagamento",
+        "paymentMethodHint": "Banco inclui transferência, depósito, cheque e cartão.",
+        "noPaymentMethod": "Não indicado",
         "counterpartyKind": "Quem",
         "counterpartyName": "Nome da organização",
         "counterpartyNameHint": "Só para organizações (não para doações).",
@@ -1428,7 +1431,13 @@
       },
       "counterparty": {
         "organization": "Organização (empresa ou instituição)",
-        "person": "Pessoa singular (sem nome)"
+        "person": "Pessoa singular (sem nome)",
+        "anonymous": "Anónimo (só nas doações)"
+      },
+      "paymentMethod": {
+        "bank": "Banco",
+        "cash": "Numerário",
+        "other": "Outro"
       },
       "create": "Lançar a entrada",
       "creating": "A lançar…",
@@ -1456,7 +1465,7 @@
         "not_published": "Só se anula uma entrada publicada.",
         "locked": "Uma entrada confirmada não se edita nem se apaga: anule-a.",
         "reasonRequired": "Escreva o motivo da anulação (pelo menos 5 caracteres).",
-        "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações e nas pessoas singulares não há nome; nas organizações, o nome é obrigatório."
+        "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações, nas pessoas singulares e nos anónimos não há nome; nas organizações, o nome é obrigatório; anónimo só nas doações."
       }
     },
     "organizations": {
@@ -2927,6 +2936,8 @@
       "type": "Relatório de Transparência",
       "subtitle": "Receitas, despesas, doações e contratos confirmados por duas pessoas da tesouraria.",
       "summary": "Resumo do ano",
+      "owner": "Entidade",
+      "platform": "Plataforma REPÚBLICA",
       "period": "Período",
       "periodValue": "1 de janeiro a 31 de dezembro de {year}",
       "currency": "Moeda",
@@ -2980,8 +2991,10 @@
     "counterparty": {
       "person": "Pessoa singular",
       "organization": "Organização",
+      "anonymous": "Anónimo",
       "donorPerson": "Particular",
       "donorOrganization": "Empresa ou instituição",
+      "donorAnonymous": "Anónimo",
       "none": "Vários"
     },
     "totals": "Totais de {year}",

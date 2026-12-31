@@ -1,6 +1,13 @@
 import { financeReportUrl } from '@republica/api-client';
+import { FIRST_ORGANIZATION_SLUG } from '@republica/deep-links';
 import { formatAmount, formatDate } from '@republica/localization/format';
-import { FINANCE_KINDS, type FinanceEntry, type FinanceSummary } from '@republica/validation';
+import {
+  FINANCE_DONOR_KEYS,
+  FINANCE_KINDS,
+  summaryDonors,
+  type FinanceEntry,
+  type FinanceSummary,
+} from '@republica/validation';
 import type { ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { useLocale, useTranslations } from 'use-intl';
@@ -84,7 +91,7 @@ function useWho() {
   const t = useTranslations('transparency.counterparty');
   return (e: FinanceEntry) =>
     e.kind === 'donation'
-      ? t(e.counterparty.kind === 'organization' ? 'donorOrganization' : 'donorPerson')
+      ? t(FINANCE_DONOR_KEYS[e.counterparty.kind ?? 'person'])
       : e.counterparty.kind === 'organization'
         ? (e.counterparty.name ?? t('organization'))
         : e.counterparty.kind === 'person'
@@ -145,10 +152,10 @@ export function TransparencySummary({
 
       <View style={{ gap: space[3] }}>
         <Heading level="h5">{t('donations')}</Heading>
-        {(['person', 'organization'] as const).map((k) => (
+        {summaryDonors(s).map((k) => (
           <Card key={k}>
             <Body size="body-sm" muted>
-              {t(k === 'person' ? 'counterparty.donorPerson' : 'counterparty.donorOrganization')}
+              {t(`counterparty.${FINANCE_DONOR_KEYS[k]}`)}
             </Body>
             <Heading level="h6">{amount(s.donations[k].total)}</Heading>
             <Body size="caption" muted>
@@ -184,7 +191,11 @@ export function TransparencySummary({
       <Button
         label={t('pdf', { year: s.year })}
         variant="secondary"
-        onPress={() => void Linking.openURL(financeReportUrl(config.apiUrl, s.year, locale))}
+        onPress={() =>
+          void Linking.openURL(
+            financeReportUrl(config.apiUrl, s.year, locale, FIRST_ORGANIZATION_SLUG),
+          )
+        }
       />
     </View>
   );
