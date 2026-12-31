@@ -2,6 +2,7 @@ export {
   ApiClientError,
   createApiClient,
   documentFileUrl,
+  organizationSymbolUrl,
   eventCalendarUrl,
   financeCsvUrl,
   financeReportUrl,

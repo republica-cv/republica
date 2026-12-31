@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ProfileForm } from '@/components/profile-form';
-import { updateProfileAction } from '@/lib/console/actions';
+import { SymbolForm } from '@/components/symbol-form';
+import { removeSymbolAction, updateProfileAction, uploadSymbolAction } from '@/lib/console/actions';
 import { canManage, isWritable, loadOrganization } from '@/lib/console/load';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,6 +23,14 @@ export default async function ProfilePage({ params }: PageProps<'/[slug]/perfil'
         <h1 className="font-heading text-h2 text-fg">{t('title')}</h1>
         <p className="text-body text-fg-muted">{t('intro')}</p>
       </header>
+      <SymbolForm
+        slug={org.slug}
+        name={org.name}
+        version={org.symbolVersion}
+        readOnly={!isWritable(org)}
+        upload={uploadSymbolAction}
+        remove={removeSymbolAction}
+      />
       <ProfileForm org={org} action={updateProfileAction} readOnly={!isWritable(org)} />
     </div>
   );

@@ -1626,7 +1626,21 @@
       },
       "save": "Save the profile",
       "saving": "Saving…",
-      "saved": "Profile saved."
+      "saved": "Profile saved.",
+      "symbol": {
+        "title": "Symbol",
+        "intro": "Shown on the organisation's public page and in lists. Without a symbol, the initials are shown.",
+        "none": "No symbol yet.",
+        "alt": "Symbol of {name}",
+        "label": "Symbol image",
+        "replaceLabel": "Replace the symbol image",
+        "hint": "PNG, JPEG or WebP, up to 512 KB. Square works best.",
+        "submit": "Upload the symbol",
+        "pending": "Uploading…",
+        "done": "Symbol uploaded.",
+        "remove": "Remove the symbol",
+        "removed": "Symbol removed."
+      }
     },
     "team": {
       "title": "Team",
@@ -1690,7 +1704,10 @@
       "declaration": "Confirm the declaration to send the request.",
       "too_many_open": "You already have 3 requests awaiting verification. Wait for the decision before making another.",
       "territoryRequired": "Choose an island for island coordination, or a municipality for municipality coordination.",
-      "territoryNotAllowed": "This role has no territory."
+      "territoryNotAllowed": "This role has no territory.",
+      "symbolRequired": "Choose an image.",
+      "symbolTooLarge": "The image is larger than 512 KB.",
+      "symbolNotImage": "The image must be PNG, JPEG or WebP."
     },
     "requested": "The request is being reviewed by the platform team. Until it is verified, the organisation is read-only.",
     "reason": "Reason: {reason}",

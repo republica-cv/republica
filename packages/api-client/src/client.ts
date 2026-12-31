@@ -589,6 +589,24 @@ export function createApiClient(options: ApiClientOptions) {
           method: 'PATCH',
           body,
         }),
+      /** O símbolo (3B.5d): PNG, JPEG ou WebP até 512 KB (a API verifica o conteúdo). */
+      symbol: {
+        upload: (slug: string, file: Blob, filename: string) => {
+          const form = new FormData();
+          form.append('file', file, filename);
+          return request(
+            consoleOrganizationSchema,
+            `/console/organizations/${encodeURIComponent(slug)}/symbol`,
+            { method: 'POST', body: form },
+          );
+        },
+        remove: (slug: string) =>
+          request(
+            consoleOrganizationSchema,
+            `/console/organizations/${encodeURIComponent(slug)}/symbol`,
+            { method: 'DELETE' },
+          ),
+      },
       team: {
         list: (slug: string) =>
           request(teamListSchema, `/console/organizations/${encodeURIComponent(slug)}/team`),
@@ -1218,6 +1236,14 @@ export function createApiClient(options: ApiClientOptions) {
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
+
+/**
+ * O símbolo de uma organização verificada (3B.5d), em cache para sempre com a versão certa (um
+ * símbolo novo tem outra versão). Usado diretamente em `<img>`.
+ */
+export function organizationSymbolUrl(baseUrl: string, slug: string, version: string): string {
+  return `${baseUrl.replace(/\/$/, '')}/api/v1/organizations/${encodeURIComponent(slug)}/symbol?v=${encodeURIComponent(version)}`;
+}
 
 /**
  * Endereço público para descarregar o PDF de um documento publicado (a API

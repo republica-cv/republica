@@ -397,7 +397,7 @@ createServer(async (req, res) => {
     handleIndicators(method, pathname, searchParams, req.headers, payload) ??
     handleFinance(method, pathname, searchParams, req.headers, payload) ??
     handleTerritory(method, pathname, searchParams, req.headers, payload) ??
-    handleConsole(method, pathname, searchParams, req.headers, payload) ??
+    handleConsole(method, pathname, searchParams, req.headers, payload, raw) ??
     handlePublicOrganizations(method, pathname, searchParams) ??
     handleOrganizationRequests(method, pathname, req.headers, payload) ??
     handleAdminOrganizations(method, pathname, searchParams, req.headers, payload) ??

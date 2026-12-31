@@ -236,6 +236,8 @@ describe.skipIf(!databaseUrl)('Pedido e verificação das organizações (integr
         'statusReason',
         'verifiedAt',
         'website',
+        // A versão do símbolo (3B.5d), nunca a chave do storage.
+        'symbolVersion',
       ].sort(),
     );
 

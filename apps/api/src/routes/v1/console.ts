@@ -11,6 +11,7 @@ import {
   consoleOrganizationListSchema,
   consoleOrganizationSchema,
   organizationParamsSchema,
+  symbolQuerySchema,
   organizationProfileUpdateSchema,
   teamAddSchema,
   teamGrantParamsSchema,
@@ -22,6 +23,14 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { AccountProvider } from '../../auth/accounts.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import {
+  sendSymbol,
+  SYMBOL_MAX_BYTES,
+  symbolKey,
+  symbolType,
+  symbolVersion,
+} from '../../lib/symbol.ts';
+import type { FileStore } from '../../storage/file-store.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -49,13 +58,15 @@ const select = {
   plan: true,
   verifiedAt: true,
   statusReason: true,
+  symbolKey: true,
 } as const satisfies Prisma.OrganizationSelect;
 type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 
 const toConsole = (row: Row, p: Principal): ConsoleOrganization => {
-  const { id, verifiedAt, ...rest } = row;
+  const { id, verifiedAt, symbolKey, ...rest } = row;
   return {
     ...rest,
+    symbolVersion: symbolVersion(symbolKey),
     verifiedAt: verifiedAt?.toISOString() ?? null,
     roles: organizationRoles(p, id),
     permissions: organizationPermissions(p, id),
@@ -95,7 +106,8 @@ const toMember = (g: Grant) => ({
 export const consoleRoutes: FastifyPluginAsyncZod<{
   db: Database;
   accounts: AccountProvider | null;
-}> = async (app, { db, accounts }) => {
+  fileStore: FileStore | null;
+}> = async (app, { db, accounts, fileStore }) => {
   /** A organização, se a pessoa tiver algum papel nela; senão 404. */
   async function loadFor(p: Principal, slug: string) {
     const row = await db.organization.findUnique({ where: { slug }, select });
@@ -211,6 +223,131 @@ export const consoleRoutes: FastifyPluginAsyncZod<{
         );
         await audit(tx, p.userId, request.id, 'organization.profile', row.id, before, data);
         return updated;
+      });
+      return toConsole(saved, p);
+    },
+  );
+
+  // ───────────────────────── Símbolo (organization:manage, 3B.5d) ─────────────────────────
+
+  const symbolIssue = (issue: string) =>
+    new ApiHttpError('VALIDATION_ERROR', [{ path: 'file', issue }]);
+
+  app.get(
+    '/console/organizations/:slug/symbol',
+    {
+      config: { access: 'authenticated' },
+      schema: {
+        tags: ['organizações'],
+        summary: 'O símbolo da organização, para a equipa (também por verificar)',
+        // Imagem (não JSON): sem esquema de resposta.
+        params: organizationParamsSchema,
+        querystring: symbolQuerySchema,
+      },
+    },
+    async (request, reply) => {
+      const row = await loadFor(requirePrincipal(request), request.params.slug);
+      return sendSymbol(fileStore, row.symbolKey, request.query.v, reply, 'private');
+    },
+  );
+
+  app.post(
+    '/console/organizations/:slug/symbol',
+    {
+      config: { access: 'authenticated' },
+      schema: {
+        tags: ['organizações'],
+        summary: 'Carregar o símbolo (PNG, JPEG ou WebP, até 512 KB; o tipo vê-se pelo conteúdo)',
+        consumes: ['multipart/form-data'],
+        params: organizationParamsSchema,
+        response: { 200: consoleOrganizationSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const row = await loadFor(p, request.params.slug);
+      // Permissões e estado ANTES de ler o ficheiro.
+      ensure(p, 'organization:manage', row);
+      if (!fileStore) throw new ApiHttpError('SERVICE_UNAVAILABLE');
+      const part = await request.file({ limits: { fileSize: SYMBOL_MAX_BYTES } });
+      if (!part) throw symbolIssue('required');
+      let bytes: Buffer;
+      try {
+        bytes = await part.toBuffer();
+      } catch (error) {
+        if ((error as { code?: string }).code === 'FST_REQ_FILE_TOO_LARGE') {
+          throw symbolIssue('too_large');
+        }
+        throw error;
+      }
+      const type = symbolType(bytes);
+      if (!type) throw symbolIssue('not_image');
+      const key = symbolKey(row.id, type);
+      await fileStore.put(key, bytes, type);
+      const saved = await db.$transaction(async (tx) => {
+        const updated = await tx.organization.update({
+          where: { id: row.id },
+          data: { symbolKey: key },
+          select,
+        });
+        await audit(
+          tx,
+          p.userId,
+          request.id,
+          'organization.symbol',
+          row.id,
+          { symbol: row.symbolKey !== null },
+          { symbol: true, type, sizeBytes: bytes.length },
+        );
+        return updated;
+      });
+      // O antigo já não se usa (as ligações com a versão antiga deixam de o encontrar).
+      if (row.symbolKey) {
+        await fileStore.delete(row.symbolKey).catch((e: unknown) => {
+          request.log.warn({ err: e }, 'Símbolo: o antigo ficou no storage');
+        });
+      }
+      return toConsole(saved, p);
+    },
+  );
+
+  app.delete(
+    '/console/organizations/:slug/symbol',
+    {
+      config: { access: 'authenticated' },
+      schema: {
+        tags: ['organizações'],
+        summary: 'Retirar o símbolo',
+        params: organizationParamsSchema,
+        response: { 200: consoleOrganizationSchema, ...errors },
+      },
+    },
+    async (request) => {
+      const p = requirePrincipal(request);
+      const row = await loadFor(p, request.params.slug);
+      ensure(p, 'organization:manage', row);
+      if (!row.symbolKey) return toConsole(row, p);
+      const saved = await db.$transaction(async (tx) => {
+        const updated = await tx.organization.update({
+          where: { id: row.id },
+          data: { symbolKey: null },
+          select,
+        });
+        await audit(
+          tx,
+          p.userId,
+          request.id,
+          'organization.symbol',
+          row.id,
+          { symbol: true },
+          {
+            symbol: false,
+          },
+        );
+        return updated;
+      });
+      await fileStore?.delete(row.symbolKey).catch((e: unknown) => {
+        request.log.warn({ err: e }, 'Símbolo: o retirado ficou no storage');
       });
       return toConsole(saved, p);
     },

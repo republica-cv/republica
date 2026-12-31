@@ -22,6 +22,7 @@ import {
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { slugify, uniqueSlug } from '../../cms/slug.ts';
 import { ApiHttpError } from '../../lib/errors.ts';
+import { symbolVersion } from '../../lib/symbol.ts';
 import type { Notifier } from '../../notifications/notifier.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 import { FILE_LINK_TTL_SECONDS, type FileStore } from '../../storage/file-store.ts';
@@ -76,13 +77,16 @@ const adminSelect = {
   createdAt: true,
   verifiedAt: true,
   statusChangedAt: true,
+  symbolKey: true,
 } as const satisfies Prisma.OrganizationSelect;
 type AdminRow = Prisma.OrganizationGetPayload<{ select: typeof adminSelect }>;
 
 const toAdmin = (row: AdminRow): AdminOrganization => {
-  const { id, registrationProofKey, createdAt, verifiedAt, statusChangedAt, ...rest } = row;
+  const { id, registrationProofKey, createdAt, verifiedAt, statusChangedAt, symbolKey, ...rest } =
+    row;
   return {
     ...rest,
+    symbolVersion: symbolVersion(symbolKey),
     protected: id === FIRST_ORGANIZATION_ID,
     hasProof: registrationProofKey !== null,
     requestedAt: createdAt.toISOString(),

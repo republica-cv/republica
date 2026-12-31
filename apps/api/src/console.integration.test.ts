@@ -14,6 +14,7 @@ import type { App } from './app.ts';
 import type { AccountProvider } from './auth/accounts.ts';
 import type { AuthService } from './auth/service.ts';
 import { ApiHttpError } from './lib/errors.ts';
+import { createMemoryFileStore } from './storage/file-store.ts';
 import { buildTestApp } from './test-helpers.ts';
 
 const rootEnv = join(import.meta.dirname, '..', '..', '..', '.env.local');
@@ -31,6 +32,7 @@ describe.skipIf(!databaseUrl)('Painel das organizações (integração)', () => 
   const orgIds: string[] = [];
   const principals = new Map<string, Principal>();
   const emails = new Map<string, { userId: string; confirmed: boolean }>();
+  const files = createMemoryFileStore();
 
   const fakeAuth: AuthService = {
     async authenticate(authorization) {
@@ -111,7 +113,7 @@ describe.skipIf(!databaseUrl)('Painel das organizações (integração)', () => 
     as('dario', dario, [{ role: 'ADMIN' }]);
     emails.set(`carla-${run}@demo.republica.cv`, { userId: carla, confirmed: true });
     emails.set(`por-confirmar-${run}@demo.republica.cv`, { userId: dario, confirmed: false });
-    app = await buildTestApp({ db, auth: fakeAuth, accounts: fakeAccounts });
+    app = await buildTestApp({ db, auth: fakeAuth, accounts: fakeAccounts, fileStore: files });
   });
 
   afterAll(async () => {
@@ -297,6 +299,81 @@ describe.skipIf(!databaseUrl)('Painel das organizações (integração)', () => 
     for (const id of [added.body.grantId, island.body.grantId]) {
       expect((await call('ana', 'DELETE', `${base}/${id}`)).status).toBe(204);
     }
+  });
+
+  it('o símbolo: a direção carrega e retira; o público vê-o em cache (3B.5d)', async () => {
+    const base = `/console/organizations/${partido.slug}/symbol`;
+    const PNG = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    /** Pedido multipart com um único ficheiro (como o painel envia). */
+    const upload = async (who: string, content: Buffer, name = 'simbolo.png') => {
+      const boundary = `----republica${Date.now()}`;
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1${base}`,
+        headers: {
+          authorization: `Bearer ${who}`,
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+        },
+        payload: Buffer.concat([
+          Buffer.from(
+            `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: image/png\r\n\r\n`,
+          ),
+          content,
+          Buffer.from(`\r\n--${boundary}--\r\n`),
+        ]),
+      });
+      return { status: res.statusCode, body: res.json() };
+    };
+
+    expect((await call(null, 'GET', `/organizations/${partido.slug}/symbol`)).status).toBe(404);
+    // O tipo vê-se pelo conteúdo; o tamanho tem limite; só a direção.
+    expect(
+      (await upload('ana', Buffer.from('<svg onload="x"/>'), 'x.png')).body.error.details,
+    ).toEqual([{ path: 'file', issue: 'not_image' }]);
+    expect(
+      (await upload('ana', Buffer.concat([PNG, Buffer.alloc(600 * 1024)]))).body.error.details,
+    ).toEqual([{ path: 'file', issue: 'too_large' }]);
+    expect((await upload('bruno', PNG)).status).toBe(404);
+
+    const saved = await upload('ana', PNG);
+    expect(saved.status).toBe(200);
+    const version = saved.body.symbolVersion as string;
+    expect(version).toMatch(/^[0-9a-f-]{36}$/);
+    const row = await db.organization.findUniqueOrThrow({
+      where: { id: partido.id },
+      select: { symbolKey: true },
+    });
+    expect(files.files.get(row.symbolKey ?? '')?.contentType).toBe('image/png');
+
+    // Público (só as verificadas): a imagem, em cache para sempre com a versão certa.
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/organizations/${partido.slug}/symbol?v=${version}`,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('image/png');
+    expect(res.headers['cache-control']).toBe('public, max-age=31536000, immutable');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.rawPayload.equals(PNG)).toBe(true);
+    expect((await call(null, 'GET', `/organizations/${partido.slug}`)).body.symbolVersion).toBe(
+      version,
+    );
+
+    // Trocar: outra versão, e o antigo sai do storage.
+    const again = await upload('ana', PNG);
+    expect(again.body.symbolVersion).not.toBe(version);
+    expect(files.files.has(row.symbolKey ?? '')).toBe(false);
+
+    const removed = await call('ana', 'DELETE', base);
+    expect(removed.body.symbolVersion).toBeNull();
+    expect((await call(null, 'GET', `/organizations/${partido.slug}/symbol`)).status).toBe(404);
+    const audit = await db.auditLog.count({
+      where: { entityId: partido.id, action: 'organization.symbol' },
+    });
+    expect(audit).toBe(3);
   });
 
   it('uma organização suspensa fica só de leitura', async () => {

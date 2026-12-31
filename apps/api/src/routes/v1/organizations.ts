@@ -9,11 +9,14 @@ import {
   SHARED_ORGANIZATION_SECTIONS,
   organizationDetailSchema,
   organizationParamsSchema,
+  symbolQuerySchema,
   type Organization,
   type OrganizationDetail,
 } from '@republica/validation';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { ApiHttpError } from '../../lib/errors.ts';
+import { sendSymbol, symbolVersion } from '../../lib/symbol.ts';
+import type { FileStore } from '../../storage/file-store.ts';
 import { requirePrincipal } from '../../plugins/access-policy.ts';
 
 const errors = {
@@ -34,17 +37,23 @@ const select = {
   website: true,
   contactEmail: true,
   isDemo: true,
+  // Só para a versão do símbolo (3B.5d); a chave do storage nunca sai.
+  symbolKey: true,
 } as const satisfies Prisma.OrganizationSelect;
 type Row = Prisma.OrganizationGetPayload<{ select: typeof select }>;
 
-const toPublic = (row: Row): Organization => ({ ...row });
+const toPublic = ({ symbolKey, ...row }: Row): Organization => ({
+  ...row,
+  symbolVersion: symbolVersion(symbolKey),
+});
 
 /**
  * As secções de cada organização: todas as verificadas têm o conteúdo (3B.8c), a agenda
  * (3B.8), sondagens, consultas (3B.7) e adesão (3B.6); a transparência, por agora, só a n.º 1.
  */
-const toDetail = ({ id, ...row }: Row & { id: string }): OrganizationDetail => ({
+const toDetail = ({ id, symbolKey, ...row }: Row & { id: string }): OrganizationDetail => ({
   ...row,
+  symbolVersion: symbolVersion(symbolKey),
   sections:
     id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : [...SHARED_ORGANIZATION_SECTIONS],
 });
@@ -55,7 +64,10 @@ const toDetail = ({ id, ...row }: Row & { id: string }): OrganizationDetail => (
  * neutra). A própria pessoa vê as organizações a que está ligada; nenhuma organização sabe
  * de que outras alguém é membro.
  */
-export const organizationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, { db }) => {
+export const organizationRoutes: FastifyPluginAsyncZod<{
+  db: Database;
+  fileStore: FileStore | null;
+}> = async (app, { db, fileStore }) => {
   app.get(
     '/organizations',
     {
@@ -98,6 +110,27 @@ export const organizationRoutes: FastifyPluginAsyncZod<{ db: Database }> = async
       if (!row) throw new ApiHttpError('NOT_FOUND');
       reply.header('cache-control', 'public, max-age=60');
       return toDetail(row);
+    },
+  );
+
+  app.get(
+    '/organizations/:slug/symbol',
+    {
+      config: { access: 'public' },
+      schema: {
+        tags: ['organizações'],
+        summary: 'O símbolo de uma organização verificada (PNG, JPEG ou WebP)',
+        // Imagem (não JSON): sem esquema de resposta; os erros seguem o formato comum.
+        params: organizationParamsSchema,
+        querystring: symbolQuerySchema,
+      },
+    },
+    async (request, reply) => {
+      const row = await db.organization.findFirst({
+        where: { slug: request.params.slug, status: 'verified' },
+        select: { symbolKey: true },
+      });
+      return sendSymbol(fileStore, row?.symbolKey ?? null, request.query.v, reply);
     },
   );
 

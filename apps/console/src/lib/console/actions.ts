@@ -95,6 +95,56 @@ export async function updateProfileAction(
   return { done: true, attempt: (prev.attempt ?? 0) + 1 };
 }
 
+/** O símbolo (3B.5d): até 512 KB (a API volta a verificar o tamanho e o tipo, pelo conteúdo). */
+const SYMBOL_MAX_BYTES = 512 * 1024;
+
+/** Erros do símbolo com texto próprio, junto ao campo; o resto como nos outros formulários. */
+function symbolFailure(e: unknown): ConsoleFormState {
+  if (e instanceof ApiClientError) {
+    const issue = e.details.find((d) => d.path === 'file')?.issue;
+    if (issue === 'not_image') return { error: 'form', fields: { symbol: 'symbolNotImage' } };
+    if (issue === 'too_large') return { error: 'form', fields: { symbol: 'symbolTooLarge' } };
+  }
+  return apiFailure(e);
+}
+
+/** Carregar (ou trocar) o símbolo: PNG, JPEG ou WebP. */
+export async function uploadSymbolAction(
+  prev: ConsoleFormState,
+  form: FormData,
+): Promise<ConsoleFormState> {
+  const slug = text(form, 'slug');
+  const file = form.get('symbol');
+  if (!(file instanceof File) || file.size === 0) {
+    return failed(prev, form, { error: 'form', fields: { symbol: 'symbolRequired' } });
+  }
+  if (file.size > SYMBOL_MAX_BYTES) {
+    return failed(prev, form, { error: 'form', fields: { symbol: 'symbolTooLarge' } });
+  }
+  try {
+    await (await authedApi()).console.symbol.upload(slug, file, file.name);
+  } catch (e) {
+    return failed(prev, form, symbolFailure(e));
+  }
+  revalidatePath(`/${slug}`, 'layout');
+  return { done: true, attempt: (prev.attempt ?? 0) + 1 };
+}
+
+/** Retirar o símbolo (a organização fica com as iniciais). */
+export async function removeSymbolAction(
+  prev: ConsoleFormState,
+  form: FormData,
+): Promise<ConsoleFormState> {
+  const slug = text(form, 'slug');
+  try {
+    await (await authedApi()).console.symbol.remove(slug);
+  } catch (e) {
+    return failed(prev, form, apiFailure(e));
+  }
+  revalidatePath(`/${slug}`, 'layout');
+  return { done: true, attempt: (prev.attempt ?? 0) + 1 };
+}
+
 export async function addTeamMemberAction(
   prev: ConsoleFormState,
   form: FormData,

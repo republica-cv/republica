@@ -15,6 +15,13 @@ import { randomUUID } from 'node:crypto';
 import { accountByEmail, sessionOf } from './mock-auth.mjs';
 import { createdItems, handleCmsItem, storageUrl, uploadedBytes } from './mock-cms.mjs';
 
+/** Um PNG de 1×1 (os símbolos simulados, 3B.5d). */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+const PNG_SIGNATURE = PNG.subarray(0, 8);
+
 const error = (status, code, details = []) => ({
   status,
   body: { error: { code, message: 'x', details, requestId: 'e2e' } },
@@ -65,6 +72,7 @@ const BASE = [
     website: null,
     contactEmail: 'partido@e2e.test',
     isDemo: true,
+    symbolVersion: null,
     status: 'verified',
     plan: 'free',
     verifiedAt: '2026-12-01T10:00:00.000Z',
@@ -113,6 +121,7 @@ const BASE = [
     website: null,
     contactEmail: null,
     isDemo: true,
+    symbolVersion: null,
     status: 'suspended',
     plan: 'free',
     verifiedAt: '2026-11-15T10:00:00.000Z',
@@ -185,7 +194,14 @@ const CONTENT_PERMISSION = {
 const COLOR = /^#[0-9A-F]{6}$/;
 const clean = (v) => (typeof v === 'string' && v.trim() === '' ? null : v);
 
-export function handleConsole(method, pathname, searchParams, headers, body) {
+export function handleConsole(
+  method,
+  pathname,
+  searchParams,
+  headers,
+  body,
+  raw = Buffer.alloc(0),
+) {
   if (!pathname.startsWith('/api/v1/console/')) return undefined;
   const current = sessionOf(headers);
   if (!current) return error(401, 'UNAUTHORIZED');
@@ -204,6 +220,32 @@ export function handleConsole(method, pathname, searchParams, headers, body) {
           .sort((a, b) => a.name.localeCompare(b.name)),
       },
     };
+  }
+
+  // Símbolo (3B.5d): a direção carrega (PNG, JPEG ou WebP, pelo conteúdo) e retira.
+  const symbol = pathname.match(/^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/symbol$/);
+  if (symbol) {
+    const entry = mine.find((e) => e.org.slug === symbol[1]);
+    if (!entry) return error(404, 'NOT_FOUND');
+    const org = view(entry, user, session.aal);
+    if (method === 'GET') {
+      return entry.org.symbolVersion
+        ? { status: 200, body: PNG, contentType: 'image/png' }
+        : error(404, 'NOT_FOUND');
+    }
+    if (!org.permissions.includes('organization:manage')) return error(403, 'FORBIDDEN');
+    if (entry.org.status !== 'verified') {
+      return error(409, 'CONFLICT', [{ path: 'organization', issue: entry.org.status }]);
+    }
+    if (method === 'POST') {
+      if (!raw.includes(PNG_SIGNATURE)) {
+        return error(400, 'VALIDATION_ERROR', [{ path: 'file', issue: 'not_image' }]);
+      }
+      entry.org.symbolVersion = randomUUID();
+    } else if (method === 'DELETE') {
+      entry.org.symbolVersion = null;
+    }
+    return { status: 200, body: view(entry, user, session.aal) };
   }
 
   // Conteúdo (3B.8c-2): a permissão na organização e, nas mudanças, que esteja verificada;
@@ -439,6 +481,7 @@ export function handleOrganizationRequests(method, pathname, headers, body) {
       website: clean(body.website ?? null),
       contactEmail: body.contactEmail,
       isDemo: true,
+      symbolVersion: null,
       status: 'requested',
       plan: 'free',
       verifiedAt: null,
@@ -474,6 +517,7 @@ const ADMIN_BASE = [
     website: null,
     contactEmail: 'pedido@e2e.test',
     isDemo: true,
+    symbolVersion: null,
     status: 'requested',
     plan: 'free',
     registrationRef: '[DEMO] Acórdão do Tribunal Constitucional, B.O. I Série n.º 1',
@@ -494,6 +538,7 @@ const ADMIN_BASE = [
     website: null,
     contactEmail: null,
     isDemo: false,
+    symbolVersion: null,
     status: 'verified',
     plan: 'free',
     registrationRef: null,
@@ -584,6 +629,7 @@ const PUBLIC = [
     website: null,
     contactEmail: null,
     isDemo: false,
+    symbolVersion: null,
   },
   {
     slug: 'demo-associacao-zeta-e2e',
@@ -595,6 +641,7 @@ const PUBLIC = [
     website: 'https://zeta.e2e.test',
     contactEmail: 'geral@zeta.e2e.test',
     isDemo: true,
+    symbolVersion: null,
   },
   {
     slug: 'demo-associacao-alfa-e2e',
@@ -606,6 +653,7 @@ const PUBLIC = [
     website: null,
     contactEmail: 'geral@alfa.e2e.test',
     isDemo: true,
+    symbolVersion: null,
   },
   {
     slug: 'demo-partido-e2e',
@@ -617,6 +665,7 @@ const PUBLIC = [
     website: null,
     contactEmail: 'partido@e2e.test',
     isDemo: true,
+    symbolVersion: 'e2e1',
   },
 ];
 
@@ -637,6 +686,13 @@ export function handlePublicOrganizations(method, pathname, searchParams) {
       a.name.localeCompare(b.name, 'pt'),
     );
     return { status: 200, body: { data } };
+  }
+  const symbolPath = pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)\/symbol$/);
+  if (symbolPath) {
+    const org = PUBLIC.find((o) => o.slug === symbolPath[1]);
+    return org?.symbolVersion
+      ? { status: 200, body: PNG, contentType: 'image/png' }
+      : error(404, 'NOT_FOUND');
   }
   const match = pathname.match(/^\/api\/v1\/organizations\/([a-z0-9-]+)$/);
   if (!match) return undefined;
