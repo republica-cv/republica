@@ -15,7 +15,7 @@
     "@expo-google-fonts/cormorant-garamond": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/sora": "^0.4.2",
-    "@react-native-community/netinfo": "12.0.1",
+    "@react-native-community/netinfo": "12.0.2",
     "@republica/api-client": "workspace:^",
     "@republica/deep-links": "workspace:^",
     "@republica/auth": "workspace:^",
