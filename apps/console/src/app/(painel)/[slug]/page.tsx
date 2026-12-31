@@ -9,6 +9,7 @@ import {
   canManageConsultations,
   canManageDocuments,
   canManageEvents,
+  canManageFinance,
   canManageMembers,
   canManagePolls,
   canManagePosts,
@@ -65,6 +66,9 @@ export default async function OrganizationPage({ params }: PageProps<'/[slug]'>)
       : []),
     ...(canManageConsultations(org)
       ? [{ href: `/${org.slug}/consultas`, label: t('console.overview.consultationsLink') }]
+      : []),
+    ...(canManageFinance(org)
+      ? [{ href: `/${org.slug}/tesouraria`, label: t('console.overview.financeLink') }]
       : []),
     ...(canManage(org)
       ? [

@@ -10,26 +10,35 @@ import {
   FINANCE_PAYMENT_METHODS,
   type AdminFinanceEntry,
 } from '@republica/validation';
+import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import type { EditorAction, EditorState } from '../form';
 import { EditorError, Section, useEditor } from './editor-shared';
+import { HiddenFields } from './hidden-fields';
 
 /**
  * Lançar ou editar uma entrada (só enquanto está por confirmar). Funciona sem JavaScript:
  * as categorias aparecem agrupadas por tipo e a API valida a combinação. Doações e
  * pessoas singulares nunca levam nome. Sem documentos para escolher (as contas da
- * plataforma), não há secção de suporte.
+ * plataforma), não há secção de suporte. Nos partidos, lembra as regras da lei e, quando a
+ * API dá avisos (3B.9b), mostra-os junto ao botão: só grava com a caixa marcada.
  */
 export function FinanceForm({
   entry,
   documents,
+  party = false,
   action,
+  hidden,
 }: {
   entry: AdminFinanceEntry | null;
   documents: { slug: string; title: string }[];
+  /** As contas de um partido (Lei n.º 102/V/99). */
+  party?: boolean;
   /** Criar ou guardar (cada painel passa a sua Server Action). */
   action: EditorAction;
+  /** Campos que a Server Action precisa (ex.: a organização). */
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations('admin.finance');
   const tPublic = useTranslations('transparency');
@@ -41,6 +50,7 @@ export function FinanceForm({
 
   return (
     <form key={state.attempt ?? 0} action={formAction} noValidate className="flex flex-col gap-6">
+      <HiddenFields fields={hidden} />
       {entry && <input type="hidden" name="id" value={entry.id} />}
       <EditorError message={message} />
 
@@ -138,6 +148,7 @@ export function FinanceForm({
             error={error('counterpartyName')}
           />
         </div>
+        {party && <p className="text-caption text-fg-muted">{t('law.partyNote')}</p>}
       </Section>
 
       {(documents.length > 0 || entry?.document) && (
@@ -151,6 +162,33 @@ export function FinanceForm({
             error={error('document')}
           />
         </Section>
+      )}
+
+      {state.law && state.law.length > 0 && (
+        <section
+          aria-labelledby="sec-lei"
+          className="flex flex-col gap-3 rounded-lg border border-caution/40 bg-caution/10 p-5"
+        >
+          <h2 id="sec-lei" className="flex items-center gap-2 font-heading text-h5 text-fg">
+            <TriangleAlert aria-hidden className="size-5 shrink-0 text-caution" />
+            {t('law.title')}
+          </h2>
+          <p className="text-body-sm text-fg">{t('law.intro')}</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 text-body-sm text-fg">
+            {state.law.map((w) => (
+              <li key={w}>{t.has(`law.warnings.${w}`) ? t(`law.warnings.${w}`) : w}</li>
+            ))}
+          </ul>
+          <label className="flex min-h-11 items-center gap-3 text-body-sm font-semibold text-fg">
+            <input
+              type="checkbox"
+              name="acknowledgeLaw"
+              value="1"
+              className="size-6 shrink-0 accent-primary"
+            />
+            {t('law.acknowledge')}
+          </label>
+        </section>
       )}
 
       <div>

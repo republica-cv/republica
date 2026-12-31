@@ -1,15 +1,16 @@
 /**
  * Transparência simulada para os E2E (entregas 3.2b e 3.2c): entradas confirmadas e
  * anuladas, o resumo do ano e o CSV, e a gestão no painel (finance:manage, quatro olhos),
- * no formato exato do contrato. As regras completas são testadas na API (também as contas
- * de cada dono e os avisos da lei, 3B.9a): aqui, todas as entradas são de um só dono.
+ * no formato exato do contrato. As regras completas são testadas na API. Aqui, as entradas
+ * de base são as do Movimento Libertário (e as do painel da plataforma); cada organização do
+ * painel das organizações tem as suas (3B.9b), e no partido há os avisos da lei mais simples.
  */
 import { randomUUID } from 'node:crypto';
 import { permissionsOf, sessionOf } from './mock-auth.mjs';
 const uuid = (n) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`;
 const YEAR = 2026;
 
-const entries = [
+const baseEntries = [
   {
     id: uuid(9701),
     kind: 'revenue',
@@ -100,16 +101,60 @@ const adminView = (e, userId) => ({
 });
 const publicView = ({ preparedBy: _p, confirmedBy: _c, lawWarnings: _l, ...e }) => e;
 
+/** As contas de cada organização no painel delas (3B.9b), por slug. */
+const byOrganization = new Map();
+const ownEntries = (slug) => {
+  if (!byOrganization.has(slug)) byOrganization.set(slug, []);
+  return byOrganization.get(slug);
+};
+/** Os partidos simulados (com os avisos da Lei n.º 102/V/99). */
+const PARTIES = new Set(['demo-partido-e2e']);
+
+/** Os avisos da lei mais simples (as percentagens do ano são testadas na API). */
+function lawWarnings(e) {
+  const amount = Number(e.amount);
+  const warnings = [];
+  if (e.kind === 'expense' && e.paymentMethod === 'cash') warnings.push('cash_expense');
+  if (e.kind !== 'donation') return warnings;
+  if (amount > 10000 && e.paymentMethod !== 'bank') warnings.push('cash_over_limit');
+  if (e.counterparty.kind === 'person' && amount > 500000) warnings.push('person_over_limit');
+  if (e.counterparty.kind === 'anonymous' && amount > 100000) warnings.push('anonymous_over_limit');
+  return warnings;
+}
+
 function handleAdmin(method, pathname, searchParams, headers, body) {
-  const m = /^\/api\/v1\/admin\/finance\/entries(?:\/([0-9a-f-]{36})(?:\/(confirm|void))?)?$/.exec(
-    pathname,
-  );
+  const admin =
+    /^\/api\/v1\/admin\/finance\/entries(?:\/([0-9a-f-]{36})(?:\/(confirm|void))?)?$/.exec(
+      pathname,
+    );
+  // No painel das organizações, a permissão nela já foi verificada (mock-console.mjs).
+  const own = admin
+    ? null
+    : /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/finance\/entries(?:\/([0-9a-f-]{36})(?:\/(confirm|void))?)?$/.exec(
+        pathname,
+      );
+  const m = admin ?? (own && [own[0], own[2], own[3]]);
   if (!m) return undefined;
   const current = sessionOf(headers);
   if (!current) return fail(401, 'UNAUTHORIZED');
-  if (!permissionsOf(current.user, current.session).includes('finance:manage')) {
+  if (admin && !permissionsOf(current.user, current.session).includes('finance:manage')) {
     return fail(403, current.session.aal === 'aal2' ? 'FORBIDDEN' : 'MFA_REQUIRED');
   }
+  const entries = own ? ownEntries(own[1]) : baseEntries;
+  const party = own ? PARTIES.has(own[1]) : false;
+  /** Nos partidos, sem `acknowledgeLaw`: CONFLICT com os avisos; com ele, ficam na entrada. */
+  const law = (e, acknowledged) => {
+    const warnings = party ? lawWarnings(e) : [];
+    if (warnings.length > 0 && !acknowledged) {
+      return fail(
+        409,
+        'CONFLICT',
+        warnings.map((issue) => ({ path: 'law', issue })),
+      );
+    }
+    e.lawWarnings = warnings;
+    return null;
+  };
   const me = { id: current.user.id, name: current.user.name };
   const [, id, action] = m;
   const conflict = (issue) => fail(409, 'CONFLICT', [{ path: 'entry', issue }]);
@@ -139,7 +184,6 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
       description: body.description,
       document: null,
       status: 'pending',
-      lawWarnings: [],
       voidReason: null,
       voidedAt: null,
       publishedAt: null,
@@ -147,6 +191,8 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
       preparedBy: me,
       confirmedBy: null,
     };
+    const refused = law(e, body.acknowledgeLaw);
+    if (refused) return refused;
     entries.push(e);
     return { status: 201, body: adminView(e, me.id) };
   }
@@ -158,6 +204,8 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
     if (body.description) e.description = body.description;
     if (body.amount) e.amount = Number(body.amount).toFixed(2);
     if (body.paymentMethod !== undefined) e.paymentMethod = body.paymentMethod;
+    const refused = law(e, body.acknowledgeLaw);
+    if (refused) return refused;
     e.preparedBy = me;
     return { status: 200, body: adminView(e, me.id) };
   }
@@ -191,7 +239,7 @@ function handleAdmin(method, pathname, searchParams, headers, body) {
 const cents = (v) => Math.round(Number(v) * 100);
 const money = (c) => (c / 100).toFixed(2);
 
-function summary() {
+function summary(entries) {
   const live = entries.filter((e) => e.status === 'published');
   const totals = { revenue: 0, expense: 0, donation: 0, contract: 0 };
   const months = Array.from({ length: 12 }, () => ({ revenue: 0, expense: 0, donation: 0 }));
@@ -257,7 +305,10 @@ export function handleFinance(method, pathname, searchParams, headers, body) {
   const admin = handleAdmin(method, pathname, searchParams, headers, body);
   if (admin) return admin;
   if (method !== 'GET' || !pathname.startsWith('/api/v1/finance')) return undefined;
-  if (pathname === '/api/v1/finance/summary') return { status: 200, body: summary() };
+  // As de base são do Movimento Libertário; as outras organizações têm as suas.
+  const owner = searchParams.get('organization');
+  const entries = !owner || owner === 'libertario' ? baseEntries : ownEntries(owner);
+  if (pathname === '/api/v1/finance/summary') return { status: 200, body: summary(entries) };
   if (pathname === '/api/v1/finance/entries') {
     const kind = searchParams.get('kind');
     const limit = Number(searchParams.get('limit') ?? 20);

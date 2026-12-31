@@ -395,9 +395,10 @@ createServer(async (req, res) => {
     handleEvents(method, pathname, searchParams, req.headers, payload) ??
     handleVolunteering(method, pathname, searchParams, req.headers, payload) ??
     handleIndicators(method, pathname, searchParams, req.headers, payload) ??
-    handleFinance(method, pathname, searchParams, req.headers, payload) ??
     handleTerritory(method, pathname, searchParams, req.headers, payload) ??
     handleConsole(method, pathname, searchParams, req.headers, payload, raw) ??
+    // Depois do painel das organizações, que verifica a permissão nelas (3B.9b).
+    handleFinance(method, pathname, searchParams, req.headers, payload) ??
     handlePublicOrganizations(method, pathname, searchParams) ??
     handleOrganizationRequests(method, pathname, req.headers, payload) ??
     handleAdminOrganizations(method, pathname, searchParams, req.headers, payload) ??

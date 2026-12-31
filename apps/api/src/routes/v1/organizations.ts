@@ -4,9 +4,7 @@ import {
   myOrganizationsSchema,
   organizationListQuerySchema,
   organizationListSchema,
-  FIRST_ORGANIZATION_ID,
   ORGANIZATION_SECTIONS,
-  SHARED_ORGANIZATION_SECTIONS,
   organizationDetailSchema,
   organizationParamsSchema,
   symbolQuerySchema,
@@ -49,13 +47,12 @@ const toPublic = ({ symbolKey, ...row }: Row): Organization => ({
 
 /**
  * As secções de cada organização: todas as verificadas têm o conteúdo (3B.8c), a agenda
- * (3B.8), sondagens, consultas (3B.7) e adesão (3B.6); a transparência, por agora, só a n.º 1.
+ * (3B.8), a transparência (3B.9b), sondagens, consultas (3B.7) e adesão (3B.6).
  */
-const toDetail = ({ id, symbolKey, ...row }: Row & { id: string }): OrganizationDetail => ({
+const toDetail = ({ symbolKey, ...row }: Row): OrganizationDetail => ({
   ...row,
   symbolVersion: symbolVersion(symbolKey),
-  sections:
-    id === FIRST_ORGANIZATION_ID ? [...ORGANIZATION_SECTIONS] : [...SHARED_ORGANIZATION_SECTIONS],
+  sections: [...ORGANIZATION_SECTIONS],
 });
 
 /**
@@ -104,7 +101,7 @@ export const organizationRoutes: FastifyPluginAsyncZod<{
     async (request, reply) => {
       const row = await db.organization.findFirst({
         where: { slug: request.params.slug, status: 'verified' },
-        select: { id: true, ...select },
+        select,
       });
       // Pedidos por verificar, recusados ou suspensos não existem para o público.
       if (!row) throw new ApiHttpError('NOT_FOUND');

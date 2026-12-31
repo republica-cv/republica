@@ -50,6 +50,8 @@ const ROLE_PERMISSIONS = {
     'poll:manage',
     'consultation:manage',
     'event:manage',
+    // As contas (3B.9b), com a tesouraria.
+    'finance:manage',
     ...CONTENT,
   ],
   EDITOR: [...CONTENT, 'event:manage', 'poll:manage', 'consultation:manage'],
@@ -278,10 +280,11 @@ export function handleConsole(
     return handleCmsItem(method, `/api/v1/cms/${kind}${rest}`, body, Buffer.alloc(0), owner);
   }
 
-  // Sondagens e consultas (3B.7b): aqui só a permissão na organização (e, nas mudanças, que
-  // esteja verificada); as rotas são as de mock-polls.mjs e mock-consultations.mjs.
+  // Sondagens, consultas (3B.7b), eventos (3B.8b) e contas (3B.9b): aqui só a permissão na
+  // organização (e, nas mudanças, que esteja verificada); as rotas são as de mock-polls.mjs,
+  // mock-consultations.mjs, mock-events.mjs e mock-finance.mjs.
   const participation = pathname.match(
-    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/(polls|consultations|events)(?:\/|$)/,
+    /^\/api\/v1\/console\/organizations\/([a-z0-9-]+)\/(polls|consultations|events|finance)(?:\/|$)/,
   );
   if (participation) {
     const entry = mine.find((e) => e.org.slug === participation[1]);
@@ -289,6 +292,7 @@ export function handleConsole(
       polls: 'poll:manage',
       consultations: 'consultation:manage',
       events: 'event:manage',
+      finance: 'finance:manage',
     }[participation[2]];
     if (!entry || !view(entry, user, session.aal).permissions.includes(permission)) {
       return error(404, 'NOT_FOUND');
@@ -698,17 +702,17 @@ export function handlePublicOrganizations(method, pathname, searchParams) {
   if (!match) return undefined;
   const org = PUBLIC.find((o) => o.slug === match[1]);
   if (!org) return error(404, 'NOT_FOUND');
-  // Todas têm o conteúdo (3B.8c), a agenda, sondagens, consultas (3B.7) e adesão (3B.6); a
-  // transparência, por agora, só a n.º 1.
-  const shared = [
+  // Todas têm o conteúdo (3B.8c), a agenda, a transparência (3B.9b), sondagens, consultas
+  // (3B.7) e adesão (3B.6).
+  const sections = [
     'proposals',
     'news',
     'documents',
     'agenda',
+    'transparency',
     'polls',
     'consultations',
     'membership',
   ];
-  const sections = org.slug === 'libertario' ? [...shared, 'transparency'] : shared;
   return { status: 200, body: { ...org, sections } };
 }

@@ -1382,7 +1382,7 @@
     },
     "finance": {
       "title": "Tesouraria",
-      "intro": "Receitas, despesas, doações e contratos. Cada entrada só fica pública depois de confirmada por outra pessoa da tesouraria.",
+      "intro": "Receitas, despesas, doações e contratos. Cada entrada só fica pública depois de confirmada por outra pessoa.",
       "new": "Nova entrada",
       "filter": "Estado das entradas",
       "filters": {
@@ -1445,7 +1445,7 @@
       "saving": "A guardar…",
       "confirm": "Confirmar e publicar",
       "confirmHint": "Confirme só depois de verificar o valor, a data e o documento.",
-      "samePerson": "Foi a sua conta que preparou esta entrada: outra pessoa da tesouraria tem de a confirmar.",
+      "samePerson": "Foi a sua conta que preparou esta entrada: outra pessoa tem de a confirmar.",
       "delete": "Apagar a entrada",
       "void": "Anular",
       "voidHint": "A entrada continua visível no site, riscada e com o motivo.",
@@ -1465,7 +1465,25 @@
         "not_published": "Só se anula uma entrada publicada.",
         "locked": "Uma entrada confirmada não se edita nem se apaga: anule-a.",
         "reasonRequired": "Escreva o motivo da anulação (pelo menos 5 caracteres).",
-        "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações, nas pessoas singulares e nos anónimos não há nome; nas organizações, o nome é obrigatório; anónimo só nas doações."
+        "rules": "Verifique o tipo, a categoria e quem paga ou recebe: nas doações, nas pessoas singulares e nos anónimos não há nome; nas organizações, o nome é obrigatório; anónimo só nas doações.",
+        "law": "Esta entrada passa um limite da lei. Veja os avisos junto ao botão e confirme para gravar."
+      },
+      "law": {
+        "title": "Avisos da lei dos partidos",
+        "intro": "Esta entrada passa um limite da Lei n.º 102/V/99. Pode gravá-la na mesma: os avisos ficam registados na entrada e na auditoria, e quem confirma vê-os.",
+        "acknowledge": "Li os avisos e quero gravar a entrada na mesma.",
+        "accepted": "Avisos da lei aceites",
+        "acceptedHint": "Quem lançou gravou a entrada apesar destes avisos. Verifique-os antes de confirmar.",
+        "badge": "{count, plural, one {# aviso da lei} other {# avisos da lei}}",
+        "partyNote": "Nos partidos, as doações de estrangeiros são proibidas, salvo de eleitores cabo-verdianos residentes no estrangeiro (Lei n.º 102/V/99, art. 24.º, n.º 1, e art. 25.º, n.º 1, alínea i)). As doações acima de 10 000$00 entram pelo banco.",
+        "warnings": {
+          "cash_over_limit": "Doação acima de 10 000$00 que não entrou pelo banco: a lei pede moeda escritural (transferência, depósito, cheque ou cartão) — art. 24.º, n.º 5.",
+          "person_over_limit": "Doação de uma pessoa singular acima de 500 000$00, o limite por doador — art. 24.º, n.º 3.",
+          "anonymous_over_limit": "Doação anónima acima de 100 000$00, o limite por doador — art. 24.º, n.º 4.",
+          "anonymous_over_share": "Com esta, as doações anónimas do ano passam 2% das receitas do ano até agora — art. 24.º, n.º 4. O limite conta-se no total do ano.",
+          "organization_over_share": "Com esta, as doações de pessoas coletivas do ano passam 10% das receitas do ano até agora — art. 24.º, n.º 2. O limite conta-se no total do ano.",
+          "cash_expense": "Despesa paga em numerário: a lei pede que as despesas se façam pela conta bancária do partido — art. 32.º, n.º 2."
+        }
       }
     },
     "organizations": {
@@ -1560,6 +1578,7 @@
       "members": "Membros",
       "polls": "Sondagens",
       "consultations": "Consultas",
+      "finance": "Tesouraria",
       "events": "Eventos",
       "proposals": "Propostas",
       "posts": "Notícias e artigos",
@@ -1599,6 +1618,7 @@
       "membersLink": "Rever os pedidos de filiação e ver os membros",
       "pollsLink": "Criar e acompanhar as sondagens da organização",
       "consultationsLink": "Criar e acompanhar as consultas da organização",
+      "financeLink": "Lançar e confirmar as contas da organização",
       "eventsLink": "Criar e acompanhar os eventos da organização",
       "proposalsLink": "Rever e publicar as propostas da organização",
       "proposalsMemberLink": "Escrever propostas e enviá-las para revisão",
